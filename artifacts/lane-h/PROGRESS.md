@@ -18,9 +18,15 @@ The Mew gift was tried at Cerulean Cave 1F (24, 16) facing left, the tile in fro
 
 The pre-Mewtwo save is sequence 5 at Cerulean Cave B1F (26, 13) facing right. A later resume healed at the Cerulean Center, walked back, and saved again beside Mewtwo. The battle started: MEWTWO Lv70. Blastoise was at 40 HP. Four Poké Balls missed and the lead blacked out to Cerulean with full HP. Mewtwo is not in the party. A full-HP Poké Ball against catch rate 3 is about 0.39% (four shakes of `(1/255)^(1/4)`). `origin/main` `eacd2399` is merged.
 
-The scientist menu then offered MEW and LINK CABLE. MEW level 5 joined the party.
+The scientist menu then offered MEW and LINK CABLE. MEW level 5 joined the party. That party was only in the running session.
 
-Still ahead: another Mewtwo capture, selling the Nugget (¥5000) so the ¥2100 LINK CABLE can be bought, a trade evolution, and a reload. No trade-evolution species is in the party. Money before the mart is ¥226.
+Cerulean thief softlock, for lane K. Continue save: `artifacts/lane-h/cerulean-thief-seq5.json`, sequence 5, checksum `9ad49dae`. The file's location is Cerulean Cave B1F (26, 13) facing right. Party is Blastoise level 66 at 20 HP. Money is ¥226. Bag is Poké Ball x20, Antidote x1, Nugget x1. `questFlags` has `TOGGLE_CERULEAN_ROCKET` true, `TOGGLE_CERULEAN_CAVE_GUY` true, `EVENT_BEAT_CERULEAN_RIVAL` true, and `EVENT_BEAT_ROUTE24_ROCKET` true. `trainerFlags` has no `pokered:CERULEAN_CITY:objects:2`. The same session later wrote sequence 6 at B1F (26, 13) facing up, HP 40, ¥113, with those same flags. Neither slot stores the lock.
+
+The lead left Cerulean Trashed House and landed on Cerulean City (27, 9) at 20:15:19. The next inputs were three steps right. At 20:15:27 the root was `event` on Cerulean City (30, 9) facing right. The other trigger tile is (30, 7). The rocket object is (30, 8) and was not on screen. The box read "The event could not complete. A / B: Back". After that, the only button sent was A (`press a`, then `wait 16`, up to eight times, then the same loop). A returns to the overworld for one frame and the next explore frame dispatches the thief again. B was not pressed. Clip: `artifacts/lane-h/20261203T202100Z-cerulean-thief.mp4`.
+
+The walk after this note does not step on (30, 7) or (30, 9). From the trashed-house landing at (27, 9) the route to Celadon Mart 4F still exists by ordinary steps around those two tiles, then Route 5. No zone warp and no Source change.
+
+Still ahead: another Mewtwo capture at full HP, a Kadabra, selling the Nugget (¥5000) so the ¥2100 LINK CABLE can be bought, the trade evolution, and a reload.
 
 ## Blockers
 
@@ -42,3 +48,4 @@ Framebuffer grabs from the harness recent-frame ring (`frame-*-display.png`), en
 | `artifacts/lane-h/20261203T192140Z-mew-gift.mp4` | 2.03s | `a0d7961202e73918af02ef34e41dbc935687c1122f90b14a01d27496269b5dee` | Cerulean Cave 1F beside the scientist. Red faces left. No dialog box appears across the four A presses. 400x240, 61 frames, gbrp. |
 | `artifacts/lane-h/20261203T200439Z-mewtwo.mp4` | 17.90s | `87b7e3daae900e29a41111356ca256ce5c3b670668a4779673cfdd9b03719a8e` | MEWTWO Lv70, full HP bar, "Go! BLASTOISE!". Four Poké Balls, no capture. 400x240, 537 frames, gbrp, luma 0 and 255. |
 | `artifacts/lane-h/20261203T200627Z-mew-gift.mp4` | 2.40s | `9d45cd60e63347fce9e3a3321068b5d6c9ef360cf8a241951b184294013cca35` | Scientist menu, cursor on MEW, LINK CABLE below. MEW level 5 then joined. 400x240, 72 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261203T202100Z-cerulean-thief.mp4` | 0.53s | `3cafa8d3856e6de2236d2778438ae9373e6324c6294258b02723c95fd56b118a` | Cerulean (30, 9). "The event could not complete. A / B: Back". The rocket is not on screen. 400x240, 16 frames, gbrp, luma 0 and 255. |
