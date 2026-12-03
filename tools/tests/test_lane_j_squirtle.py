@@ -11119,11 +11119,22 @@ def _viridian_center(player, report):
     report["viridian_nurse"] = talked
     if talked != "talked" or _viridian_hurt(player):
         raise RuntimeError("the Viridian nurse did not heal: " + json.dumps(summary(player.state)))
-    kind = step_onto(player, inside, (3, 7), set(), "down")
+    _checkpoint(player, report, "saved_viridian_center")
+    # The mats on the bottom row are edge doors. Stepping onto one does not
+    # leave; press down again while standing on it.
+    surface = map_surface(center)
+    kind = _coast_walk(player, report, inside, surface, (3, 6), {(4, 7)}, "saved_viridian_center")
+    if kind != "arrived":
+        return kind
+    player.step("down")
+    player.settle(limit=40)
+    if "viridian_city" not in str(player.state.get("zone")):
+        player.press("down", wait=12)
+        player.settle(limit=80)
     if "viridian_city" not in str(player.state.get("zone")):
         raise RuntimeError("still inside the Viridian Center: " + json.dumps(summary(player.state)))
     _checkpoint(player, report, "saved_viridian")
-    return "yield" if kind != "warp" else "yield"
+    return "yield"
 
 
 def _viridian_city(player, report):
