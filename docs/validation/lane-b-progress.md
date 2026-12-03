@@ -1954,20 +1954,22 @@ affect a Ghost, so Gengar never took damage. That was the driver. The
 scorer used `effectiveness or 1`, and a reported 0 became neutral, so
 Double-Edge's 120 outranked Razor Leaf.
 
-The picker now keeps a reported 0, refuses Normal and Fighting into a
-Ghost, and chooses the highest expected damage. Hypno's Psychic is the
-choice for Gengar, Golbat, and Arbok. If Venusaur has to stay in on a
-Ghost/Poison, Grass still hits and is scored at Poison's resistance;
-Solar Beam's charge penalty leaves Razor Leaf ahead. A host dry run
-selects Razor Leaf from SOLAR BEAM with down, down, A, and selects
-Psychic for all three of those foes. Against Golbat, Double-Edge is
-still the right Venusaur move, because Grass is quartered by
-Poison/Flying.
+The picker now keeps a reported 0 and chooses the highest expected
+damage. Normal and Fighting into a Ghost score 0. Levitate is ability
+26, so damaging Ground scores 0 against Gastly, Haunter, Gengar,
+Koffing, and Weezing even when the snapshot still reports Ground's
+Poison multiplier. An Iron Ball is the engine's exception and stays a
+hit. Hypno's Psychic is the choice for Gengar, Golbat, and Arbok.
+Grass is the resisted fallback: it still hits a Ghost/Poison and is
+scored at Poison's 0.5, behind Psychic and ahead of Solar Beam's
+charge penalty. A host dry run selects Razor Leaf over Earthquake and
+Double-Edge for that fallback, and selects Psychic for all three of
+those foes. Against Golbat, Double-Edge is still the right Venusaur
+move, because Grass is quartered by Poison/Flying.
 
-Ground still misses Gengar. The fidelity ledger row "Abilities, held
-items, natures" is the approval: Gen V abilities for the original 151,
-chosen on 2026-10-20. Levitate is ability 26. No lane E patch, and the
-Agatha plan stays Psychic.
+The fidelity ledger row "Abilities, held items, natures" is the
+approval: Gen V abilities for the original 151, chosen on 2026-10-20.
+No lane E patch. The Agatha plan stays Psychic.
 
 The blackout is sequence 1994, Indigo Plateau lobby `(7, 7)` facing
 up, sha256
