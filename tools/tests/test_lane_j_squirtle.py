@@ -11477,6 +11477,41 @@ def _route22_gate_north(player, report):
     return _leave_edge(player, report, "up", "route_23", "saved_route23")
 
 
+def _gate_south(player, report):
+    """The north door was the way in. The south door returns to Route 22."""
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    path = ENDGAME / "Route22Gate.json"
+    cells = set(open_map(path, 1, 13))
+    kind = _coast_walk(player, report, cells, map_surface(path, 1), (5, 6),
+                       {(6, 7), (7, 2)}, "saved_route22_gate")
+    if kind != "arrived":
+        return kind
+    player.step("down")
+    player.settle(limit=80)
+    if player.state.get("zone") != "kanto_route_22":
+        player.step("down")
+        player.settle(limit=80)
+    if player.state.get("zone") != "kanto_route_22":
+        raise RuntimeError("the gate did not open onto Route 22: " + json.dumps(summary(player.state)))
+    _checkpoint(player, report, "saved_route22")
+    return "yield"
+
+
+def _route22_to_city(player, report):
+    """East edge of Route 22 is Viridian. The party needs the Center."""
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    path = ROOT / "Source/data/sourceSlice/Route22.json"
+    kind = _coast_walk(player, report, set(open_map(path, 0, 40)), map_surface(path), (39, 8),
+                       {(8, 5), (25, 5)}, "saved_route22")
+    if kind != "arrived":
+        return kind
+    return _leave_edge(player, report, "right", "viridian_city", "saved_viridian")
+
+
 def _mixed_walk(player, report, land, surf, surface, goal, avoid, key, blocked_edges=()):
     """Cross land and surf. Mount when the next tile is water only."""
     cells = (set(land) | set(surf)) - set(avoid)
@@ -11658,6 +11693,11 @@ def _train_lead(player):
     if _mon_level(player, "lapras") < 25 and hp >= max(40, (max_hp * 3) // 4):
         return "lapras"
     return None
+
+
+def _heal_trip(player):
+    """Pidgeot or Dugtrio is fainted and nobody left can gain the levels they need."""
+    return _train_lead(player) is None and _party_down(player) and _best_conscious(player) is not None
 
 
 def _best_conscious(player):
@@ -12037,6 +12077,19 @@ def _route23_league(player, report):
         if kind != "arrived":
             return kind
         return _leave_edge(player, report, "up", "indigo", "saved_indigo")
+    if _heal_trip(player):
+        land, surf = _terrain_sets(path)
+        avoid = _map_people(path) | _warp_tiles(path, 0)
+        avoid.discard((x, y))
+        avoid.discard((7, 138))
+        kind = _mixed_walk(player, report, land, surf, map_surface(path), (7, 138),
+                           avoid, "saved_route23")
+        if kind == "no-route":
+            raise RuntimeError("Route 23 stopped short of the south gate: " + json.dumps(summary(player.state)))
+        if kind != "arrived":
+            return kind
+        return _step_warp(player, report, path, 20, (7, 138), "down", "route_22_gate",
+                          "saved_route22_gate")
     if _league_short(player) and y > 80:
         lead = _train_lead(player)
         if lead:
@@ -12303,8 +12356,12 @@ def _toward_victory(player, report):
     if zone == "kanto_viridian_gym":
         return _viridian_gym(player, report)
     if zone == "kanto_route_22":
+        if _heal_trip(player):
+            return _route22_to_city(player, report)
         return _route22_gate(player, report)
     if zone == "kanto_route_22_gate":
+        if _heal_trip(player):
+            return _gate_south(player, report)
         return _route22_gate_north(player, report)
     if zone == "kanto_route_23":
         return _route23_cave(player, report)
