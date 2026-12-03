@@ -3781,13 +3781,27 @@ class CharmanderRun(BrockJourney):
         self.summary.update(acceptance="Mewtwo faced", natural=True, forbidden_shortcuts=False)
 
     def _replay_ending(self):
-        """Walk Route 23 and play the Hall of Fame again. Flags stay as saved."""
+        """Walk Route 23 and play the Hall of Fame again. Flags stay as saved.
+
+        One search from Cerulean to Route 23 exceeds the route node cap.
+        Each hop is the next road, the same way the cave walk was staged.
+        """
         self._flee_wilds = True
         self.config["name"] = "cerulean-natural"
         self.config["max_blackouts"] = 4
         self.summary["ending_replay"] = "walking"
         self.summary["acceptance"] = "replaying the Hall of Fame"
-        self._toward_league()
+        rooms = ("VictoryRoad1F", "VictoryRoad2F", "VictoryRoad3F", "IndigoPlateau",
+                 "IndigoPlateauLobby", "LoreleisRoom", "BrunosRoom", "AgathasRoom",
+                 "LancesRoom", "ChampionsRoom")
+        if not any(self._on(name) for name in ("Route23",) + rooms):
+            hops = ("CeruleanCity", "Route4", "PewterCity", "Route2",
+                    "ViridianCity", "Route22", "Route23")
+            here = next((index for index, name in enumerate(hops) if self._on(name)), None)
+            for name in hops[(here + 1) if here is not None else 0:]:
+                if not self._on(name):
+                    self.travel(self.zone(name))
+        self._climb_route23()
 
     def _confirm_ending_reload(self):
         """The Hall save continued. Mew and Mewtwo stay set, and nothing is written."""
