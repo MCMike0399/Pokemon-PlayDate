@@ -99,7 +99,20 @@ function LearningState:message(lines, kind)
     self.phase = "message"
     self.messageKind = kind
     self.menu:hide()
-    self.dialog:show(lines, self:guard(function() self.requestedAdvance = true end))
+    -- PromptText, Paragraph and _ContText place ▼. DoneText does not.
+    -- A caller that already picked an ending (the poof pages) keeps it.
+    local spoken = {}
+    for index, line in ipairs(lines) do
+        if type(line) == "table" then
+            spoken[index] = line
+        else
+            local ending = "prompt"
+            if kind == "declined" and index < #lines then ending = "cont" end
+            if kind == "learned" and index < #lines then ending = "para" end
+            spoken[index] = { text = line, ending = ending }
+        end
+    end
+    self.dialog:show(spoken, self:guard(function() self.requestedAdvance = true end))
 end
 
 function LearningState:resolveChoice(decision,slot)
@@ -179,6 +192,8 @@ function LearningState:showAsk()
         "Delete an older\nmove to make room",
         "move to make room\nfor " .. name .. "?",
     }
+    -- _TryingToLearnText endings: cont, para, cont, para, cont, done.
+    self.askEndings = { "cont", "para", "cont", "para", "cont", "done" }
     self.askPage = 1
     self.askShown = false
     self.askFrames = 0
@@ -225,35 +240,34 @@ function LearningState:showReplacement(selected)
         options[#options + 1] = move.name .. "  " .. (self.pokemon.pp[key] or 0) .. "/" .. move.maxPP
     end
     self.menu.columns = 1
+    -- learn_move.asm writes the move when the list returns it. There is no
+    -- "Forget X and learn Y?" page. OneTwoAndText, then PoofText on that
+    -- same line, then ForgotAndText and LearnedMove1Text.
     self.menu:show(options, self:guard(function(index)
         self.slot = index
-        self:showConfirmation()
-    end), self:guard(function() self:showAsk() end))
-    if selected then self.menu.selectedIndex = selected end
-end
-
-function LearningState:showConfirmation()
-    self.viewGeneration = self.viewGeneration + 1
-    gfx.sprite.addDirtyRect(0, 0, 400, 240)
-    self.phase = "confirm"
-    local forgotten = moveData[self.pokemon.moves[self.slot]].name
-    local name = moveData[self.pendingMove].name
-    -- LearnMove writes the move as soon as the list returns it. This
-    -- session still asks before that write. YES commits; NO returns to
-    -- the same list slot. _HMCantDeleteText blocks an HM.
-    self.prompt = "Forget " .. forgotten .. " and\nlearn " .. name .. "?"
-    self.menu:show({"YES", "NO"}, self:guard(function(index)
-        if index == 2 then self:showReplacement(self.slot); return end
         if Teaching.protectedMove(self.pokemon.moves[self.slot]) then
-            self:message({"HM techniques can't be deleted!"},"protected-hm");return
+            self:message({"HM techniques can't be deleted!"}, "protected-hm"); return
         end
         local result = self:resolveChoice("learn", self.slot)
         self.results[#self.results + 1] = result
-        if result.kind=="failed" then self:message({"That machine could not be used."},"failed");return end
-        -- _ForgotAndText ends the move with "!". _LearnedMove1Text is the next page.
-        self:message({self.pokemon.name .. " forgot\n" .. moveData[result.forgotten].name .. "!",
-            self.pokemon.name .. " learned\n" .. moveData[result.move].name .. "!"}, "learned")
-    end), self:guard(function() self:showReplacement(self.slot) end))
+        if result.kind == "failed" then self:message({"That machine could not be used."}, "failed"); return end
+        local forgotten = moveData[result.forgotten].name
+        local learned = moveData[result.move].name
+        local mon = self.pokemon.name
+        -- OneTwoAndText is text_pause (DelayFrames 30, no button). The
+        -- text_asm then plays SFX_SWAP and PoofText continues the same
+        -- line, followed by another text_pause. ForgotAndText then shows
+        -- the forgotten move and "And...". Nothing waits for a new A
+        -- until that prompt.
+        self:message({
+            { text = "1, 2 and...", ending = "pause", sound = "SFX_SWAP" },
+            { text = "1, 2 and... Poof!", ending = "pause" },
+            { text = mon .. " forgot\n" .. forgotten .. "!", ending = "para" },
+            { text = "And...", ending = "prompt" },
+            { text = mon .. " learned\n" .. learned .. "!", ending = "prompt" },
+        }, "learned")
+    end), self:guard(function() self:showAsk() end))
+    if selected then self.menu.selectedIndex = selected end
 end
 
 function LearningState:finish(kind)
@@ -329,50 +343,76 @@ function LearningState:battleUnderneath()
     return nil
 end
 
-local function battleText(text, width)
-    local boxY, boxH = 180, 60
-    gfx.setColor(gfx.kColorBlack)
-    gfx.fillRect(0, boxY, 400, boxH)
-    gfx.setColor(gfx.kColorWhite)
-    gfx.fillRect(4, boxY + 4, 392, boxH - 8)
-    gfx.setColor(gfx.kColorBlack)
-    gfx.drawRect(4, boxY + 4, 392, boxH - 8)
-    if not text or text == "" then return end
-    local font = gfx.getSystemFont()
-    gfx.setFont(font)
-    local page = SourceTextFont.paginate(text, font, width or 360)[1] or ""
-    local y = boxY + 8
-    local step = font:getHeight() + font:getLeading()
-    for row in (page .. "\n"):gmatch("(.-)\n") do
-        if y + font:getHeight() > boxY + boxH - 4 then break end
-        SourceTextFont.draw(row, 14, y, font)
-        y = y + step
+-- data/text_boxes.asm MESSAGE_BOX is hlcoord 0, 12 through 19, 17.
+-- Text is hlcoord 1, 14 and 1, 16. PromptText puts ▼ at 18, 16.
+function LearningState:drawLearnBox(text, ending)
+    GbFont.drawBox(TitleIdle.textBox(0, 12, 18, 4))
+    local row1, row2 = text or "", nil
+    local newline = row1:find("\n", 1, true)
+    if newline then
+        row2 = row1:sub(newline + 1)
+        local extra = row2:find("\n", 1, true)
+        if extra then row2 = row2:sub(1, extra - 1) end
+        row1 = row1:sub(1, newline - 1)
+    end
+    if row1 ~= "" then GbFont.drawString(row1, 1, 14) end
+    if row2 and row2 ~= "" then GbFont.drawString(row2, 1, 16) end
+    self.boxBlink = (self.boxBlink or 0) + 1
+    if Dialog.showsArrow(ending) and math.floor(self.boxBlink / 15) % 2 == 0 then
+        GbFont.drawChar("▼", 18, 16)
+    end
+end
+
+-- yes_no_menu_strings.asm YES_NO is two_option_menu 4, 3 at hlcoord 14, 7.
+-- Cursor lb bc, 8, 15. NEXT is two rows, so NO is row 10.
+function LearningState:drawYesNo()
+    if not self.menu.isActive or self.menu.options[1] ~= "YES" then return end
+    local menu = NamingScreen.yesNoBox()
+    GbFont.drawBox(menu.box)
+    GbFont.drawFitString("YES", menu.textCol, menu.yesRow)
+    GbFont.drawFitString("NO", menu.textCol, menu.noRow)
+    local cursorRow = self.menu.selectedIndex == 1 and menu.yesRow or menu.noRow
+    GbFont.drawFitChar(TitleIdle.CURSOR, menu.cursorCol, cursorRow)
+end
+
+-- learn_move.asm TryingToLearn: hlcoord 4, 7 / b=4 / c=14. FormatMovesString
+-- copies the name and <NEXT> only. Text starts at hlcoord 6, 8.
+-- wTopMenuItemY=8, wTopMenuItemX=5. BIT_DOUBLE_SPACED_MENU is set, so the
+-- cursor steps one row.
+function LearningState:drawMoveList()
+    GbFont.drawBox(TitleIdle.textBox(4, 7, 14, 4))
+    for index, key in ipairs(self.pokemon.moves) do
+        local row = 7 + index
+        if index == self.menu.selectedIndex then
+            GbFont.drawFitChar(TitleIdle.CURSOR, 5, row)
+        end
+        GbFont.drawString(moveData[key].name, 6, row)
     end
 end
 
 function LearningState:draw()
     if not self.active then return end
     local x, y = gfx.getDrawOffset()
-    local font = gfx.getFont()
     gfx.setDrawOffset(0, 0)
-    gfx.setFont(gfx.getSystemFont())
-    -- LearnMove prints into the battle text box over the saved screen
-    -- (SaveScreenTilesToBuffer1). A battle under this state stays up.
-    -- There is no separate "MOVE LEARNING" page.
+    -- LearnMove calls SaveScreenTilesToBuffer1 and prints over that copy.
+    -- The overworld or the battle under this state already drew this frame,
+    -- so the field stays behind the box. Do not clear it white.
     local battle = self:battleUnderneath()
-    if battle then battle:draw() else gfx.clear(gfx.kColorWhite) end
+    if battle then battle:draw() end
     if self.phase == "message" then
         self.dialog:draw()
     elseif self.phase == "replace" then
-        -- hlcoord 4,7 b=4 c=14, above WhichMoveToForgetText.
-        self.menu:draw(80, 84, 308, 88)
-        battleText(self.prompt, 360)
+        self:drawMoveList()
+        self:drawLearnBox(self.prompt, "done")
     elseif self.phase ~= "idle" and self.phase ~= "closed" then
         local spoken = self.prompt
-        if self.phase == "ask" and self.askPages then spoken = self.askPages[self.askPage] end
-        battleText(spoken, 270)
-        self.menu:draw(300, 184, 92, 52)
+        local ending = "done"
+        if self.phase == "ask" and self.askPages then
+            spoken = self.askPages[self.askPage]
+            ending = (self.askEndings and self.askEndings[self.askPage]) or "done"
+        end
+        self:drawLearnBox(spoken, ending)
+        self:drawYesNo()
     end
-    gfx.setFont(font)
     gfx.setDrawOffset(x, y)
 end

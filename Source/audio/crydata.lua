@@ -559,6 +559,7 @@ KantoCryMusicBanks = {
     healing_machine = 1,
     arrow_tiles = 1,
     denied = 1,
+    swap = 1,
     flute = 1,
     tink = 1,
     cities1 = 1,

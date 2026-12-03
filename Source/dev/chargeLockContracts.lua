@@ -199,7 +199,7 @@ function ChargeLockContracts.run()
         g.machine:change("battle",p,e,{name="CHARGE LEARN",markInteracted=function()end},enemies);local b=owner.battle;settle(b);RulesRNG.seed(1);assert(b:selectMove(1))
         local n=0;while b:phase()=="script"and not b.pendingLearning do n=n+1;assert(n<100);b.machine:get("script"):advance()end
         assert(b.pendingLearning,"actual XP Leech Seed choice");eq(b.conditions:lockedKey(p),"solarBeam");local receipt=b.effects.round;local before=RulesRNG.snapshot()
-        assert(owner:openPendingLearning());local l=g.machine:get("learning");l:handleInput();eq(l.phase,"ask");l.menu.onSelect(1);l.menu.onSelect(1);l.menu.onSelect(1)
+        assert(owner:openPendingLearning());local l=g.machine:get("learning");l:handleInput();eq(l.phase,"ask");l.menu.onSelect(1);l.menu.onSelect(1)
         eq(p.moves[1],"leechSeed");eq(p.pp.solarBeam,nil);for _=1,10 do g.machine:update();g.machine:draw()end;eq(b.effects.round,receipt);sameRNG(before)
         assert(l.dialog.onComplete)();l:handleInput();settle(b);eq(b.enemy,reserve);auto(b)
         eq(b.conditions:lockedKey(p),nil);eq(p:hasMove("solarBeam"),false);eq(p.moves[1],"leechSeed");eq(p.pp.leechSeed,10);eq(p.pp.solarBeam,nil);eq(#p.moves,4)
@@ -215,7 +215,7 @@ function ChargeLockContracts.run()
         local n=0;while b:phase()=="script"and not b.pendingLearning do n=n+1;assert(n<100);b.machine:get("script"):advance()end
         assert(b.pendingLearning,"actual XP Growth choice");eq(p.level,43);eq(b:getConditionsSnapshot().player.rampage_remaining,1)
         local receipt=b.effects.round;local before=RulesRNG.snapshot();assert(owner:openPendingLearning());local l=g.machine:get("learning");l:handleInput();eq(l.phase,"ask")
-        l.menu.onSelect(1);l.menu.onSelect(1);l.menu.onSelect(1);eq(p.moves[1],"growth");eq(p.pp.petalDance,nil)
+        l.menu.onSelect(1);l.menu.onSelect(1);eq(p.moves[1],"growth");eq(p.pp.petalDance,nil)
         for _=1,10 do g.machine:update();g.machine:draw()end;eq(b.effects.round,receipt);sameRNG(before);assert(l.dialog.onComplete)();l:handleInput();settle(b);eq(b.enemy,reserve)
         -- Level 42 with Special Attack -6. The stored Petal Dance still hits the replacement once.
         auto(b);eq(reserve.hp,62);eq(b.conditions:lockedKey(p),nil);assert(p.confusion);eq(p:hasMove("petalDance"),false);eq(p.moves[1],"growth");eq(p.pp.growth,40);eq(#p.moves,4)
