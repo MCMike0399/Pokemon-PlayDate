@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "4822a3982c73714dd89bf4ebd63feb2831f7b34c",
-    "source_sha256": "68deac78396f641ba5dd721bc696c0dc415ef9b0cc0358343793398bda524855",
+    "commit": "6bb52b3ac0b874967c17e379251e1e9a39a10957",
+    "source_sha256": "ed9ce41a7cadaffcc1d60554791998bb1d7d16b6afbeace54b3fa2e6ebd9383a",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after ability lines follow the crit and effectiveness lines. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 bf93b1b2cebd3b1533a1f78de11d63c200e6b280ca073cf18ae72f9d15a40e5d.",
+    "scope": "Source identity after the bag balance uses the pokered yen tile. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 68deac78396f641ba5dd721bc696c0dc415ef9b0cc0358343793398bda524855.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
