@@ -12,7 +12,9 @@ The walk was started again with that note applied only while the private bundle 
 
 Fly is not available. The post-HoF party is Blastoise level 65 with Surf, Hydro Pump, Skull Bash, and Rain Dance. Blastoise's machine list has HM03 and HM04, not HM02. The bag is 20 Poké Balls and ¥3000, with no HM02. The walk stays on foot.
 
-A real save at Pallet (5, 6) is sequence 2, Surf 15. `origin/main` `352473af` was merged after that save (`69c69815`). The walk resumes from that save. Route 24 Surf, Cerulean Cave, the pre-Mewtwo save, Mewtwo, the Mew gift, the LINK CABLE, and the reload are still ahead.
+A real save at Pallet (5, 6) is sequence 2, Surf 15. `origin/main` `352473af` was merged after that save. The resume walked Route 1 through Mt. Moon. The B1F hole at (5, 5) dropped to B1F, and the east stairs reached Cerulean. Nugget Bridge was fought with Surf left at 15. The party menu Surf on Route 24 entered Cerulean Cave 1F and the lead is surfing there.
+
+Still ahead: the save before Mewtwo, the Gen V capture, the Mew gift, the ¥2100 LINK CABLE, the trade evolution, and the reload.
 
 ## Blockers
 
@@ -28,3 +30,4 @@ Framebuffer grabs from the harness recent-frame ring (`frame-*-display.png`), en
 | --- | --- | --- | --- |
 | `artifacts/lane-h/20261203T182910Z-viridian-center.mp4` | 6.97s | `acdad5384f4984c5f0a637804117d29a9fdcfc3111b02975e69608aae78d97a9` | Viridian Pokemon Center, south exit mats. Red steps between the two door tiles and does not leave. 400x240, 209 frames, gbrp. |
 | `artifacts/lane-h/20261203T184300Z-route2-pewter.mp4` | 4.90s | `d6b032bde72a9e8eb43209728e79f5f85e20223a869d7013ede2decd9c22556b` | Route 2 north of the forest, walking up toward Pewter. 400x240, 147 frames, gbrp, decoded luma 0 and 255. |
+| `artifacts/lane-h/20261203T192200Z-cerulean-cave-surf.mp4` | 3.47s | `bf6a3d0c7799240671f683ce3493248be1f6e3c31b9c5d8ded37950bbfde19ff` | Party-menu Surf. The message is BLASTOISE used SURF, then the lead is inside Cerulean Cave 1F. 400x240, 104 frames, gbrp, decoded luma 0 and 255. |
