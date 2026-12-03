@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "7890035a691b5231038cb879d70e89b63ff5361e",
-    "source_sha256": "6daf6d9f82e556090ee8e630706c1c5726eae17a056ff4a33989c1fc21da95c2",
+    "commit": "e18ad5239122953f14a1b5a56871b79137a4b431",
+    "source_sha256": "b1da594a8e81419e7a0b1450b80819a7193d738dbab771a081df8ec58f96a015",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after the combat Chip Away probe places the move on the specimen. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 6b8adf1eb5e1d1a081fd80b2ff01304d240389e995cbc36c95e9a818fb3ab56d.",
+    "scope": "Source identity after an exhausted choice counter still rejects Vaporeon's Water Gun. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 43cc48496e2f245a593e029e2ee748d2a5bea6389a2cf372a601a95fe0affc2e.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
