@@ -218,23 +218,9 @@ function NPCTradeContracts.run()
             end
             same(incoming.ivs, expected.ivs)
             same(incoming.evs, IndividualStats.zero())
-            local moves <const> = {}
-            for _, entry in ipairs(pokemonData[offer.offered].learnset) do
-                if entry.level >= 1 and entry.level <= 37 then
-                    local present = false
-                    for _, key in ipairs(moves) do
-                        if key == entry.move then
-                            present = true
-                        end
-                    end
-                    if not present then
-                        if #moves == 4 then
-                            table.remove(moves, 1)
-                        end
-                        moves[#moves + 1] = entry.move
-                    end
-                end
-            end
+            -- pret/pokered WriteMonMoves: level-1 moves, then evos_moves at or
+            -- below this level, last four distinct. pokemonData learnsets are B2W2.
+            local moves <const> = PokeredLearnsets.movesAtLevel(offer.offered, 37)
             same(incoming.moves, moves)
             for _, key in ipairs(moves) do
                 eq(incoming.pp[key], moveData[key].maxPP)
