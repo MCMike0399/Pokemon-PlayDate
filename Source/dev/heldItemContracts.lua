@@ -183,12 +183,13 @@ function HeldItemContracts.run()
         game.machine:push("party",{trySelect=function(index)chosen=index;return true end})
         press(game,"a");eq(chosen,1);eq(game.machine:getCurrent(),"base");eq(p.heldItem,"none")
     end)
-    test("INFO toggles display names with stats four PP lines intact and no draw progression",function()
+    test("INFO toggles display names with stats and the level-12 pokered moves stay intact",function()
         local game,p,bag=setup();local party=ui(game);party:actions();party.menu.onSelect(1);eq(party.phase,"stats")
         local before=snapshot(game,p);press(game,"a");eq(party.phase,"info");eq(party:getInfoSnapshot().nature_id,3);eq(party:getInfoSnapshot().ability_id,94)
         local canvas=playdate.graphics.image.new(400,240,playdate.graphics.kColorWhite);playdate.graphics.pushContext(canvas)
         local ok,why=pcall(function()for _=1,8 do party:draw()end end);playdate.graphics.popContext();assert(ok,why);unchanged(game,p,before)
-        press(game,"a");eq(party.phase,"stats");eq(#p.moves,4);press(game,"b");eq(party.phase,"list")
+        -- evos_moves.asm Charmander learns EMBER at 9 and LEER at 15. Level 12 keeps SCRATCH, GROWL, EMBER.
+        press(game,"a");eq(party.phase,"stats");eq(#p.moves,3);eq(p.moves[1],"scratch");eq(p.moves[2],"growl");eq(p.moves[3],"ember");press(game,"b");eq(party.phase,"list")
     end)
     RulesRNG.restore(saved);return report
 end

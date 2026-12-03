@@ -8,8 +8,10 @@ local function same(before)local n=RulesRNG.snapshot();eq(n.state,before.state);
 function PoisonFangContracts.run()
  local report={ok=true,passed=0,failed=0,tests={}};local saved=RulesRNG.snapshot()
  local function test(name,fn)local ok,why=pcall(fn);report.tests[#report.tests+1]={name=name,ok=ok,error=not ok and tostring(why)or nil};if ok then report.passed=report.passed+1 else report.failed=report.failed+1;report.ok=false end end
- test("Source learnset NidoranF45 Nidorina58 and exact GenV30badPoison payload",function()
-  assert(Pokemon("nidoranF",45):hasMove("poisonFang"));assert(not Pokemon("nidoranF",44):hasMove("poisonFang"));assert(Pokemon("nidorina",58):hasMove("poisonFang"));assert(not Pokemon("nidorina",57):hasMove("poisonFang"))
+ test("Pokered NidoranF and Nidorina keep Double Kick, and Poison Fang stays the GenV30badPoison payload",function()
+  -- evos_moves.asm: NidoranF and Nidorina learn DOUBLE KICK at 43 and 50. Neither learns POISON FANG.
+  local f,young=Pokemon("nidoranF",45),Pokemon("nidoranF",44);assert(not f:hasMove("poisonFang"));assert(not young:hasMove("poisonFang"));eq(f.moves[4],"doubleKick");eq(young.moves[4],"doubleKick")
+  local n,before=Pokemon("nidorina",58),Pokemon("nidorina",57);assert(not n:hasMove("poisonFang"));assert(not before:hasMove("poisonFang"));eq(n.moves[4],"doubleKick");eq(before.moves[4],"doubleKick")
   local m=moveData.poisonFang;eq(m.power,50);eq(m.pp,15);eq(m.accuracy,100);eq(m.contact,true);eq(m.protectable,true);eq(m.targetId,10);eq(#m.secondaries,1);local when=m.secondaries[1].effect;eq(when.cond.percent,30);eq(when.onPass.status,"badPoison")
  end)
  test("Actual30boundary poisons bad with first9tick while31boundary does not",function()

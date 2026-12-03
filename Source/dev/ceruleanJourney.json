@@ -400,13 +400,13 @@
     "data/sourceSlice/events.json": "4b0bf3adf20edbcf51ce24baaa8db4bc2549d8949581968b6f77fc9d0841e6ea",
     "data/sourceSlice/trainers.json": "d57e41eaa26bc725236407d19d4c32c914dd3ed8ed47eb236504738761e9460e",
     "domain/sessionCodec.lua": "16f44a379e6d88384a8b8786891f2146d8454c165cb1fe00b532c9ffc4e9ac07",
-    "game/ceruleanRoutes.lua": "325f48cacd159c024d97d4a7bd97c31ccb30b8a5dc89c8f6e80c51c2351eec45",
+    "game/ceruleanRoutes.lua": "f8901daf1e5167b45a53d14029930c011cf36213af43fa04190f0724968d2292",
     "game/ceruleanStory.lua": "108d63f6be18060cb5f58eb52205e4d7ee5e388d0f5d5d6452112cde84aac111",
     "game/eventState.lua": "9464c99ad8b76f1f9e9c5e8527c72eebe0ab44b28d0c39f89c1ed8ec3a98417e",
     "game/shopState.lua": "d1c67a18df2fd97667c2e9bf764becdbe6d99bc2a9a4fdd5a447439fe20b1956",
     "game/sourceEventHandlers.lua": "e5eb16cfb4fbd4429ecdaa8b9639233a95ec8625599ef1620cb84d9b5ab51ad2",
     "game/sourceEvents.lua": "876c5a4144d31c69403dc9b2493d43363fd1eb094790510edbf4715512620530",
-    "game/trainerEvents.lua": "66b65a171d04f28c90a0ef3ec294b83562c69963812958c7727f3b124a9f7e3a",
+    "game/trainerEvents.lua": "d2b2fd702c25020f2667aa2160a26882d414e356b502ad8468086b8dbbe4bbf9",
     "main.lua": "88c8a525d7303031d3d41f1a0f74dd37cd9f376efb1964dd9a091034595ae5b7"
   },
   "trainers": {
