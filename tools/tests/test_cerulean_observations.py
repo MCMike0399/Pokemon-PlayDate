@@ -92,6 +92,13 @@ class ProjectionTests(unittest.TestCase):
                 self.assertEqual(team['party'], expected)  # includes source metadata
                 self.assertEqual(team['payout'], roster['base_money'] * expected[-1]['level'])
 
+    def test_committed_owner_pin_is_not_stale(self):
+        command = [sys.executable, str(ROOT / 'tools/generate_cerulean_journey.py'),
+                   '--source', str(SOURCE), '--check']
+        result = subprocess.run(command, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertEqual(result.stderr, b'')
+
     def test_final_manifest_regeneration_and_check_fail_on_drift(self):
         original = project(SOURCE)
         with tempfile.TemporaryDirectory() as directory:
