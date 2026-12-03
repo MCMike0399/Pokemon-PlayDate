@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "2e93fa5a0dff9da6206f7784f3d304ce29c5bf7d",
-    "source_sha256": "d37fd1d6ec17125bdc90523c79659de4752763b829f8b845c049bab15845159e",
+    "commit": "8e55c79afd57199e8159bfbc010ff977cf11e41c",
+    "source_sha256": "4ed88a7238c35d1bd3674f277a1b525a932decc72f5d0d138ba518e0a3f632f2",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after the Hall of Fame and credits use the 20 by 13 grid. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 0b06e2a45a58076cb163b1144e6c42f591d7197b41d7027f73dfd485d8621d3d.",
+    "scope": "Source identity after battle item lines use the player name, SPRITE_BLUE uses the rival name, the party item prompt is two rows, and LINK CABLE names the four trade evolutions. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 258c7bc74d6ce03b64155d52398af9e72d6bdfdf24ab1fc843d750f9e0f88c38.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",

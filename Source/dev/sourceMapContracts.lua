@@ -380,8 +380,12 @@ function SourceMapContracts.run()
     end)
 
     test("source terrain queries detach metadata and follow restored fixture scopes", function()
-        local catalogue = SourceMaps.compact()
-        for key, tile in pairs(catalogue.tiles) do
+        -- The resident catalogue is the one that fits. compact() would copy
+        -- every map shell on top of it, and that second copy is the allocation
+        -- that fails this query. Read the shared catalogue and detach only the
+        -- single tile the fixture mutates.
+        local shared = SourceMaps._sharedCompact()
+        for key, tile in pairs(shared.tiles) do
             same(SourceMaps.terrain(key), tile.terrain)
         end
         equal(SourceMaps.terrain("unregistered-terrain-query"), nil)
@@ -396,16 +400,36 @@ function SourceMapContracts.run()
         local policy = {sliceZones={[descriptor.id]=true}}
         local world = WorldDeltas.export()
         local before = assert(FieldTravelWorld.cell(position, world, policy))
-        catalogue.tiles[key].terrain.land_passable = not original.land_passable
+        local tiles = {}
+        for tileKey, tile in pairs(shared.tiles) do
+            tiles[tileKey] = tile
+        end
+        local terrain = {}
+        for field, value in pairs(shared.tiles[key].terrain) do
+            terrain[field] = value
+        end
+        terrain.land_passable = not original.land_passable
+        local replacement = {}
+        for field, value in pairs(shared.tiles[key]) do
+            replacement[field] = value
+        end
+        replacement.terrain = terrain
+        tiles[key] = replacement
+        local catalogue = {}
+        for field, value in pairs(shared) do
+            catalogue[field] = value
+        end
+        catalogue.tiles = tiles
+        collectgarbage("collect")
         SourceMaps._withRecords({["data/sourceMapCache/compact.json"]=catalogue}, function()
-            same(SourceMaps.terrain(key), catalogue.tiles[key].terrain)
+            same(SourceMaps.terrain(key), terrain)
             local changed = assert(FieldTravelWorld.cell(position, world, policy))
             equal(changed.land_passable, not before.land_passable)
             SourceMaps._withRecords({}, function()
                 same(SourceMaps.terrain(key), original)
                 same(assert(FieldTravelWorld.cell(position, world, policy)), before)
             end)
-            same(SourceMaps.terrain(key), catalogue.tiles[key].terrain)
+            same(SourceMaps.terrain(key), terrain)
         end)
         same(SourceMaps.terrain(key), original)
         same(assert(FieldTravelWorld.cell(position, world, policy)), before)
@@ -494,7 +518,10 @@ function SourceMapContracts.run()
         scope(function(provider, registry)
             for _, name in ipairs(SourceMaps.names()) do
                 local entry = SourceMaps.entry(name)
-                local definition = SourceMaps.padded(name)
+                -- The public padded() deep-copy of the raw city does not fit
+                -- beside the registry once the walk reaches Route 23. The
+                -- zone is built from the packed runtime definition.
+                local definition = SourceMaps._runtimePadded(name)
                 local surface = provider:surface(entry.id, provider:export())
                 local zone = provider:ensure(entry.key)
                 equal(zone.stableID, entry.id)
@@ -531,17 +558,25 @@ function SourceMapContracts.run()
             SourceMaps.createProvider, SliceSprites.install, PewterSprites.installFor = forbidden, forbidden, forbidden
             ImportedMaps.ensure, ImportedMaps._ensure, ImportedMaps.pin = forbidden, forbidden, forbidden
             local ok, problem = pcall(function()
-                local registries = {}
                 for _, name in ipairs(SourceMaps.names()) do
+                    -- A strong set of every registry is a full tile catalogue
+                    -- per map. Power Plant's zone then has no hole left. The
+                    -- stamp proves the registry is fresh without retaining it.
+                    collectgarbage("collect")
                     local isolated = PewterWorld.isolated(name)
-                    assert(isolated.registry ~= WorldTiles and not registries[isolated.registry], "fresh registry required per isolated map")
-                    registries[isolated.registry] = true
+                    assert(isolated.registry ~= WorldTiles and isolated.registry._isolatedProof == nil, "fresh registry required per isolated map")
+                    isolated.registry._isolatedProof = true
                     same(isolated.spawn, SourceMaps.entry(name).spawn)
                     equal(isolated:isSliceReady(), true)
+                    -- The stamp is the retained proof. The zone itself is a
+                    -- full cell grid; drop it before the second build and the
+                    -- snapshot compare, or the last house has no hole left.
+                    isolated = nil
                     -- A second construction with rejecting readers detects any
                     -- eager evaluation of visibility/story predicates.
                     local profiles = SourceMaps.legacyProfiles({ dispatch = forbidden, questFlag = forbidden, sourceFlag = forbidden })
                     SourceMaps.createZone(name, profiles[SourceMaps.entry(name).profile], TileRegistry(), { isolatedCatalog = true })
+                    collectgarbage("collect")
                     same(provider:snapshot(), before)
                     same(provider:export(), ledger)
                     equal(#zoneList, count)
