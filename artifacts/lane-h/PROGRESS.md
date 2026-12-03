@@ -8,7 +8,9 @@ On `e7ba20a7`, CONTINUE from the Hall fixture placed the lead at Pallet Town (5,
 
 After the merge, the same Continue on `ed554056` left the title in `HallOfFame` (7, 2). The harness import registers `PostgameStaticContracts` and does not call `PostgameStory.boot()`, so `installContinue` never wraps the title and the Pallet fly warp does not run. The Hall door goes back to the Champion's room. `tools/notes/lane-e-hall-continue-boot.patch` calls `boot()` on that harness branch. `test_lane_e_hall_continue_boot` fails before the note and passes after it. Source is not patched in git.
 
-Route 24 Surf, Cerulean Cave, Mewtwo, the Mew gift, the Celadon 4F LINK CABLE, the trade evolution, and save/reload have not run on `ed554056`.
+The walk was started again with that note applied only while the private bundle was staged, then `git apply -R` restored the repo before the simulator launched. CONTINUE then reached Pallet (5, 6). A Route 1 wild fled with Surf still 15. The Viridian Center exit pressed down off the mat at (3, 7) and landed Viridian (23, 26). Route 2 and Viridian Forest followed. A forest battle spent Hydro Pump from 5 to 3. Surf stayed 15, Skull Bash stayed 15. At 18:43 UTC the lead entered Pewter from the south at (18, 35).
+
+Route 24 Surf, Cerulean Cave, Mewtwo, the Mew gift, the Celadon 4F LINK CABLE, the trade evolution, and save/reload have not run yet.
 
 ## Blockers
 
@@ -23,3 +25,4 @@ Framebuffer grabs from the harness recent-frame ring (`frame-*-display.png`), en
 | Clip | Duration | sha256 | What it shows |
 | --- | --- | --- | --- |
 | `artifacts/lane-h/20261203T182910Z-viridian-center.mp4` | 6.97s | `acdad5384f4984c5f0a637804117d29a9fdcfc3111b02975e69608aae78d97a9` | Viridian Pokemon Center, south exit mats. Red steps between the two door tiles and does not leave. 400x240, 209 frames, gbrp. |
+| `artifacts/lane-h/20261203T184300Z-route2-pewter.mp4` | 4.90s | `d6b032bde72a9e8eb43209728e79f5f85e20223a869d7013ede2decd9c22556b` | Route 2 north of the forest, walking up toward Pewter. 400x240, 147 frames, gbrp, decoded luma 0 and 255. |
