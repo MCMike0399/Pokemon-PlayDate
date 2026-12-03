@@ -1830,6 +1830,21 @@ class Player:
                 if (ready and potions > 0 and 0 < player_hp <= ceiling
                         and player_hp < max_hp and self.use_potion()):
                     continue
+                finish = getattr(self, "finish_with", None)
+                foe_hp = ((battle.get("enemy") or {}).get("hp") or 0)
+                foe_max = ((battle.get("enemy") or {}).get("maxHP") or (battle.get("enemy") or {}).get("maxHp") or 0)
+                if ready and finish and foe_max and "POKEMON" in (menu.get("options") or []):
+                    _slot, trainee = _member(self, finish)
+                    trainee_up = bool(trainee) and (trainee.get("hp") or 0) > 0
+                    soft = max(6, foe_max // 6)
+                    if trainee_up and active != finish and 0 < foe_hp <= soft:
+                        want = finish
+                        self.choose("battle", "POKEMON")
+                        continue
+                    if active == finish and foe_hp > soft and 0 < player_hp <= max(12, max_hp // 4):
+                        want = "blastoise"
+                        self.choose("battle", "POKEMON")
+                        continue
                 if ready and run_at and 0 < player_hp <= run_at and "RUN" in (menu.get("options") or []):
                     self.choose("battle", "RUN")
                     continue
@@ -11540,6 +11555,56 @@ def _party_down(player):
     return False
 
 
+def _revive_down(player):
+    """A fainted trainee gets no experience. Revive before the next grass step."""
+    if not _party_down(player) or _item_count(player, "revive") < 1:
+        return
+    if not player.exploring():
+        _close_menus(player)
+    player.press("b", wait=10)
+    player.choose("pause", _menu_label(player, "pause", "ITEM"))
+    for _ in range(30):
+        if not _party_down(player) and player.exploring():
+            return
+        root = player.state.get("root")
+        bag = player.state.get("bag") or {}
+        if root == "bag" and bag.get("phase") == "actions":
+            player.choose("bag", "USE")
+            continue
+        if root == "bag" and bag.get("phase") not in (None, "list", "closed"):
+            player.press("a", wait=4)
+            continue
+        if root == "bag":
+            slots = (player.state.get("inventory") or {}).get("slots") or []
+            index = next((i for i, entry in enumerate(slots, start=1) if entry.get("id") == "revive"), None)
+            if index is None:
+                break
+            selected = bag.get("selected") or 1
+            if selected != index:
+                player.press("down" if index > selected else "up", wait=2)
+            else:
+                player.press("a", wait=6)
+            continue
+        if root == "party":
+            members = (player.state.get("party") or {}).get("members") or []
+            slot = next((i for i, mon in enumerate(members, start=1) if (mon.get("hp") or 0) <= 0), None)
+            if slot is None:
+                player.press("b", wait=4)
+                continue
+            _select_party(player, slot)
+            player.press("a", wait=8)
+            continue
+        if root == "dialog":
+            dialog = player.state.get("dialog") or {}
+            if dialog.get("ready"):
+                player.press("a", wait=6)
+            else:
+                player.send("wait 6")
+            continue
+        player.press("a", wait=6)
+    _close_menus(player)
+
+
 def _party_hurt(player):
     for mon in ((player.state.get("party") or {}).get("members") or []):
         hp = mon.get("hp") or 0
@@ -11815,7 +11880,9 @@ def _vr1(player, report):
     path = ENDGAME / "VictoryRoad1F.json"
     # Foot tiles 5 and 32 cannot be crossed. The switch gate is the way up,
     # and entering 2F clears that flag, so the grass grind happens first.
-    if _league_short(player) and not _quest(player).get(FLOOR_SWITCH) and not _party_down(player):
+    # Entering 2F clears the switch. Stay on the grass side until the party is ready.
+    if _league_short(player):
+        _revive_down(player)
         return _step_warp(player, report, path, 20, (8, 16), "down", "route_23", "saved_route23")
     if not _quest(player).get(FLOOR_SWITCH):
         pushed = _push_chain(player, report, path, 20, (5, 15), FLOOR_PUSH, FLOOR_SWITCH,
@@ -11862,8 +11929,14 @@ def _vr3(player, report):
 
 
 def _pace_grass(player, report):
-    """Route 23 grass is the only wild table Victory Road's collision can reach."""
-    _lead(player, _train_lead(player))
+    """Route 23 grass is the only wild table Victory Road's collision can reach.
+
+    Blastoise takes the hits. The thin member switches in for the last blow,
+    which is the only way a level 15 survives a level 26 and still gains XP.
+    """
+    trainee = _train_lead(player)
+    _lead(player, "blastoise")
+    player.finish_with = trainee
     path = ENDGAME / "Route23.json"
     cells = set(open_map(path, 0, 20))
     surface = map_surface(path)
@@ -11874,8 +11947,8 @@ def _pace_grass(player, report):
     for _ in range(400):
         if player.state.get("root") == "battle":
             before = player.state.get("last_battle_outcome")
-            lead = _train_lead(player)
-            player.fight(limit=2500, potion_at=60, shift_to=lead)
+            player.finish_with = _train_lead(player)
+            player.fight(limit=2500, potion_at=60, shift_to=player.finish_with)
             player.dismiss_until_explore(limit=80)
             if _lost(before, player.state.get("last_battle_outcome") or {}):
                 _note_blackout(report)
@@ -11918,8 +11991,10 @@ def _route23_league(player, report):
         if kind != "arrived":
             return kind
         return _leave_edge(player, report, "up", "indigo", "saved_indigo")
-    if _league_short(player) and not _party_down(player):
-        return _pace_grass(player, report)
+    if _league_short(player):
+        _revive_down(player)
+        if not _party_down(player):
+            return _pace_grass(player, report)
     land, surf = _terrain_sets(path)
     avoid = _map_people(path) | (_warp_tiles(path, 0) - {(4, 31)})
     kind = _mixed_walk(player, report, land, surf, map_surface(path), (4, 32), avoid, "saved_route23")
