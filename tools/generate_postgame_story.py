@@ -435,6 +435,12 @@ def build(reference):
             ),
             link_cable=dict(
                 deviation='Miguel-approved. Not a pokered item. The Gen5 trade rules stay.',
+                evolves=[
+                    {'from': 'kadabra', 'target_dex': 65, 'to': 'alakazam'},
+                    {'from': 'machoke', 'target_dex': 68, 'to': 'machamp'},
+                    {'from': 'graveler', 'target_dex': 76, 'to': 'golem'},
+                    {'from': 'haunter', 'target_dex': 94, 'to': 'gengar'},
+                ],
                 id='linkCable',
                 name='LINK CABLE',
                 numeric_id=251,
