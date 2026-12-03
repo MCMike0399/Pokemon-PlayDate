@@ -276,7 +276,7 @@ function BagState:chooseTarget(id)
     local visit,session=self.visit,self.session
     local members=session:party():members()
     self.machine:push("party", {
-        prompt = "Use on which POKEMON?",
+        prompt = Teaching.isMachine(id) and "Use TM on which\n#MON?" or "Use item on which\n#MON?",
         onSelect = function(index)
             if not self.active or self.visit~=visit or self.session~=session or self.game.session~=session then return end
             if session:party():get(index)~=members[index] then self:showMessage("That selection has changed. Try again.");return end
@@ -516,7 +516,8 @@ function BagState:chooseBattleTarget(id)
         else return self:battleUse(id,index,nil,mon) end
     end)
     local visit,session,battle,serial=self.visit,self.session,self.battle,self.battleSerial
-    self.machine:push("party",{prompt="Use on which POKEMON?",onSelect=selected,onCancel=function()
+    local prompt = Teaching.isMachine(id) and "Use TM on which\n#MON?" or "Use item on which\n#MON?"
+    self.machine:push("party",{prompt=prompt,onSelect=selected,onCancel=function()
         if self.active and self:isTop() and self.visit==visit and self.game.session==session and self.battle==battle and self.battleSerial==serial then
             self.battleSerial=self.battleSerial+1;self.phase="list"
         end
