@@ -1153,6 +1153,10 @@ class SquirtleRouteTests(unittest.TestCase):
             ROOT / "Source/data/viridianSlice/ViridianCity.json", 0)
         self.assertIsNotNone(route(viridian_cells(), (20, 35), (33, 8), viridian_block))
         self.assertIsNotNone(route(viridian_cells(), (33, 8), (23, 26), viridian_block))
+        viridian_path = ROOT / "Source/data/viridianSlice/ViridianCity.json"
+        viridian_feet, viridian_ledges = map_surface(viridian_path)
+        self.assertIsNotNone(ledge_route(viridian_cells(), viridian_feet, viridian_ledges,
+                                         (32, 8), (23, 26), viridian_block))
         self.assertIsNotNone(route(viridian_cells(), (33, 8), (0, 16), viridian_block))
         gym_land = set(open_map(ENDGAME / "ViridianGym.json", 0, 20)) - _VIRIDIAN_ARROWS - _map_people(
             ENDGAME / "ViridianGym.json")
@@ -11132,10 +11136,19 @@ def _viridian_city(player, report):
     surface = map_surface(path)
     if not _quest(player).get("BADGE_EARTH"):
         if _viridian_hurt(player):
-            center = ROOT / "Source/data/viridianSlice/ViridianPokecenter.json"
-            _heal_in(player, report, cells, (23, 25), "pokered:VIRIDIAN_POKECENTER:objects:1",
-                     set(open_map(center, 0, 20)), "viridian", "viridian_city", avoid)
-            _checkpoint(player, report, "saved_viridian")
+            # The south ledge at y=26 is one way. step_onto's ledge-blind route
+            # hops it and cannot come back up to the Center door.
+            kind = _coast_walk(player, report, cells, surface, (23, 26), avoid, "saved_viridian")
+            if kind != "arrived":
+                return kind
+            player.step("up")
+            player.settle(limit=80)
+            if "pokecenter" not in str(player.state.get("zone")):
+                player.step("up")
+                player.settle(limit=80)
+            if "pokecenter" not in str(player.state.get("zone")):
+                raise RuntimeError("the Viridian Center stayed shut: " + json.dumps(summary(player.state)))
+            _checkpoint(player, report, "saved_viridian_center")
             return "yield"
         kind = _coast_walk(player, report, cells, surface, (33, 8), avoid, "saved_viridian")
         if kind != "arrived":
