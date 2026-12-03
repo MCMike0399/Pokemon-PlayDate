@@ -11,7 +11,7 @@
   },
   "runtime_move_source": {
     "path": "Source/data/fieldMoveBattleData.lua",
-    "sha256": "3a74e339434964cbf04882f421092bf74aeef2517bea4b4fddfc0e7b1dbdd6a2"
+    "sha256": "a3098790e204aa9999892032a3a1ba8caa50d9da204c70c1974d9727deb97b1b"
   },
   "bypass": {
     "pound": false,
@@ -28,6 +28,7 @@
     "guillotine": false,
     "razorWind": false,
     "swordsDance": false,
+    "cut": false,
     "gust": false,
     "wingAttack": false,
     "whirlwind": true,
@@ -439,7 +440,6 @@
     "struggle": false,
     "toxic": false,
     "bide": false,
-    "cut": false,
     "flash": false,
     "fly": false,
     "surf": false,

@@ -309,6 +309,10 @@
       "breaksProtect": false,
       "protectable": false
     },
+    "cut": {
+      "breaksProtect": false,
+      "protectable": true
+    },
     "darkPulse": {
       "breaksProtect": false,
       "protectable": true
