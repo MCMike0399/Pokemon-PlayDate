@@ -11,10 +11,6 @@ end
 local function scene(r)
     local b=Battle(Pokemon("charmander",5),Pokemon("rattata",5))
     local s=BattleScene(b);s.introPhase="ready";s.introDrawing=false;b.captureResult=r
-    -- Isolate capture gating from the separate narration acknowledgement gate.
-    s:syncMessage()
-    s.messageDialog:advance()
-    s.messageDialog:advance()
     return s,b
 end
 local function finish(a)
@@ -55,10 +51,14 @@ function CaptureAnimationContracts.run()
         end
     end)
     test("Invalid receipt rejected before any rules RNG",function()
-        for _,r in ipairs({receipt(2,false),receipt(3,false,true),receipt(1,true,false,"safariBall")}) do
+        for _,r in ipairs({receipt(2,false),receipt(3,false,true),receipt(1,true,false,"dreamBall")}) do
             local before=RulesRNG.snapshot();eq(pcall(function() CaptureAnimation(r) end),false)
             eq(RulesRNG.snapshot().rolls,before.rolls)
         end
+        -- Safari throws use this animation. The ball is not an ordinary bag ball.
+        local before=RulesRNG.snapshot()
+        local safari=CaptureAnimation(receipt(1,true,false,"safariBall"))
+        eq(safari.ball,"safariBall");eq(RulesRNG.snapshot().rolls,before.rolls)
     end)
     test("Scene starts pending receipt once and detached snapshots cannot mutate animation",function()
         local r=receipt(3,true);local s=scene(r)
@@ -77,6 +77,12 @@ function CaptureAnimationContracts.run()
         b.handleInput=function() calls=calls+1 end
         s:handleInput();eq(calls,0,"pending input")
         s:update();s:handleInput();eq(calls,0,"active input")
+        -- The opening slide holds the wild line. Acknowledge it while the
+        -- three-shake capture is still running, then the finished animation
+        -- must let the next press reach the battle.
+        for _=1,40 do s:update() end
+        s:syncMessage();s.messageDialog:advance();s.messageDialog:advance()
+        s:handleInput();eq(calls,0,"active input after the line")
         for _=1,200 do s:update() end
         s:handleInput();eq(calls,1,"completed input");s:exit()
     end)

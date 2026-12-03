@@ -554,15 +554,18 @@ function BattleScene:drawBattleField()
     local flashHide = self.flashHide
 
     local sliding = self:silhouetteOffset() > 0
+    -- The absorb hides the pic. That includes the opening slide and a faint
+    -- slide: once the animation says the enemy is in the ball, no path draws it.
+    local enemyHidden = self.captureAnimation and not self.captureAnimation:isEnemyVisible()
     if self.trainerVisible then
         self:drawTrainer()
-    elseif sliding and self.battle.enemy then
+    elseif sliding and self.battle.enemy and not enemyHidden then
         -- SlidePlayerAndEnemySilhouettesOnScreen slides the enemy pic.
         -- The name box is not on screen yet.
         self:drawPresentedPokemon(self.battle.enemy, "enemy", 300 + self:silhouetteOffset(), 20, false)
     end
     if not sliding and self.enemyShown and not self:isFaintSlide("enemy")
-        and (not self.captureAnimation or self.captureAnimation:isEnemyVisible())
+        and not enemyHidden
         and not (flashHide and self.battle.attackerSide == "player") then
         self:drawPresentedPokemon(self.enemyShown, "enemy", 300, 20, false)
     end
@@ -582,7 +585,7 @@ function BattleScene:drawBattleField()
     -- Draw platforms on top of resting sprites. A faint slide is drawn after
     -- them so the picture can travel down across the platform.
     self:drawPlatforms()
-    if self.enemyShown and self:isFaintSlide("enemy")
+    if self.enemyShown and self:isFaintSlide("enemy") and not enemyHidden
         and not (flashHide and self.battle.attackerSide == "player") then
         self:drawPresentedPokemon(self.enemyShown, "enemy", 300, 20, false)
     end

@@ -210,7 +210,9 @@ print("endgame-decisions ok")
             elif command == 'CRED_TEXT':
                 expected += holds[command]
             elif command == 'CRED_THE_END':
-                expected += holds[command] + fade
+                # scripts/HallOfFame.asm waits 600 DelayFrames after FadeInCredits.
+                # DelayFrame is one 60Hz vblank. 600 * 30 // 60 is 300 Playdate ticks.
+                expected += holds[command] + fade + 600 * 30 // 60
             else:
                 self.fail(command)
         with tempfile.TemporaryDirectory() as directory:
