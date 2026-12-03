@@ -157,9 +157,11 @@ function EvolutionContracts.run()
         assert(bag:consume("waterStone",1));eq(Evolution.complete(request),false);same(record(mon),before);eq(game.session:pokedex().owned.vaporeon,nil)
     end)
     test("Choice counter MAX rejects stone before any mon bag or dex mutation",function()
-        local mon=Pokemon("poliwhirl",32);mon.nextMoveChoiceId=2147483647;local game=gameWith(mon);local bag=game.session:inventory();assert(bag:add("waterStone",1));local before=record(mon)
+        -- Pokered Poliwrath learns nothing at 32, so that stone used to
+        -- commit. Vaporeon learns Water Gun at 31, which Eevee does not know.
+        local mon=Pokemon("eevee",31);mon.nextMoveChoiceId=2147483647;local game=gameWith(mon);local bag=game.session:inventory();assert(bag:add("waterStone",1));local before=record(mon)
         local request=assert(Evolution.prepare(game.session,mon,{kind="stone",item="waterStone"}));local ok,why=Evolution.complete(request);eq(ok,false);eq(why,"move-choice-id-exhausted")
-        same(record(mon),before);eq(bag:quantity("waterStone"),1);eq(game.session:pokedex().owned.poliwrath,nil)
+        same(record(mon),before);eq(bag:quantity("waterStone"),1);eq(game.session:pokedex().owned.vaporeon,nil)
     end)
     test("Same-owned evolution replaces stale derived type pair including target nil field",function()
         local mon=Pokemon("eevee",5);local game=gameWith(mon)
