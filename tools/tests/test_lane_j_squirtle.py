@@ -66,17 +66,26 @@ def lossless_gray_argv(source, destination):
     ]
 
 
+def _command_frames(command):
+    if isinstance(command, str):
+        parts = command.split()
+        if parts and parts[0] == "wait" and len(parts) > 1 and parts[1].isdigit():
+            return int(parts[1])
+    return 1
+
+
 def clip_path(folder, stamp, slug):
     if not stamp or not slug or "/" in slug or " " in slug:
         raise ValueError("clip slug must be a single path segment")
     return Path(folder) / f"{stamp}-{slug}.mp4"
 
 
-def _assemble_framebuffer_clip(output, clips, stem):
+def _assemble_framebuffer_clip(output, clips, stem, slug=None):
     """Build the two-line clip from the simulator framebuffer, not the window grab."""
     import time
     frames = sorted((Path(output) / "frames").glob(f"{stem}-*-display.png"))
     frames = [path for path in frames if path.name.rsplit("-", 2)[-2].isdigit()]
+    frames.sort(key=lambda path: tuple(int(part) for part in path.name[: -len("-display.png")].rsplit("-", 2)[-2:]))
     if len(frames) < 10:
         return None
     listing = Path(output) / "frames" / f"{stem}-list.txt"
@@ -86,7 +95,7 @@ def _assemble_framebuffer_clip(output, clips, stem):
         lines.append("duration 0.033333\n")
     lines.append(f"file '{frames[-1]}'\n")
     listing.write_text("".join(lines))
-    destination = clip_path(clips, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), "two-line")
+    destination = clip_path(clips, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), slug or "two-line")
     subprocess.check_call([
         "ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
         "-i", str(listing), "-vsync", "vfr",
@@ -592,7 +601,7 @@ def map_surface(path, pad=0):
     return feet, ledges
 
 
-def ledge_route(open_cells, feet, ledges, start, goal, avoid=()):
+def ledge_route(open_cells, feet, ledges, start, goal, avoid=(), blocked_edges=()):
     """route(), plus a ledge hop as one step that lands two cells ahead."""
     blocked = set(avoid)
     open_cells = set(open_cells)
@@ -626,7 +635,7 @@ def ledge_route(open_cells, feet, ledges, start, goal, avoid=()):
             if (dx, dy) in hopped:
                 continue
             nxt = (x + dx, y + dy)
-            if nxt in previous or nxt not in open_cells or nxt in blocked:
+            if nxt in previous or nxt not in open_cells or nxt in blocked or (cell, nxt) in blocked_edges:
                 continue
             previous[nxt] = (cell, direction)
             if nxt == goal:
@@ -1119,6 +1128,10 @@ class SquirtleRouteTests(unittest.TestCase):
         b2_land = _terrain_sets(COAST / "SeafoamIslandsB2F.json")[0]
         platform = {cell for cell in b2_land if cell[0] >= 18 and cell[1] <= 9}
         self.assertIsNotNone(route(platform, (25, 3), (24, 6), {(18, 6), (23, 6)}))
+        self.assertEqual(_next_hop("b2-east", "1f-east", False), (25, 3))
+        self.assertEqual(_next_hop("b3-west", "route20", True), "cross")
+        self.assertEqual(_seafoam_room("SeafoamIslandsB2F", (24, 6)), "b2-east")
+        self.assertEqual(_seafoam_room("SeafoamIslandsB2F", (18, 6)), "b2-boulder")
         self.assertEqual(_seafoam_target("SeafoamIslands1F", (4, 17)), (7, 5))
         self.assertEqual(_seafoam_target("SeafoamIslands1F", (23, 15)), (26, 17))
         self.assertEqual(_mansion_waypoint("PokemonMansion1F", (5, 27), False)[0], "warp")
@@ -1250,6 +1263,13 @@ class Player:
 
     def send(self, *commands, timeout=90, max_frames=1800):
         assert_real_input(commands)
+        report = getattr(self, "page_film", None)
+        film = report.get("_frame_film") if isinstance(report, dict) else None
+        if film:
+            frames = 1 + sum(_command_frames(command) for command in commands)
+            film["n"] += 1
+            name = f"{film['slug']}-{film['n']:03d}"
+            commands = (f"record {name} {min(18000, frames)}",) + commands
         result = self.client.send(list(commands), timeout=timeout, max_frames=max_frames)
         self.state = result["snapshot"]
         self.log.write(json.dumps({"commands": [c if isinstance(c, str) else c.get("op") for c in commands],
@@ -1785,31 +1805,26 @@ class Player:
         text = str(message or "")
         # A page wider than one row wraps onto line 2 even when the source has no newline.
         two = "\n" in text or len(text) > 18
-        # SLOW reveals one tile every three frames. Line 2 of a wild page
-        # starts after the first row, so hold the box long enough to finish it.
-        pause = max(150, (len(text) + 2) // 3 + 36) if two else 18
         target = getattr(self, "page_film_target", None)
         report = getattr(self, "page_film", None)
         recorded = False
         if two and target and report is not None and not report.get("two_line_clip"):
             display, clips, output = target
-            def show():
-                # The window grab misses the second text row. Record the
-                # framebuffer itself, then hold until that row has finished.
-                self.send("record twoline 90")
-                self.send("wait 90", max_frames=240)
-            try:
-                film(display, clips, output, "two-line", report, "end", show)
-                report["two_line_clip"] = (report.get("two-line") or {}).get("path")
-                assembled = _assemble_framebuffer_clip(output, clips, "twoline")
-                if assembled:
-                    report["two_line_clip"] = assembled
-                    report["two-line"] = {"path": assembled, "duration": None, "source": "framebuffer"}
-                recorded = True
-            except Exception as error:
-                report["two_line_error"] = str(error)
+            existing = sorted(Path(clips).glob("*two-line.mp4"))
+            if existing:
+                report["two_line_clip"] = str(existing[-1])
+            else:
+                def show():
+                    # Line 2 of "A wild PSYDUCK appeared!" is on screen by frame 40.
+                    self.send("wait 90", max_frames=240)
+                try:
+                    film(display, clips, output, "two-line", report, "end", show)
+                    report["two_line_clip"] = (report.get("two-line") or {}).get("path")
+                    recorded = True
+                except Exception as error:
+                    report["two_line_error"] = str(error)
         if not recorded:
-            self.send(f"wait {pause}", max_frames=max(400, pause + 40))
+            self.send("wait 18")
         self.press("a", wait=12)
 
     def use_potion(self, ids=("potion", "superPotion", "hyperPotion")):
@@ -2280,22 +2295,24 @@ def play_deliver(player, report, display=None, clips=None, output=None):
 
 
 def film(display, clips, output, slug, report, keep, action):
-    import time
-    recorder = LcdRecorder(display)
-    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-    destination = clip_path(clips, stamp, slug)
-    recorder.start(output / "clips" / f"{slug}.nut")
+    """Record the simulator framebuffer. The window grab cuts off the second text row."""
+    report["_frame_film"] = {"slug": slug.replace("-", ""), "n": 0}
     try:
         return action()
     finally:
+        report.pop("_frame_film", None)
+        assembled = _assemble_framebuffer_clip(output, clips, slug.replace("-", ""), slug)
+        destination = Path(assembled) if assembled else None
         duration = None
-        if recorder.process is not None:
-            try:
-                duration = recorder.stop(destination)
-            except Exception as error:
-                report["clip_error"] = str(error)
-        publish_clip(report, destination, duration, keep=keep)
-        report[slug] = {"path": str(destination), "duration": duration}
+        if destination and destination.exists():
+            probe = subprocess.check_output([
+                "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                "-of", "csv=p=0", str(destination),
+            ], text=True).strip()
+            duration = float(probe) if probe else None
+            publish_clip(report, destination, duration, keep=keep)
+        report[slug] = {"path": str(destination) if destination else None, "duration": duration,
+                        "source": "framebuffer"}
 
 
 def npc_named(state, event_id):
@@ -5259,7 +5276,8 @@ EAST_RESUME = {
 }
 
 
-def _walk(player, cells, surface, goal, avoid, limit=800, report=None, yield_after=2, shift="pidgeotto"):
+def _walk(player, cells, surface, goal, avoid, limit=800, report=None, yield_after=2, shift="pidgeotto",
+         blocked_edges=()):
     """Recompute a ledge-aware step until the goal, a warp, or a blackout.
 
     Two trainer battles are enough for one session. The caller saves and exits.
@@ -5299,7 +5317,7 @@ def _walk(player, cells, surface, goal, avoid, limit=800, report=None, yield_aft
         here = (player.state["player"]["x"], player.state["player"]["y"])
         if here == goal:
             return "arrived"
-        steps = ledge_route(cells, feet, ledges, here, goal, set(avoid) | blocked)
+        steps = ledge_route(cells, feet, ledges, here, goal, set(avoid) | blocked, blocked_edges)
         if not steps:
             return "no-route"
         kind = player.step(steps[0])
@@ -9739,13 +9757,13 @@ def _coast_ready(player, report):
     return None
 
 
-def _coast_walk(player, report, cells, surface, goal, avoid, key):
+def _coast_walk(player, report, cells, surface, goal, avoid, key, blocked_edges=()):
     here = (player.state["player"]["x"], player.state["player"]["y"])
     if here == tuple(goal):
         return "arrived"
     started = player.state.get("zone")
     kind = _walk(player, cells, surface, tuple(goal), avoid, report=report,
-                 yield_after=2, shift="blastoise")
+                 yield_after=2, shift="blastoise", blocked_edges=blocked_edges)
     if kind in ("blackout", "yield"):
         return kind
     if kind == "warp" or player.state.get("zone") != started:
@@ -10179,56 +10197,255 @@ def _b2_east(player, report):
     return "yield"
 
 
+_SEAFOAM_HOPS = {
+    "b2-east": [((25, 3), "b3-pocket")],
+    "b3-pocket": [((25, 4), "b4"), ((25, 3), "b2-east")],
+    "b4": [((11, 7), "b3-west"), ((25, 4), "b3-pocket")],
+    "b3-west": [((5, 12), "b2-west"), ((8, 6), "b4")],
+    "b2-west": [((13, 7), "b1-west"), ((5, 13), "b3-west")],
+    "b1-west": [((7, 5), "1f-east"), ((4, 2), "b2-boulder"), ((13, 7), "b2-west")],
+    "1f-east": [((7, 5), "b1-west"), ((25, 3), "b1-east")],
+    "b1-east": [((25, 3), "1f-east")],
+    "b2-boulder": [((5, 3), "b1-west")],
+    "b2-lower": [((25, 11), "b1-exit")],
+    "b1-exit": [((23, 15), "1f-west")],
+    "1f-west": [((26, 17), "route20")],
+}
+_SEAFOAM_PUSH = (
+    ("EVENT_SEAFOAM1_BOULDER1_DOWN_HOLE", "1f-east", (18, 10), ("up", "up", "up", "up", "left")),
+    ("EVENT_SEAFOAM1_BOULDER2_DOWN_HOLE", "1f-east", (26, 7), ("left", "left", "up")),
+    ("EVENT_SEAFOAM2_BOULDER1_DOWN_HOLE", "b1-west", (17, 6), ("right",)),
+    ("EVENT_SEAFOAM2_BOULDER2_DOWN_HOLE", "b1-east", (22, 6), ("right",)),
+    ("EVENT_SEAFOAM3_BOULDER1_DOWN_HOLE", "b2-boulder", (18, 6), ("right",)),
+    ("EVENT_SEAFOAM3_BOULDER2_DOWN_HOLE", "b2-east", (23, 6), ("left",)),
+)
+_SEAFOAM_HOLES = {
+    "SeafoamIslands1F": {(17, 6), (24, 6)},
+    "SeafoamIslandsB1F": {(18, 6), (23, 6)},
+    "SeafoamIslandsB2F": {(19, 6), (22, 6)},
+    "SeafoamIslandsB3F": {(3, 16), (6, 16), (15, 8)},
+    "SeafoamIslandsB4F": {(20, 16), (21, 16), (20, 17), (21, 17), (6, 1)},
+}
+_PAIR_EDGES = {}
+
+
+def _pair_edges(path):
+    """Footsteps the cavern and this map refuse, including the reverse step."""
+    key = str(path)
+    cached = _PAIR_EDGES.get(key)
+    if cached is not None:
+        return cached
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    by_id = {grid["id"]: grid for grid in data["grids"]}
+    forbidden = {(20, 5), (5, 20)}
+    for left, right in data["directional_rules"]["forbidden_tile_pairs"]:
+        forbidden.add((left, right))
+        forbidden.add((right, left))
+    ids = data["tile_ids"]
+    height, width = len(ids), len(ids[0])
+
+    def foot(x, y):
+        return by_id[ids[y][x]]["terrain"]["foot_tile"]
+
+    edges = set()
+    for y in range(height):
+        for x in range(width):
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if nx < 0 or ny < 0 or nx >= width or ny >= height:
+                    continue
+                if (foot(x, y), foot(nx, ny)) in forbidden:
+                    edges.add(((x, y), (nx, ny)))
+    _PAIR_EDGES[key] = edges
+    return edges
+
+
+def _seafoam_room(floor, here):
+    path = COAST / f"{floor}.json"
+    land, surf = _terrain_sets(path)
+    edges = _pair_edges(path)
+    cells = land | surf
+
+    def reaches(goal):
+        return route(cells, here, goal, blocked_edges=edges) is not None
+
+    if floor == "SeafoamIslands1F":
+        return "1f-west" if reaches((26, 17)) else "1f-east"
+    if floor == "SeafoamIslandsB1F":
+        if reaches((23, 15)):
+            return "b1-exit"
+        return "b1-east" if reaches((25, 3)) else "b1-west"
+    if floor == "SeafoamIslandsB2F":
+        if reaches((25, 3)):
+            return "b2-east"
+        if reaches((5, 3)):
+            return "b2-boulder"
+        if reaches((25, 11)):
+            return "b2-lower"
+        return "b2-west"
+    if floor == "SeafoamIslandsB3F":
+        return "b3-pocket" if reaches((25, 4)) and not reaches((5, 12)) else "b3-west"
+    if floor == "SeafoamIslandsB4F":
+        return "b4"
+    raise RuntimeError("unknown Seafoam floor " + floor)
+
+
+def _next_hop(room, target, currents_off):
+    """The first stair from this room toward the room where the next boulder is."""
+    graph = {key: list(hops) for key, hops in _SEAFOAM_HOPS.items()}
+    if currents_off:
+        graph["b3-west"].append(("cross", "b2-lower"))
+    queue = deque([room])
+    came = {room: None}
+    while queue:
+        current = queue.popleft()
+        if current == target:
+            break
+        for tile, nxt in graph.get(current, ()):
+            if nxt not in came:
+                came[nxt] = (current, tile)
+                queue.append(nxt)
+    else:
+        raise RuntimeError(f"no Seafoam path {room} -> {target}")
+    cursor = target
+    first = None
+    while came[cursor] is not None:
+        _parent, tile = came[cursor]
+        first = tile
+        cursor = _parent
+    return first
+
+
+def _seafoam_avoid(floor, here, goal):
+    path = COAST / f"{floor}.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    boulders = {(obj["x"], obj["y"]) for obj in data["events"]["objects"] if "BOULDER" in obj["sprite"]}
+    warps = {(warp["x"], warp["y"]) for warp in data["events"]["warps"]}
+    avoid = boulders | warps | set(_SEAFOAM_HOLES.get(floor, ()))
+    if isinstance(goal, tuple):
+        avoid.discard(goal)
+    avoid.discard(here)
+    return avoid
+
+
+def _seafoam_go(player, report, floor, goal, avoid):
+    path = COAST / f"{floor}.json"
+    land, surf = _terrain_sets(path)
+    return _coast_walk(player, report, land | surf, map_surface(path), goal, avoid, "saved_seafoam",
+                       blocked_edges=_pair_edges(path))
+
+
+def _retrigger(player, report, tile, avoid):
+    """A warp that the player is already standing on fires again after a step off it."""
+    for direction in ("up", "down", "left", "right"):
+        dx, dy = DELTAS[direction]
+        neighbor_tile = (tile[0] + dx, tile[1] + dy)
+        if neighbor_tile in avoid:
+            continue
+        before = (player.state["player"]["x"], player.state["player"]["y"])
+        player.step(direction)
+        player.settle(limit=16)
+        if "seafoam" not in str(player.state.get("zone")).lower():
+            _checkpoint(player, report, "saved_seafoam")
+            return "yield"
+        if (player.state["player"]["x"], player.state["player"]["y"]) == before:
+            continue
+        back = {"up": "down", "down": "up", "left": "right", "right": "left"}[direction]
+        player.step(back)
+        player.settle(limit=40)
+        if "seafoam" not in str(player.state.get("zone")).lower():
+            _checkpoint(player, report, "saved_seafoam")
+            return "yield"
+        break
+    raise RuntimeError("the Seafoam stair stayed shut: " + json.dumps(summary(player.state)))
+
+
+def _take_warp(player, report, floor, tile):
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    avoid = _seafoam_avoid(floor, here, tile)
+    if here != tile:
+        kind = _seafoam_go(player, report, floor, tile, avoid)
+        if kind != "arrived":
+            return kind
+    return _retrigger(player, report, tile, avoid)
+
+
+def _seafoam_cross(player, report):
+    """Both B3F boulders are down, so the channel at (15, 8) is ordinary water."""
+    path = COAST / "SeafoamIslandsB3F.json"
+    land, surf = _terrain_sets(path)
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    avoid = _seafoam_avoid("SeafoamIslandsB3F", here, (25, 14))
+    avoid.discard((15, 8))
+    kind = _mixed_walk(player, report, land, surf, map_surface(path), (25, 14), avoid,
+                       "saved_seafoam", blocked_edges=_pair_edges(path))
+    if kind == "no-route":
+        raise RuntimeError("the B3F channel is closed: " + json.dumps(summary(player.state)))
+    if kind == "arrived":
+        return _retrigger(player, report, (25, 14), avoid)
+    return kind
+
+
+def _shove(player, report, floor, boulder, steps, flag):
+    """Two bumps per tile. The player stays put and the last bump drops the boulder."""
+    _field_move(player, "STRENGTH")
+    for index, direction in enumerate(steps):
+        dx, dy = DELTAS[direction]
+        stand = (boulder[0] - dx, boulder[1] - dy)
+        here = (player.state["player"]["x"], player.state["player"]["y"])
+        if here != stand:
+            avoid = _seafoam_avoid(floor, here, stand)
+            avoid.add(boulder)
+            avoid.discard(stand)
+            kind = _seafoam_go(player, report, floor, stand, avoid)
+            if kind != "arrived":
+                return kind
+        for _bump in range(2):
+            player.step(direction)
+            for _wait in range(8):
+                if player.exploring():
+                    break
+                player.send("wait 4")
+        player.settle(limit=12)
+        nxt = (boulder[0] + dx, boulder[1] + dy)
+        if index == len(steps) - 1:
+            if not _quest(player).get(flag):
+                raise RuntimeError("the boulder did not fall: " + flag + " " + json.dumps(summary(player.state)))
+            _checkpoint(player, report, "saved_seafoam")
+            return "yield"
+        moved = any((npc.get("x"), npc.get("y")) == nxt for npc in (player.state.get("npcs") or []))
+        if not moved:
+            raise RuntimeError("the boulder stayed put at " + str(boulder) + " "
+                               + json.dumps(summary(player.state)))
+        boulder = nxt
+    return "yield"
+
+
 def _seafoam(player, report):
     ready = _coast_ready(player, report)
     if ready:
         return ready
     floor = _seafoam_floor(player.state.get("zone"))
     here = (player.state["player"]["x"], player.state["player"]["y"])
-    path = COAST / f"{floor}.json"
-    land, surf = _terrain_sets(path)
-    data = json.loads(path.read_text(encoding="utf-8"))
-    warps = {(warp["x"], warp["y"]) for warp in data["events"]["warps"]}
-    boulders = {(obj["x"], obj["y"]) for obj in data["events"]["objects"] if "BOULDER" in obj["sprite"]}
-    if floor == "SeafoamIslandsB4F":
-        # South of (20, 15) the exit current pushes back north until both
-        # B3F boulders are down. Warp 4 at (25, 4) is the east stair.
-        current = {(20, 16), (21, 16), (20, 17), (21, 17)}
-        avoid = warps | boulders | current | {(6, 1)}
-        avoid.discard((25, 4))
-        avoid.discard(here)
-        cells = (land | surf) - avoid
-        cells.add(here)
-        cells.add((25, 4))
-        kind = _coast_walk(player, report, cells, map_surface(path), (25, 4), avoid, "saved_seafoam")
-        if kind != "arrived":
-            return kind
-        if "b4f" in str(player.state.get("zone")):
-            player.send("wait 12")
-            player.settle(limit=40)
-        if "b4f" in str(player.state.get("zone")):
-            raise RuntimeError("the B4F stair stayed shut: " + json.dumps(summary(player.state)))
-        _checkpoint(player, report, "saved_seafoam")
+    room = _seafoam_room(floor, here)
+    quest = _quest(player)
+    currents = bool(quest.get("EVENT_SEAFOAM3_BOULDER1_DOWN_HOLE")
+                    and quest.get("EVENT_SEAFOAM3_BOULDER2_DOWN_HOLE"))
+    target = "route20"
+    if not currents:
+        for flag, want, boulder, steps in _SEAFOAM_PUSH:
+            if quest.get(flag):
+                continue
+            if room != want:
+                target = want
+                break
+            return _shove(player, report, floor, boulder, steps, flag)
+    if room == target:
         return "yield"
-    if floor == "SeafoamIslandsB2F" and here[0] >= 18 and here[1] <= 9:
-        return _b2_east(player, report)
-    if floor == "SeafoamIslandsB3F":
-        # Foot 5 against foot 20 is a closed cavern pair. Enter at (15, 7).
-        return _b3_channel(player, report)
-    target = _seafoam_target(floor, here)
-    if target is None:
-        raise RuntimeError("Seafoam has no door: " + json.dumps(summary(player.state)))
-    here_block = (warps | boulders | _SEAFOAM_AVOID.get(floor, set())) - {target, here}
-    cells = (land | surf) - (warps | boulders | _SEAFOAM_AVOID.get(floor, set()))
-    cells.add(here)
-    cells.add(target)
-    kind = _coast_walk(player, report, cells, map_surface(path), target, here_block, "saved_seafoam")
-    if kind == "no-route":
-        raise RuntimeError("saved_seafoam missed " + str(target) + ": no-route "
-                           + json.dumps(summary(player.state)))
-    if kind != "arrived":
-        return kind
-    raise RuntimeError("the Seafoam stair stayed shut: " + json.dumps(summary(player.state)))
+    hop = _next_hop(room, target, currents)
+    if hop == "cross":
+        return _seafoam_cross(player, report)
+    return _take_warp(player, report, floor, hop)
 
 
 _MANSION_DOORS = {
@@ -10809,7 +11026,7 @@ def _route22_gate_north(player, report):
     return _leave_edge(player, report, "up", "route_23", "saved_route23")
 
 
-def _mixed_walk(player, report, land, surf, surface, goal, avoid, key):
+def _mixed_walk(player, report, land, surf, surface, goal, avoid, key, blocked_edges=()):
     """Cross land and surf. Mount when the next tile is water only."""
     cells = (set(land) | set(surf)) - set(avoid)
     cells.add(tuple(goal))
@@ -10822,7 +11039,7 @@ def _mixed_walk(player, report, land, surf, surface, goal, avoid, key):
         here = (player.state["player"]["x"], player.state["player"]["y"])
         if here == tuple(goal):
             return "arrived"
-        steps = route(cells, here, tuple(goal))
+        steps = route(cells, here, tuple(goal), blocked_edges=blocked_edges)
         if not steps:
             return "no-route"
         nxt = neighbor(here, steps[0])
