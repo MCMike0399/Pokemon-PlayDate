@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "2e93fa5a0dff9da6206f7784f3d304ce29c5bf7d",
-    "source_sha256": "d37fd1d6ec17125bdc90523c79659de4752763b829f8b845c049bab15845159e",
+    "commit": "4faa77334473782d5f3366e303f8d4da40554504",
+    "source_sha256": "258c7bc74d6ce03b64155d52398af9e72d6bdfdf24ab1fc843d750f9e0f88c38",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after the Hall of Fame and credits use the 20 by 13 grid. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 0b06e2a45a58076cb163b1144e6c42f591d7197b41d7027f73dfd485d8621d3d.",
+    "scope": "Source identity after the source-map contract walk shares immutable catalogue planes and releases isolated registries. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 d37fd1d6ec17125bdc90523c79659de4752763b829f8b845c049bab15845159e.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
