@@ -67,3 +67,45 @@ These other contract assertions also differ from main and are not current reds o
 **`6129d8ad` is no-go.** Do not merge it. The door lock is unchanged because the SHA did not move. Branch-only red: `battle-rewards-v1`, 23 passed / 4 failed, the four rows above. `field-travel` is green. The 41 unfinished contracts are now scored, with no further branch-only reds against the `fafc40fd` device run.
 
 **`33094492` is no-go.** Device branch-only red: `battle-rewards-v1`, the same four stale expectations. The other 52 device reds are also red on `fafc40fd`. `field-travel` passed. Host discover against `78fc7079` was not run.
+
+## G notes on main ed554056
+
+`origin/main` was `ed5540560514aed7256ed3c31cae243191e9bb34` ("Compare Town Map pixels to the approved Bayer shades"). It was merged into `cursor/lane-k-qa`. The pre-verify used a clean worktree of that SHA and a second worktree with both notes applied. `git apply --check` (no `--3way`) passed for each note on the clean tree, and the defeat note still applied after the item note. `MallocPoolSize` stayed `16645684`. PR #9 was not touched.
+
+G is `cursor/lane-g-front-end` at `87fbab9e621bd7c0842374cc5c697dc1e6aa937b`.
+
+### Red before, green after
+
+On clean `ed554056`, with G's tests present and the patches not applied, 4 failed and 2 passed:
+
+| Test | Red |
+| --- | --- |
+| `test_a_long_item_wraps_the_item_name_not_an_on_mon_row` | `['ASH used FULL\nRESTORE on MEWTWO!']` != `['ASH used FULL\nRESTORE!']` |
+| `test_potion_is_player_used_item_with_no_on_mon_row` | `['ASH used POTION\non MEWTWO!']` != `['ASH used POTION!']` |
+| `test_x_item_follow_up_is_the_rose_text_and_medicine_adds_no_invented_row` | the X-item branch still says `on ` the mon, and the rose line has no newline |
+| `test_rival_and_ordinary_trainer_put_the_name_on_row_16` | `('ASH defeated GARY!', '')` != `('ASH defeated', 'GARY!')` |
+
+`test_note_cites_the_pokered_follow_ups_and_does_not_touch_the_pool` and `test_note_splits_the_rows_and_does_not_touch_the_pool` passed before apply. After both patches, all 6 passed.
+
+### Host and the two contracts
+
+| Tree | Host | battle-rewards-v1 | field-travel |
+| --- | --- | --- | --- |
+| clean `ed554056` | 1555 tests, 33 failed, 52 errors, 11 skipped | 27 passed / 0 failed, heap 8042.0 KiB | 3 passed / 0 failed, heap 8979.9 KiB |
+| both notes applied | 1561 tests, 34 failed, 52 errors, 11 skipped | 27 passed / 0 failed, heap 8041.3 KiB | 3 passed / 0 failed, heap 8979.9 KiB |
+
+The six extra host tests are G's. They passed. Contracts have no new reds.
+
+The one new host red is `test_coverage_matrix.CurrentMatrixTests.test_complete_source_indices_without_completion_promotion`: `matrix stale: Source fingerprint differs; regenerate/review, never relabel evidence`. `fingerprint()` hashes every file under `Source/`. Each note edits `Source/battle/battle.lua`, so each note alone trips it, and the stacked tree trips it once. `docs/validation/coverage-current.json` was not regenerated.
+
+Shared reds whose first line differs, not counted as new: `test_every_visited_city_can_fly` (main: `not enough memory` at Cerulean; patched: ready handshake timed out at Celadon), `test_retriggers_stay_near_the_first_heap` (same heap-growth assertion, different KiB), `test_thirty_pallet_center_trips_grow_under_eight_kib` (same timeout), `test_stats_page_draws_type1` (same `import` nil, different tree path), and `RuntimeCoverageTests` (same missing move cache, different tree path).
+
+### Go / no-go
+
+**`lane-e-battle-item-use-text` is no-go.** Apply-check passes. The three item tests are red before and green after. The only new red against `ed554056` is the coverage-matrix fingerprint.
+
+**`lane-e-trainer-defeated-text` is no-go.** Apply-check passes, including after the item note. The row-16 test is red before and green after. The only new red is the same fingerprint. The note also updates `test_lane_e_battle_win_text.py`, `test_lane_e_rival_defeat_name.py`, and `test_lane_e_trainer_victory_text.py`; those stayed green.
+
+Landing either note needs a regenerated `coverage-current.json` snapshot in the same change, or this host test stays red.
+
+After those suites, `origin/main` moved to `352473af4fd2fdf2c490f2298c41761875873003` ("Nest the coverage snapshot after the Vermilion scene fixture keep"). That commit keeps two Vermilion contract fixtures and refreshes the coverage snapshot. It was merged after the suite. Both notes still pass `git apply --check` on it. The clean tree passes `test_complete_source_indices_without_completion_promotion`. Applying either note alone fails that same test with `matrix stale: Source fingerprint differs`. The contract scores above were not re-run on `352473af`; the notes do not touch reward or field-travel code.
