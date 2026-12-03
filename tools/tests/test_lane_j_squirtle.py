@@ -11641,20 +11641,23 @@ def _train_lead(player):
     """
     lead = None
     gap = 0
-    for species, goal, floor in (("pidgeot", 55, 30), ("dugtrio", 45, 30),
-                                 ("blastoise", 55, 30), ("lapras", 40, 15)):
+    for species, goal, floor in (("pidgeot", 55, 30), ("dugtrio", 45, 30), ("blastoise", 55, 30)):
         short = goal - _mon_level(player, species)
         _slot, mon = _member(player, species)
         hp = (mon or {}).get("hp") or 0
-        max_hp = (mon or {}).get("maxHP") or (mon or {}).get("maxHp") or hp
         if short <= 0 or hp < floor:
-            continue
-        if species == "lapras" and hp < max(40, (max_hp * 3) // 4):
             continue
         if short > gap:
             gap = short
             lead = species
-    return lead
+    if lead:
+        return lead
+    _slot, mon = _member(player, "lapras")
+    hp = (mon or {}).get("hp") or 0
+    max_hp = (mon or {}).get("maxHP") or (mon or {}).get("maxHp") or hp
+    if _mon_level(player, "lapras") < 25 and hp >= max(40, (max_hp * 3) // 4):
+        return "lapras"
+    return None
 
 
 def _best_conscious(player):
