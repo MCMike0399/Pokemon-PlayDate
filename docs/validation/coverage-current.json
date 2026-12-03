@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "6b9818aea3393b252dbbcd6821c15d558e31720d",
-    "source_sha256": "bf93b1b2cebd3b1533a1f78de11d63c200e6b280ca073cf18ae72f9d15a40e5d",
+    "commit": "4822a3982c73714dd89bf4ebd63feb2831f7b34c",
+    "source_sha256": "68deac78396f641ba5dd721bc696c0dc415ef9b0cc0358343793398bda524855",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after the learn box keeps the saved screen and Poof plays SFX_SWAP. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 646479377023ae37d52d9bed58ca7b138472f37f0f5eb9b5fda4287c6c550c43.",
+    "scope": "Source identity after ability lines follow the crit and effectiveness lines. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 bf93b1b2cebd3b1533a1f78de11d63c200e6b280ca073cf18ae72f9d15a40e5d.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
