@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "348caecab62d407e586048e89f12bf5e79ad6ce0",
-    "source_sha256": "2a66616a3f9325ecaec49dc2733da0c81292dd264a3cc9c6c9bba1267dc74162",
+    "commit": "c6ec7494cf12603c57201f7a467e184b2d0fa450",
+    "source_sha256": "45dcb12fde987ed557bcbe0998a93b2e65017c95973c8bdbbb532260641e8df5",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after the Viridian slice uses the approved shade and exports maps on one bitmap. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 882cdd5dee29e2276d91f8cdd29b45e65cdd07e55bb7939c18db21b459c2c530.",
+    "scope": "Source identity after the Pewter Nidoran and Speech House doors open. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 2a66616a3f9325ecaec49dc2733da0c81292dd264a3cc9c6c9bba1267dc74162.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
