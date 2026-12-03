@@ -2048,3 +2048,21 @@ Psychic. Sandslash still has Strength, Slash, Swift, and Fury Cutter.
 The picker is unchanged: Psychic first against Gengar, and Normal and
 Ground stay immune. The grass step after the merge is
 `artifacts/lane-b/20261203T223945Z-train-victory-road.mp4`.
+
+Main `ab90089d` merged clean as `59a7f22b` from the Indigo lobby.
+Sequence 2066 was that lobby, healed, with two Full Restores, two Max
+Potions, four Revives, and ¥759. Sandslash is L27 and replaced Fury
+Cutter with Poison Sting. Hypno still has Psychic. The restock was
+already finished, so the north door opened. Cut is a Normal move on
+this build. Weepinbell still knows it, and the picker already refuses
+Normal into a Ghost.
+
+Sequence 2068 is Lorelei's room `(5, 2)` facing right, sha256
+`098941cb43f1c71bea10c34ebad28dfe7c38224514cb8368396177860a0b0dc9`.
+Lorelei is beaten. Money is ¥6303. Poliwhirl is fainted. Venusaur is
+L80 at 155 HP. The save still holds one Full Restore, two Max Potions,
+and four Revives. The fight is
+`artifacts/lane-b/20261203T232148Z-elite-loreleis.mp4`. Bruno is the
+next door, and that opening is
+`artifacts/lane-b/20261203T232644Z-elite-brunos.mp4`. Agatha stays
+Psychic first. Levitate still counts as a Ground miss.
