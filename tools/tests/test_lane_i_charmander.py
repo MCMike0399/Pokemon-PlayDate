@@ -1670,7 +1670,11 @@ class CharmanderRun(BrockJourney):
         """Walk onto the nearest passable header edge and take that connection."""
         from tools.harness.cerulean_journey import connection_projection
         # A cut tree stays open in the save. The planner starts from the authored wall.
-        self.apply_world_observation(self.observe("vermilion-world"))
+        # The ending reload never binds the Vermilion tools, and Route 23's north
+        # edge is already open in the authored grid.
+        apply = getattr(self, "apply_world_observation", None)
+        if apply is not None:
+            apply(self.observe("vermilion-world"))
         model = self.model()
         if direction == "down":
             points = [(x, model.height - 1) for x in range(model.width)]
