@@ -1980,3 +1980,18 @@ Sandshrew L20. Every Elite Four flag is clear. Two Victory Road wins
 that were still unsaved when the old process was stuck on the 3F warp
 are not in this file, so those trainers are fought again. The door
 stays shut until the level and stock line above is true.
+
+## Dec 3 Victory Road prizes
+
+Sequence 2003 is Victory Road 3F `(9, 12)` facing left, sha256
+`13fb7ef302406e1df4d1b68aa3261fdf78e4890da537763884050a3d7dff2268`.
+Money is ¥8749. The bag has four Revives. Venusaur is L78 and fainted,
+and Weepinbell and Poliwhirl are fainted with him. Hypno is L53 and
+Pidgeot is L52, both healthy. Sandshrew is L20 at 10 HP.
+
+Every Victory Road 2F trainer is beaten. On 3F, objects 1 and 2 are
+beaten. Objects 3 and 4 are still unpaid. The walk back is
+`artifacts/lane-b/20261203T194446Z-train-victory-road.mp4`, the game
+screen only. The lobby is next: heal, then Full Restores at ¥3000.
+Two fit in this purse. The bench is still short of 55, so the door
+stays shut.
