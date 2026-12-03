@@ -1,5 +1,5 @@
 diff --git a/Source/game/learningState.lua b/Source/game/learningState.lua
-index fc0c26ac..abdb8898 100644
+index fc0c26ac..940c507f 100644
 --- a/Source/game/learningState.lua
 +++ b/Source/game/learningState.lua
 @@ -99,7 +99,20 @@ function LearningState:message(lines, kind)
@@ -111,11 +111,12 @@ index fc0c26ac..abdb8898 100644
 -    -- LearnMove prints into the battle text box over the saved screen
 -    -- (SaveScreenTilesToBuffer1). A battle under this state stays up.
 -    -- There is no separate "MOVE LEARNING" page.
-+    -- LearnMove prints over the screen saved by SaveScreenTilesToBuffer1.
-+    -- A battle under this state stays up. The field path still clears;
-+    -- there is no saved-tile buffer on this screen.
++    -- LearnMove calls SaveScreenTilesToBuffer1 and prints over that copy.
++    -- The overworld or the battle under this state already drew this frame,
++    -- so the field stays behind the box. Do not clear it white.
      local battle = self:battleUnderneath()
-     if battle then battle:draw() else gfx.clear(gfx.kColorWhite) end
+-    if battle then battle:draw() else gfx.clear(gfx.kColorWhite) end
++    if battle then battle:draw() end
      if self.phase == "message" then
          self.dialog:draw()
      elseif self.phase == "replace" then
