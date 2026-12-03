@@ -98,14 +98,17 @@ class FieldMoveDataTests(unittest.TestCase):
 
     def test_battle_extension_registers_only_unique_runtime_hm_dispatch(self):
         lua = self.artifacts['fieldMoveBattleData.lua'].decode()
-        self.assertIn('accuracy=95, pp=30',lua)
+        moves = (gen.ROOT / 'Source/battle/moves.lua').read_text()
+        self.assertRegex(moves, r'\n    cut = function\(\)')
+        self.assertIn('name = "CUT", type = "normal", category = "physical", power = 50, accuracy = 95, pp = 30', moves)
         self.assertIn('accuracy=100, pp=20',lua)
         self.assertIn('ModifyStat(DEFENDER, "acc", -1)',lua)
         self.assertEqual(lua.count('MoveSupport.handlers.'), 5)
         self.assertIn('chargeRule="fly"', lua)
         for key in ('cut', 'flash', 'fly', 'surf', 'strength'):
             self.assertIn('MoveSupport.handlers.' + key + ' = ', lua)
-        self.assertIn('moveData.cut == nil and moveData.flash == nil',lua)
+        self.assertIn('moveData.cut ~= nil and moveData.cut.name == "CUT"', lua)
+        self.assertNotIn('moveData.cut = Move', lua)
 
 
 if __name__ == '__main__':

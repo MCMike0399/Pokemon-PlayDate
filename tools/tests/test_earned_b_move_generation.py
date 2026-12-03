@@ -100,7 +100,7 @@ class EarnedBProducerTests(unittest.TestCase):
     def test_current_inverse_and_genuine_epoch16_export_preserve_all_original424_hashes(self):
         text = (ROOT / 'Source/battle/moves.lua').read_text()
         rows = c.read_rows(text)
-        self.assertEqual(len(rows), 425)
+        self.assertEqual(len(rows), 426)
         legacy = c.legacy_rows(rows, 19)
         historical = dict(rows, **c.read_rows(prior()))
         historical["substitute"] = c.split_payload(rows["substitute"])[0] + " },"
