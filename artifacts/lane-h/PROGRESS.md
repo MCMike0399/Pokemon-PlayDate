@@ -34,7 +34,17 @@ The scientist menu gave MEW level 5 again. That join is in the running session, 
 
 The Route 5 Saffron gate stops the Celadon trip. After the second Mew gift the lead entered Route5Gate and stood on (6, 3) facing left. The guard said "Oh wait there, the road's closed." Both walkable tiles of that row, runtime (5, 3) and (6, 3), are the guard triggers. The plan pushes the player up and the walk was stepping back onto the trigger. The bag has no Fresh Water, Soda Pop, or Lemonade, and `pokered:wStatusFlags1:BIT_GAVE_SAFFRON_GUARDS_DRINK` is not set. Those drinks are sold by the Celadon Mart roof machine. Every path from Cerulean to Celadon goes through a Saffron gate. The underground path reaches Vermilion and does not reach Celadon. The champion fixture lists badges and the parcel, and it does not set the drink flag. The guard script is the Blue text. Clip: `artifacts/lane-h/20261203T204500Z-saffron-gate.mp4`. The in-memory Mew was not saved. The resume continues from sequence 6, still avoiding Cerulean (30, 7) and (30, 9), and it does not enter the four Saffron gates.
 
-Still ahead: a Mewtwo capture with more than four balls, the Mew gift saved to disk, the ¥2100 LINK CABLE once a drink can open the gate, the trade evolution, and a reload.
+The resume from sequence 6 healed at Cerulean, sold the Nugget at the Vermilion counter, and bought three Super Potions. The clerk stands at runtime (2, 5). The tile in front of the counter is (4, 5), facing left. The walk did not step on Cerulean (30, 7) or (30, 9), and it did not enter a Saffron gate.
+
+Mewtwo attempt 1 started at 100 HP. Two Poké Balls missed and Blastoise blacked out. Attempt 2 started at 93 HP. Super Potions brought him from 40 to 140, and five Poké Balls missed. The recorded window still shows MEWTWO Lv70 with a full bar and RED throwing a POKE BALL. The battle then ended with `EVENT_BEAT_MEWTWO` set. Blastoise is level 67 and Mewtwo is not in the party. The clip window closed before that last moment.
+
+The scientist gave MEW level 5. `EVENT_GOT_MEW` is set. Sequence 10 is Cerulean Cave 1F (24, 16) facing left. Party is Blastoise level 67 at 184 HP and MEW level 5 at 25 HP. Money is ¥474. Bag is Poké Ball x15, Antidote x1, Super Potion x1. A new process continued that file and returned to Cerulean Cave 1F (24, 16), not the Hall. Species, levels, and money matched.
+
+The LINK CABLE was not bought. The Route 5 guard still requires a drink, and the only machine that sells one is on the Celadon roof. No trade-evolution species was caught.
+
+`origin/main` `baeb2cf7` is merged. That history contains `f8ff2089`. `MallocPoolSize` is still `16645684`.
+
+Still ahead: Mewtwo is already flagged beaten, so this save cannot retry him. The cable and the trade evolution still need a way through the Saffron gates.
 
 ## Blockers
 
@@ -60,3 +70,6 @@ Framebuffer grabs from the harness recent-frame ring (`frame-*-display.png`), en
 | `artifacts/lane-h/20261203T203842Z-mewtwo.mp4` | 18.70s | `7cbcf24abd298a28f082dee99f2b0e968909b4744246db7256ed0c2959acdee9` | MEWTWO Lv70. BLASTOISE Lv66 is at 40/181 and uses HYDRO PUMP. Four Poké Balls, no capture. 400x240, 561 frames, gbrp, luma 0 and 255. |
 | `artifacts/lane-h/20261203T204031Z-mew-gift.mp4` | 2.33s | `ae521f1b7a79d4fc4fb540a26e48bf5543d23019b9eb2eb730944c481b48b312` | Second Mew gift. MEW level 5 joined after the blackout. 400x240, 70 frames, gbrp, luma 0 and 255. |
 | `artifacts/lane-h/20261203T204500Z-saffron-gate.mp4` | 2.67s | `0770b43b2111d814b383b1aff0c5e15813030719c086347d0a3fbe369acc0c4d` | Route 5 gate. "Oh wait there, the road's closed." 400x240, 80 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261203T211355Z-mewtwo.mp4` | 29.93s | `38dd3a57df36283b8632647afaebf7753a9228bea92c95a21b2851b676342a5c` | MEWTWO Lv70. Blastoise starts at 100 HP. Two Poké Balls, then a blackout. 400x240, 898 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261203T212543Z-mewtwo.mp4` | 36.27s | `7ab83552e1dfc2c6521bc2124507646be38e9f6c3cb2e163538b266e2efb3148` | MEWTWO Lv70, full bar, Blastoise at 140/181. "RED threw a POKE BALL!" Five balls and Super Potions. 400x240, 1088 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261203T212914Z-mew-gift.mp4` | 2.10s | `8cb81426682a02769807f02c5872cc501aca7d976250a2c24e5bbee4b2deeb89` | Third Mew gift. MEW level 5 joined and was saved. 400x240, 63 frames, gbrp, luma 0 and 255. |
