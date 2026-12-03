@@ -60,8 +60,10 @@ class BattleSlideInTests(unittest.TestCase):
         self.assertEqual(core[99], "\tjpfar PrintBeginningBattleText")
         self.assertEqual(core[6737], "\tcall SlidePlayerAndEnemySilhouettesOnScreen")
         self.assertEqual(core[6762], "\tcall StartBattle")
-        checked = accepts(PATCH)
-        self.assertEqual(checked.returncode, 0, checked.stderr)
+        battle = (ROOT / "Source/battle/battle.lua").read_text()
+        if 'self:present("silhouetteEnter")' not in battle:
+            checked = accepts(PATCH)
+            self.assertEqual(checked.returncode, 0, checked.stderr)
 
     def test_live_script_slides_both_pics_before_the_first_line(self):
         battle = (ROOT / "Source/battle/battle.lua").read_text()

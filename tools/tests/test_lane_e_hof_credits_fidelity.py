@@ -24,8 +24,20 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 PATCH = ROOT / "tools/notes/lane-e-hof-credits-fidelity.patch"
 SHADES = ROOT / "Source/data/endgame/creditsMonShades.json"
-POKERED = Path(os.environ.get("POKERED", "/tmp/pokered"))
-LUA = os.environ.get("LUA") or "/tmp/lua-5.4.7/src/lua"
+POKERED = Path(os.environ.get("POKERED") or os.environ.get("POKERED_REFERENCE_DIR") or "/tmp/pokemon-host/pokered")
+
+
+def _lua_bin():
+    chosen = os.environ.get("LUA")
+    if chosen:
+        return chosen
+    for candidate in ("/tmp/lua54/bin/lua5.4", "/tmp/lua54/bin/lua", "/tmp/lua-5.4.7/src/lua"):
+        if os.path.isfile(candidate):
+            return candidate
+    return "lua5.4"
+
+
+LUA = _lua_bin()
 
 FONT = r"""
 local function measure(self, text)

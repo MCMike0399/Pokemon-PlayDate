@@ -16,6 +16,7 @@ fails until that patch is in the shared file.
 """
 
 import json
+import os
 import unittest
 from pathlib import Path
 
@@ -26,7 +27,7 @@ GYM = ROOT / "Source/data/pewterSlice/PewterGym.json"
 SPRITES = ROOT / "Source/data/pewterSlice/sprites.json"
 ENTER = ROOT / "Source/game/overworldState.lua"
 PATCH = ROOT / "tools/notes/lane-e-pewter-gym-guide.patch"
-POKERED = Path("/tmp/pokered/data/maps/objects/PewterGym.asm")
+POKERED = Path(os.environ.get("POKERED_REFERENCE_DIR", "/tmp/pokemon-host/pokered")) / "data/maps/objects/PewterGym.asm"
 
 
 class PewterGymGuideTest(unittest.TestCase):

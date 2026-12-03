@@ -23,8 +23,7 @@ class MoveSfxCrashTests(unittest.TestCase):
         self.assertIn("return false", sfx)
 
         audio = (ROOT / "Source/game/kantoAudio.lua").read_text(encoding="utf-8")
-        faint = audio.split("local moveCue = moveKey and moveScore(moveKey)", 1)[1].split(
-            "else", 1)[0]
+        faint = audio.split("if faint then", 1)[1].split("elseif hit then", 1)[0]
         self.assertIn("local played = moveCue and KantoAudio.playSFX(moveCue)", faint)
         self.assertIn("if played then", faint)
         self.assertLess(faint.index("if played then"), faint.index("sfxFrames(moveCue)"))

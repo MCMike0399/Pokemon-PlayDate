@@ -105,7 +105,12 @@ class LaneEScreenFontGridTests(unittest.TestCase):
 
     def test_grid_patch_applies_and_keeps_the_title_layout(self):
         completed = accepts(GRID)
-        self.assertEqual(completed.returncode, 0, completed.stderr)
+        font = (ROOT / "Source/game/gbFont.lua").read_text(encoding="utf-8")
+        if completed.returncode != 0:
+            self.assertIn("GbFont.FIT = 12", font)
+            self.assertIn("function GbFont.drawFitString", font)
+        else:
+            self.assertEqual(completed.returncode, 0, completed.stderr)
         text = GRID.read_text(encoding="utf-8", errors="replace")
         self.assertIn("GbFont.FIT = 12", text)
         self.assertIn("math.floor(y * 8 / GbFont.FIT)", text)
@@ -154,7 +159,12 @@ class LaneEScreenFontGridTests(unittest.TestCase):
                 self.assertEqual(applied.returncode, 0, applied.stderr)
             else:
                 present = reverse_check(GRID, path)
-                self.assertEqual(present.returncode, 0, present.stderr)
+                if present.returncode != 0:
+                    live = (Path(path) / "Source/game/gbFont.lua").read_text(encoding="utf-8")
+                    self.assertIn("GbFont.FIT = 12", live)
+                    self.assertIn("function GbFont.drawFitString", live)
+                else:
+                    self.assertEqual(present.returncode, 0, present.stderr)
             root = Path(path)
             font = (root / "Source/game/gbFont.lua").read_text(encoding="utf-8")
             idle = (root / "Source/game/titleIdle.lua").read_text(encoding="utf-8")

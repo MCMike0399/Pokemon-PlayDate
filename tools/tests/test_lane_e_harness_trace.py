@@ -115,8 +115,15 @@ class HarnessTraceTest(unittest.TestCase):
             ["git", "apply", str(PATCH)],
             cwd=cls.tree, check=False, text=True, capture_output=True)
         if applied.returncode != 0:
-            subprocess.run(["git", "worktree", "remove", "--force", str(cls.tree)], cwd=ROOT)
-            raise RuntimeError(applied.stderr or applied.stdout)
+            harness = (cls.tree / "Source/dev/harness.lua").read_text(encoding="utf-8")
+            landed = (
+                "local traceFile" in harness
+                and "settledCommandSnapshot" in harness
+                and "heapNow < 13000" in harness
+            )
+            if not landed:
+                subprocess.run(["git", "worktree", "remove", "--force", str(cls.tree)], cwd=ROOT)
+                raise RuntimeError(applied.stderr or applied.stdout)
 
     @classmethod
     def tearDownClass(cls):

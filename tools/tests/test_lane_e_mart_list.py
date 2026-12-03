@@ -26,10 +26,10 @@ EXTRA = ROOT / "Source/images/title/font/extra.png"
 def lua_bin():
     if os.environ.get("LUA"):
         return os.environ["LUA"]
-    bundled = "/tmp/lua-5.4.7/src/lua"
-    if os.path.isfile(bundled):
-        return bundled
-    return shutil.which("lua") or bundled
+    for candidate in ("/tmp/lua54/bin/lua5.4", "/tmp/lua54/bin/lua", "/tmp/lua-5.4.7/src/lua"):
+        if os.path.isfile(candidate):
+            return candidate
+    return shutil.which("lua5.4") or shutil.which("lua") or "/tmp/lua54/bin/lua5.4"
 POKERED = Path(os.environ.get("POKERED_REFERENCE_DIR", "/tmp/pokered"))
 
 
