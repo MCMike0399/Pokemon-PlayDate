@@ -11335,6 +11335,20 @@ def _viridian_gym(player, report):
         if kind != "arrived":
             return kind
         return _leave_edge(player, report, "down", "viridian_city", "saved_earth")
+    # Twenty slots and no room for TM27. The reward then asks for
+    # _PokemartItemBagFullText and the runtime asserts. See
+    # tools/notes/lane-e-giovanni-bag-full.patch. TM38 is Fire Blast.
+    if len(_bag_slots(player)) >= 20 and _item_count(player, "tm27") <= 0:
+        tossed = None
+        for item in ("tm38", "rareCandy", "tm11", "tm24", "tm28", "tm13"):
+            if _item_count(player, item) > 0:
+                _toss_one(player, item)
+                tossed = item
+                break
+        if tossed is None or len(_bag_slots(player)) >= 20:
+            raise RuntimeError("no room for TM27: " + json.dumps(
+                [entry.get("id") for entry in _bag_slots(player)]))
+        report["viridian_toss"] = tossed
     kind = _viridian_follow(player, report, (2, 2))
     if kind != "arrived":
         return kind
