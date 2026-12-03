@@ -1330,6 +1330,10 @@ class Player:
             menu = self.menu(key)
             options = menu.get("options") or []
             if label not in options:
+                # A recorded frame can land between menus. The next command sees it.
+                if key == "battle" and self.state.get("root") == "battle" and not options:
+                    self.send("wait 4")
+                    continue
                 raise RuntimeError(f"{key} has no {label}: {options}")
             selected = menu.get("selected") or 1
             target = options.index(label) + 1
