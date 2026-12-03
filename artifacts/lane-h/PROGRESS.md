@@ -32,7 +32,9 @@ The scientist menu gave MEW level 5 again. That join is in the running session, 
 
 `origin/main` `34d97127` is merged. That history contains `f8ff2089`. The merge brings the Cerulean thief-trigger fix. The running bundle was built before the merge, so this walk still steps around (30, 7) and (30, 9). `MallocPoolSize` is still `16645684`.
 
-Still ahead: a Mewtwo capture with more than four balls, a Kadabra, the ¥2100 LINK CABLE, the trade evolution, and a reload.
+The Route 5 Saffron gate stops the Celadon trip. After the second Mew gift the lead entered Route5Gate and stood on (6, 3) facing left. The guard said "Oh wait there, the road's closed." Both walkable tiles of that row, runtime (5, 3) and (6, 3), are the guard triggers. The plan pushes the player up and the walk was stepping back onto the trigger. The bag has no Fresh Water, Soda Pop, or Lemonade, and `pokered:wStatusFlags1:BIT_GAVE_SAFFRON_GUARDS_DRINK` is not set. Those drinks are sold by the Celadon Mart roof machine. Every path from Cerulean to Celadon goes through a Saffron gate. The underground path reaches Vermilion and does not reach Celadon. The champion fixture lists badges and the parcel, and it does not set the drink flag. The guard script is the Blue text. Clip: `artifacts/lane-h/20261203T204500Z-saffron-gate.mp4`. The in-memory Mew was not saved. The resume continues from sequence 6, still avoiding Cerulean (30, 7) and (30, 9), and it does not enter the four Saffron gates.
+
+Still ahead: a Mewtwo capture with more than four balls, the Mew gift saved to disk, the ¥2100 LINK CABLE once a drink can open the gate, the trade evolution, and a reload.
 
 ## Blockers
 
@@ -57,3 +59,4 @@ Framebuffer grabs from the harness recent-frame ring (`frame-*-display.png`), en
 | `artifacts/lane-h/20261203T202100Z-cerulean-thief.mp4` | 0.53s | `3cafa8d3856e6de2236d2778438ae9373e6324c6294258b02723c95fd56b118a` | Cerulean (30, 9). "The event could not complete. A / B: Back". The rocket is not on screen. 400x240, 16 frames, gbrp, luma 0 and 255. |
 | `artifacts/lane-h/20261203T203842Z-mewtwo.mp4` | 18.70s | `7cbcf24abd298a28f082dee99f2b0e968909b4744246db7256ed0c2959acdee9` | MEWTWO Lv70. BLASTOISE Lv66 is at 40/181 and uses HYDRO PUMP. Four Poké Balls, no capture. 400x240, 561 frames, gbrp, luma 0 and 255. |
 | `artifacts/lane-h/20261203T204031Z-mew-gift.mp4` | 2.33s | `ae521f1b7a79d4fc4fb540a26e48bf5543d23019b9eb2eb730944c481b48b312` | Second Mew gift. MEW level 5 joined after the blackout. 400x240, 70 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261203T204500Z-saffron-gate.mp4` | 2.67s | `0770b43b2111d814b383b1aff0c5e15813030719c086347d0a3fbe369acc0c4d` | Route 5 gate. "Oh wait there, the road's closed." 400x240, 80 frames, gbrp, luma 0 and 255. |
