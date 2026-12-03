@@ -3,6 +3,20 @@
 RocketHideoutStoryController = {}
 local gfx <const> = playdate.graphics
 local turns <const> = {down = "left", left = "up", up = "right", right = "down"}
+-- gfx/overworld/spinners.png tiles 0-3, one per facility VRAM id.
+-- data/tilesets/spinner_tiles.asm FacilitySpinnerArrows.
+local FACILITY_ARROW_ROWS <const> = {
+    ["20"] = {"1222....", "1.222...", "1..222..", "1...222.", "1....222", "1.....22", "1......2", "11111111"},
+    ["21"] = {"11111111", "1......2", "1.....22", "1....222", "1...222.", "1..222..", "1.222...", "1222...."},
+    ["30"] = {"....2221", "...222.1", "..222..1", ".222...1", "222....1", "22.....1", "2......1", "11111111"},
+    ["31"] = {"11111111", "2......1", "22.....1", "222....1", ".222...1", "..222..1", "...222.1", "....2221"},
+}
+local FACILITY_SPINNER_CELLS <const> = {
+    ["pokered:FACILITY:cell:20-30-20-30"] = true,
+    ["pokered:FACILITY:cell:21-31-21-31"] = true,
+    ["pokered:FACILITY:cell:21-21-20-20"] = true,
+    ["pokered:FACILITY:cell:31-31-30-30"] = true,
+}
 function RocketHideoutStoryController.enter(state)
     state.hideoutScene = nil
 end
@@ -113,17 +127,64 @@ function RocketHideoutStoryController.advance(state)
     end
     return true
 end
+local function facilityArrowGrid(key)
+    if not FACILITY_SPINNER_CELLS[key] then return nil end
+    local hex = key:match("cell:(%x+%-%x+%-%x+%-%x+)$")
+    local ids = {}
+    for part in hex:gmatch("%x+") do ids[#ids + 1] = part end
+    local tl = FACILITY_ARROW_ROWS[ids[1]]
+    local tr = FACILITY_ARROW_ROWS[ids[2]]
+    local bl = FACILITY_ARROW_ROWS[ids[3]]
+    local br = FACILITY_ARROW_ROWS[ids[4]]
+    local grid = {}
+    for y = 1, 8 do
+        grid[y] = tl[y] .. tr[y]
+        grid[y + 8] = bl[y] .. br[y]
+    end
+    return grid
+end
+function RocketHideoutStoryController.clearFacilityArrows(state)
+    for _, sprite in ipairs(state.facilityArrows or {}) do
+        sprite:remove()
+    end
+    state.facilityArrows = nil
+end
+function RocketHideoutStoryController.swapFacilitySpinnerTiles(state, arrows)
+    RocketHideoutStoryController.clearFacilityArrows(state)
+    if not arrows or not state.zone or not state.zone.tiles or not SpriteFactory then return end
+    state.facilityArrows = {}
+    local size <const> = TILE_SIZE or 32
+    for y, row in ipairs(state.zone.tiles) do
+        for x, key in ipairs(row) do
+            local grid = type(key) == "string" and facilityArrowGrid(key) or nil
+            if grid then
+                local image <const> = SpriteFactory.makeSprite(grid, {0, 0})
+                local sprite <const> = gfx.sprite.new(image)
+                sprite:setCenter(0, 0)
+                sprite:moveTo((x - 1) * size, (y - 1) * size)
+                sprite:setZIndex(40)
+                sprite:add()
+                state.facilityArrows[#state.facilityArrows + 1] = sprite
+            end
+        end
+    end
+end
 function RocketHideoutStoryController.update(state)
     if not state.hideoutScene or not state.plan or state.plan.scene_script ~= "spinner"
         or not state:valid() or not state:isTop() or state.phase ~= "move" then
+        if state.facilityArrows then RocketHideoutStoryController.clearFacilityArrows(state) end
         return
     end
-    -- Native 8-frame cell interpolation stays in Player. Rotate reviewed stand
-    -- images without modifying grids, movement reservations or collision policy.
+    -- Native 8-frame cell interpolation stays in Player. Facing advances once
+    -- per remaining simulated step, and bit 0 of that count selects the arrow
+    -- tiles (engine/overworld/spinners.asm LoadSpinnerArrowTiles).
     local scene <const> = state.hideoutScene
-    scene.ticks = scene.ticks + 1
-    if scene.ticks % 2 == 0 then
+    local path <const> = state.plan.path or {}
+    local remaining <const> = #path - scene.index + 2
+    if scene.arrowRemaining ~= remaining then
+        scene.arrowRemaining = remaining
         scene.facing = turns[scene.facing or state.player.facing]
+        RocketHideoutStoryController.swapFacilitySpinnerTiles(state, remaining % 2 == 1)
     end
     state.player:setImage(SpriteFactory.playerStand[scene.facing or state.player.facing])
 end
@@ -153,6 +214,7 @@ function RocketHideoutStoryController.draw(state)
     gfx.popContext()
 end
 function RocketHideoutStoryController.exit(state)
+    RocketHideoutStoryController.clearFacilityArrows(state)
     if state.hideoutScene and state.plan.scene_script == "guard-exit" and not state.hideoutScene.departed then
         for _, lease in pairs(state.npcLeases or {}) do
             state.game.npcManager.motion:releaseScript(lease, true)

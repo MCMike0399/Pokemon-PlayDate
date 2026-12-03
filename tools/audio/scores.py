@@ -60,6 +60,7 @@ ASSETS = {
     'pc_enter': 'audio1:SFX_Enter_PC_1', 'pc_withdraw': 'audio1:SFX_Withdraw_Deposit_1',
     'healing_machine': 'audio1:SFX_Healing_Machine_1',
     'arrow_tiles': 'audio1:SFX_Arrow_Tiles_1', 'denied': 'audio1:SFX_Denied_1',
+    'swap': 'audio1:SFX_Swap_1',
     'flute': 'audio1:SFX_Pokeflute', 'tink': 'audio1:SFX_Tink_1',
     **CHECKPOINT_THEMES,
 }
