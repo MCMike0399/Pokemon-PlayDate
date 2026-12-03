@@ -745,10 +745,12 @@ function PostgameStaticContracts.run()
 end
 
 -- The harness imports this file after Contracts exists. Register the suite
--- without installing the Hall into every other device suite. A production
--- load has no Contracts object, and boot() installs the runtime.
+-- and still boot. Skipping boot() left a Hall save at HallOfFame (7, 2)
+-- because installContinue never wrapped the title Continue. A production
+-- load has no Contracts object and boots the same way.
 if Contracts and HarnessBuild and HarnessBuild.enabled then
     registerStaticContracts()
+    PostgameStory.boot()
 else
     PostgameStory.boot()
 end

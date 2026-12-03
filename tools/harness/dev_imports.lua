@@ -364,7 +364,7 @@ end
 import "dev/celadonServicesContracts"
 Contracts.register("celadon-services", CeladonServicesContracts.run)
 
--- postgameStory stays out of the production boot chunk. This import is what
--- makes contracts postgame-statics exist. The file registers only; the Hall
--- ceremony still installs the runtime through ensureRuntime.
+-- postgameStory stays out of the production boot chunk. This import registers
+-- postgame-statics and boots the Hall continue. The ceremony also calls
+-- ensureRuntime; a title Continue never reaches that ceremony.
 import "game/postgameStory"
