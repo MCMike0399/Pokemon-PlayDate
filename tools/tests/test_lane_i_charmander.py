@@ -3712,8 +3712,14 @@ class CharmanderRun(BrockJourney):
         self.summary["acceptance"] = "walking to Cerulean Cave"
         if (self.flag("EVENT_BEAT_MEWTWO") and self.flag("EVENT_GOT_MEW")
                 and any(mon["species"] == "alakazam" for mon in self.party())):
-            self._merged_save_check()
-            self.summary.update(acceptance="Mewtwo faced", natural=True, forbidden_shortcuts=False)
+            if os.environ.get("LANE_I_ENDING_RELOAD") == "1":
+                self._confirm_ending_reload()
+                return
+            # A later leg is already on the road. The Center check would walk
+            # back to Cerulean and undo the climb.
+            if self._on("CeruleanPokecenter"):
+                self._merged_save_check()
+            self._replay_ending()
             return
         if self.state.get("zone_id") == self.zone("HallOfFame"):
             raise ProtocolError("post-Hall continue stayed in the Hall of Fame at "
@@ -3774,6 +3780,36 @@ class CharmanderRun(BrockJourney):
         self._link_cable()
         self.summary.update(acceptance="Mewtwo faced", natural=True, forbidden_shortcuts=False)
 
+    def _replay_ending(self):
+        """Walk Route 23 and play the Hall of Fame again. Flags stay as saved."""
+        self._flee_wilds = True
+        self.config["name"] = "cerulean-natural"
+        self.config["max_blackouts"] = 4
+        self.summary["ending_replay"] = "walking"
+        self.summary["acceptance"] = "replaying the Hall of Fame"
+        self._toward_league()
+
+    def _confirm_ending_reload(self):
+        """The Hall save continued. Mew and Mewtwo stay set, and nothing is written."""
+        got_mew = self.flag("EVENT_GOT_MEW")
+        beat_mewtwo = self.flag("EVENT_BEAT_MEWTWO")
+        self._record_screen("reload", 18)
+        self.summary["reload_flags"] = {
+            "EVENT_GOT_MEW": got_mew,
+            "EVENT_BEAT_MEWTWO": beat_mewtwo,
+            "zone": self._map_name(),
+            "position": list(self.position()) if self.position() else None,
+        }
+        if not got_mew or not beat_mewtwo:
+            raise ProtocolError(
+                "reload lost a postgame flag: "
+                + json.dumps(self.summary["reload_flags"]))
+        names = [mon["species"] for mon in self.party()]
+        for name in ("mew", "mewtwo"):
+            if name not in names:
+                raise ProtocolError("reload party lost " + name + ": " + str(names))
+        self.summary.update(acceptance="ending reloaded", natural=True, forbidden_shortcuts=False)
+
     def drain(self, stop_phase=None):
         # The Hall of Fame script saves, rolls the credits, and returns to the
         # title. Opening the pause menu there asserts. Leave the win text up
@@ -3829,14 +3865,26 @@ class CharmanderRun(BrockJourney):
         is the one to archive. The pause menu is not on the title.
         """
         recorded = False
+        hall_recorded = False
+        ending_recorded = False
+        credits_waits = 0
         self._ceremony = True
         before = self._slot_sequence()
         for _ in range(6000):
             root = self.state.get("root")
             phase = lookup(self.state, "event.phase") if root == "event" else None
+            if phase == "hall-photo" and not hall_recorded:
+                self._record_screen("hall-of-fame", 50)
+                hall_recorded = True
             if phase == "credits" and not recorded:
-                self._record_screen("credits", 90)
+                self._record_screen("credits", 150)
                 recorded = True
+            if phase == "credits":
+                credits_waits += 1
+                # The roll is most of the credits phase. THE END is the last hold.
+                if credits_waits == 240 and not ending_recorded:
+                    self._record_screen("the-end", 40)
+                    ending_recorded = True
             if root == "title":
                 break
             if phase == "failed":
@@ -4656,6 +4704,9 @@ class CharmanderRun(BrockJourney):
 
         if enemy not in {"gengar", "haunter", "golbat", "arbok"}:
             return slot("charizard", True) or slot("charizard")
+        psychic = slot("mewtwo", True) or slot("alakazam", True)
+        if psychic is not None:
+            return psychic
         lapras = slot("lapras", True)
         if lapras is not None:
             moves = set(party[lapras - 1].get("moves") or [])
@@ -4679,10 +4730,15 @@ class CharmanderRun(BrockJourney):
         choice = self._lance_choice(party, enemy)
         if choice and choice != active:
             return choice
-        conscious = [index for index, mon in enumerate(party, 1) if index != active and mon["hp"] > 0]
-        clear = [index for index in conscious if self._clear_status(party[index - 1])]
-        pool = clear or conscious
-        return pool[0] if pool else None
+        ranked = []
+        for index, mon in enumerate(party, 1):
+            if index == active or mon["hp"] <= 0:
+                continue
+            ranked.append((mon.get("level") or 0, self._clear_status(mon), index))
+        if not ranked:
+            return None
+        ranked.sort(key=lambda row: (row[1], row[0]), reverse=True)
+        return ranked[0][2]
 
     def _league_loss_stops(self):
         """One Lance loss leaves the plateau to raise Lapras. A second one stops."""
@@ -6037,7 +6093,8 @@ class FightRecorder:
         origin_x = window["x"] + LCD_OFFSET[0]
         origin_y = window["y"] + LCD_OFFSET[1]
         display = os.environ.get("DISPLAY", ":1")
-        path = self.directory / f"{label}.mp4"
+        stamp = os.environ.get("LANE_I_CLIP_STAMP")
+        path = self.directory / (f"{stamp}-{label}.mp4" if stamp else f"{label}.mp4")
         if path.exists():
             path = self.directory / f"{label}-{len(self.procs) + 1}.mp4"
         # Badge clips are 90 seconds so the one-second page holds still fit
@@ -6296,9 +6353,11 @@ def campaign(root, probe=False):
     """Play, and when the action budget saves, continue that file in a new session."""
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
-    resume = None
+    resume = os.environ.get("LANE_I_RESUME")
+    resume = Path(resume) if resume else None
+    legs = int(os.environ.get("LANE_I_LEGS", "6"))
     summary = None
-    for leg in range(1, 7):
+    for leg in range(1, legs + 1):
         summary = play(root / f"leg-{leg}", probe=probe, resume_save=resume)
         if probe or not summary.get("paused_for_budget"):
             return summary
