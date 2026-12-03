@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "397661e0624177b40f216648edb1a02df97dee4e",
-    "source_sha256": "3605d88194ad240eea272c3d3f12cc102287e41e02309a89d676855a2c4139a1",
+    "commit": "9013c819155e2218f3e61efe2f801dae7c2fd74b",
+    "source_sha256": "9c9d907401b41ae5e79ff2a3171051ed0de22beb653055e066a6a62ef911ea3e",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after HM01 Cut is a normal physical move owned by the battle table. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 b62b4fc11413db8f4119cfe80c0ec9d2d4eee0dd6e332f4b96e295309af3022d.",
+    "scope": "Source identity after the Hideout controller retries the postgame scene once advance exists. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 3605d88194ad240eea272c3d3f12cc102287e41e02309a89d676855a2c4139a1.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
