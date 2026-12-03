@@ -8,22 +8,29 @@ SaveStore.MAX_PAYLOAD,SaveStore.MAX_FILE=262144,1048576
 local type <const>, pairs <const>, getmetatable <const> = type, pairs, getmetatable
 local FORMAT="pokemon-playdate-save"
 local function integer(n,low,high) return type(n)=="number" and n%1==0 and n>=low and n<=high end
+-- Returns a lower bound on the JSON byte length. Callers that are about to
+-- encode reject a bound above MAX_PAYLOAD first. The device cannot allocate
+-- one string near that cap, so the encode itself is not a usable check.
 local function primitive(value,seen,depth)
     depth=depth or 0
     assert(depth<=64,"payload-too-deep")
     local kind=type(value)
-    if kind=="string" or kind=="boolean" then return end
-    if kind=="number" then assert(value==value and value>=-2147483647 and value<=2147483647,"invalid-number"); return end
+    if kind=="string" then assert(#value < SaveStore.MAX_PAYLOAD, "payload-too-large"); return #value+2 end
+    if kind=="boolean" then return value and 4 or 5 end
+    if kind=="number" then assert(value==value and value>=-2147483647 and value<=2147483647,"invalid-number"); return 1 end
     assert(kind=="table" and getmetatable(value)==nil,"nonprimitive-payload")
     seen=seen or {}; assert(not seen[value],"cyclic-payload"); seen[value]=true
-    local numeric,stringKeys,count=false,false,0
+    local numeric,stringKeys,count,floor=false,false,0,2
     for key,item in pairs(value) do
-        if type(key)=="string" then stringKeys=true else assert(integer(key,1,1000000),"invalid-key"); numeric=true end
-        count=count+1; primitive(item,seen,depth+1)
+        if type(key)=="string" then stringKeys=true; floor=floor+#key+3
+        else assert(integer(key,1,1000000),"invalid-key"); numeric=true end
+        count=count+1; floor=floor+primitive(item,seen,depth+1)
     end
+    if count>1 then floor=floor+count-1 end
     assert(not(numeric and stringKeys),"mixed-table")
     assert(not numeric or count==#value,"sparse-array")
     seen[value]=nil
+    return floor
 end
 local function equal(a,b)
     if type(a)~=type(b) then return false end
@@ -463,7 +470,7 @@ function SaveStore:_envelope(data,sequence)
         local trusted = ownerExports[self] == data
         assert(type(data) == "table", "table-payload-required")
         if not trusted then
-            primitive(data)
+            assert(primitive(data)<=SaveStore.MAX_PAYLOAD,"payload-too-large")
         end
         local payload=json.encode(data)
         assert(type(payload)=="string" and #payload<=SaveStore.MAX_PAYLOAD,"payload-too-large")

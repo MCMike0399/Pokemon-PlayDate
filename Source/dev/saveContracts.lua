@@ -42,7 +42,9 @@ function SaveContracts.run()
     end)
     test("codec preserves chosen moves zero PP status HP XP nickname pending choices",function()
         local original=mon()
-        original:gainXP(original:xpForLevel(20)-original.xp)
+        -- pokered Charmander queues Ember, Leer, Rage, and Slash by level 30.
+        -- Level 20 queues only Ember and Leer, so two learns would leave no pending choice.
+        original:gainXP(original:xpForLevel(30)-original.xp)
         local choices=original:getPendingMoveChoices(); assert(#choices>=3)
         original:resolveMoveChoice(choices[1].id,"learn")
         original:resolveMoveChoice(choices[2].id,"learn")
@@ -303,8 +305,15 @@ function SaveContracts.run()
         eq(ok, false)
         unchanged(paths, before)
         assert(playdate.file.delete(folder))
-        local huge=payload(3); huge.padding=string.rep("x",SaveStore.MAX_PAYLOAD)
+        -- One string of MAX_PAYLOAD does not allocate on this device (the
+        -- runtime refuses around 200KB). Three 100KB strings still cannot
+        -- encode inside the cap, and each one does allocate.
+        collectgarbage("collect")
+        local huge=payload(3)
+        huge.padA,huge.padB,huge.padC=string.rep("x",100000),string.rep("x",100000),string.rep("x",100000)
         ok,metadata=base:save(huge); eq(ok,false); eq(metadata.reason,"invalid-payload"); unchanged(paths,before)
+        huge=nil
+        collectgarbage("collect")
         local envelope=json.decode(before.b); envelope.sequence=1
         envelope.checksum=SaveStore._boundChecksum(envelope.schema,envelope.sequence,envelope.payload)
         assert(fs.write(paths.b,json.encode(envelope)))

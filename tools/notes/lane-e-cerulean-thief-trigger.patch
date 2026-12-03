@@ -1,0 +1,24 @@
+diff --git a/Source/game/ceruleanRoutes.lua b/Source/game/ceruleanRoutes.lua
+index 99492f87..76a3afed 100644
+--- a/Source/game/ceruleanRoutes.lua
++++ b/Source/game/ceruleanRoutes.lua
+@@ -232,7 +232,18 @@ function CeruleanRoutes.check(game)
+             id="pokered:ROUTE_22:objects:2"
+         end
+     elseif zone.stableID == "pokered:CERULEAN_CITY" then
+-        if not game.session:trainerDefeated(THIEF) and at(data().triggers.thief,x,y) then id=THIEF
++        -- scripts/CeruleanCity.asm CeruleanCityDefaultScript checks
++        -- EVENT_BEAT_CERULEAN_ROCKET_THIEF and skips CeruleanCityCoords1
++        -- when it is set. CeruleanHideRocket hides the object with
++        -- TOGGLE_CERULEAN_ROCKET. Either flag means these tiles must not
++        -- start the thief again: a hidden rocket has no actor, so the
++        -- event fails and the next explore frame starts it once more.
++        -- Lane E: regenerate docs/validation/coverage-current.json.
++        -- fingerprint() hashes every Source file, so this edit stales it.
++        local thiefBeaten = game.session:questFlag("EVENT_BEAT_CERULEAN_ROCKET_THIEF")
++        local thiefHidden = game.session:questFlag(HIDDEN)
++        if not thiefBeaten and not thiefHidden and not game.session:trainerDefeated(THIEF)
++            and at(data().triggers.thief,x,y) then id=THIEF
+         elseif not game.session:trainerDefeated(RIVAL) and at(data().triggers.cerulean,x,y) then id=RIVAL end
+     elseif zone.stableID == "pokered:ROUTE_24" and not game.session:questFlag("EVENT_GOT_NUGGET")
+         and at(data().triggers.nugget,x,y) then id=NUGGET end

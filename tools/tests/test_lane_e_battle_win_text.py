@@ -27,7 +27,7 @@ PATCH = ROOT / "tools/notes/lane-e-battle-win-text.patch"
 
 ENEMY_SAY = 'self:say("Enemy " .. pokemon.name .. "\\nfainted!")'
 PLAYER_SAY = 'self:say(pokemon.name .. " fainted!")'
-DEFEAT = 'self:say(playerName .. " defeated " .. self.trainerName .. "!")'
+DEFEAT = 'self:say(playerName .. " defeated\\n" .. self.trainerName .. "!")'
 PRIZE = "self:say(self.prizeLine)"
 
 
