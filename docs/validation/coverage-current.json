@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "cb72647ebd6ba1c48fb0bf5e1e422aac7571e94b",
-    "source_sha256": "b4c5492b2f4a8f6f9ba03ae6bee0c115b8b77d355aa76138f459572fc48f12c7",
+    "commit": "8cb5b885005d2df8cf459a0ac5ca7b7ab6c6c0b9",
+    "source_sha256": "dc7c564a12bf228c4ca7b44c041968d44e92ed855c6e3180f057730b207234f4",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after the trainer fight line and Rattata's level-23 Focus Energy. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 6f93f8ddddd3e6d0474b5ca052c917ea86f03e5bd00a81a6371e8ffda1ea7e1a.",
+    "scope": "Source identity after the round-context pause crosses Squirtle's level-8 Bubble. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 b4c5492b2f4a8f6f9ba03ae6bee0c115b8b77d355aa76138f459572fc48f12c7.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
