@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "b1ef9fcc4e674b9482f3bf2b64659a26c6d9a8f8",
-    "source_sha256": "8c069e942d4e5bed14d69f860364ba95b0562e6db8e59bc63e0ae0cf823243da",
+    "commit": "708b033ccc77af7fbccabd2257be9ff8fb537348",
+    "source_sha256": "dfa2f8fb759e8c3ca10106a99de59b9ea9f9480e7659437a63b3b58167111230",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after Continue draws é on the native 20 by 13 cell. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 112f701af889a171b4a645f7e5de751abd966b52ff694093bfa8456a3f1cdd23.",
+    "scope": "Source identity after the learnset relearn query stays on Leech Seed. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 8c069e942d4e5bed14d69f860364ba95b0562e6db8e59bc63e0ae0cf823243da.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
