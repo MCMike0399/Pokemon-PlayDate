@@ -1044,6 +1044,17 @@ class SquirtleRouteTests(unittest.TestCase):
         self.assertIn('_lead(player, "blastoise")', sabrina)
         send = floor_source.split("\ndef _send_out(", 1)[1].split("\ndef ", 1)[0]
         self.assertIn("slot == active and active_hp > 0", send)
+        after = floor_source.split("\ndef _after_strength(", 1)[1].split("\ndef ", 1)[0]
+        self.assertIn('_quest(player).get("BADGE_MARSH")', after)
+        self.assertIn("_toward_cinnabar(player, report)", after)
+        saffron = set(open_map(Path("Source/data/midgameSaffron/SaffronCity.json"), 0, 40))
+        doors = {(warp["x"], warp["y"]) for warp in json.loads(
+            Path("Source/data/midgameSaffron/SaffronCity.json").read_text(encoding="utf-8"))["events"]["warps"]}
+        self.assertIsNotNone(route(saffron, (34, 4), (0, 17), doors))
+        road = set(open_map(SOUTH / "Route16.json", 0, 40))
+        blocked = _warp_tiles(SOUTH / "Route16.json", 0)
+        blocked.discard((26, 10))
+        self.assertIsNotNone(route(road, (39, 10), (25, 10), blocked))
 
     def test_route16_east_road_opens_after_snorlax(self):
         path = SOUTH / "Route16.json"
@@ -9522,6 +9533,63 @@ def _fight_south_map(player, report, map_id, filename, width):
     return _engage(player, report, path, 0, width, tid, stand, kind, extra)
 
 
+def _route16_west(player, report):
+    """Cinnabar is the other way. A trained party used to turn back toward Celadon."""
+    path = SOUTH / "Route16.json"
+    x = player.state["player"]["x"]
+    if not _quest(player).get("EVENT_BEAT_ROUTE16_SNORLAX") and x >= 24:
+        kind = _stand_on(player, report, path, 0, 40, (27, 10), _map_blocks(path, 0))
+        if kind != "arrived":
+            return kind
+        return _play_flute(player, report)
+    if x >= 18:
+        doors = _warp_tiles(path, 0)
+        if _quest(player).get("EVENT_BEAT_ROUTE16_SNORLAX"):
+            doors.discard((26, 10))
+        return _edge_leave(player, report, path, 0, 40, (25, 10), "left", doors,
+                           "route16_gate", "route_16_gate_1f")
+    return _edge_leave(player, report, path, 0, 40, (10, 17), "down", _map_blocks(path, 0),
+                       "route17", "route_17")
+
+
+def _route16_gate_west(player, report):
+    """The east mat is Celadon. The west mat is Cycling Road."""
+    path = SOUTH / "Route16Gate1F.json"
+    x, y = player.state["player"]["x"], player.state["player"]["y"]
+    avoid = _warp_tiles(path, 2) | _map_blocks(path, 2)
+    if x >= 8 and y in (8, 9):
+        player.step("left")
+        player.settle(limit=40)
+    return _edge_leave(player, report, path, 2, 13, (3, 8), "left", avoid,
+                       "route16_west", "route_16")
+
+
+def _toward_cinnabar(player, report):
+    """After the Marsh Badge the cycling road runs west to Fuchsia."""
+    zone = str(player.state.get("zone"))
+    if "saffron_gym" in zone:
+        return _sabrina(player, report)
+    if "saffron_pokecenter" in zone:
+        return _saffron_center(player, report)
+    if "saffron_city" in zone:
+        if _sabrina_needs_nurse(player):
+            return _saffron_to_center(player, report)
+        return _saffron_to_route7(player, report)
+    if "route_7" in zone:
+        return _route7_to_celadon(player, report)
+    if zone.endswith("celadon_city"):
+        return _celadon_to_route16(player, report)
+    if zone == "kanto_route_16":
+        return _route16_west(player, report)
+    if zone == "kanto_route_16_gate_1f":
+        return _route16_gate_west(player, report)
+    if zone in {"kanto_route_17", "kanto_route_18", "kanto_route_18_gate_1f"}:
+        moved = _bike_zone(player, report, zone)
+        if moved:
+            return moved
+    raise RuntimeError("toward Cinnabar: " + json.dumps(summary(player.state)))
+
+
 def _after_strength(player, report, display=None, clips=None, output=None):
     """Teach Surf and Strength, then buy a Celadon roof drink for the Route 7 guard.
 
@@ -9533,6 +9601,8 @@ def _after_strength(player, report, display=None, clips=None, output=None):
     taught = _teach_field_moves(player, report)
     if taught:
         return taught
+    if _quest(player).get("BADGE_MARSH") and not _quest(player).get("BADGE_VOLCANO"):
+        return _toward_cinnabar(player, report)
     place = _k_here(player)[0]
     zone = str(player.state.get("zone"))
     if place == "FuchsiaPokecenter":
