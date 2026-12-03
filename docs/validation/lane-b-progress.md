@@ -1858,3 +1858,23 @@ Full Restore and no Full Heal.
 Still open: Pidgeot, Poliwhirl, and Hypno are short of L52. The Indigo
 mart purchase, the Elite Four, the Champion, and the credits were not
 reached. Main was not merged again.
+
+## Dec 3 resume
+
+Merged `origin/main` `fafc40fd` into `cursor/lane-b-south-loop` with a
+normal merge. The run continues from sequence 1941, Victory Road 3F
+`(25, 11)`, sha256
+`c1dcb228f7324232848b3bfb137ff6acf8af0024daacfbf791f9b447585ef0cf`.
+
+Venusaur L72 is the carry. The Indigo Plateau clerk stocks Full
+Restore (¥3000), Max Potion (¥2500), Full Heal, and Revive (¥1500).
+That list has no Hyper Potion. ¥3424 buys one Full Restore and leaves
+¥424, so the bag stays at one Revive until a trainer prize. Wild
+battles pay ¥0. Leaving the lobby after the Elite Four has started
+clears the room wins, so the purchases happen before the door and
+again only after a blackout.
+
+Matchups: Venusaur for Lorelei and Bruno, including Onix. Hypno's
+Psychic for Agatha. Venusaur for Lance's Gyarados and Aerodactyl,
+Hypno when a Dragon resists Grass. Poliwhirl's Surf for the rival's
+Charizard and for Rhydon.
