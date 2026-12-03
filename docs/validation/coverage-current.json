@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "bb176c97e58cd893beec8a8514af46a69125ad05",
-    "source_sha256": "76d634efadc48dd05d003442cceb1107b077c6b005157d4f2c7805e6a64de460",
+    "commit": "272fea7628488367268fa8a6209e57998f6dead4",
+    "source_sha256": "43cc48496e2f245a593e029e2ee748d2a5bea6389a2cf372a601a95fe0affc2e",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after the level-7 party split follows pokered learning and Vermilion registration skips its inventory. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 6daf6d9f82e556090ee8e630706c1c5726eae17a056ff4a33989c1fc21da95c2.",
+    "scope": "Source identity after a full bag at Giovanni finishes on the pokered gym no-room line. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 76d634efadc48dd05d003442cceb1107b077c6b005157d4f2c7805e6a64de460.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
