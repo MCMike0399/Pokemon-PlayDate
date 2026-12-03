@@ -329,7 +329,10 @@ class CharmanderRun(BrockJourney):
         if options.count("CONTINUE") != 1:
             raise ProtocolError("earned save did not offer CONTINUE")
         self.select("title.menu.selected", options.index("CONTINUE") + 1)
-        self.send("press a", "wait 40")
+        self.send("press a", "wait 8")
+        # The save card draws POKéDEX. That é is the Continue glyph.
+        self._record_screen("continue-card", 12)
+        self.send("wait 32")
         # CONTINUE opens the save card. A is ignored until CONTINUE_DELAY elapses.
         self.send("press a", "wait 12")
         for _ in range(80):
@@ -3468,9 +3471,13 @@ class CharmanderRun(BrockJourney):
             # same down press that the city door uses in reverse, and it
             # needs the warp to start before drain treats the tile as settled.
             if self.position() == (24, 16):
+                if getattr(self, "_record_exit", False):
+                    self._record_screen("cave-exit", 18)
                 self.send("press down", "wait 20")
                 self.drain()
             if self._on("CeruleanCave1F") and self.position() in {(24, 17), (25, 17)}:
+                if getattr(self, "_record_exit", False):
+                    self._record_screen("cave-exit", 18)
                 self.send("press down", "wait 20")
                 self.drain()
         if not self._on("CeruleanCity") and not self._on("Route24"):
@@ -3623,6 +3630,73 @@ class CharmanderRun(BrockJourney):
         if self.quantity("linkCable") != before - 1:
             raise ProtocolError("LINK CABLE was not consumed")
 
+    def _open_party_page(self):
+        """The pause list is the real party. Alakazam has to still be there."""
+        self.send("press b")
+        self.await_value("root", "pause", frames=180)
+        self.pause_option("POKEMON")
+        self._record_screen("party", 12)
+        self.send("press a")
+        self.require(root="party")
+        names = [mon["species"] for mon in self.party()]
+        for name in ("mew", "mewtwo", "alakazam"):
+            if name not in names:
+                raise ProtocolError("party page lost " + name + ": " + str(names))
+        self.send("wait 30")
+        for _ in range(4):
+            if self.state.get("root") == "overworld" and lookup(self.state, "player.settled"):
+                break
+            self.send("press b", "wait 8")
+        self.require(root="overworld")
+
+    def _open_pc_page(self):
+        """Bill's PC, then the withdraw list. Leave every Pokemon where it is."""
+        if not str(self.state.get("zone_id") or "").endswith("POKECENTER"):
+            self.heal_here("CeruleanPokecenter")
+        self.navigate((13, 4))
+        self.face("up")
+        self._record_screen("pc", 15)
+        self.send("wait 1", "press a", "wait 2")
+        self.require(root="pc", **{"pc.phase": "top"})
+        self.select("pc.menu.selected", 1)
+        self.send("press a")
+        self.require(**{"pc.phase": "storage"})
+        self.select("pc.menu.selected", 1)
+        self.send("press a")
+        self.require(**{"pc.phase": "list", "pc.operation": "withdraw"})
+        self.send("wait 24")
+        for _ in range(6):
+            if self.state.get("root") == "overworld" and lookup(self.state, "player.settled"):
+                break
+            self.send("press b", "wait 8")
+        self.require(root="overworld")
+
+    def _merged_save_check(self):
+        """Leave the cave, open the party and the PC, then save once.
+
+        A save that is already outside only repeats the two menus. That is
+        the reload. Nothing is moved and no flag is written by hand.
+        """
+        names = [mon["species"] for mon in self.party()]
+        for name in ("charizard", "lapras", "weepinbell", "mew", "mewtwo", "alakazam"):
+            if name not in names:
+                raise ProtocolError("merged save lost " + name + ": " + str(names))
+        if not self.flag("EVENT_GOT_MEW") or not self.flag("EVENT_BEAT_MEWTWO"):
+            raise ProtocolError("merged save lost a postgame flag")
+        in_cave = (self._on("CeruleanCave1F") or self._on("CeruleanCave2F")
+                   or self._on("CeruleanCaveB1F"))
+        if in_cave:
+            self._record_exit = True
+            self._pocket_to_streets()
+            self._record_exit = False
+            if self._on("CeruleanCave1F") or self._on("CeruleanCave2F") or self._on("CeruleanCaveB1F"):
+                raise ProtocolError("merged check stayed in " + self._map_name())
+        self._open_party_page()
+        self._open_pc_page()
+        if in_cave:
+            self.save()
+        self.summary["merged_check"] = "saved" if in_cave else "reloaded"
+
     def _play_postgame(self):
         """Heal, cross to Cerulean Cave, and face Mewtwo. The Mew giver has no script."""
         self._bind_kanto_route()
@@ -3636,6 +3710,11 @@ class CharmanderRun(BrockJourney):
         self.config["max_blackouts"] = 4
         self._flee_wilds = True
         self.summary["acceptance"] = "walking to Cerulean Cave"
+        if (self.flag("EVENT_BEAT_MEWTWO") and self.flag("EVENT_GOT_MEW")
+                and any(mon["species"] == "alakazam" for mon in self.party())):
+            self._merged_save_check()
+            self.summary.update(acceptance="Mewtwo faced", natural=True, forbidden_shortcuts=False)
+            return
         if self.state.get("zone_id") == self.zone("HallOfFame"):
             raise ProtocolError("post-Hall continue stayed in the Hall of Fame at "
                                 + str(self.position()) + "; Pallet relocation did not run")
@@ -5696,6 +5775,7 @@ class CharmanderTitleTests(unittest.TestCase):
         self.assertIn("self._surf_down_route24()", postgame)
         self.assertIn("self._cave_maze(", postgame)
         self.assertIn("self._link_cable()", postgame)
+        self.assertIn("self._merged_save_check()", postgame)
         cable = source.split("def _collect_link_cable", 1)[1].split("def _pocket_to_streets", 1)[0]
         self.assertIn('"LINK CABLE"', cable)
         caught = source.split("def battle(self, name", 1)[1].split("def capture_presentation", 1)[0]
