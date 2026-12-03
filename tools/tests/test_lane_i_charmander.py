@@ -3801,7 +3801,10 @@ class CharmanderRun(BrockJourney):
                     "Route4", "Route3", "PewterCity", "Route2", "ViridianCity", "Route22")):
                 if not self._on("CeruleanCity"):
                     self.travel(self.zone("CeruleanCity"))
-                self._cross_edge("left")
+                # (0, 18) is the open west street. The header steps onto Route 4.
+                self.navigate((0, 18))
+                zone, dest = self.project("left")
+                self.cross("left", zone, dest)
             hops = ("Route3", "PewterCity", "Route2", "ViridianCity", "Route22", "Route23")
             here = next((index for index, name in enumerate(hops) if self._on(name)), None)
             for name in hops[(here + 1) if here is not None else 0:]:
