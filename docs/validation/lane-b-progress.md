@@ -1995,3 +1995,10 @@ beaten. Objects 3 and 4 are still unpaid. The walk back is
 screen only. The lobby is next: heal, then Full Restores at ¥3000.
 Two fit in this purse. The bench is still short of 55, so the door
 stays shut.
+
+Sequence 2004 is the Indigo lobby `(7, 7)` facing up, sha256
+`d52e46ba574bec500710c0625c44bd9df14542c615b62a8ef9b2200d977754f4`.
+The clerk sold two Full Restores and one Max Potion. Money left is
+¥249. Revives are still four. The party is healed: Venusaur L78 at
+241, Weepinbell L34, Poliwhirl L54, Hypno L53, Pidgeot L52, Sandshrew
+L20. 3F objects 3 and 4 are the remaining prizes, then the bench.
