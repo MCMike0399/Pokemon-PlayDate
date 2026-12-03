@@ -74,6 +74,12 @@ end
 -- Counts derive from the pinned package's definitions. Shared families are
 -- explicit dependencies, not duplicate PNGs or overlapping ownership claims.
 function VermilionCatalogExporter.inventory()
+    -- Registration only checks the row shape. Building the declaration list
+    -- beside the packages already installed for this boot does not fit.
+    if VisualCatalog.registering and VisualCatalog.registering() then
+        return {images = {{path = "vermilion-registration.png", width = 32, height = 32,
+            category = "registration", mask = false}}}
+    end
     local result = {images = {}, shared_images = {}, map_count = 0, tile_count = 0,
         actor_strip_count = 0, source_frame_count = 0, directional_pose_count = 0,
         new_actor_strip_count = 0, new_source_frame_count = 0, new_pose_count = 0}

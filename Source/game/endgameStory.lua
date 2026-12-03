@@ -689,7 +689,10 @@ local function trainerPlan(row, observation, id)
             plan.steps[#plan.steps + 1] = {op = "receipt", labels = copy(row.reward_success)}
             plan.failure_labels = copy(row.reward_full)
         else
-            plan.status = "bag-full"
+            -- The no-room page is already the next step. Leaving status
+            -- bag-full makes EventState ask for _PokemartItemBagFullText
+            -- after it. That label is not in the endgame text table, so
+            -- EndgameStory.text asserts and the Earth Badge reward dies.
             plan.steps[#plan.steps + 1] = {op = "dialog", labels = copy(row.reward_full)}
         end
         return plan
