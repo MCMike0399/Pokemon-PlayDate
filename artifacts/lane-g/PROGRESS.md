@@ -30,11 +30,10 @@ Frames from a Continue of a champion save through the Hall of Fame and the credi
 
 ## `artifacts/lane-g-save-yes-no/`
 
-`save-prompt.png` is the 400×240 save prompt from `two-line-boxes.mp4` at about 0:02. The YES/NO frame covers the T of TIME, so the line reads IME. `tools/notes/lane-e-save-yes-no-layout.patch` is unapplied. Lane K's `tools/notes/lane-e-yes-no-box.patch` does not draw this prompt.
+`save-prompt.png` is the 400×240 save prompt from `two-line-boxes.mp4` at about 0:02. The YES/NO frame covers the T of TIME, so the line reads IME. That overlap was ruled faithful. `SaveTheGame_YesOrNo` is `hlcoord 0, 7` with YES/NO `two_option_menu 4, 3`, so `textBox(0, 7, 4, 3)` is the outer box columns 0–5, rows 7–11. TIME is column 5 row 8, the right border. The layout note was dropped.
 
 ## Open notes
 
 - `tools/notes/lane-e-the-end-hold.patch` — THE END holds 300 Playdate ticks before the title. `THE_END_HOLD` is already in `Source/game/creditsPlayer.lua` on this main.
 - `tools/notes/lane-e-battle-item-use-text.patch` — unapplied. In-battle item text is still `<PLAYER> used <ITEM> on <MON>!`.
 - `tools/notes/lane-e-trainer-defeated-text.patch` — unapplied. The defeat line is one row, so row 16 is empty for `ASH defeated GARY!`.
-- `tools/notes/lane-e-save-yes-no-layout.patch` — unapplied. The save YES/NO frame still covers TIME. It applies after `tools/notes/lane-e-yes-no-box.patch`. Landing it edits Source/, so E regenerates `docs/validation/coverage-current.json`.
