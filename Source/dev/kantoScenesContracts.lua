@@ -8,9 +8,6 @@ local function find(g,id)
         if npc.def and npc.def.source_event_id == id then return npc end
     end
 end
-local function scene(fn)
-    CeruleanSceneContracts.withScene("BillsHouse",{x=6,y=6,facing="up"},fn)
-end
 local function frozenBattle(g,id)
     SourceEvents.dispatch(g,id)
     local event = g.machine:get("event")
@@ -46,6 +43,11 @@ local function frozenBattle(g,id)
     return selected,receipt
 end
 function KantoScenesContracts.run()
+    -- releaseUnselected keeps a *Contract global only when this function's dump
+    -- names it. The helper has to live here so CeruleanSceneContracts survives.
+    local function scene(fn)
+        CeruleanSceneContracts.withScene("BillsHouse",{x=6,y=6,facing="up"},fn)
+    end
     local report = {ok=true,passed=0,failed=0,tests={}}
     local function test(name,fn)
         local ok,problem = pcall(fn)
