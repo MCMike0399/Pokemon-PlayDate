@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "b9c9514c79d0f11cfeb50cd5ab4f85b4490225ce",
-    "source_sha256": "dbd0dc5200752af888258f3ab8fc9e64125925c1c72f6ec51289908525d67231",
+    "commit": "9987d2c7009c5b94b05f6314dde4eda77e37b3ac",
+    "source_sha256": "ff6fb58eb94ee07ade4204dc2dbc20a1534e6ec80a4f89134d2fbd9747037cf7",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after Bide is forgotten when Squirtle learns Bubble at level 8. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 dc7c564a12bf228c4ca7b44c041968d44e92ed855c6e3180f057730b207234f4.",
+    "scope": "Source identity after Petal Dance is forgotten when Venusaur learns Growth at 43. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 dbd0dc5200752af888258f3ab8fc9e64125925c1c72f6ec51289908525d67231.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
