@@ -1925,11 +1925,37 @@ Hypno back. Venusaur does not stay in on Gengar.
 
 ### Lance
 
-Venusaur takes Gyarados. Poliwhirl's Surf takes the Dragonair and
-Dragonite, because Grass is resisted by Dragon and quartered on
-Dragonite. A Full Restore thaws a freeze. Hypno stays benched unless
-the other two are down. Aerodactyl is Rock/Flying; Poliwhirl's Water
-is 4x.
+Pokered's party, WriteMonMoves at those levels, Barrier written into
+Dragonite's third slot. The chart is Gen V.
+
+Gyarados 58 knows Dragon Rage, Leer, Hydro Pump, and Hyper Beam. He is
+Water/Flying. Intimidate drops Attack on the switch, so the hit is
+Surf, which is special. Grass is neutral here, not 4x: Water and Flying
+cancel. Hydro Pump into Poliwhirl is resisted.
+
+Dragonair 56, twice, knows Agility, Slam, Dragon Rage, and Hyper Beam.
+Dragon resists Water, and this party has no Ice move. Surf is still the
+hit. Shed Skin can clear a status, so Hypnosis is not the plan.
+
+Aerodactyl 60 knows Supersonic, Bite, Take Down, and Hyper Beam.
+Poliwhirl leads with Surf. Water is 4x into Rock/Flying. Bite is Dark
+on this chart, so it is super effective on Hypno. Rock Head does not
+change Hyper Beam.
+
+Dragonite 62 knows Agility, Slam, Barrier, and Hyper Beam. Barrier
+raises Defense, and Surf is special, so it still lands. Inner Focus
+stops a flinch. Water is resisted. Surf is the hit anyway.
+
+Hypno stays out only while he is not paralyzed. A Full Restore cures
+him when he is the one who should be in, which is Agatha, not Lance.
+Under about half HP, with the foe still up, the bottle is a Max Potion,
+then a Hyper Potion, then a Full Restore. A fainted Poliwhirl, Venusaur,
+Hypno, or Pidgeot is revived before the next attack. The revive is not
+cancelled because the Pokemon on the field has a higher score.
+
+Hyper Beam is on all five. On the turn it is live and the lead is under
+about half HP, switch to a healthier teammate. The recharge turn is the
+turn to attack, and the driver stays in.
 
 ### Champion
 
@@ -2101,3 +2127,17 @@ Poliwhirl L54, Pidgeot L53, Weepinbell L35, Sandslash L27. The loss is
 into Bruno before that Agatha fight is
 `artifacts/lane-b/20261203T233634Z-elite-brunos.mp4`. The attempt
 stops here. Another door would start Lorelei over.
+
+The Revive stayed in the bag because a fainted key Pokemon lost a
+score check against whoever was still standing. The battle choice now
+revives Poliwhirl, Venusaur, Hypno, or Pidgeot while the foe is still
+up, spends a Full Restore on Hypno's paralysis when he should be in,
+and uses a Max Potion or a Hyper Potion under about half HP. A live
+Hyper Beam switches to a healthier teammate. The recharge turn stays
+in and attacks. The cases are in `tools/tests/test_lane_b_harness.py`.
+
+Every Victory Road trainer is already paid, and Route 23 has no
+battles. Wild fights pay ¥0. ¥492 cannot buy a Revive at ¥1500, and
+the Indigo clerk does not stock Hyper Potion. The Max Revive at
+Victory Road 3F `(26, 5)` is still on the ground. That is the small
+step, then the lobby door.

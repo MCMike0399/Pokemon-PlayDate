@@ -13,8 +13,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from tools.lane_b_harness import (
-    attach_record, battle_continues_after_clip, clip_frames, coherent_clip_frames,
-    command_span, leave_move_menu_for_item, walk_allowed,
+    attach_record, battle_continues_after_clip, choose_battle_item, choose_field,
+    clip_frames, coherent_clip_frames, command_span, leave_move_menu_for_item,
+    walk_allowed,
 )
 
 
@@ -196,6 +197,66 @@ class LaneBHarnessTest(unittest.TestCase):
             'victory-road-0029-01-display.png',
             'victory-road-0029-02-display.png',
         ])
+
+    def test_a_fainted_poliwhirl_is_revived_while_aerodactyl_is_up(self):
+        # The Lance wipe: four Revives were still in the bag, Hypno was
+        # paralyzed, and Poliwhirl was the Water answer on the bench.
+        party = [
+            {'species': 'hypno', 'hp': 102, 'maxHP': 177, 'status': 'paralyze'},
+            {'species': 'weepinbell', 'hp': 77, 'maxHP': 91, 'status': 'none'},
+            {'species': 'venusaur', 'hp': 0, 'maxHP': 247, 'status': 'none'},
+            {'species': 'poliwhirl', 'hp': 0, 'maxHP': 136, 'status': 'none'},
+            {'species': 'pidgeot', 'hp': 0, 'maxHP': 165, 'status': 'none'},
+            {'species': 'sandslash', 'hp': 84, 'maxHP': 84, 'status': 'none'},
+        ]
+        bag = {'revive': 4, 'fullRestore': 0, 'maxPotion': 0, 'hyperPotion': 0}
+        foe = {'species': 'aerodactyl', 'hp': 124, 'maxHP': 175}
+        self.assertEqual(
+            choose_battle_item(party, foe, bag, foe_moves=('supersonic', 'bite', 'takeDown', 'hyperBeam')),
+            ('revive', 4))
+        self.assertEqual(choose_field(party, 'aerodactyl', foe_moves=('hyperBeam',)), 2)
+
+    def test_hypno_paralysis_spends_a_full_restore_before_another_turn(self):
+        party = [
+            {'species': 'hypno', 'hp': 174, 'maxHP': 174, 'status': 'paralyze'},
+            {'species': 'venusaur', 'hp': 247, 'maxHP': 247, 'status': 'none'},
+        ]
+        bag = {'revive': 4, 'fullRestore': 2, 'maxPotion': 1}
+        foe = {'species': 'gengar', 'hp': 160, 'maxHP': 200}
+        self.assertEqual(choose_battle_item(party, foe, bag), ('fullRestore', 1))
+
+    def test_low_hp_uses_a_max_potion_and_a_hyper_potion_is_the_next_bottle(self):
+        poli = {'species': 'poliwhirl', 'hp': 40, 'maxHP': 136, 'status': 'none'}
+        foe = {'species': 'dragonair', 'hp': 140, 'maxHP': 160}
+        moves = ('agility', 'slam', 'dragonRage', 'hyperBeam')
+        self.assertEqual(
+            choose_battle_item([poli], foe, {'maxPotion': 1, 'hyperPotion': 2, 'fullRestore': 1, 'revive': 1}, foe_moves=moves),
+            ('maxPotion', 1))
+        self.assertEqual(
+            choose_battle_item([poli], foe, {'maxPotion': 0, 'hyperPotion': 2, 'fullRestore': 1, 'revive': 1}, foe_moves=moves),
+            ('hyperPotion', 1))
+
+    def test_a_recharge_turn_stays_in_and_a_live_hyper_beam_switches(self):
+        party = [
+            {'species': 'poliwhirl', 'hp': 40, 'maxHP': 136, 'status': 'none'},
+            {'species': 'venusaur', 'hp': 200, 'maxHP': 247, 'status': 'none'},
+        ]
+        moves = ('hydroPump', 'dragonRage', 'leer', 'hyperBeam')
+        self.assertEqual(choose_field(party, 'gyarados', message='GYARADOS must recharge!', foe_moves=moves), 1)
+        self.assertEqual(choose_field(party, 'gyarados', message='', foe_moves=moves), 2)
+
+    def test_a_fainted_key_is_not_skipped_because_the_lead_is_full(self):
+        party = [
+            {'species': 'venusaur', 'hp': 247, 'maxHP': 247, 'status': 'none'},
+            {'species': 'hypno', 'hp': 0, 'maxHP': 174, 'status': 'none'},
+        ]
+        # Agatha's answer is fainted. The full Venusaur does not cancel the revive.
+        self.assertEqual(
+            choose_battle_item(party, {'species': 'gengar', 'hp': 90, 'maxHP': 180}, {'revive': 3, 'fullRestore': 1}),
+            ('revive', 2))
+        # A foe on its last hit is not a turn to spend the bottle.
+        self.assertIsNone(
+            choose_battle_item(party, {'species': 'gengar', 'hp': 4, 'maxHP': 180}, {'revive': 3}))
 
     def test_walk_inputs_wait_until_the_battle_is_over(self):
         self.assertFalse(walk_allowed({'root': 'battle', 'battle': {

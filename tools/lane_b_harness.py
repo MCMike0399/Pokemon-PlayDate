@@ -194,6 +194,165 @@ def coherent_clip_frames(folder, name):
     return kept
 
 
+# Lance's pokered sets, from WriteMonMoves at those levels plus Barrier in
+# slot 3 of his fifth Pokemon. Every one of them keeps Hyper Beam.
+LANCE_MOVES = {
+    'gyarados': ('dragonRage', 'leer', 'hydroPump', 'hyperBeam'),
+    'dragonair': ('agility', 'slam', 'dragonRage', 'hyperBeam'),
+    'aerodactyl': ('supersonic', 'bite', 'takeDown', 'hyperBeam'),
+    'dragonite': ('agility', 'slam', 'barrier', 'hyperBeam'),
+}
+# Poliwhirl's Water move is the Aerodactyl lead and the Dragon hit. Venusaur
+# is the switch for a Hyper Beam, and Hypno only stays while he can act.
+LANCE_ORDER = ('poliwhirl', 'venusaur', 'pidgeot', 'hypno')
+KEY_SPECIES = ('venusaur', 'poliwhirl', 'hypno', 'pidgeot')
+AGATHA_ORDER = ('hypno', 'venusaur', 'poliwhirl', 'pidgeot')
+HP_HEAL = 0.45
+HP_BEAM = 0.45
+FOE_DANGEROUS = 0.18
+
+
+def _hp_ratio(mon):
+    return (mon.get('hp') or 0) / max(1, mon.get('maxHP') or 1)
+
+
+def _alive(mon):
+    return (mon.get('hp') or 0) > 0
+
+
+def _status(mon):
+    status = mon.get('status') or 'none'
+    return None if status in ('none', '') else status
+
+
+def foe_must_recharge(message):
+    return 'must recharge' in (message or '').lower()
+
+
+def foe_threatens_hyper_beam(foe_moves, message):
+    return 'hyperBeam' in (foe_moves or ()) and not foe_must_recharge(message)
+
+
+def _order_for(species):
+    if species in LANCE_MOVES:
+        return LANCE_ORDER
+    if species in ('gengar', 'haunter', 'gastly', 'golbat', 'arbok'):
+        return AGATHA_ORDER
+    return KEY_SPECIES
+
+
+def _find(members, species, predicate):
+    for index, mon in enumerate(members or [], 1):
+        if mon.get('species') == species and predicate(mon):
+            return index, mon
+    return None, None
+
+
+def heal_choice(bag, mon):
+    """Full Restore cures. Max Potion and Hyper Potion are the HP bottles."""
+    bag = bag or {}
+    status = _status(mon)
+    if status in ('paralyze', 'freeze', 'sleep', 'burn', 'poison', 'badPoison') and bag.get('fullRestore', 0) > 0:
+        return 'fullRestore'
+    if bag.get('maxPotion', 0) > 0:
+        return 'maxPotion'
+    if bag.get('hyperPotion', 0) > 0:
+        return 'hyperPotion'
+    if bag.get('fullRestore', 0) > 0:
+        return 'fullRestore'
+    return None
+
+
+def choose_battle_item(members, foe, bag, message='', foe_moves=(), skip=()):
+    """The item to use before FIGHT, and the party slot it targets.
+
+    A fainted key Pokemon is revived while the foe still has a fight left.
+    A preferred Pokemon under the HP line gets a potion. Paralysis on that
+    Pokemon, Hypno first, spends a Full Restore. The score of whoever is
+    already on the field does not cancel the revive.
+    """
+    members = list(members or [])
+    bag = bag or {}
+    foe = foe or {}
+    if (foe.get('hp') or 0) <= 0:
+        return None
+    foe_ratio = (foe.get('hp') or 0) / max(1, foe.get('maxHP') or 1)
+    dangerous = foe_ratio >= FOE_DANGEROUS
+    order = _order_for(foe.get('species') or '')
+    skipped = set(skip or ())
+    if dangerous and bag.get('revive', 0) > 0:
+        # Revive the answer who is down. A healthy later teammate does not
+        # get a bottle while the one who should be in is already up.
+        for species in order:
+            if species not in KEY_SPECIES:
+                continue
+            index, mon = _find(members, species, lambda mon: True)
+            if not index or index in skipped or mon is None:
+                continue
+            if not _alive(mon):
+                return ('revive', index)
+            break
+    for species in order:
+        index, mon = _find(members, species, _alive)
+        if not index or index in skipped:
+            continue
+        if _status(mon) == 'paralyze' and species == 'hypno' and bag.get('fullRestore', 0) > 0:
+            return ('fullRestore', index)
+        if _status(mon) in ('freeze', 'sleep', 'paralyze') and bag.get('fullRestore', 0) > 0:
+            return ('fullRestore', index)
+        break
+    if not dangerous:
+        return None
+    limit = HP_BEAM if foe_threatens_hyper_beam(foe_moves, message) else HP_HEAL
+    for species in order:
+        index, mon = _find(members, species, _alive)
+        if not index or index in skipped:
+            continue
+        if _hp_ratio(mon) < limit:
+            item = heal_choice(bag, mon)
+            if item:
+                return (item, index)
+        break
+    return None
+
+
+def choose_field(members, foe_species, message='', foe_moves=()):
+    """Who should be on the field for Lance, or None when another picker decides.
+
+    Poliwhirl leads the Water hits. He steps aside for a conscious teammate
+    when Hyper Beam is live and his own HP is under the line. A recharge
+    turn is the turn to attack, so he stays. A paralyzed Hypno does not.
+    """
+    if foe_species not in LANCE_MOVES:
+        return None
+    members = list(members or [])
+    living = [(index, mon) for index, mon in enumerate(members, 1) if _alive(mon)]
+    if not living:
+        return None
+
+    def can_fight(mon):
+        return not (mon.get('species') == 'hypno' and _status(mon) == 'paralyze')
+
+    pool = [(index, mon) for index, mon in living if can_fight(mon)] or living
+    beam = foe_threatens_hyper_beam(foe_moves or LANCE_MOVES[foe_species], message)
+    answer = None
+    for species in LANCE_ORDER:
+        for index, mon in pool:
+            if mon.get('species') == species and _hp_ratio(mon) >= 0.25:
+                answer = (index, mon)
+                break
+        if answer:
+            break
+    if answer is None:
+        answer = pool[0]
+    if beam and _hp_ratio(answer[1]) < HP_BEAM:
+        safer = [pair for pair in pool if _hp_ratio(pair[1]) >= HP_BEAM and pair[0] != answer[0]]
+        if safer:
+            safer.sort(key=lambda pair: _hp_ratio(pair[1]), reverse=True)
+            return safer[0][0]
+    return answer[0]
+
+
 def walk_allowed(state):
     """A direction while a battle is still ongoing steps the player and can roll an encounter."""
     if not isinstance(state, dict) or state.get('root') != 'overworld':
