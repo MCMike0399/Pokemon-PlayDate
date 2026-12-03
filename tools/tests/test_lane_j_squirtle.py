@@ -217,12 +217,15 @@ def forget_index(learning):
 
 
 def publish_clip(report, destination, duration, keep="end"):
-    """Keep a 20–90s clip. A long handoff keeps its opening, not its tail."""
+    """Keep a 20–90s clip. A long handoff keeps its opening, not its tail.
+
+    keep="all" is the credits crawl: the whole framebuffer movie stays intact.
+    """
     if destination is None or not Path(destination).exists() or duration is None:
         return None
     destination = Path(destination)
     original = duration
-    if duration > 90:
+    if duration > 90 and keep != "all":
         trimmed = destination.with_name(destination.stem + "-part.mp4")
         argv = ["ffmpeg", "-y", "-loglevel", "error"]
         if keep == "start":
@@ -237,7 +240,7 @@ def publish_clip(report, destination, duration, keep="end"):
             "ffprobe", "-v", "error", "-show_entries", "format=duration",
             "-of", "csv=p=0", str(destination),
         ], text=True).strip())
-    if not 20 <= duration <= 90:
+    if keep != "all" and not 20 <= duration <= 90:
         report["clip_short"] = {"path": str(destination), "duration": duration}
         return duration
     entry = {
@@ -1195,6 +1198,34 @@ class SquirtleRouteTests(unittest.TestCase):
             _warp_tiles(ENDGAME / "Route23.json", 0) - {(4, 31)})
         self.assertIsNotNone(route(road23_land | road23_surf, (7, 138), (4, 32), road23_block))
 
+    def test_victory_road_reaches_indigo_without_moving_the_east_boulder(self):
+        self.assertEqual(_west_chain()[-1], (1, 16))
+        self.assertTrue(_route23_indigo_side(14, 31))
+        self.assertTrue(_route23_indigo_side(9, 1))
+        self.assertFalse(_route23_indigo_side(4, 32))
+        self.assertFalse(_route23_indigo_side(10, 44))
+        first = ENDGAME / "VictoryRoad1F.json"
+        avoid = _map_people(first) | (_warp_tiles(first, 0) - {(8, 17)})
+        self.assertIsNotNone(route(set(open_map(first, 0, 20)), (8, 17), (2, 1), avoid))
+        third = ENDGAME / "VictoryRoad3F.json"
+        avoid3 = _map_people(third) | (_warp_tiles(third, 0) - {(27, 15)}) | {(23, 15)}
+        self.assertIn((24, 10), avoid3)
+        self.assertIsNotNone(route(set(open_map(third, 0, 30)), (27, 15), (26, 7), avoid3))
+        second = ENDGAME / "VictoryRoad2F.json"
+        cells = set(open_map(second, 0, 30))
+        self.assertNotIn((7, 8), cells)
+        cells.update({(7, 8), (7, 9)})
+        avoid2 = _map_people(second) | (_warp_tiles(second, 0) - {(0, 8)})
+        avoid2.discard((4, 14))
+        avoid2.add((1, 16))
+        self.assertIsNotNone(route(cells, (0, 8), (24, 14), avoid2))
+        lobby = ENDGAME / "IndigoPlateauLobby.json"
+        floor = set(open_map(lobby, 0, 16))
+        self.assertIn((2, 5), floor)
+        self.assertNotIn((1, 5), floor)
+        self.assertIn((8, 5), floor)
+        self.assertIn((8, 1), floor)
+
     def test_route16_east_road_opens_after_snorlax(self):
         path = SOUTH / "Route16.json"
         cells = set(open_map(path, 0, 40))
@@ -1601,7 +1632,9 @@ class Player:
                 max_hp = mon.get("maxHP") or 0
                 quantities = (self.state.get("inventory") or {}).get("quantities") or {}
                 potions = (int(quantities.get("potion") or 0) + int(quantities.get("superPotion") or 0)
-                           + int(quantities.get("hyperPotion") or 0))
+                           + int(quantities.get("hyperPotion") or 0)
+                           + int(quantities.get("maxPotion") or 0)
+                           + int(quantities.get("fullRestore") or 0))
                 if potions > 0 and 0 < player_hp < max_hp and player_hp <= max(28, max_hp - 12):
                     if self.use_potion():
                         continue
@@ -1747,7 +1780,9 @@ class Player:
                 max_hp = (battle.get("player") or {}).get("maxHP") or 0
                 quantities = (self.state.get("inventory") or {}).get("quantities") or {}
                 potions = (int(quantities.get("potion") or 0) + int(quantities.get("superPotion") or 0)
-                           + int(quantities.get("hyperPotion") or 0))
+                           + int(quantities.get("hyperPotion") or 0)
+                           + int(quantities.get("maxPotion") or 0)
+                           + int(quantities.get("fullRestore") or 0))
                 # A Potion is applied before the foe moves. Starmie's Swift crit
                 # is 31, so healing at 32 or below finishes at 45 or more.
                 # Staryu's hits are about 9, so those turns stay on Bite.
@@ -1763,7 +1798,11 @@ class Player:
                     ceiling = max(ceiling, 72 if hard else 48)
                 elif active == "dugtrio":
                     # Dig is two turns. Healing at 21 spends the second turn and the move never lands.
-                    ceiling = min(ceiling, 15)
+                    # A Full Restore is the Elite Four stock. Spend it before a 50-damage hit.
+                    if int(quantities.get("fullRestore") or 0) + int(quantities.get("maxPotion") or 0) > 0:
+                        ceiling = max(ceiling, max(40, max_hp // 2))
+                    else:
+                        ceiling = min(ceiling, 15)
                 menu = battle.get("menu") or {}
                 # Ability text, such as Intimidate, keeps command phase with the menu closed.
                 ready = bool(menu.get("active")) and not battle.get("inMoveSelect")
@@ -1837,8 +1876,10 @@ class Player:
                                 rejected.add(name)
                     forced = {
                         "pidgey": ("GUST",), "pidgeotto": ("WINGATTACK", "GUST"),
+                        "pidgeot": ("WINGATTACK", "QUICKATTACK", "GUST"),
                         "spearow": ("DRILLPECK", "PECK"), "fearow": ("DRILLPECK", "PECK"),
-                        "diglett": ("DIG",), "dugtrio": ("DIG",),
+                        "diglett": ("DIG",), "dugtrio": ("DIG", "SLASH"),
+                        "lapras": ("ICEBEAM", "SURF", "WATERGUN"),
                     }.get(species) or ()
                     index = None
                     for want in forced:
@@ -1891,7 +1932,7 @@ class Player:
             self.send("wait 18")
         self.press("a", wait=12)
 
-    def use_potion(self, ids=("potion", "superPotion", "hyperPotion")):
+    def use_potion(self, ids=("fullRestore", "maxPotion", "hyperPotion", "superPotion", "potion")):
         """Spend one battle turn on medicine for the lead. The Lass outlasts Bite otherwise."""
         if (self.state.get("battle") or {}).get("inMoveSelect"):
             self.press("b", wait=4)
@@ -11153,23 +11194,24 @@ def _viridian_city(player, report):
     cells = viridian_cells()
     avoid = _map_people(path) | _warp_tiles(path, 0)
     surface = map_surface(path)
-    if not _quest(player).get("BADGE_EARTH"):
-        if _viridian_hurt(player):
-            # The south ledge at y=26 is one way. step_onto's ledge-blind route
-            # hops it and cannot come back up to the Center door.
-            kind = _coast_walk(player, report, cells, surface, (23, 26), avoid, "saved_viridian")
-            if kind != "arrived":
-                return kind
+    if _viridian_hurt(player):
+        # A blackout with the Earth Badge still wakes outside this Center.
+        # The south ledge at y=26 is one way. step_onto's ledge-blind route
+        # hops it and cannot come back up to the Center door.
+        kind = _coast_walk(player, report, cells, surface, (23, 26), avoid, "saved_viridian")
+        if kind != "arrived":
+            return kind
+        player.step("up")
+        player.settle(limit=80)
+        # The slice zone key is kanto_viridian_center, not pokecenter.
+        if "viridian_center" not in str(player.state.get("zone")):
             player.step("up")
             player.settle(limit=80)
-            # The slice zone key is kanto_viridian_center, not pokecenter.
-            if "viridian_center" not in str(player.state.get("zone")):
-                player.step("up")
-                player.settle(limit=80)
-            if "viridian_center" not in str(player.state.get("zone")):
-                raise RuntimeError("the Viridian Center stayed shut: " + json.dumps(summary(player.state)))
-            _checkpoint(player, report, "saved_viridian_center")
-            return "yield"
+        if "viridian_center" not in str(player.state.get("zone")):
+            raise RuntimeError("the Viridian Center stayed shut: " + json.dumps(summary(player.state)))
+        _checkpoint(player, report, "saved_viridian_center")
+        return "yield"
+    if not _quest(player).get("BADGE_EARTH"):
         kind = _coast_walk(player, report, cells, surface, (33, 8), avoid, "saved_viridian")
         if kind != "arrived":
             return kind
@@ -11426,17 +11468,518 @@ def _mixed_walk(player, report, land, surf, surface, goal, avoid, key, blocked_e
     return "lost"
 
 
-def _route23_cave(player, report):
+WEST_SWITCH = "EVENT_VICTORY_ROAD_2_BOULDER_ON_SWITCH1"
+WEST_PUSH = ("down", "left", "down", "left", "left")
+ELITE = (
+    ("lorelei", "lorelei", "EVENT_BEAT_LORELEIS_ROOM_TRAINER_0", "lapras", "bruno"),
+    ("bruno", "bruno", "EVENT_BEAT_BRUNOS_ROOM_TRAINER_0", "dugtrio", "agatha"),
+    ("agatha", "agatha", "EVENT_BEAT_AGATHAS_ROOM_TRAINER_0", "blastoise", "lance"),
+    ("lance", "lances_room", "EVENT_BEAT_LANCES_ROOM_TRAINER_0", "lapras", "champion"),
+    ("champion", "champions_room", "EVENT_BEAT_CHAMPION_RIVAL", "blastoise", "hall_of_fame"),
+)
+
+
+def _west_chain():
+    """Boulder (4, 14) onto the west switch (1, 16). The player stays on the near side."""
+    boulder = (4, 14)
+    chain = [boulder]
+    for direction in WEST_PUSH:
+        dx, dy = DELTAS[direction]
+        boulder = (boulder[0] + dx, boulder[1] + dy)
+        chain.append(boulder)
+    return chain
+
+
+def _route23_indigo_side(x, y):
+    """Route 23's 2F exit walks north to Indigo. The grass is the other component."""
+    if y <= 30:
+        return True
+    if y >= 38:
+        return False
+    return x >= 12
+
+
+def _mon_level(player, species):
+    _slot, mon = _member(player, species)
+    return int((mon or {}).get("level") or 0)
+
+
+def _knows(player, species, move):
+    _slot, mon = _member(player, species)
+    return move in ((mon or {}).get("moves") or [])
+
+
+def _party_hurt(player):
+    for mon in ((player.state.get("party") or {}).get("members") or []):
+        hp = mon.get("hp") or 0
+        cap = mon.get("maxHP") or mon.get("maxHp") or 0
+        status = mon.get("status") or "none"
+        if hp <= 0 or (cap and hp < cap) or status not in ("none", "", "healthy"):
+            return True
+    return False
+
+
+def _league_short(player):
+    return (_mon_level(player, "blastoise") < 55 or _mon_level(player, "pidgeot") < 55
+            or _mon_level(player, "dugtrio") < 45 or _mon_level(player, "lapras") < 40)
+
+
+def _train_lead(player):
+    lead = "lapras"
+    gap = -1
+    for species, goal in (("lapras", 40), ("dugtrio", 45), ("pidgeot", 55), ("blastoise", 55)):
+        short = goal - _mon_level(player, species)
+        if short > gap:
+            gap = short
+            lead = species
+    return lead
+
+
+def _indigo_stocked(player):
+    return (_knows(player, "lapras", "iceBeam")
+            and _item_count(player, "fullRestore") >= 3
+            and _item_count(player, "revive") >= 4)
+
+
+def _want_training(player):
+    """Grind only after Ice Beam and the Indigo medicine exist, and only at full HP."""
+    return _league_short(player) and _indigo_stocked(player) and not _party_hurt(player)
+
+
+def _league_zone(zone):
+    zone = str(zone)
+    return any(token in zone for token in (
+        "victory_road", "indigo", "lorelei", "bruno", "agatha",
+        "lances_room", "champions_room", "hall_of_fame"))
+
+
+def _zone_has(zone, fragment):
+    """Lobby's key contains indigo_plateau, so that exit has to be the outdoor map."""
+    zone = str(zone)
+    if fragment == "indigo_plateau":
+        return zone == "kanto_indigo_plateau"
+    return fragment in zone
+
+
+def _here(player):
+    body = player.state.get("player") or {}
+    return (body.get("x"), body.get("y"))
+
+
+def _vr_avoid(path, here, goal, extra=()):
+    avoid = _map_people(path) | _warp_tiles(path, 0) | set(extra)
+    avoid.discard(here)
+    avoid.discard(goal)
+    return avoid
+
+
+def _step_warp(player, report, path, width, stand, direction, fragment, key, extra_cells=(), holes=()):
+    """Walk to the tile beside a stair, then step onto it."""
     ready = _coast_ready(player, report)
     if ready:
         return ready
+    stand = tuple(stand)
+    dx, dy = DELTAS[direction]
+    warp = (stand[0] + dx, stand[1] + dy)
+    here = _here(player)
+    if here == warp:
+        back = {"up": "down", "down": "up", "left": "right", "right": "left"}[direction]
+        player.step(back)
+        player.settle(limit=20)
+        here = _here(player)
+    cells = set(open_map(path, 0, width))
+    cells.update(extra_cells)
+    avoid = _vr_avoid(path, here, stand, holes)
+    kind = _coast_walk(player, report, cells, map_surface(path), stand, avoid, key)
+    if kind != "arrived":
+        return kind
+    started = str(player.state.get("zone"))
+    player.step(direction)
+    player.settle(limit=80)
+    if not _zone_has(player.state.get("zone"), fragment):
+        player.step(direction)
+        player.settle(limit=80)
+    if not _zone_has(player.state.get("zone"), fragment):
+        raise RuntimeError(key + " stayed on " + started + ": " + json.dumps(summary(player.state)))
+    _checkpoint(player, report, key)
+    return "yield"
+
+
+def _live_boulder(player, chain):
+    wanted = set(chain)
+    for npc in player.state.get("npcs") or []:
+        spot = (npc.get("x"), npc.get("y"))
+        if spot in wanted:
+            return spot
+    return None
+
+
+def _push_west(player, report):
+    """Two bumps per tile. Strength does not survive the floor change."""
+    if _quest(player).get(WEST_SWITCH):
+        return None
+    chain = _west_chain()
+    live = _live_boulder(player, chain)
+    if live is None:
+        raise RuntimeError("the west boulder left the push line: " + json.dumps(summary(player.state)))
+    if live == chain[-1]:
+        return None
+    steps = WEST_PUSH[chain.index(live):]
+    path = ENDGAME / "VictoryRoad2F.json"
+    boulder = live
+    _field_move(player, "STRENGTH")
+    for index, direction in enumerate(steps):
+        dx, dy = DELTAS[direction]
+        stand = (boulder[0] - dx, boulder[1] - dy)
+        here = _here(player)
+        if here != stand:
+            cells = set(open_map(path, 0, 30))
+            avoid = _vr_avoid(path, here, stand)
+            avoid.add(boulder)
+            avoid.discard(stand)
+            kind = _coast_walk(player, report, cells, map_surface(path), stand, avoid, "saved_victory_road_2f")
+            if kind != "arrived":
+                return kind
+        for _bump in range(2):
+            player.step(direction)
+            for _wait in range(8):
+                if player.exploring():
+                    break
+                player.send("wait 4")
+        player.settle(limit=12)
+        nxt = (boulder[0] + dx, boulder[1] + dy)
+        if index == len(steps) - 1:
+            if not _quest(player).get(WEST_SWITCH):
+                raise RuntimeError("the west switch stayed shut: " + json.dumps(summary(player.state)))
+            _checkpoint(player, report, "saved_victory_road_2f")
+            return "yield"
+        moved = any((npc.get("x"), npc.get("y")) == nxt for npc in (player.state.get("npcs") or []))
+        if not moved:
+            raise RuntimeError("the boulder stayed at " + str(boulder) + ": " + json.dumps(summary(player.state)))
+        boulder = nxt
+    return "yield"
+
+
+def _vr1(player, report):
+    path = ENDGAME / "VictoryRoad1F.json"
+    if _want_training(player):
+        return _step_warp(player, report, path, 20, (8, 16), "down", "route_23", "saved_route23")
+    return _step_warp(player, report, path, 20, (2, 1), "left", "victory_road_2f", "saved_victory_road_2f")
+
+
+def _vr2(player, report):
+    path = ENDGAME / "VictoryRoad2F.json"
+    x, y = _here(player)
+    if x >= 25 and y <= 10:
+        if _want_training(player):
+            return _step_warp(player, report, path, 30, (27, 8), "up", "victory_road_3f",
+                              "saved_victory_road_3f")
+        return _step_warp(player, report, path, 30, (28, 7), "right", "route_23", "saved_route23")
+    pushed = _push_west(player, report)
+    if pushed:
+        return pushed
+    gate = ((7, 8), (7, 9))
+    if _want_training(player):
+        return _step_warp(player, report, path, 30, (0, 9), "up", "victory_road_1f",
+                          "saved_victory_road_1f", gate)
+    return _step_warp(player, report, path, 30, (24, 14), "right", "victory_road_3f",
+                      "saved_victory_road_3f", gate)
+
+
+def _vr3(player, report):
+    """The east stair is on the far side of boulder (24, 10). Enter from (27, 15)."""
+    path = ENDGAME / "VictoryRoad3F.json"
+    hole = ((23, 15),)
+    if _want_training(player):
+        return _step_warp(player, report, path, 30, (27, 14), "down", "victory_road_2f",
+                          "saved_victory_road_2f", holes=hole)
+    return _step_warp(player, report, path, 30, (26, 7), "down", "victory_road_2f",
+                      "saved_victory_road_2f", holes=hole)
+
+
+def _pace_grass(player, report):
+    """Route 23 grass is the only wild table Victory Road's collision can reach."""
+    _lead(player, _train_lead(player))
     path = ENDGAME / "Route23.json"
+    cells = set(open_map(path, 0, 20))
+    surface = map_surface(path)
+    people = _map_people(path)
+    warps = _warp_tiles(path, 0)
+    goals = ((10, 44), (11, 45), (10, 46))
+    fights = 0
+    for _ in range(400):
+        if player.state.get("root") == "battle":
+            before = player.state.get("last_battle_outcome")
+            lead = _train_lead(player)
+            player.fight(limit=2500, potion_at=60, shift_to=lead)
+            player.dismiss_until_explore(limit=80)
+            if _lost(before, player.state.get("last_battle_outcome") or {}):
+                _note_blackout(report)
+                return "blackout"
+            fights += 1
+            if fights >= 2:
+                _checkpoint(player, report, "saved_route23_train")
+                return "yield"
+            continue
+        if not player.exploring():
+            player.dismiss_until_explore(limit=40)
+            continue
+        here = _here(player)
+        goal = goals[fights % len(goals)]
+        if here == goal:
+            goal = goals[(fights + 1) % len(goals)]
+        avoid = set(people) | set(warps)
+        avoid.discard(here)
+        steps = ledge_route(cells, surface[0], surface[1], here, goal, avoid)
+        if not steps:
+            raise RuntimeError("the grass walk stopped at " + str(here) + ": " + json.dumps(summary(player.state)))
+        player.step(steps[0])
+    if fights:
+        _checkpoint(player, report, "saved_route23_train")
+        return "yield"
+    raise RuntimeError("Route 23 grass did not start a battle: " + json.dumps(summary(player.state)))
+
+
+def _route23_league(player, report):
+    x, y = _here(player)
+    path = ENDGAME / "Route23.json"
+    if _route23_indigo_side(x, y):
+        if _want_training(player):
+            return _step_warp(player, report, path, 20, (14, 32), "up", "victory_road", "saved_victory_road_2f")
+        land, surf = _terrain_sets(path)
+        here = _here(player)
+        avoid = _map_people(path) | _warp_tiles(path, 0)
+        avoid.discard(here)
+        kind = _mixed_walk(player, report, land, surf, map_surface(path), (9, 1), avoid, "saved_route23")
+        if kind != "arrived":
+            return kind
+        return _leave_edge(player, report, "up", "indigo", "saved_indigo")
+    if _want_training(player):
+        return _pace_grass(player, report)
     land, surf = _terrain_sets(path)
     avoid = _map_people(path) | (_warp_tiles(path, 0) - {(4, 31)})
     kind = _mixed_walk(player, report, land, surf, map_surface(path), (4, 32), avoid, "saved_route23")
     if kind != "arrived":
         return kind
     return _leave_edge(player, report, "up", "victory_road", "saved_victory_road")
+
+
+def _route23_cave(player, report):
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    return _route23_league(player, report)
+
+
+def _talk_shop(player):
+    # The clerk stands behind the counter. Facing the counter reaches him.
+    if (player.state.get("player") or {}).get("facing") != "left":
+        player.press("left", wait=4)
+    player.press("a", wait=8)
+    for _ in range(20):
+        if player.state.get("root") == "shop":
+            return True
+        if player.exploring():
+            player.press("a", wait=8)
+            continue
+        player.press("a", wait=6)
+    return False
+
+
+def _close_shop(player):
+    for _ in range(12):
+        if player.exploring():
+            return
+        player.press("b", wait=4)
+    player.dismiss_until_explore(limit=20)
+
+
+def _indigo_buy(player, report):
+    path = ENDGAME / "IndigoPlateauLobby.json"
+    for item in ("tm11", "tm27"):
+        if len(_bag_slots(player)) >= 19 and _item_count(player, item) > 0:
+            _toss_one(player, item)
+            break
+    here = _here(player)
+    avoid = _vr_avoid(path, here, (2, 5))
+    kind = _coast_walk(player, report, set(open_map(path, 0, 16)), map_surface(path),
+                       (2, 5), avoid, "saved_indigo")
+    if kind != "arrived":
+        return kind
+    if not _talk_shop(player):
+        raise RuntimeError("the Indigo clerk stayed shut: " + json.dumps(summary(player.state)))
+    _shop_buy(player, "fullRestore", 3000, 5)
+    _shop_buy(player, "revive", 1500, 8)
+    if len(_bag_slots(player)) < 20 or _item_count(player, "maxPotion") > 0:
+        _shop_buy(player, "maxPotion", 2500, 3)
+    _close_shop(player)
+    if _item_count(player, "fullRestore") < 1 or _item_count(player, "revive") < 4:
+        raise RuntimeError("the Indigo clerk did not sell medicine: " + json.dumps(summary(player.state)))
+    _checkpoint(player, report, "saved_indigo_mart")
+    return "yield"
+
+
+def _indigo_heal(player, report):
+    path = ENDGAME / "IndigoPlateauLobby.json"
+    here = _here(player)
+    avoid = _vr_avoid(path, here, (8, 5))
+    kind = _coast_walk(player, report, set(open_map(path, 0, 16)), map_surface(path),
+                       (8, 5), avoid, "saved_indigo")
+    if kind != "arrived":
+        return kind
+    _face_tile(player, (7, 5))
+    player.press("a", wait=8)
+    for _ in range(40):
+        if player.exploring() and not _party_hurt(player):
+            break
+        event = player.state.get("event") or {}
+        menu = event.get("menu") or {}
+        if event.get("phase") == "heal-animation":
+            player.send("wait 20")
+            continue
+        if menu.get("active") and "YES" in (menu.get("options") or []):
+            player.choose("event", "YES")
+            continue
+        player.press("a", wait=8)
+    if _party_hurt(player):
+        raise RuntimeError("the Indigo nurse did not heal: " + json.dumps(summary(player.state)))
+    _checkpoint(player, report, "saved_indigo")
+    return "yield"
+
+
+def _indigo_lobby(player, report):
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    if not _knows(player, "lapras", "iceBeam"):
+        if _item_count(player, "tm13") < 1:
+            raise RuntimeError("Lapras has no Ice Beam and TM13 is gone: " + json.dumps(summary(player.state)))
+        _teach(player, "tm13", "lapras", "iceBeam")
+        _checkpoint(player, report, "saved_indigo_ice")
+        return "yield"
+    if _item_count(player, "fullRestore") < 5 or _item_count(player, "revive") < 6:
+        return _indigo_buy(player, report)
+    if _party_hurt(player):
+        return _indigo_heal(player, report)
+    path = ENDGAME / "IndigoPlateauLobby.json"
+    if _want_training(player):
+        return _step_warp(player, report, path, 16, (8, 10), "down", "indigo_plateau", "saved_indigo")
+    return _step_warp(player, report, path, 16, (8, 1), "up", "lorelei", "saved_lorelei")
+
+
+def _indigo_plateau(player, report):
+    path = ENDGAME / "IndigoPlateau.json"
+    if _want_training(player) or _party_hurt(player) or not _indigo_stocked(player):
+        if not _party_hurt(player) and _indigo_stocked(player) and _want_training(player):
+            return _step_warp(player, report, path, 20, (9, 16), "down", "route_23", "saved_route23")
+        if _party_hurt(player) or not _indigo_stocked(player):
+            return _step_warp(player, report, path, 20, (9, 6), "up", "lobby", "saved_indigo")
+        return _step_warp(player, report, path, 20, (9, 16), "down", "route_23", "saved_route23")
+    return _step_warp(player, report, path, 20, (9, 6), "up", "lobby", "saved_indigo")
+
+
+def _film_battle(player, report, slug, lead):
+    before = player.state.get("last_battle_outcome")
+
+    def finish():
+        for _ in range(8):
+            if player.state.get("root") != "battle":
+                break
+            player.fight(limit=4000, potion_at=80, shift_to=lead)
+        if player.state.get("root") == "battle":
+            raise RuntimeError(slug + " did not finish: " + json.dumps(summary(player.state)))
+        player.dismiss_until_explore(limit=80)
+        return _lost(before, player.state.get("last_battle_outcome") or {})
+
+    filmed = report.get("film")
+    lost = film(*filmed, slug, report, "end", finish) if filmed else finish()
+    if lost:
+        _note_blackout(report)
+        return "blackout"
+    _checkpoint(player, report, "saved_" + slug)
+    report[slug + "_result"] = {"won": True, "party": _party(player), **summary(player.state)}
+    return "yield"
+
+
+def _elite(player, report, slug, flag, lead, nxt):
+    if player.state.get("root") == "battle":
+        return _film_battle(player, report, slug, lead)
+    if not _quest(player).get(flag):
+        _lead(player, lead)
+        for _ in range(24):
+            if player.state.get("root") == "battle":
+                return _film_battle(player, report, slug, lead)
+            event = player.state.get("event") or {}
+            if not player.exploring():
+                if event.get("phase") == "move":
+                    player.send("wait 8")
+                else:
+                    player.press("a", wait=8)
+                continue
+            player.step("up")
+            player.settle(limit=20)
+        raise RuntimeError(slug + " did not walk in: " + json.dumps(summary(player.state)))
+    for _ in range(24):
+        if nxt in str(player.state.get("zone")):
+            _checkpoint(player, report, "saved_" + slug + "_cleared")
+            return "yield"
+        if not player.exploring():
+            player.dismiss_until_explore(limit=30)
+            continue
+        player.step("up")
+        player.settle(limit=30)
+    raise RuntimeError(slug + " door stayed shut: " + json.dumps(summary(player.state)))
+
+
+def _credits(player, report):
+    def watch():
+        saw = False
+        for _ in range(900):
+            event = player.state.get("event") or {}
+            root = player.state.get("root")
+            if event.get("phase") == "credits":
+                saw = True
+                player.send("wait 90")
+                continue
+            if saw and root in ("title", "overworld"):
+                return
+            if not player.exploring():
+                player.press("a", wait=8)
+                continue
+            player.send("wait 30")
+        raise RuntimeError("the credits did not finish: " + json.dumps(summary(player.state)))
+
+    filmed = report.get("film")
+    if filmed:
+        film(*filmed, "credits", report, "all", watch)
+    else:
+        watch()
+    Path("/tmp/lane-j-credits-done").write_text("done\n", encoding="utf-8")
+    if player.exploring():
+        _checkpoint(player, report, "saved_credits")
+    return "yield"
+
+
+def _league(player, report):
+    zone = str(player.state.get("zone"))
+    if "hall_of_fame" in zone:
+        return _credits(player, report)
+    for slug, token, flag, lead, nxt in ELITE:
+        if token in zone:
+            return _elite(player, report, slug, flag, lead, nxt)
+    if "lobby" in zone:
+        return _indigo_lobby(player, report)
+    if zone == "kanto_indigo_plateau":
+        return _indigo_plateau(player, report)
+    if "victory_road_1f" in zone:
+        return _vr1(player, report)
+    if "victory_road_2f" in zone:
+        return _vr2(player, report)
+    if "victory_road_3f" in zone:
+        return _vr3(player, report)
+    if zone == "kanto_route_23":
+        return _route23_league(player, report)
+    raise RuntimeError("the league walk has no floor: " + json.dumps(summary(player.state)))
 
 
 def _toward_victory(player, report):
@@ -11587,6 +12130,8 @@ def _after_strength(player, report, display=None, clips=None, output=None):
     taught = _teach_field_moves(player, report)
     if taught:
         return taught
+    if _quest(player).get("BADGE_MARSH") and _league_zone(player.state.get("zone")):
+        return _league(player, report)
     if _quest(player).get("BADGE_MARSH") and "victory_road" not in str(player.state.get("zone")):
         if not _quest(player).get("BADGE_VOLCANO"):
             return _toward_cinnabar(player, report)
