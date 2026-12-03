@@ -45,7 +45,7 @@ class SubstituteProducerTests(unittest.TestCase):
         self.assertEqual(c.producer_epoch(self.before_text), 18)
         self.assertEqual(c.producer_epoch(self.after_text), 19)
         before, after = c.read_rows(self.before_text), c.read_rows(self.after_text)
-        self.assertEqual(len(after), 425)
+        self.assertEqual(len(after), 426)
         # d9c39c11 on main is the substitute port and changes only that row.
         # 63c41f12 declares the rampage, recharge, defrost, and Low Kick fields
         # at epoch 6, and Sunny Day and Hail at epoch 7. The generator still
@@ -84,8 +84,13 @@ class SubstituteProducerTests(unittest.TestCase):
         for key, value in old['transitions'].items():
             self.assertEqual(new['transitions'][key], value, key)
         for key in old:
-            if key not in ('transitions', 'policy'):
+            if key not in ('transitions', 'policy', 'added_moves', 'substitute_policy_sha256', 'protection_metadata_artifact_sha256'):
                 self.assertEqual(new[key], old[key], key)
+        self.assertEqual(set(new['added_moves']) - set(old['added_moves']), {'cut'})
+        for key, value in old['added_moves'].items():
+            self.assertEqual(new['added_moves'][key], value, key)
+        self.assertEqual(new['substitute_policy_sha256'], hashlib.sha256(policy.ARTIFACT.read_bytes()).hexdigest())
+        self.assertEqual(new['protection_metadata_artifact_sha256'], c.PROTECTION_SHA256)
         before_rows = c.read_rows(self.before_text)
         after_rows = c.read_rows(self.after_text)
         after = c.legacy_rows(after_rows, 19)
@@ -112,7 +117,7 @@ class SubstituteProducerTests(unittest.TestCase):
         self.assertEqual(len(rows), 430)
         runtime_keys = set(re.findall(r'^moveData\.(\w+)\s*=\s*Move\s*\{', (ROOT / 'Source/data/fieldMoveBattleData.lua').read_text(), re.M))
         self.assertEqual(set(rows), set(c.read_rows(self.after_text)) | runtime_keys)
-        self.assertEqual(len(runtime_keys), 5)
+        self.assertEqual(len(runtime_keys), 4)
         for key in runtime_keys:
             self.assertIs(rows[key], False, key)
         for key in ('roar', 'whirlwind', 'disable', 'encore', 'foresight', 'odorSleuth', 'curse', 'haze'):

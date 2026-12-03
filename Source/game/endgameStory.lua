@@ -1,5 +1,6 @@
 -- League story generated from pinned pokered. Decisions read story.json.
 -- Badge writes happen only through Giovanni's confirmed victory.
+import "game/drawnText"
 EndgameStory = {}
 local CONTENT <const> = "endgame"
 local REVISION <const> = "af519899719f0754965776faac0e836a3b906e6d"
@@ -248,7 +249,14 @@ function EndgameStory.monTypes(species)
     if not types then
         return {}
     end
-    return {types[1], types[2]}
+    -- visual.json keeps the pokered constant. PrintMonType draws names.asm.
+    local function show(value)
+        if DrawnText and DrawnText.typeName then
+            return DrawnText.typeName(value)
+        end
+        return value
+    end
+    return {show(types[1]), types[2] and show(types[2]) or nil}
 end
 
 function EndgameStory.hallPhotoTiming()

@@ -6,7 +6,7 @@ from tools import verify_early_combat as verify
 ROOT=Path(__file__).resolve().parents[2]
 class BideProducerTests(unittest.TestCase):
     def test_original424_row_inverse_hash_unchanged_with_exact_added_bide(self):
-        rows=c.read_rows((ROOT/'Source/battle/moves.lua').read_text());self.assertEqual(len(rows),425)
+        rows=c.read_rows((ROOT/'Source/battle/moves.lua').read_text());self.assertEqual(len(rows),426)
         self.assertEqual(c.drop_fields(rows['bide'],c.PROTECTION_FIELDS),c.load_contract()['added_moves']['bide']['row'])
         self.assertIs(c.fields(rows['bide'])['protectable'],True);self.assertIs(c.fields(rows['bide'])['breaksProtect'],False)
         old=c.legacy_rows(rows,c.producer_epoch((ROOT/'Source/battle/moves.lua').read_text()));self.assertEqual(len(old),424)
@@ -27,6 +27,7 @@ class BideProducerTests(unittest.TestCase):
                 path.write_text(mutant)
                 with self.assertRaisesRegex(ValueError,'roster drift'):verify.check_moves(path,manifest)
     def test_immutable_metadata_projection_retains424_and_explicit_bide_extension(self):
-        historical=c.metadata();current=c.producer_metadata();self.assertEqual(len(historical),424);self.assertEqual(set(current)-set(historical),{'bide'})
+        historical=c.metadata();current=c.producer_metadata();self.assertEqual(len(historical),424);self.assertEqual(set(current)-set(historical),{'bide','cut'})
+        self.assertEqual(current['cut'],dict(contact=True,secondary=False,ohko=False,typeImmunity=False))
         self.assertEqual(current['bide'],dict(contact=True,secondary=False,ohko=False,typeImmunity=False))
         self.assertEqual({key:current[key]for key in historical},historical)
