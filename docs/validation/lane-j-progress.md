@@ -76,7 +76,7 @@ Kadabra fainted. Wartortle grew to level 26. Ivysaur came out with Vine Whip, Le
 
 ## Next
 
-The Earth Badge checkpoint is sequence 1022, Viridian Gym (2, 2), facing up, after Giovanni. Highest slot: `artifacts/lane-j/saves/route6-bird/adventure.a.json` sequence 1023, Viridian City (32, 8), facing down, outside the gym. Badges in that save: Boulder, Cascade, Thunder, Rainbow, Soul, Marsh, Volcano, and Earth. Team: Blastoise 50 (69 HP, Strength, Ice Beam, Surf, Skull Bash), Bellsprout 15 (40 HP, Cut), Pidgeot 44 (127 HP), Dugtrio 35 (76 HP), Venonat 22 (64 HP), Lapras 15 (66 HP). Money is 39223. TM27 is in the bag. TM38 was tossed so the reward could fit. The framebuffer clip is `artifacts/lane-j/20261203T193858Z-giovanni.mp4`. A full bag asks for `_PokemartItemBagFullText` and the runtime asserts; the note is `tools/notes/lane-e-giovanni-bag-full.patch` and `test_lane_e_giovanni_bag_full` fails until it is applied. `origin/main` `352473af` is merged. `Source/game/` matches that main. The walk to Route 22 continued after this checkpoint.
+Victory Road 1F is sequence 1027, (8, 17), facing up. The other slot is sequence 1026, Route 23 (7, 139), facing up. Badges: Boulder, Cascade, Thunder, Rainbow, Soul, Marsh, Volcano, and Earth. Team: Blastoise 50 (69 HP, Strength, Ice Beam, Surf, Skull Bash), Bellsprout 15 (40 HP, Cut), Pidgeot 44 (127 HP), Dugtrio 35 (76 HP), Venonat 22 (64 HP), Lapras 15 (66 HP). Money is 39223. The Earth Badge save is sequence 1022, Viridian Gym (2, 2). TM27 is in the bag. TM38 was tossed so the reward could fit. The framebuffer clip is `artifacts/lane-j/20261203T193858Z-giovanni.mp4`. A full bag asks for `_PokemartItemBagFullText` and the runtime asserts; the note is `tools/notes/lane-e-giovanni-bag-full.patch` and `test_lane_e_giovanni_bag_full` fails until it is applied. `origin/main` `8401110c` is merged. `Source/game/` matches that main.
 
 Silph Co. is finished. The rival on 7F left. Lapras is in the sixth slot (`BIT_GOT_LAPRAS`). Giovanni is beaten. The president gave the Master Ball at 11F (6, 5). The Saffron Mart stocks Hyper Potions, not Potions. Four Hyper Potions and four Full Heals are in the bag, with four Revives, the Card Key, and the Master Ball. Money is 20778. The rival clip is `artifacts/lane-j/20261127T140726Z-rival.mp4`. The Fighting Dojo is cleared and neither Poké Ball was taken. The southeast Cerulean tree at (19, 28) regrows and is the only walk from the bike shop to Route 5.
 
@@ -84,7 +84,7 @@ The Silph party matches pokered `data/trainers/parties.asm` Rival2 for a Squirtl
 
 Badges: Boulder, Cascade, Thunder, Rainbow, Soul, Marsh, Volcano, and Earth.
 
-Team at the gym checkpoint: Blastoise 50 (69 HP, Strength, Ice Beam, Surf, Skull Bash), Bellsprout 15 (40 HP, Cut), Pidgeot 44 (127 HP), Dugtrio 35 (76 HP), Venonat 22 (64 HP), Lapras 15 (66 HP). Route 22 and Victory Road are next.
+Team at Victory Road: Blastoise 50 (69 HP, Strength, Ice Beam, Surf, Skull Bash), Bellsprout 15 (40 HP, Cut), Pidgeot 44 (127 HP), Dugtrio 35 (76 HP), Venonat 22 (64 HP), Lapras 15 (66 HP). The cave entrance is saved.
 
 The B2F lift reached Giovanni. The two east Rockets opened his door. The Scope was the ball at (25, 2). The way out stays off the B2F Rocket's sight and uses the B2F cabin back to the Game Corner, then the Celadon Center. B1F's door at (24, 16) and (25, 16) is still the closed block. The closed-stairs note was the wrong press; see `tools/notes/lane-e-game-corner-stairs.md`.
 
