@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "c6ec7494cf12603c57201f7a467e184b2d0fa450",
-    "source_sha256": "45dcb12fde987ed557bcbe0998a93b2e65017c95973c8bdbbb532260641e8df5",
+    "commit": "7be38384f1b8a0f71f6f0e7b8c40485be7bb023f",
+    "source_sha256": "6b8adf1eb5e1d1a081fd80b2ff01304d240389e995cbc36c95e9a818fb3ab56d",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after the Pewter Nidoran and Speech House doors open. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 2a66616a3f9325ecaec49dc2733da0c81292dd264a3cc9c6c9bba1267dc74162.",
+    "scope": "Source identity after the Vermilion gift and ambient suites keep the Kanto scene fixture. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 45dcb12fde987ed557bcbe0998a93b2e65017c95973c8bdbbb532260641e8df5.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",

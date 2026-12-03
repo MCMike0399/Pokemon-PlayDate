@@ -75,6 +75,9 @@ local function observation(g, id)
     return plan
 end
 function VermilionAmbientContracts.run()
+    -- releaseUnselected keeps a contract global only when this closure names it.
+    local withScene <const> = KantoServicesContracts.withScene
+    assert(withScene, "scene fixture required")
     local report = {ok=true, passed=0, failed=0, tests={}}
     local function test(name, fn)
         local ok, problem = pcall(fn)
