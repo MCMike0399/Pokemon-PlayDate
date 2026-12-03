@@ -1354,10 +1354,18 @@ class Player:
         # tile ahead, and the Viridian corridor then has no way through.
         facing = (self.state.get("player") or {}).get("facing")
         if facing != direction:
+            # A short press turns when the tile ahead is blocked, and walks
+            # when it is open. A second press would take a second step, which
+            # skips the corridor at Viridian (24, 3) and walks back and forth.
             self.press(direction, wait=4)
             self.settle()
             if self.state.get("root") != "overworld" or not self.exploring():
                 return "overlay"
+            if self.state.get("zone") != zone:
+                return "warp"
+            player = self.state.get("player") or {}
+            if (player.get("x"), player.get("y")) != (x, y):
+                return "moved"
         self.press(direction, wait=12)
         self.settle()
         if self.state.get("root") != "overworld":
