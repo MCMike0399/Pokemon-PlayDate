@@ -10656,14 +10656,72 @@ def _mansion(player, report):
     return "yield"
 
 
+def _mansion_exit_door(player, report, floor, here, switch_on):
+    """On 1F the short stair back downstairs is closer than the east door. Walk past it."""
+    data = json.loads((COAST / f"{floor}.json").read_text(encoding="utf-8"))
+    doors = [(warp["x"], warp["y"]) for warp in data["events"]["warps"]
+             if warp["destination"].get("kind") != "map"]
+    cells, people, warps, holes = _mansion_cells(floor, switch_on, None)
+    avoid = people | warps | holes
+    best = None
+    for door in doors:
+        opened = set(cells)
+        opened.add(here)
+        opened.add(door)
+        steps = route(opened, here, door, avoid - {door, here})
+        if steps is not None and (best is None or len(steps) < best[0]):
+            best = (len(steps), door)
+    if best is None:
+        raise RuntimeError("the mansion exit is walled off: " + json.dumps(summary(player.state)))
+    door = best[1]
+    if here != door:
+        kind = _coast_walk(player, report, cells | {door, here}, map_surface(COAST / f"{floor}.json"),
+                           door, avoid - {door, here}, "saved_mansion")
+        if kind != "arrived":
+            return kind
+    player.step("down")
+    player.settle(limit=40)
+    if "mansion" in str(player.state.get("zone")):
+        raise RuntimeError("the mansion door stayed shut: " + json.dumps(summary(player.state)))
+    _checkpoint(player, report, "saved_secret_key")
+    return "yield"
+
+
 def _mansion_leave(player, report):
     floor = _mansion_floor(player.state.get("zone"))
     here = (player.state["player"]["x"], player.state["player"]["y"])
     switch_on = _quest(player).get("EVENT_MANSION_SWITCH_ON") is True
+    if floor == "PokemonMansion1F":
+        return _mansion_exit_door(player, report, floor, here, switch_on)
     waypoint = _mansion_waypoint(floor, here, switch_on, "exit")
     if waypoint is None:
         raise RuntimeError("the mansion exit is walled off: " + json.dumps(summary(player.state)))
     kind, tile = waypoint
+    if kind == "warp" and here == tile:
+        for direction in ("up", "down", "left", "right"):
+            dx, dy = DELTAS[direction]
+            if (here[0] + dx, here[1] + dy) == here:
+                continue
+            before = here
+            player.step(direction)
+            player.settle(limit=16)
+            if "mansion" not in str(player.state.get("zone")):
+                _checkpoint(player, report, "saved_mansion")
+                return "yield"
+            moved = (player.state["player"]["x"], player.state["player"]["y"])
+            if moved == before:
+                continue
+            back = {"up": "down", "down": "up", "left": "right", "right": "left"}[direction]
+            player.step(back)
+            player.settle(limit=40)
+            if player.state.get("zone") != "kanto_pokemon_mansion_b1f" or floor not in str(player.state.get("zone")):
+                _checkpoint(player, report, "saved_mansion")
+                return "yield"
+            if (player.state["player"]["x"], player.state["player"]["y"]) != here:
+                _checkpoint(player, report, "saved_mansion")
+                return "yield"
+            break
+        raise RuntimeError("the mansion stair stayed shut: " + json.dumps(summary(player.state)))
     if not (kind == "exit" and here == tile):
         stand = (tile[0], tile[1] + 1) if kind == "switch" else tile
         cells, people, warps, holes = _mansion_cells(
