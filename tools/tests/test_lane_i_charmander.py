@@ -1964,6 +1964,10 @@ class CharmanderRun(BrockJourney):
 
     def _step(self, direction):
         before = self.position()
+        if (getattr(self, "_flee_wilds", False) and not getattr(self, "_bench_share", False)
+                and self.state.get("root") == "overworld"):
+            # A slow lead fails the run check. Charizard outruns the wilds.
+            self._lead_starter()
         grinding = (getattr(self, "_bench_share", False)
                     and not getattr(self, "_stopping", False)
                     and not getattr(self, "_puzzle", False)
@@ -5638,7 +5642,15 @@ class CharmanderRun(BrockJourney):
                 and enemy.get("species") == expected["species"]
                 and enemy.get("level") == expected["level"]):
             return self.battle("source-" + expected["species"], expected="win")
-        return super().flee()
+        if not getattr(self, "_flee_wilds", False):
+            return super().flee()
+        try:
+            return super().flee()
+        except ProtocolError as error:
+            if "wild RUN attempts exceeded" not in str(error) or self.state.get("root") != "battle":
+                raise
+            foe = lookup(self.state, "battle.enemy") or {}
+            return self.battle(str(foe.get("species") or "wild"), expected="win")
 
     def _settle_catch(self):
         """Close the dex page and decline the nickname, then leave the battle."""
