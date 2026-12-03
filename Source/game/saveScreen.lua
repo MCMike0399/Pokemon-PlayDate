@@ -87,10 +87,11 @@ function SaveScreen.draw(state)
     saveFitString("Would you like to", 1, 14)
     saveFitString("SAVE the game?", 1, 16)
     GbFont.drawBox(TitleIdle.textBox(0, 7, 4, 3))
-    local cursorRow = state.menu.selectedIndex == 2 and 10 or 8
+    -- Same YES_NO string as the column 14 box: no blank line, so NO is row 9.
+    local cursorRow = state.menu.selectedIndex == 2 and 9 or 8
     saveFitChar(TitleIdle.CURSOR, 1, cursorRow)
     saveFitString("YES", 2, 8)
-    saveFitString("NO", 2, 10)
+    saveFitString("NO", 2, 9)
 end
 
 function SaveScreen.release()

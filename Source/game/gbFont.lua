@@ -129,6 +129,17 @@ function GbFont.drawString(text, col, row)
     end
 end
 
+-- home/yes_no.asm InitYesNoTextBoxParameters: border at hlcoord 14, 7,
+-- cursor at column 15 row 8. YES_NO_MENU is two_option_menu 4, 3, so the
+-- frame is 6 by 5. Single-spaced lines put NO on the next row. Item 0 is YES.
+function GbFont.drawYesNo(selectedIndex)
+    GbFont.drawBox(TitleIdle.textBox(14, 7, 4, 3))
+    local row = selectedIndex == 2 and 9 or 8
+    GbFont.drawChar(TitleIdle.CURSOR, 15, row)
+    GbFont.drawString("YES", 16, 8)
+    GbFont.drawString("NO", 16, 9)
+end
+
 function GbFont.drawBox(box)
     local cols = math.floor(box.w / TitleIdle.COL)
     local rows = math.floor(box.h / TitleIdle.ROW)
