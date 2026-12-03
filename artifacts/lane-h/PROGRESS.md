@@ -16,13 +16,17 @@ A real save at Pallet (5, 6) is sequence 2, Surf 15. `origin/main` `352473af` wa
 
 The Mew gift was tried at Cerulean Cave 1F (24, 16) facing left, the tile in front of the scientist at (23, 16). Four A presses left the root on overworld. No dialog opened. The party was still only Blastoise. The cave then had 242 encounter cells. The walk reached Cerulean Cave B1F (28, 1), 26 steps from Mewtwo, at 48 HP. A wild battle opened the move list, the lead blacked out to Cerulean, and the resume is walking back into the cave. Blastoise is level 66, 181 HP, Surf 15, Hydro Pump 5, Skull Bash 15, Rain Dance 5.
 
-Still ahead: the save before Mewtwo, the Gen V capture, a Mew gift that actually opens, the ¥2100 LINK CABLE, the trade evolution, and the reload. No trade-evolution species is in the party.
+The pre-Mewtwo save is sequence 5 at Cerulean Cave B1F (26, 13) facing right. Blastoise is level 66 with 20 HP. The bag is 20 Poké Balls, an Antidote, and a Nugget. Money is ¥226. A at Mewtwo left the root on overworld. No battle started and there is no Mewtwo clip. `origin/main` `8401110c` was merged after that save.
+
+Still ahead: the Gen V capture, a Mew gift that opens, selling the Nugget and buying the ¥2100 LINK CABLE, a trade evolution, and a reload that keeps the cave save. No trade-evolution species is in the party.
 
 ## Blockers
 
 The center exit is an edge door on the bottom row. The walk takes one step. From (4, 7) that step goes left onto the other mat (3, 7), and the next step goes right back. Neither press is down into the edge, so the door never starts. The one-step hold is what lets a cave hole see `stepJustFinished`. A four-step hold walks across the Mt. Moon 1F hole at (5, 5) before that check. An earlier session on this branch reached that hole and stayed on 1F. That log was replaced when this session started.
 
 `test_lane_e_mew_link_cable_gift` is green on this tree. Main `ebf208b4` registered `PostgameStaticContracts` for `pokered:CERULEAN_CAVE_B1F:objects:1`. `link_cable.evolves` lists Kadabra, Machoke, Graveler, and Haunter. The old `tools/notes/lane-e-mew-link-cable-gift.patch` does not apply and is removed. `test_lane_e_link_cable_evolves` and `test_lane_e_postgame_statics_harness` also pass. `test_lane_e_hall_continue_boot` is red until `tools/notes/lane-e-hall-continue-boot.patch` is applied.
+
+The harness import calls `PostgameStory.boot()` before `HideoutTowerController` exists. `installScene` returns without wrapping `advance`, and a title Continue never reaches the Hall ceremony. The Mew gift and the Mewtwo plan are empty steps, so A pushes an event and pops it without a menu or a battle. `tools/notes/lane-e-postgame-scene-retry.patch` calls `PostgameStory.ensureRuntime()` at the end of `hideoutTowerController.lua`. `test_lane_e_postgame_scene_retry` fails before the note and passes after it. Source is not patched in git.
 
 ## Clips
 
