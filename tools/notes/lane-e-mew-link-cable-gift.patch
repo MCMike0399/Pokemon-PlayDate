@@ -1,44 +1,10 @@
-# Refreshed against main fafc40fd (merged as 835044aa).
-# The gift functions, texts, and Mew deviation are already on main.
-# This note still fails test_lane_e_mew_link_cable_gift until applied:
-# deviations.link_cable.evolves is empty, and postgameStory.lua does
-# not register PostgameStaticContracts or name CeruleanCaveB1F object 1.
-# pokered af519899 data/pokemon/evos_moves.asm: KADABRA, MACHOKE, GRAVELER, HAUNTER.
-# Mewtwo stays data/maps/objects/CeruleanCaveB1F.asm object 1, level 70 at (27, 13).
+# Refreshed against main 78fc7079.
+# 8e55c79a already lists link_cable.evolves: Kadabra, Machoke, Graveler, Haunter.
+# test_lane_e_mew_link_cable_gift stays red until this note is applied:
+# postgameStory.lua does not register PostgameStaticContracts or name
+# CeruleanCaveB1F object 1.
+# pokered af519899 data/maps/objects/CeruleanCaveB1F.asm object 1, level 70 at (27, 13).
 
-diff --git a/Source/data/postgame/story.json b/Source/data/postgame/story.json
-index f08eeecf..fed70464 100644
---- a/Source/data/postgame/story.json
-+++ b/Source/data/postgame/story.json
-@@ -357,6 +357,28 @@
-     "approved_by": "Miguel",
-     "link_cable": {
-       "deviation": "Miguel-approved. Not a pokered item. The Gen5 trade rules stay.",
-+      "evolves": [
-+        {
-+          "from": "kadabra",
-+          "target_dex": 65,
-+          "to": "alakazam"
-+        },
-+        {
-+          "from": "machoke",
-+          "target_dex": 68,
-+          "to": "machamp"
-+        },
-+        {
-+          "from": "graveler",
-+          "target_dex": 76,
-+          "to": "golem"
-+        },
-+        {
-+          "from": "haunter",
-+          "target_dex": 94,
-+          "to": "gengar"
-+        }
-+      ],
-       "id": "linkCable",
-       "name": "LINK CABLE",
-       "numeric_id": 251,
 diff --git a/Source/game/postgameStory.lua b/Source/game/postgameStory.lua
 index 702f7095..42e8a7cf 100644
 --- a/Source/game/postgameStory.lua
