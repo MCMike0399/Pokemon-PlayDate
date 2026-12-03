@@ -1878,3 +1878,70 @@ Matchups: Venusaur for Lorelei and Bruno, including Onix. Hypno's
 Psychic for Agatha. Venusaur for Lance's Gyarados and Aerodactyl,
 Hypno when a Dragon resists Grass. Poliwhirl's Surf for the rival's
 Charizard and for Rhydon.
+
+## Dec 3 league loop stopped
+
+The retry loop is stopped. Sequence 1985 is Bruno's room `(5, 2)`
+facing right, sha256
+`1b0a3edd3c9013b1477386f2440d094d20a34b1fd0ec41619e6adbfcd142db27`.
+Lorelei and Bruno are beaten. Agatha is not. Money is ¥11578. The bag
+has no Full Restore, no Max Potion, and no Revive. Venusaur is L77 at
+142 HP. Poliwhirl is L53 and fainted. Hypno is L53 at 171 with
+Psychic. Pidgeot is L52 at 60. Weepinbell is L34. Sandshrew is L19.
+
+The three clips from this block are
+`artifacts/lane-b/20261203T173355Z-elite-loreleis.mp4`,
+`artifacts/lane-b/20261203T173748Z-elite-brunos.mp4`, and
+`artifacts/lane-b/20261203T172637Z-elite-agathas.mp4`.
+
+The south door of a beaten room stays shut, so the walk out is the
+Indigo lobby only if the side warp at `(6, 11)` still opens. A blackout
+is the other real exit. It heals, halves the money, and the lobby
+clears the room wins. The next door waits until the stock and the
+levels below are true. Wild fights still pay ¥0. Unbeaten Victory Road
+trainers are the prize money: 2F objects 1, 2, 3, and 5, and 3F objects
+1 through 4.
+
+### Lorelei
+
+Lead Poliwhirl. He may faint. Do not spend a Full Restore on him.
+Venusaur finishes Slowbro and a weakened ice Pokémon. A Full Restore
+is only for Venusaur if he is frozen. Hypno and Pidgeot do not enter.
+
+### Bruno
+
+Venusaur leads. Grass is 4x into Onix, and Fighting is resisted by
+Poison. Pidgeot's Wing Attack finishes a Fighting type if Venusaur
+drops under half. Hypno does not enter. A Revive is for Venusaur only.
+
+### Agatha
+
+Hypno leads and uses Psychic. Gengar and Haunter are Ghost/Poison, and
+Psychic is super effective through Poison. Golbat and Arbok are Poison,
+also super effective. Earthquake is not the substitute: this engine
+gives Gengar Levitate, so Ground misses, and TM26 is still the Silph
+Co. 10F pickup. Weepinbell's Acid is resisted by Poison. Revives bring
+Hypno back. Venusaur does not stay in on Gengar.
+
+### Lance
+
+Venusaur takes Gyarados. Poliwhirl's Surf takes the Dragonair and
+Dragonite, because Grass is resisted by Dragon and quartered on
+Dragonite. A Full Restore thaws a freeze. Hypno stays benched unless
+the other two are down. Aerodactyl is Rock/Flying; Poliwhirl's Water
+is 4x.
+
+### Champion
+
+The rival's team for this Bulbasaur file is Pidgeot 61, Alakazam 59,
+Rhydon 61, Exeggutor 61, Gyarados 63, and Charizard 65. Poliwhirl's
+Surf is 4x into Charizard. Venusaur or Poliwhirl is 4x into Rhydon and
+Venusaur is 4x into Gyarados. Pidgeot's Wing Attack is 2x into
+Exeggutor. Hypno does not fight Alakazam.
+
+The door opens again only when Hypno, Poliwhirl, Pidgeot, Weepinbell,
+and Sandshrew are all at least 55, and the bag holds at least one Full
+Restore and three Revives. The Indigo clerk does not stock Hyper
+Potion. The same shelf's Max Potion is the full heal, at ¥2500. Hyper
+Potion is the Saffron and Cinnabar clerk. Buy Revives first, then a
+Full Restore, then a Max Potion.
