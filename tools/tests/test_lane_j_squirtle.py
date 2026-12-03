@@ -11657,6 +11657,16 @@ def _train_lead(player):
     return lead
 
 
+def _best_conscious(player):
+    best, hp = None, 0
+    for species in ("blastoise", "dugtrio", "pidgeot", "venonat", "lapras", "bellsprout"):
+        _slot, mon = _member(player, species)
+        cur = (mon or {}).get("hp") or 0
+        if cur > hp:
+            best, hp = species, cur
+    return best
+
+
 def _indigo_stocked(player):
     return (_knows(player, "lapras", "iceBeam")
             and _item_count(player, "fullRestore") >= 3
@@ -11966,7 +11976,7 @@ def _pace_grass(player, report):
     Blastoise takes the hits. The thin member switches in for the last blow,
     which is the only way a level 15 survives a level 26 and still gains XP.
     """
-    trainee = _train_lead(player)
+    trainee = _train_lead(player) or _best_conscious(player)
     if trainee is None:
         raise RuntimeError("the party is too hurt to train: " + json.dumps(summary(player.state)))
     _lead(player, trainee)
@@ -12024,10 +12034,9 @@ def _route23_league(player, report):
         if kind != "arrived":
             return kind
         return _leave_edge(player, report, "up", "indigo", "saved_indigo")
-    if _league_short(player) and _train_lead(player):
+    if _league_short(player):
         _revive_down(player)
-        if _train_lead(player):
-            return _pace_grass(player, report)
+        return _pace_grass(player, report)
     land, surf = _terrain_sets(path)
     avoid = _map_people(path) | (_warp_tiles(path, 0) - {(4, 31)})
     kind = _mixed_walk(player, report, land, surf, map_surface(path), (4, 32), avoid, "saved_route23")
