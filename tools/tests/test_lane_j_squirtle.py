@@ -1135,6 +1135,7 @@ class SquirtleRouteTests(unittest.TestCase):
         self.assertEqual(_seafoam_target("SeafoamIslands1F", (4, 17)), (7, 5))
         self.assertEqual(_seafoam_target("SeafoamIslands1F", (23, 15)), (26, 17))
         self.assertEqual(_mansion_waypoint("PokemonMansion1F", (5, 27), False)[0], "warp")
+        self.assertEqual(_mansion_waypoint("PokemonMansionB1F", (5, 12), True, "exit")[0], "switch")
         self.assertEqual(_gym_waypoint((16, 17), frozenset())[:2], ("quiz", (15, 8)))
         island_land, island_surf = _terrain_sets(COAST / "CinnabarIsland.json")
         self.assertIsNotNone(route(island_surf, (3, 4), (2, 0)))
@@ -10499,7 +10500,7 @@ def _mansion_floor(zone):
     return "PokemonMansion" + tail
 
 
-def _mansion_waypoint(floor, here, switch_on):
+def _mansion_waypoint(floor, here, switch_on, seeking="key"):
     """The next statue, stair, hole, or the tile facing the Secret Key."""
     floors = {}
     for name in _MANSION_DOORS:
@@ -10534,7 +10535,12 @@ def _mansion_waypoint(floor, here, switch_on):
     found = None
     while queue:
         name, x, y, on = queue.popleft()
-        if name == "PokemonMansionB1F" and abs(x - 5) + abs(y - 13) == 1:
+        if seeking == "exit" and name == "PokemonMansion1F":
+            outdoor = floors[name]["warps"].get((x, y))
+            if outdoor and outdoor.get("kind") != "map":
+                found = (name, x, y, on, "exit", (x, y))
+                break
+        if seeking == "key" and name == "PokemonMansionB1F" and abs(x - 5) + abs(y - 13) == 1:
             found = (name, x, y, on, "key", (5, 13))
             break
         for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
@@ -10577,7 +10583,7 @@ def _mansion_waypoint(floor, here, switch_on):
             special = earlier
         node = earlier[:4]
     if special is None:
-        return "key", (found[1], found[2])
+        return found[4], (found[1], found[2])
     return special[4], special[5]
 
 
@@ -10652,16 +10658,42 @@ def _mansion(player, report):
 
 def _mansion_leave(player, report):
     floor = _mansion_floor(player.state.get("zone"))
-    if floor != "PokemonMansion1F":
-        raise RuntimeError("leave the mansion from 1F: " + json.dumps(summary(player.state)))
-    path = COAST / "PokemonMansion1F.json"
+    here = (player.state["player"]["x"], player.state["player"]["y"])
     switch_on = _quest(player).get("EVENT_MANSION_SWITCH_ON") is True
-    cells, people, warps, holes = _mansion_cells(floor, switch_on, (5, 27))
-    avoid = (people | warps | holes) - {(5, 27)}
-    kind = _coast_walk(player, report, cells, map_surface(path), (5, 27), avoid, "saved_mansion")
-    if kind != "arrived":
-        return kind
-    raise RuntimeError("the mansion door stayed shut: " + json.dumps(summary(player.state)))
+    waypoint = _mansion_waypoint(floor, here, switch_on, "exit")
+    if waypoint is None:
+        raise RuntimeError("the mansion exit is walled off: " + json.dumps(summary(player.state)))
+    kind, tile = waypoint
+    if not (kind == "exit" and here == tile):
+        stand = (tile[0], tile[1] + 1) if kind == "switch" else tile
+        cells, people, warps, holes = _mansion_cells(
+            floor, switch_on, stand if kind in ("warp", "fall", "exit") else None)
+        avoid = people | warps | holes
+        avoid.discard(here)
+        if kind in ("warp", "fall", "exit"):
+            avoid.discard(tile)
+        if here != stand:
+            walked = _coast_walk(player, report, cells, map_surface(COAST / f"{floor}.json"),
+                                 stand, avoid, "saved_mansion")
+            if walked != "arrived":
+                return walked
+        if kind in ("warp", "fall"):
+            raise RuntimeError("the mansion stair stayed shut: " + json.dumps(summary(player.state)))
+        if kind == "switch":
+            _face_tile(player, tile)
+            player.press("a", wait=8)
+            answered = _yes_no(player, "coastSwitch", True)
+            if answered == "battle":
+                return _k_clear(player, report)
+            _checkpoint(player, report, "saved_mansion_switch")
+            return "yield"
+    # The front door is the bottom row. Walking down from it leaves the mansion.
+    player.step("down")
+    player.settle(limit=40)
+    if "mansion" in str(player.state.get("zone")):
+        raise RuntimeError("the mansion door stayed shut: " + json.dumps(summary(player.state)))
+    _checkpoint(player, report, "saved_secret_key")
+    return "yield"
 
 
 _QUIZ = (
