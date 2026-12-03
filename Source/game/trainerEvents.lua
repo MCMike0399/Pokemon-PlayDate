@@ -215,7 +215,12 @@ function TrainerEvents:launch(token)
 end
 function TrainerEvents:attachBattle(token,battle)
     local value,reason=info(self,token);if not value then return false,reason end
-    if value.phase~="battle" or not battle:is("Battle") or battle.enemyParty~=value.party or battle.party~=value.session:party() or battle.trainerName~=value.definition.name then return false,"wrong-trainer-battle" end
+    local expectedName = value.definition.name
+    -- get_trainer_name.asm uses wRivalName for the blue rival classes.
+    if value.definition.sprite_source == "SPRITE_BLUE" then
+        expectedName = Story.rivalName(owners[self].game)
+    end
+    if value.phase~="battle" or not battle:is("Battle") or battle.enemyParty~=value.party or battle.party~=value.session:party() or battle.trainerName~=expectedName then return false,"wrong-trainer-battle" end
     local descriptor = SourceEvents.has(value.definition.id) and SourceEvents.descriptor(value.definition.id) or nil
     if descriptor and descriptor.kind == "trainer" and descriptor.won then
         local title = value.session:title()

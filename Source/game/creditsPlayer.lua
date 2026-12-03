@@ -1,7 +1,9 @@
 -- Blue credits roll from pret/pokered af519899 engine/movie/credits.asm.
 -- One advance is one source frame. The Hall of Fame PC preamble runs first,
--- then each CreditsOrder command. CRED_THE_END fades in and returns to the
--- title. This player does not write a save or a badge.
+-- then each CreditsOrder command. CRED_THE_END fades in, then holds.
+-- scripts/HallOfFame.asm waits 600 DelayFrames after HallOfFamePC returns,
+-- then Init. One Playdate tick is two of those frames, so the hold is 300
+-- advances. This player does not write a save or a badge.
 CreditsPlayer = {}
 
 local FADE_MON <const> = "CRED_TEXT_FADE_MON"
@@ -9,6 +11,8 @@ local TEXT_MON <const> = "CRED_TEXT_MON"
 local FADE <const> = "CRED_TEXT_FADE"
 local TEXT <const> = "CRED_TEXT"
 local THE_END <const> = "CRED_THE_END"
+-- 600 DelayFrames at 30 Playdate ticks per 60 Game Boy frames.
+local THE_END_HOLD <const> = 300
 
 local function scrollCount(timing)
     return timing.scroll_tiles[1] + timing.scroll_tiles[2]
@@ -114,9 +118,12 @@ function CreditsPlayer.advance(state)
             return state
         end
         if state.command == THE_END then
-            state.done = true
-            state.phase = "done"
-            state.return_to = "title"
+            -- FadeInCredits has returned. HallOfFameResetEventsAndSaveScript
+            -- then holds THE END before Init.
+            state.phase = "hold"
+            state.left = THE_END_HOLD
+            state.after_hold = "title"
+            state.ending = true
             return state
         end
         state.phase = "hold"
@@ -134,6 +141,12 @@ function CreditsPlayer.advance(state)
             state.phase = "fade"
             state.fade_step = 1
             state.left = timing.fade_hold
+            return state
+        end
+        if state.after_hold == "title" then
+            state.done = true
+            state.phase = "done"
+            state.return_to = "title"
             return state
         end
         nextFrame(state)

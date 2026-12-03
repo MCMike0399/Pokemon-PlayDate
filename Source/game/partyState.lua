@@ -395,7 +395,25 @@ function PartyState:drawPartyList(party)
         partyFitChar("PK", 10, 14)
         partyFitString("MON.", 11, 14)
     else
-        partyFitString(prompt, 1, 14)
+        -- data/text/text_2.asm _PartyMenuItemUseText and _PartyMenuUseTMText.
+        -- Line 1 is 17 or 16 tiles. #MON? is the PK tile plus MON?.
+        -- One row starting at column 1 cannot hold "Use on which POKEMON?":
+        -- the N sits on the right border.
+        local row1, row2 = prompt, nil
+        local newline = prompt:find("\n", 1, true)
+        if newline then
+            row1 = prompt:sub(1, newline - 1)
+            row2 = prompt:sub(newline + 1)
+        end
+        partyFitString(row1, 1, 14)
+        if row2 and row2 ~= "" then
+            if row2:sub(1, 1) == "#" then
+                partyFitChar("PK", 1, 16)
+                partyFitString(row2:sub(2), 2, 16)
+            else
+                partyFitString(row2, 1, 16)
+            end
+        end
     end
     if self.phase=="actions" then self.menu:draw(210,222-(16+(self.actionCount or 4)*20),180,16+(self.actionCount or 4)*20)
     elseif self.phase=="held-actions" then self.menu:draw(210,146,180,76) end
