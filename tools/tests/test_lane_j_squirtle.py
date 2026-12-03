@@ -11120,13 +11120,15 @@ def _cinnabar_island(player, report):
     doors = _warp_tiles(path, 0)
     surface = map_surface(path)
     # Route 20 lands on the east water. Surf across, then step onto the shore.
-    def ashore(goal, key):
-        kind = _mixed_walk(player, report, land, surf, surface, goal, people | doors, key)
+    def ashore(goal, key, extra=()):
+        kind = _mixed_walk(player, report, land, surf, surface, goal, people | doors | set(extra), key)
         if kind == "no-route":
             raise RuntimeError(key + " missed " + str(goal) + ": no-route " + json.dumps(summary(player.state)))
         return kind
+    # The gym mat turns the player around and repeats its locked line.
+    locked = set() if _holding(player, "secretKey") else {(18, 4)}
     if _sabrina_needs_nurse(player):
-        kind = ashore((11, 12), "saved_cinnabar")
+        kind = ashore((11, 12), "saved_cinnabar", locked)
         if kind != "arrived":
             return kind
         player.step("up")
@@ -11139,7 +11141,7 @@ def _cinnabar_island(player, report):
         _checkpoint(player, report, "saved_cinnabar_center")
         return "yield"
     if not _holding(player, "secretKey"):
-        kind = ashore((6, 4), "saved_cinnabar")
+        kind = ashore((6, 4), "saved_cinnabar", locked)
         if kind != "arrived":
             return kind
         player.step("up")
