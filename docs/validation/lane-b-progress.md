@@ -2035,3 +2035,16 @@ The bag is unchanged: two Full Restores, two Max Potions, four
 Revives, ¥759. Venusaur weakens the wild Pokémon and Sandslash takes
 the knockout. The hour clip is
 `artifacts/lane-b/20261203T220830Z-hour-2208.mp4`.
+
+Main `7644f3b2` is merged as `a390e722` on the lobby save. Sequence
+2052 is Indigo Plateau lobby `(7, 7)` facing up, sha256
+`f78a3ebebdac12173b4820ef07fc7ac8634cd0b35d290294ac14a16e757415ae`.
+The party was healed there: Venusaur L79, Sandslash L26, Weepinbell
+L35, Poliwhirl L54, Hypno L53, Pidgeot L52. After the merged build
+booted, the moves were the same. Venusaur still has Solar Beam, Take
+Down, Razor Leaf, and Double-Edge. He is past level 43, so Growth
+forgetting Petal Dance does not rewrite this set. Hypno still has
+Psychic. Sandslash still has Strength, Slash, Swift, and Fury Cutter.
+The picker is unchanged: Psychic first against Gengar, and Normal and
+Ground stay immune. The grass step after the merge is
+`artifacts/lane-b/20261203T223945Z-train-victory-road.mp4`.
