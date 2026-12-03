@@ -332,7 +332,9 @@ class CharmanderRun(BrockJourney):
         self.send("press a", "wait 8")
         # The save card draws POKéDEX. That é is the Continue glyph.
         self._record_screen("continue-card", 12)
-        self.send("wait 32")
+        # The title cue and the card can still be inside file.run. A second
+        # file.run for the Hall chunk crashes if it overlaps that load.
+        self.send("wait 180")
         # CONTINUE opens the save card. A is ignored until CONTINUE_DELAY elapses.
         self.send("press a", "wait 12")
         for _ in range(80):
