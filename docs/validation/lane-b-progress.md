@@ -2012,3 +2012,12 @@ step is `artifacts/lane-b/20261203T200356Z-train-victory-road.mp4`.
 Sandshrew takes a wild near his own level. Venusaur only chips an
 Onix or Graveler, and Sandslash counts as the same bench slot after
 the level-22 evolution. The door stays shut until the bench is 55.
+
+Sequence 2015 is Victory Road 3F `(25, 11)` facing down, sha256
+`91ec8d5e5c5d6c250219b08b82e5af646afadf581d947e265d3798a6314b9770`.
+Sandshrew is L21. Venusaur is L78. The bag is still two Full Restores,
+two Max Potions, and four Revives, and money is ¥759. The grass clip
+is `artifacts/lane-b/20261203T203851Z-train-victory-road.mp4`. A
+Geodude stays with Venusaur, because Sandshrew's moves do not hurt it.
+Machop and Zubat are Sandshrew's fights. Full Restores are not spent
+on the bench.
