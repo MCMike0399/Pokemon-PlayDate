@@ -1152,11 +1152,35 @@ class SquirtleRouteTests(unittest.TestCase):
         viridian_block = _map_people(ROOT / "Source/data/viridianSlice/ViridianCity.json") | _warp_tiles(
             ROOT / "Source/data/viridianSlice/ViridianCity.json", 0)
         self.assertIsNotNone(route(viridian_cells(), (20, 35), (33, 8), viridian_block))
+        self.assertIsNotNone(route(viridian_cells(), (33, 8), (23, 26), viridian_block))
         self.assertIsNotNone(route(viridian_cells(), (33, 8), (0, 16), viridian_block))
         gym_land = set(open_map(ENDGAME / "ViridianGym.json", 0, 20)) - _VIRIDIAN_ARROWS - _map_people(
             ENDGAME / "ViridianGym.json")
         gym_land.update({(16, 17), (2, 2)})
         self.assertIsNotNone(route(gym_land, (16, 17), (2, 2)))
+        # The blackbelt at (10, 1) walks down to (10, 4) and stays there.
+        moved = (_map_people(ENDGAME / "ViridianGym.json") - {(10, 1)}) | {(10, 4)}
+        arrows = _viridian_arrows()
+        self.assertIsNone(route(gym_land - {(10, 4)} | {(10, 1)}, (10, 5), (2, 2)))
+        here = (10, 5)
+        spun = False
+        for _ in range(40):
+            if here == (2, 2):
+                break
+            action = _viridian_next(set(open_map(ENDGAME / "ViridianGym.json", 0, 20)),
+                                    moved, arrows, here, (2, 2))
+            self.assertIsNotNone(action)
+            if action[0] == "walk":
+                dx, dy = DELTAS[action[1]]
+                here = (here[0] + dx, here[1] + dy)
+                self.assertNotEqual(here, (10, 4))
+            else:
+                self.assertEqual(action[0], "spin")
+                if action[2] == (19, 11):
+                    spun = True
+                here = action[3]
+        self.assertEqual(here, (2, 2))
+        self.assertTrue(spun)
         road22 = set(open_map(ROOT / "Source/data/sourceSlice/Route22.json", 0, 40))
         feet22, ledges22 = map_surface(ROOT / "Source/data/sourceSlice/Route22.json")
         self.assertIsNotNone(ledge_route(road22, feet22, ledges22, (39, 8), (8, 6), {(8, 5), (25, 5)}))
@@ -1322,6 +1346,14 @@ class Player:
         if not self.exploring():
             return "overlay"
         zone, x, y = self.pos()
+        # The first press only turns. Treating that as a wall blacklists the
+        # tile ahead, and the Viridian corridor then has no way through.
+        facing = (self.state.get("player") or {}).get("facing")
+        if facing != direction:
+            self.press(direction, wait=4)
+            self.settle()
+            if self.state.get("root") != "overworld" or not self.exploring():
+                return "overlay"
         self.press(direction, wait=12)
         self.settle()
         if self.state.get("root") != "overworld":
@@ -11062,6 +11094,34 @@ def _route1_north(player, report):
     return _leave_edge(player, report, "up", "viridian_city", "saved_viridian")
 
 
+def _viridian_hurt(player):
+    """Giovanni's team is 42 to 50, and the bag has no Potions."""
+    if _needs_center(player):
+        return True
+    _slot, mon = _member(player, "blastoise")
+    if not mon:
+        return False
+    status = mon.get("status") or "none"
+    return (mon.get("hp") or 0) < 80 or status not in ("none", "healthy", "")
+
+
+def _viridian_center(player, report):
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    center = ROOT / "Source/data/viridianSlice/ViridianPokecenter.json"
+    inside = set(open_map(center, 0, 20))
+    talked = talk_to(player, inside, "pokered:VIRIDIAN_POKECENTER:objects:1", set())
+    report["viridian_nurse"] = talked
+    if talked != "talked" or _viridian_hurt(player):
+        raise RuntimeError("the Viridian nurse did not heal: " + json.dumps(summary(player.state)))
+    kind = step_onto(player, inside, (3, 7), set(), "down")
+    if "viridian_city" not in str(player.state.get("zone")):
+        raise RuntimeError("still inside the Viridian Center: " + json.dumps(summary(player.state)))
+    _checkpoint(player, report, "saved_viridian")
+    return "yield" if kind != "warp" else "yield"
+
+
 def _viridian_city(player, report):
     ready = _coast_ready(player, report)
     if ready:
@@ -11071,6 +11131,12 @@ def _viridian_city(player, report):
     avoid = _map_people(path) | _warp_tiles(path, 0)
     surface = map_surface(path)
     if not _quest(player).get("BADGE_EARTH"):
+        if _viridian_hurt(player):
+            center = ROOT / "Source/data/viridianSlice/ViridianPokecenter.json"
+            _heal_in(player, report, cells, (23, 25), "pokered:VIRIDIAN_POKECENTER:objects:1",
+                     set(open_map(center, 0, 20)), "viridian", "viridian_city", avoid)
+            _checkpoint(player, report, "saved_viridian")
+            return "yield"
         kind = _coast_walk(player, report, cells, surface, (33, 8), avoid, "saved_viridian")
         if kind != "arrived":
             return kind
@@ -11092,22 +11158,151 @@ def _viridian_city(player, report):
     return _leave_edge(player, report, "left", "route_22", "saved_route22")
 
 
+def _viridian_arrows():
+    """Arrow tile -> the cell the spin walks to. The player is already on it."""
+    cached = getattr(_viridian_arrows, "cached", None)
+    if cached is not None:
+        return cached
+    story = json.loads((ROOT / "Source/data/endgame/story.json").read_text(encoding="utf-8"))
+    arrows = {}
+    for tile in story["viridian_gym"]["arrows"]:
+        direction = tile["steps"][0]["direction"]
+        count = tile["steps"][0]["count"]
+        dx, dy = DELTAS[direction]
+        start = (tile["x"], tile["y"])
+        arrows[start] = (start[0] + dx * count, start[1] + dy * count)
+    _viridian_arrows.cached = arrows
+    return arrows
+
+
+def _viridian_next(land, people, arrows, here, goal):
+    """One step toward goal. Stepping on an arrow lands on its spin cell."""
+    if here == goal:
+        return ("arrive",)
+    blocked = set(people)
+    normal = set(land) - blocked - set(arrows)
+    normal.add(here)
+    normal.add(goal)
+    queue = [here]
+    previous = {here: None}
+    while queue:
+        cell = queue.pop(0)
+        x, y = cell
+        for direction, (dx, dy) in DELTAS.items():
+            nxt = (x + dx, y + dy)
+            if nxt in arrows:
+                landing = arrows[nxt]
+                if landing in previous or landing in blocked:
+                    continue
+                previous[landing] = (cell, ("spin", direction, nxt, landing))
+                queue.append(landing)
+                if landing == goal:
+                    queue = []
+                    break
+            elif nxt in normal and nxt not in previous and nxt not in blocked:
+                previous[nxt] = (cell, ("walk", direction))
+                queue.append(nxt)
+                if nxt == goal:
+                    queue = []
+                    break
+    if goal not in previous:
+        return None
+    cursor = goal
+    action = None
+    while cursor != here:
+        cursor, action = previous[cursor]
+    return action
+
+
+def _await_event_move(player):
+    """Let a gym arrow finish its scripted walk. A during the move cancels it."""
+    for _ in range(60):
+        if player.state.get("root") == "battle":
+            return
+        dialog = player.state.get("dialog") or {}
+        if player.state.get("root") == "dialog" or dialog.get("active"):
+            if dialog.get("ready"):
+                player.press("a", wait=6)
+            else:
+                player.send("wait 6")
+            continue
+        event = player.state.get("event") or {}
+        if player.state.get("root") == "event" and event.get("phase") == "move":
+            player.send("wait 8")
+            continue
+        body = player.state.get("player") or {}
+        if player.exploring() and body.get("settled", True) and not body.get("moving"):
+            return
+        player.send("wait 8")
+
+
+def _viridian_follow(player, report, goal):
+    """Walk the gym, including arrow spins, around trainers who have stepped forward."""
+    path = ENDGAME / "ViridianGym.json"
+    land = set(open_map(path, 0, 20))
+    arrows = _viridian_arrows()
+    fights = 0
+    blocked = set()
+    for _ in range(120):
+        if "viridian_gym" not in str(player.state.get("zone")):
+            return "warp"
+        if not player.exploring():
+            root = player.state.get("root")
+            if root == "battle":
+                before = player.state.get("last_battle_outcome")
+                trainer = (player.state.get("battle") or {}).get("trainerName")
+                if trainer:
+                    player.fight(limit=2500, potion_at=30, shift_to="blastoise")
+                elif not player.run_away():
+                    player.fight(limit=2500, potion_at=30, shift_to="blastoise")
+                player.dismiss_until_explore(limit=80)
+                after = player.state.get("last_battle_outcome") or {}
+                if _lost(before, after):
+                    return "blackout"
+                if trainer:
+                    fights += 1
+                    if fights >= 2:
+                        _checkpoint(player, report, "saved_viridian_gym")
+                        return "yield"
+                continue
+            player.dismiss_until_explore(limit=40)
+            continue
+        here = (player.state["player"]["x"], player.state["player"]["y"])
+        if here == goal:
+            return "arrived"
+        people = {(npc.get("x"), npc.get("y")) for npc in (player.state.get("npcs") or [])}
+        action = _viridian_next(land, people | blocked, arrows, here, goal)
+        if action is None:
+            raise RuntimeError("saved_viridian_gym missed " + str(goal) + ": no-route "
+                               + json.dumps(summary(player.state)))
+        kind = player.step(action[1])
+        if action[0] == "spin" or kind == "overlay":
+            _await_event_move(player)
+        elif kind == "blocked":
+            dx, dy = DELTAS[action[1]]
+            blocked.add((here[0] + dx, here[1] + dy))
+    return "lost"
+
+
 def _viridian_gym(player, report):
     ready = _coast_ready(player, report)
     if ready:
         return ready
-    path = ENDGAME / "ViridianGym.json"
-    land = set(open_map(path, 0, 20))
-    people = _map_people(path)
-    surface = map_surface(path)
+    # A beaten trainer stays where his approach stopped. That plugs the
+    # arrow-free corridor, so the remaining walk steps on the east arrows.
+    # The way to those arrows also crosses a cooltrainer, and the bag has no
+    # Potions, so a hurt party leaves for the Center before Giovanni.
+    if not _quest(player).get("BADGE_EARTH") and _viridian_hurt(player):
+        kind = _viridian_follow(player, report, (16, 16))
+        if kind != "arrived":
+            return kind
+        return _leave_edge(player, report, "down", "viridian_city", "saved_viridian")
     if _quest(player).get("BADGE_EARTH"):
-        kind = _coast_walk(player, report, land - _VIRIDIAN_ARROWS, surface, (16, 16),
-                           people, "saved_earth")
+        kind = _viridian_follow(player, report, (16, 16))
         if kind != "arrived":
             return kind
         return _leave_edge(player, report, "down", "viridian_city", "saved_earth")
-    cells = (land - _VIRIDIAN_ARROWS - people) | {(16, 17), (2, 2)}
-    kind = _coast_walk(player, report, cells, surface, (2, 2), set(), "saved_viridian_gym")
+    kind = _viridian_follow(player, report, (2, 2))
     if kind != "arrived":
         return kind
     _lead(player, "blastoise")
@@ -11216,6 +11411,8 @@ def _toward_victory(player, report):
         return _route1_north(player, report)
     if zone == "kanto_viridian_city":
         return _viridian_city(player, report)
+    if zone == "kanto_viridian_pokecenter":
+        return _viridian_center(player, report)
     if zone == "kanto_viridian_gym":
         return _viridian_gym(player, report)
     if zone == "kanto_route_22":
