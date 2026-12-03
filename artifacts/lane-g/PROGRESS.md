@@ -2,7 +2,7 @@
 
 Clips for review live in this repo, under `artifacts/`. Later review clips go in `artifacts/lane-g-<name>/` and get a line here. `Source/` is not edited for a clip commit.
 
-Main at this note: `1284a8d232324bf6065f01e378e2ed288f2e76a5`.
+Main at this note: `7644f3b213099b0bb364a66094bf4b53fb346069` (`3b22ef89` is an ancestor).
 
 ## `artifacts/lane-g-two-line/`
 
@@ -36,8 +36,29 @@ Frames from a Continue of a champion save through the Hall of Fame and the credi
 
 `fly-cities.mp4` and the `land-*.png` frames are one Simulator session, real party-menu presses, no reboot. Cerulean and Celadon both land, then the flight home to Pallet. `heap.md` is the `collectgarbage("count")` table against the 9216 KiB guard. Every landing is above 9216 KiB and the trace peak stays 13456.534 KiB. The only `not enough memory` is the harness publishing its command log after that return.
 
+## `artifacts/lane-g-learn/`
+
+`learn-forget.mp4` holds each 400×240 frame for one second. The shots are real A and Down presses in one Simulator session. A lane fixture puts Squirtle at level 7 with Bide, Tackle, Tail Whip, and Withdraw, grants XP to level 8, and the same path puts Venusaur at level 42 with Petal Dance, Razor Leaf, Sweet Scent, and Vine Whip, then grants XP to level 43. Squirtle's third pass says NO and abandons Bubble. Compared with pret/pokered `af519899` `engine/pokemon/learn_move.asm` and `data/text/text_4.asm`.
+
+The six TryingToLearn rows, `Which move should` / `be forgotten?`, `Abandon learning` / `<MOVE>?`, both DidNotLearn rows, `<MON> forgot` / `<OLD>!`, and `<MON> learned` / `<NEW>!` match the pokered line breaks.
+
+| Frame | What is on screen | pokered | Mismatch |
+| --- | --- | --- | --- |
+| `sq-ask-1.png` through `sq-ask-5.png`, `vn-ask-1.png` through `vn-ask-5.png` | System-font box, black from y=180 through y=239. No ▼. | MESSAGE_BOX cols 0–19, rows 12–17 (y=156, h=78). Text at (1,14) and (1,16). Pages 1–5 are `cont` or `para`, so ▼ is at (18,16). | Box, font, and ▼. |
+| `sq-ask-6.png`, `sq-ask-no.png`, `vn-ask-6.png`, `vn-ask-no.png` | Same y=180 box. YES/NO is `menu:draw(300, 184, 92, 52)`, single-spaced, hollow cursor, covering the right of the question. | Last page is `done` (no ▼). YES/NO is `hlcoord 14, 7`, inner 4×3: x=280, y=91, w=120, h=65. YES (16,8), NO (16,10), cursor column 15. | Box and YES/NO. The missing ▼ on this page is faithful. |
+| `sq-moves.png`, `sq-moves-down.png`, `vn-moves.png`, `vn-moves-down.png` | List at (80, 84, 308, 88) with `NAME pp/max`. The question is the y=180 box. | List is `hlcoord 4, 7`, b=4, c=14: x=80, y=91, w=320, h=78. Names only, text column 6, rows 8–11, cursor column 5. `WhichMoveToForgetText` is `done`. | List origin, size, PP, and the question box. |
+| `sq-confirm.png`, `sq-confirm-no.png`, `vn-confirm.png`, `vn-confirm-no.png` | `Forget BIDE and` / `learn BUBBLE?` and `Forget PETAL DANCE and` / `learn GROWTH?`, same YES/NO. | The list writes the move. There is no Forget-and-learn page. Next is `1, 2 and...`, then `1, 2 and... Poof!` on that line. | Extra prompt. `Forget PETAL DANCE and` is 21 characters. |
+| `sq-after-1.png`, `sq-after-2.png`, `vn-after-1.png`, `vn-after-2.png` | GB message box (bbox y=158–232). `SQUIRTLE forgot` / `BIDE!`, `SQUIRTLE learned` / `BUBBLE!`, and the Venusaur Growth / Petal Dance pair. No ▼. No `1, 2 and...`, ` Poof!`, or `And...`. | `_ForgotAndText` then `_LearnedMove1Text`, with ▼ on the para and prompt pages, after the poof pauses. | Missing poof pages and ▼. The two rows that do print match. |
+| `sq-abandon.png`, `sq-abandon-no.png` | `Abandon learning` / `BUBBLE?` in the y=180 box, same YES/NO. | `_AbandonLearningText` is `done` in MESSAGE_BOX, then the same YES/NO at (14,7). | Box and YES/NO. No ▼ is faithful. |
+| `sq-did-not-1.png`, `sq-did-not-2.png` | GB box. `SQUIRTLE` / `did not learn`, then `did not learn` / `BUBBLE!`. No ▼. | `_DidNotLearnText` uses `cont` then `prompt`, so both pages have ▼. | ▼ only. The words and breaks match. |
+| every field frame | The screen above the box is white. | `LearnMove` calls `SaveScreenTilesToBuffer1` and prints over that screen. | The field path still clears white. The notes leave that clear. |
+
+`tools/notes/lane-e-learn-forget-boxes.patch` draws MESSAGE_BOX, the (14,7) YES/NO, the name-only list, and ▼ on the `cont` / `para` / `prompt` pages. `tools/notes/lane-e-learn-forget-sequence.patch` drops the Forget-and-learn page and prints `1, 2 and...`, `1, 2 and... Poof!`, `And...`, then the forgot and learned rows. Those two poof pages wait for A. pokered uses `text_pause` and plays `SFX_SWAP`. Landing either note edits `Source/`, so E regenerates `docs/validation/coverage-current.json`. The live tests in `tools/tests/test_lane_e_learn_forget_boxes.py` and `tools/tests/test_lane_e_learn_forget_sequence.py` fail until the notes are applied. `MallocPoolSize` stays 16645684.
+
 ## Open notes
 
+- `tools/notes/lane-e-learn-forget-boxes.patch` — unapplied. Learn text, YES/NO, and the forget list still use the system-font battle box.
+- `tools/notes/lane-e-learn-forget-sequence.patch` — unapplied. The list still asks `Forget X and learn Y?` and never says `1, 2 and... Poof!`.
 - `tools/notes/lane-e-the-end-hold.patch` — THE END holds 300 Playdate ticks before the title. `THE_END_HOLD` is already in `Source/game/creditsPlayer.lua` on this main.
 - `tools/notes/lane-e-battle-item-use-text.patch` — unapplied. In-battle item text is still `<PLAYER> used <ITEM> on <MON>!`.
 - `tools/notes/lane-e-trainer-defeated-text.patch` — unapplied. The defeat line is one row, so row 16 is empty for `ASH defeated GARY!`.
