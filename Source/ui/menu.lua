@@ -71,6 +71,10 @@ end
 
 function BattleMenu:draw(x, y, w, h)
     if not self.isActive then return end
+    if self.options[1] == "YES" and self.options[2] == "NO" and #self.options == 2 then
+        GbFont.drawYesNo(self.selectedIndex)
+        return
+    end
 
     -- Dialog boxes use a 4px frame. A 1px rect is the thin box BlueBot rejected.
     gfx.setColor(gfx.kColorBlack)

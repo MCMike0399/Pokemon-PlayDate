@@ -199,24 +199,26 @@ function ChargeLockContracts.run()
         g.machine:change("battle",p,e,{name="CHARGE LEARN",markInteracted=function()end},enemies);local b=owner.battle;settle(b);RulesRNG.seed(1);assert(b:selectMove(1))
         local n=0;while b:phase()=="script"and not b.pendingLearning do n=n+1;assert(n<100);b.machine:get("script"):advance()end
         assert(b.pendingLearning,"actual XP Leech Seed choice");eq(b.conditions:lockedKey(p),"solarBeam");local receipt=b.effects.round;local before=RulesRNG.snapshot()
-        assert(owner:openPendingLearning());local l=g.machine:get("learning");l:handleInput();eq(l.phase,"ask");l.menu.onSelect(1);l.menu.onSelect(1);l.menu.onSelect(1)
+        assert(owner:openPendingLearning());local l=g.machine:get("learning");l:handleInput();eq(l.phase,"ask");l.menu.onSelect(1);l.menu.onSelect(1)
         eq(p.moves[1],"leechSeed");eq(p.pp.solarBeam,nil);for _=1,10 do g.machine:update();g.machine:draw()end;eq(b.effects.round,receipt);sameRNG(before)
         assert(l.dialog.onComplete)();l:handleInput();settle(b);eq(b.enemy,reserve);auto(b)
         eq(b.conditions:lockedKey(p),nil);eq(p:hasMove("solarBeam"),false);eq(p.moves[1],"leechSeed");eq(p.pp.leechSeed,10);eq(p.pp.solarBeam,nil);eq(#p.moves,4)
     end)
     test("Actual learning forgets Petal Dance during rampage; stored identity attacks replacement once",function()
-        local g=GameContext();contexts[#contexts+1]=g;local p=Pokemon("venusaur",38);assert(g:recruit(p));assert(g:recruit(Pokemon("bulbasaur",5)))
-        own(p,{"petalDance","razorLeaf","sweetScent","growth"});p.statStages.spa=-6;p.xp=p:xpForLevel(39)-1
+        local g=GameContext();contexts[#contexts+1]=g;local p=Pokemon("venusaur",42);assert(g:recruit(p));assert(g:recruit(Pokemon("bulbasaur",5)))
+        -- evos_moves.asm Venusaur learns GROWTH at 43. It is not in this moveset, so the rampage must pause for it.
+        own(p,{"petalDance","razorLeaf","sweetScent","vineWhip"});p.statStages.spa=-6;p.xp=p:xpForLevel(43)-1
         assert(g.session:setIntro({stage="done",starter="bulbasaur",rivalStarter="charmander",rivalOutcome=true}))
         local e,reserve=Pokemon("rattata",40),Pokemon("metapod",40);e.hp=34;own(e,{"takeDown"});own(reserve,{"harden"});local enemies=Party();assert(enemies:add(e));assert(enemies:add(reserve))
         g.machine:register("overworld",State("overworld"));g.machine:register("learning",LearningState(g));local owner=BattleState(g);g.machine:register("battle",owner)
         g.machine:change("battle",p,e,{name="RAMPAGE LEARN",markInteracted=function()end},enemies);local b=owner.battle;settle(b);p.statStages.spa=-6;RulesRNG.seed(2);assert(b:selectMove(1))
         local n=0;while b:phase()=="script"and not b.pendingLearning do n=n+1;assert(n<100);b.machine:get("script"):advance()end
-        assert(b.pendingLearning,"actual XP Worry Seed choice");eq(p.level,39);eq(b:getConditionsSnapshot().player.rampage_remaining,1)
+        assert(b.pendingLearning,"actual XP Growth choice");eq(p.level,43);eq(b:getConditionsSnapshot().player.rampage_remaining,1)
         local receipt=b.effects.round;local before=RulesRNG.snapshot();assert(owner:openPendingLearning());local l=g.machine:get("learning");l:handleInput();eq(l.phase,"ask")
-        l.menu.onSelect(1);l.menu.onSelect(1);l.menu.onSelect(1);eq(p.moves[1],"worrySeed");eq(p.pp.petalDance,nil)
+        l.menu.onSelect(1);l.menu.onSelect(1);eq(p.moves[1],"growth");eq(p.pp.petalDance,nil)
         for _=1,10 do g.machine:update();g.machine:draw()end;eq(b.effects.round,receipt);sameRNG(before);assert(l.dialog.onComplete)();l:handleInput();settle(b);eq(b.enemy,reserve)
-        auto(b);eq(reserve.hp,66);eq(b.conditions:lockedKey(p),nil);assert(p.confusion);eq(p:hasMove("petalDance"),false);eq(p.moves[1],"worrySeed");eq(p.pp.worrySeed,10);eq(#p.moves,4)
+        -- Level 42 with Special Attack -6. The stored Petal Dance still hits the replacement once.
+        auto(b);eq(reserve.hp,62);eq(b.conditions:lockedKey(p),nil);assert(p.confusion);eq(p:hasMove("petalDance"),false);eq(p.moves[1],"growth");eq(p.pp.growth,40);eq(#p.moves,4)
     end)
     for _,g in ipairs(contexts)do pcall(function()if g.machine:get("overworld")then g.machine:change("overworld")end end)end
     local current=GameSession.activeRNGSession();if current and current~=prior then assert(current:deactivateRNG())end

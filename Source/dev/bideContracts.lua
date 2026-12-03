@@ -153,15 +153,16 @@ function BideContracts.run()
         sameRNG(before);scene:exit();b:clearVolatiles();eq(b:getConditionsSnapshot().player.bide_turns,0)
     end)
     test("Actual level learning can forget Bide during lock; private continuation retains stored identity",function()
-        local g=GameContext();contexts[#contexts+1]=g;local p=Pokemon("squirtle",6);assert(g:recruit(p));own(p,{"bide","tackle","tailWhip","withdraw"})
-        assert(g.session:setIntro({stage="done",starter="squirtle",rivalStarter="bulbasaur",rivalOutcome=true}));p.xp=p:xpForLevel(7)-1
+        local g=GameContext();contexts[#contexts+1]=g;local p=Pokemon("squirtle",7);assert(g:recruit(p));own(p,{"bide","tackle","tailWhip","withdraw"})
+        -- evos_moves.asm Squirtle learns BUBBLE at 8. Codec rejects XP past the next level.
+        assert(g.session:setIntro({stage="done",starter="squirtle",rivalStarter="bulbasaur",rivalOutcome=true}));p.xp=p:xpForLevel(8)-1
         local e,reserve=Pokemon("rattata",1),Pokemon("metapod",5);e.hp=1;own(e,{"takeDown"});own(reserve,{"harden"});local enemies=Party();assert(enemies:add(e));assert(enemies:add(reserve))
         g.machine:register("overworld",State("overworld"));g.machine:register("learning",LearningState(g));local owner=BattleState(g);g.machine:register("battle",owner)
         g.machine:change("battle",p,e,{name="BIDE LEARN",markInteracted=function()end},enemies);local b=owner.battle;settle(b);RulesRNG.seed(1);assert(b:selectMove(1))
         local n=0;while b:phase()=="script"and not b.pendingLearning do n=n+1;assert(n<100);b.machine:get("script"):advance()end
         assert(b.pendingLearning,"actual XP Bubble choice");eq(b:getConditionsSnapshot().player.bide_turns,1);eq(b:getConditionsSnapshot().player.bide_damage,3)
         local context=b.effects.round;local rng=RulesRNG.snapshot();assert(owner:openPendingLearning());local l=g.machine:get("learning");l:handleInput();eq(l.phase,"ask")
-        l.menu.onSelect(1);l.menu.onSelect(1);l.menu.onSelect(1);eq(l.phase,"message");eq(p.moves[1],"bubble");eq(p.pp.bide,nil)
+        l.menu.onSelect(1);l.menu.onSelect(1);eq(l.phase,"message");eq(p.moves[1],"bubble");eq(p.pp.bide,nil)
         for _=1,10 do g.machine:update();g.machine:draw()end;eq(b.effects.round,context);sameRNG(rng)
         assert(l.dialog.onComplete)();l:handleInput();eq(g.machine:getCurrent(),"battle");settle(b);eq(b.enemy,reserve);eq(b:phase(),"command")
         eq(p:hasMove("bide"),false);auto(b);eq(b:getConditionsSnapshot().player.bide_turns,2);eq(p:hasMove("bide"),false)

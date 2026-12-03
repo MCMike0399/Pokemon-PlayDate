@@ -86,6 +86,7 @@ CUES = (
     ('pc_enter', 'pc_enter', 'sfx', 'engine/menus/pc.asm', 'SFX_ENTER_PC'),
     ('pc_withdraw', 'pc_withdraw', 'sfx', 'engine/menus/players_pc.asm', 'SFX_WITHDRAW_DEPOSIT'),
     ('arrow_tiles', 'arrow_tiles', 'sfx', 'scripts/ViridianGym.asm', 'SFX_ARROW_TILES'),
+    ('SFX_SWAP', 'swap', 'sfx', 'engine/pokemon/learn_move.asm', 'SFX_SWAP'),
     ('denied', 'denied', 'sfx', 'scripts/Route22Gate.asm', 'SFX_DENIED'),
     ('flute', 'flute', 'sfx', 'engine/items/item_effects.asm', 'SFX_POKEFLUTE'),
 )

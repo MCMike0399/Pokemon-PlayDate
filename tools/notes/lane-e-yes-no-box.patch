@@ -1,0 +1,37 @@
+diff --git a/Source/game/gbFont.lua b/Source/game/gbFont.lua
+index 115a87ca..83dd622f 100644
+--- a/Source/game/gbFont.lua
++++ b/Source/game/gbFont.lua
+@@ -129,6 +129,17 @@ function GbFont.drawString(text, col, row)
+     end
+ end
+ 
++-- home/yes_no.asm InitYesNoTextBoxParameters: border at hlcoord 14, 7,
++-- cursor at column 15 row 8. YES_NO_MENU is two_option_menu 4, 3, so the
++-- frame is 6 by 5. Single-spaced lines put NO on the next row. Item 0 is YES.
++function GbFont.drawYesNo(selectedIndex)
++    GbFont.drawBox(TitleIdle.textBox(14, 7, 4, 3))
++    local row = selectedIndex == 2 and 9 or 8
++    GbFont.drawChar(TitleIdle.CURSOR, 15, row)
++    GbFont.drawString("YES", 16, 8)
++    GbFont.drawString("NO", 16, 9)
++end
++
+ function GbFont.drawBox(box)
+     local cols = math.floor(box.w / TitleIdle.COL)
+     local rows = math.floor(box.h / TitleIdle.ROW)
+diff --git a/Source/ui/menu.lua b/Source/ui/menu.lua
+index 7236be42..c152ac54 100644
+--- a/Source/ui/menu.lua
++++ b/Source/ui/menu.lua
+@@ -71,6 +71,10 @@ end
+ 
+ function BattleMenu:draw(x, y, w, h)
+     if not self.isActive then return end
++    if self.options[1] == "YES" and self.options[2] == "NO" and #self.options == 2 then
++        GbFont.drawYesNo(self.selectedIndex)
++        return
++    end
+ 
+     -- Dialog boxes use a 4px frame. A 1px rect is the thin box BlueBot rejected.
+     gfx.setColor(gfx.kColorBlack)
