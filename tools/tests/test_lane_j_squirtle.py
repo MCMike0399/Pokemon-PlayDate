@@ -1262,20 +1262,35 @@ class Player:
         self.log = log
         self.state = {}
 
-    def send(self, *commands, timeout=90, max_frames=1800):
+    def send(self, *commands, timeout=90, max_frames=1800, _recover=True):
         assert_real_input(commands)
         report = getattr(self, "page_film", None)
         film = report.get("_frame_film") if isinstance(report, dict) else None
-        if film:
+        # Harness snapshots drop the battle once the Lua heap reaches 13000 KiB.
+        # Recording every command of a gym fight climbs through that line, and
+        # the next command comes back with no menu. Hold the recorder until
+        # the heap has room again, then keep filming from the framebuffer.
+        heap = ((self.state.get("performance") or {}).get("heap_kib") or 0)
+        if film and film.get("hold") and heap and heap < 10500:
+            film["hold"] = False
+        if film and not film.get("hold") and (not heap or heap < 11500):
             frames = 1 + sum(_command_frames(command) for command in commands)
             film["n"] += 1
             name = f"{film['slug']}-{film['n']:03d}"
             commands = (f"record {name} {min(18000, frames)}",) + commands
+        elif film and heap >= 11500:
+            film["hold"] = True
         result = self.client.send(list(commands), timeout=timeout, max_frames=max_frames)
         self.state = result["snapshot"]
         self.log.write(json.dumps({"commands": [c if isinstance(c, str) else c.get("op") for c in commands],
                                    "state": summary(self.state)}) + "\n")
         self.log.flush()
+        battle = self.state.get("battle") if isinstance(self.state.get("battle"), dict) else None
+        withheld = (self.state.get("root") == "battle" and (battle is None or "phase" not in battle))
+        if withheld and _recover:
+            if isinstance(film, dict):
+                film["hold"] = True
+            self.send("wait 30", timeout=timeout, max_frames=max(max_frames, 120), _recover=False)
         return self.state
 
     def press(self, button, wait=1, timeout=120):
