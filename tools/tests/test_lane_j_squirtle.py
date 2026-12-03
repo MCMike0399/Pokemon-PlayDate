@@ -11603,7 +11603,7 @@ def _revive_down(player):
             continue
         player.press("a", wait=6)
     _close_menus(player)
-    if _party_down(player):
+    if _party_down(player) and _item_count(player, "revive") > 0:
         raise RuntimeError("a revive did not stand the party up: " + json.dumps(summary(player.state)))
 
 
@@ -11618,8 +11618,9 @@ def _party_hurt(player):
 
 
 def _league_short(player):
+    """Blastoise and Pidgeot at 55, Dugtrio at 45. Lapras joins once she can live a hit."""
     return (_mon_level(player, "blastoise") < 55 or _mon_level(player, "pidgeot") < 55
-            or _mon_level(player, "dugtrio") < 45 or _mon_level(player, "lapras") < 40)
+            or _mon_level(player, "dugtrio") < 45 or _mon_level(player, "lapras") < 25)
 
 
 def _train_lead(player):
@@ -11899,12 +11900,8 @@ def _vr1(player, report):
     # Foot tiles 5 and 32 cannot be crossed. The switch gate is the way up,
     # and entering 2F clears that flag, so the grass grind happens first.
     # Entering 2F clears the switch. Stay on the grass side until the party is ready.
-    if _league_short(player):
-        fainted = _party_down(player)
-        _revive_down(player)
-        if fainted:
-            _checkpoint(player, report, "saved_revived")
-            return "yield"
+    # Medicine comes from the Indigo mart. Grass before that just faints the party.
+    if _want_training(player):
         occupied = {(npc.get("x"), npc.get("y")) for npc in (player.state.get("npcs") or [])}
         stand = (9, 16) if (8, 16) in occupied else (8, 16)
         return _step_warp(player, report, path, 20, stand, "down", "route_23", "saved_route23")
@@ -12016,9 +12013,9 @@ def _route23_league(player, report):
         if kind != "arrived":
             return kind
         return _leave_edge(player, report, "up", "indigo", "saved_indigo")
-    if _league_short(player):
+    if _want_training(player):
         _revive_down(player)
-        if not _party_down(player):
+        if _train_lead(player):
             return _pace_grass(player, report)
     land, surf = _terrain_sets(path)
     avoid = _map_people(path) | (_warp_tiles(path, 0) - {(4, 31)})
