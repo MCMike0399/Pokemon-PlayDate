@@ -2027,3 +2027,11 @@ Sequence 2021 is the Indigo lobby `(7, 7)` facing up, sha256
 The party is healed. Sandshrew is still L21, with 10168 experience.
 Venusaur weakens the wild Pokémon and Sandshrew takes the last hit.
 The walk back is `artifacts/lane-b/20261203T211000Z-train-victory-road.mp4`.
+
+Sequence 2042 is Victory Road 3F `(25, 10)` facing up, sha256
+`51e3d8a4e616b32b36bec2802ba9ea061585e717172d68fff19571799911540b`.
+Sandshrew evolved. Sandslash is L24 at full HP. Venusaur is L79.
+The bag is unchanged: two Full Restores, two Max Potions, four
+Revives, ¥759. Venusaur weakens the wild Pokémon and Sandslash takes
+the knockout. The hour clip is
+`artifacts/lane-b/20261203T220830Z-hour-2208.mp4`.
