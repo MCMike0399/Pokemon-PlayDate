@@ -2021,3 +2021,9 @@ is `artifacts/lane-b/20261203T203851Z-train-victory-road.mp4`. A
 Geodude stays with Venusaur, because Sandshrew's moves do not hurt it.
 Machop and Zubat are Sandshrew's fights. Full Restores are not spent
 on the bench.
+
+Sequence 2021 is the Indigo lobby `(7, 7)` facing up, sha256
+`b124efff437f2bc4012241f7f0b5ad741f14904f8d6c31c360206fa60371edd3`.
+The party is healed. Sandshrew is still L21, with 10168 experience.
+Venusaur weakens the wild Pokémon and Sandshrew takes the last hit.
+The walk back is `artifacts/lane-b/20261203T211000Z-train-victory-road.mp4`.
