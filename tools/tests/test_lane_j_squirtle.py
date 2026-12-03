@@ -11623,10 +11623,23 @@ def _league_short(player):
 
 
 def _train_lead(player):
-    lead = "lapras"
-    gap = -1
-    for species, goal in (("lapras", 40), ("dugtrio", 45), ("pidgeot", 55), ("blastoise", 55)):
+    """The thin member who can still take a Route 23 hit leads and keeps the XP.
+
+    A switch spends the turn, so a level 15 sent in for the last blow faints
+    before it attacks. Lapras waits until she is healthy enough to open.
+    """
+    lead = None
+    gap = 0
+    for species, goal, floor in (("pidgeot", 55, 30), ("dugtrio", 45, 30),
+                                 ("blastoise", 55, 30), ("lapras", 40, 15)):
         short = goal - _mon_level(player, species)
+        _slot, mon = _member(player, species)
+        hp = (mon or {}).get("hp") or 0
+        max_hp = (mon or {}).get("maxHP") or (mon or {}).get("maxHp") or hp
+        if short <= 0 or hp < floor:
+            continue
+        if species == "lapras" and hp < max(40, (max_hp * 3) // 4):
+            continue
         if short > gap:
             gap = short
             lead = species
@@ -11946,26 +11959,27 @@ def _pace_grass(player, report):
     which is the only way a level 15 survives a level 26 and still gains XP.
     """
     trainee = _train_lead(player)
-    _lead(player, "blastoise")
-    player.finish_with = trainee
+    if trainee is None:
+        raise RuntimeError("the party is too hurt to train: " + json.dumps(summary(player.state)))
+    _lead(player, trainee)
+    player.finish_with = None
     path = ENDGAME / "Route23.json"
     cells = set(open_map(path, 0, 20))
     surface = map_surface(path)
     people = _map_people(path)
     warps = _warp_tiles(path, 0)
-    goals = ((10, 44), (11, 45), (10, 46))
+    goals = ((11, 44), (11, 45), (10, 45))
     fights = 0
     for _ in range(400):
         if player.state.get("root") == "battle":
             before = player.state.get("last_battle_outcome")
-            player.finish_with = _train_lead(player)
-            player.fight(limit=2500, potion_at=60, shift_to=player.finish_with)
+            player.finish_with = None
+            player.fight(limit=2500, potion_at=60, shift_to="blastoise")
             player.dismiss_until_explore(limit=80)
             if _lost(before, player.state.get("last_battle_outcome") or {}):
-                _note_blackout(report)
                 return "blackout"
             fights += 1
-            if fights >= 2:
+            if fights >= 6:
                 _checkpoint(player, report, "saved_route23_train")
                 return "yield"
             continue
