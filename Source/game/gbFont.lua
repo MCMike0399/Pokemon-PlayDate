@@ -97,7 +97,18 @@ function GbFont.drawFitString(text, col, row, size)
     local cursor, index = 0, 1
     while index <= #text do
         local nextIndex, sheetName, glyph = TitleIdle.nextTile(text, index)
-        GbFont.drawFitAt(sheetName, glyph, col + cursor, row, size)
+        local char = text:sub(index, nextIndex - 1)
+        -- pret/pokered af519899 constants/charmap.asm: charmap "é", $ba.
+        -- gfx/font/font.png tile $BA is the acute e. The 12px fit samples
+        -- that tile with floor(i * 8 / 12), which turns the two-pixel accent
+        -- into a detached blob. Continue draws POKéDEX through this function.
+        -- The other grid glyphs use tileImage, the 20 by 13 cell. é does too
+        -- when the caller did not ask for a smaller fit.
+        if char == "é" and size == nil then
+            tileImage(sheetName, glyph):draw((col + cursor) * TitleIdle.COL, row * TitleIdle.ROW)
+        else
+            GbFont.drawFitAt(sheetName, glyph, col + cursor, row, size)
+        end
         cursor = cursor + 1
         index = nextIndex
     end
