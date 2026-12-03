@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "8cb5b885005d2df8cf459a0ac5ca7b7ab6c6c0b9",
-    "source_sha256": "dc7c564a12bf228c4ca7b44c041968d44e92ed855c6e3180f057730b207234f4",
+    "commit": "b9c9514c79d0f11cfeb50cd5ab4f85b4490225ce",
+    "source_sha256": "dbd0dc5200752af888258f3ab8fc9e64125925c1c72f6ec51289908525d67231",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after the round-context pause crosses Squirtle's level-8 Bubble. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 b4c5492b2f4a8f6f9ba03ae6bee0c115b8b77d355aa76138f459572fc48f12c7.",
+    "scope": "Source identity after Bide is forgotten when Squirtle learns Bubble at level 8. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 dc7c564a12bf228c4ca7b44c041968d44e92ed855c6e3180f057730b207234f4.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
