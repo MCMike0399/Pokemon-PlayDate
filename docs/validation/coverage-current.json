@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "6bb52b3ac0b874967c17e379251e1e9a39a10957",
-    "source_sha256": "ed9ce41a7cadaffcc1d60554791998bb1d7d16b6afbeace54b3fa2e6ebd9383a",
+    "commit": "00a68633f8dc10a7fac3bacb05d3f2a9fd25742e",
+    "source_sha256": "690c7eb8b5ec0ab06270ca14c000c2477592e98fe26e761b0b96818a7d879965",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after the bag balance uses the pokered yen tile. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 68deac78396f641ba5dd721bc696c0dc415ef9b0cc0358343793398bda524855.",
+    "scope": "Source identity after the Hideout spinner flips facility tiles once per simulated step. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 ed9ce41a7cadaffcc1d60554791998bb1d7d16b6afbeace54b3fa2e6ebd9383a.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
