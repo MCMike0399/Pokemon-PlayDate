@@ -297,8 +297,9 @@ function AbilityContracts.run()
         unchanged(before);eq(p.hp,hp);eq(e.hp,ehp);eq(b.effects:snapshot().turns,timer);eq(p.status,"poison");scene:exit()
     end)
     test("Real controller learning suspension freezes weather before enemy replacement then resumes same script",function()
-        local game=GameContext();local p=Pokemon("squirtle",6);assert(game:recruit(p));assert(game.session:setIntro({stage="done",starter="squirtle",rivalStarter="bulbasaur",rivalOutcome=true}))
-        p.xp=p:xpForLevel(7)-1
+        local game=GameContext();local p=Pokemon("squirtle",7);assert(game:recruit(p));assert(game.session:setIntro({stage="done",starter="squirtle",rivalStarter="bulbasaur",rivalOutcome=true}))
+        -- evos_moves.asm Squirtle learns BUBBLE at 8. Crossing that level is what pauses before the foe is replaced.
+        p.xp=p:xpForLevel(8)-1
         local e=Pokemon("rattata",5);local reserve=Pokemon("rattata",5);local team=Party();assert(team:add(e));assert(team:add(reserve))
         game.machine:register("overworld",State("overworld"));game.machine:register("learning",LearningState(game));local owner=BattleState(game);game.machine:register("battle",owner)
         game.machine:change("battle",p,e,{name="ABILITY LEARNING",markInteracted=function() end},team)
