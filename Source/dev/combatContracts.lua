@@ -83,7 +83,9 @@ function CombatContracts.run()
         equal(m.contact, true)
         equal(m.protectable, true)
         local p, e = Pokemon("snorlax", 30), Pokemon("magikarp", 100)
-        assert(p:hasMove("chipAway"), "natural B2W2 Snorlax30 move")
+        -- Chip Away is Gen V. Pokered Snorlax never learns it, so the probe
+        -- places the move and its PP without changing the damage contract.
+        own(p, {"chipAway"})
         p.level, p.atk, e.def = 50, 100, 100
         for _, vector in ipairs({{-2,21}, {0,40}, {2,79}}) do
             p.statStages.atk = vector[1]
@@ -146,8 +148,9 @@ function CombatContracts.run()
         equal(accuracyThreshold(m,b.player,b.enemy,b.effects),60)
         -- Real enemy damaging support, PP and gate order; no changes to the
         -- source Snorlax loss exercise or its natural moves/HP/outcomes.
-        b = fresh(Pokemon("magikarp",100),Pokemon("snorlax",30))
-        assert(b.enemy:hasMove("chipAway"))
+        local snorlax = Pokemon("snorlax", 30)
+        own(snorlax, {"chipAway"})
+        b = fresh(Pokemon("magikarp",100), snorlax)
         b.player.statStages.def,b.player.statStages.eva = 6,6
         local hp = b.player.hp
         RulesRNG.seed(1)
@@ -163,7 +166,9 @@ function CombatContracts.run()
         equal(b.player.hp,hp)
         equal(b.enemy.pp.chipAway,18)
         equal(RulesRNG.snapshot().rolls,0,"Protect precedes all hit rolls")
-        b = fresh(Pokemon("gastly",100),Pokemon("snorlax",30))
+        local immune = Pokemon("snorlax", 30)
+        own(immune, {"chipAway"})
+        b = fresh(Pokemon("gastly",100), immune)
         hp = b.player.hp
         RulesRNG.seed(1)
         one(b,"enemy","chipAway")
