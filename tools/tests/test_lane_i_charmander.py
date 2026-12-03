@@ -3810,15 +3810,17 @@ class CharmanderRun(BrockJourney):
                  "LancesRoom", "ChampionsRoom")
         if not any(self._on(name) for name in ("Route23",) + rooms):
             # Route 4's east shore does not satisfy the dead-edge check, so a
-            # search for that map walks north. The lower west street lands
-            # below a one-way ledge and cannot walk back to Mt. Moon. The
-            # upper street is Cerulean (0, 12), which the header maps to
-            # Route 4 (89, 4). That path jumps west into the cave.
+            # search for that map walks north. The street exit lands below a
+            # one-way ledge. The upper path is the cave pocket: surf Route 24
+            # into it, then step west. Cerulean (0, 12) maps to Route 4 (89, 4).
             if not any(self._on(name) for name in (
                     "Route4", "MtMoon1F", "MtMoonB1F", "MtMoonB2F",
                     "Route3", "PewterCity", "Route2", "ViridianCity", "Route22")):
-                if not self._on("CeruleanCity"):
+                if not self._on("CeruleanCity") and not self._on("Route24"):
                     self.travel(self.zone("CeruleanCity"))
+                if self._on("CeruleanCity") and self.position()[1] >= 14:
+                    self.travel(self.zone("Route24"))
+                self._surf_down_route24()
                 self.navigate((0, 12))
                 zone, dest = self.project("left")
                 self.cross("left", zone, dest)
