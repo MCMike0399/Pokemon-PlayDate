@@ -88,25 +88,33 @@ class Journey:
         # the next advances it. No narrative text is used as an oracle.
         # A finished page stays up for about a second while a clip is open,
         # so badge, defeat, and prize text can be read in the video.
+        stalls = 0
         for _ in range(64):
             if self.state.get("root") != "dialog":
                 return
             previous = (self.state["dialog"].get("instance"), self.state["dialog"].get("line"))
             ready = self.state["dialog"].get("ready")
             # A finished line stays up for 10 frames before A can turn the page.
-            # A clip holds it longer so the text can be read.
+            # A clip holds it longer so the text can be read. A receipt jingle
+            # ignores A until the score ends, so one early press is not a stall.
             if ready:
                 self.send("wait 30" if self._clip_page_hold() else "wait 12")
                 if self.state.get("root") != "dialog":
                     return
                 if (self.state["dialog"].get("instance"), self.state["dialog"].get("line")) != previous:
+                    stalls = 0
                     continue
                 ready = self.state["dialog"].get("ready")
             self.send("press a")
             if self.state.get("root") == "dialog" and ready:
                 current = (self.state["dialog"].get("instance"), self.state["dialog"].get("line"))
                 if current == previous:
-                    raise ProtocolError("ready dialog failed to advance on A")
+                    stalls += 1
+                    if stalls >= 6:
+                        raise ProtocolError("ready dialog failed to advance on A")
+                    self.send("wait 45")
+                    continue
+            stalls = 0
         raise ProtocolError("dialog exceeded 64 semantic presses")
 
     def walk(self, direction, count=1, record=None, arrival=None, root="overworld"):
