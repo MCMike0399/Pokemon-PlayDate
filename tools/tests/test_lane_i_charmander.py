@@ -3795,8 +3795,14 @@ class CharmanderRun(BrockJourney):
                  "IndigoPlateauLobby", "LoreleisRoom", "BrunosRoom", "AgathasRoom",
                  "LancesRoom", "ChampionsRoom")
         if not any(self._on(name) for name in ("Route23",) + rooms):
-            hops = ("CeruleanCity", "Route4", "PewterCity", "Route2",
-                    "ViridianCity", "Route22", "Route23")
+            # Route 4's east shore does not satisfy the dead-edge check, so a
+            # search for that map walks north. Step west onto it, then hop.
+            if not any(self._on(name) for name in (
+                    "Route4", "Route3", "PewterCity", "Route2", "ViridianCity", "Route22")):
+                if not self._on("CeruleanCity"):
+                    self.travel(self.zone("CeruleanCity"))
+                self._cross_edge("left")
+            hops = ("Route3", "PewterCity", "Route2", "ViridianCity", "Route22", "Route23")
             here = next((index for index, name in enumerate(hops) if self._on(name)), None)
             for name in hops[(here + 1) if here is not None else 0:]:
                 if not self._on(name):
