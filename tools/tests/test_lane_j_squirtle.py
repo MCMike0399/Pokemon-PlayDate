@@ -50,7 +50,7 @@ SQUIRTLE_BALL = (8, 3)
 SQUIRTLE_FACE = (8, 4)
 LAB_LANDING = (6, 4)
 LAB_EXITS = {(5, 11), (6, 11)}
-ALLOWED_OPS = {"press", "hold", "release", "wait", "snapshot", "await", "shot"}
+ALLOWED_OPS = {"press", "hold", "release", "wait", "snapshot", "await", "shot", "record"}
 
 
 def threshold_byte(value):
@@ -70,6 +70,38 @@ def clip_path(folder, stamp, slug):
     if not stamp or not slug or "/" in slug or " " in slug:
         raise ValueError("clip slug must be a single path segment")
     return Path(folder) / f"{stamp}-{slug}.mp4"
+
+
+def _assemble_framebuffer_clip(output, clips, stem):
+    """Build the two-line clip from the simulator framebuffer, not the window grab."""
+    import time
+    frames = sorted((Path(output) / "frames").glob(f"{stem}-*-display.png"))
+    frames = [path for path in frames if path.name.rsplit("-", 2)[-2].isdigit()]
+    if len(frames) < 10:
+        return None
+    listing = Path(output) / "frames" / f"{stem}-list.txt"
+    lines = []
+    for path in frames:
+        lines.append(f"file '{path}'\n")
+        lines.append("duration 0.033333\n")
+    lines.append(f"file '{frames[-1]}'\n")
+    listing.write_text("".join(lines))
+    destination = clip_path(clips, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), "two-line")
+    subprocess.check_call([
+        "ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+        "-i", str(listing), "-vsync", "vfr",
+        *lossless_gray_argv_tail(),
+        str(destination),
+    ])
+    return str(destination)
+
+
+def lossless_gray_argv_tail():
+    return [
+        "-vf", "format=gray,geq=lum='if(gte(lum(X,Y),%d),255,0)'" % THRESHOLD,
+        "-an", "-c:v", "libx264rgb", "-crf", "0", "-preset", "veryfast",
+        "-pix_fmt", "rgb24",
+    ]
 
 
 MART_SAVE = Path("/opt/cursor/artifacts/lane-j/saves/mart-a7df918d")
@@ -303,6 +335,11 @@ def cerulean_cells():
 EAST = ROOT / "Source/data/midgameEast"
 SOUTH = ROOT / "Source/data/midgameSouth"
 COAST = ROOT / "Source/data/zCoast"
+ENDGAME = ROOT / "Source/data/zEndgame"
+_VIRIDIAN_ARROWS = {
+    (19, 11), (19, 1), (18, 2), (11, 2), (16, 10), (4, 6),
+    (5, 13), (4, 14), (0, 15), (1, 15), (13, 16), (13, 17),
+}
 SURF_FEET = {0x14, 0x32, 0x48}
 
 
@@ -1071,10 +1108,50 @@ class SquirtleRouteTests(unittest.TestCase):
         route20_land, route20_surf = _terrain_sets(COAST / "Route20.json")
         self.assertIsNotNone(route(route20_surf, (99, 8), (63, 4), _map_people(COAST / "Route20.json")))
         self.assertIn((61, 4), route20_land)
+        b4_land, b4_surf = _terrain_sets(COAST / "SeafoamIslandsB4F.json")
+        b4_block = {(20, 16), (21, 16), (20, 17), (21, 17), (11, 7), (6, 1), (4, 15), (5, 15)}
+        self.assertIsNotNone(route(b4_land | b4_surf, (20, 15), (25, 4), b4_block))
+        b3_land, b3_surf = _terrain_sets(COAST / "SeafoamIslandsB3F.json")
+        b3_warps = {(warp["x"], warp["y"]) for warp in json.loads(
+            (COAST / "SeafoamIslandsB3F.json").read_text(encoding="utf-8"))["events"]["warps"]}
+        self.assertIsNotNone(route(b3_surf, (20, 17), (23, 10), (b3_warps | {(15, 8)}) - {(20, 17), (23, 10)}))
+        self.assertIsNotNone(route(b3_land, (23, 9), (25, 14), b3_warps - {(25, 14)}))
+        b2_land = _terrain_sets(COAST / "SeafoamIslandsB2F.json")[0]
+        platform = {cell for cell in b2_land if cell[0] >= 18 and cell[1] <= 9}
+        self.assertIsNotNone(route(platform, (25, 3), (24, 6), {(18, 6), (23, 6)}))
         self.assertEqual(_seafoam_target("SeafoamIslands1F", (4, 17)), (7, 5))
         self.assertEqual(_seafoam_target("SeafoamIslands1F", (23, 15)), (26, 17))
         self.assertEqual(_mansion_waypoint("PokemonMansion1F", (5, 27), False)[0], "warp")
         self.assertEqual(_gym_waypoint((16, 17), frozenset())[:2], ("quiz", (15, 8)))
+        island_land, island_surf = _terrain_sets(COAST / "CinnabarIsland.json")
+        self.assertIsNotNone(route(island_surf, (3, 4), (2, 0)))
+        self.assertIn((4, 4), island_land)
+        route21_land, route21_surf = _terrain_sets(COAST / "Route21.json")
+        self.assertIsNotNone(route(route21_surf, (2, 89), (5, 0), _map_people(COAST / "Route21.json")))
+        self.assertNotIn((5, 0), route21_land)
+        pallet_land, pallet_surf = _terrain_sets(REMAINDER / "PalletTown.json")
+        pallet_block = _map_people(REMAINDER / "PalletTown.json") | _warp_tiles(REMAINDER / "PalletTown.json", 0)
+        self.assertIn((4, 17), pallet_surf)
+        self.assertIn((3, 17), pallet_land)
+        self.assertIsNotNone(route(pallet_land, (3, 16), (10, 0), pallet_block))
+        self.assertIsNotNone(route(route1_cells(), (10, 35), (10, 0)))
+        viridian_block = _map_people(ROOT / "Source/data/viridianSlice/ViridianCity.json") | _warp_tiles(
+            ROOT / "Source/data/viridianSlice/ViridianCity.json", 0)
+        self.assertIsNotNone(route(viridian_cells(), (20, 35), (33, 8), viridian_block))
+        self.assertIsNotNone(route(viridian_cells(), (33, 8), (0, 16), viridian_block))
+        gym_land = set(open_map(ENDGAME / "ViridianGym.json", 0, 20)) - _VIRIDIAN_ARROWS - _map_people(
+            ENDGAME / "ViridianGym.json")
+        gym_land.update({(16, 17), (2, 2)})
+        self.assertIsNotNone(route(gym_land, (16, 17), (2, 2)))
+        road22 = set(open_map(ROOT / "Source/data/sourceSlice/Route22.json", 0, 40))
+        feet22, ledges22 = map_surface(ROOT / "Source/data/sourceSlice/Route22.json")
+        self.assertIsNotNone(ledge_route(road22, feet22, ledges22, (39, 8), (8, 6), {(8, 5), (25, 5)}))
+        gate = set(open_map(ENDGAME / "Route22Gate.json", 1, 13))
+        self.assertIsNotNone(route(gate, (5, 6), (5, 1)))
+        road23_land, road23_surf = _terrain_sets(ENDGAME / "Route23.json")
+        road23_block = _map_people(ENDGAME / "Route23.json") | (
+            _warp_tiles(ENDGAME / "Route23.json", 0) - {(4, 31)})
+        self.assertIsNotNone(route(road23_land | road23_surf, (7, 138), (4, 32), road23_block))
 
     def test_route16_east_road_opens_after_snorlax(self):
         path = SOUTH / "Route16.json"
@@ -1324,6 +1401,8 @@ class Player:
                 else:
                     self.send("wait 8")
         if self.exploring():
+            if "route_17" in str(self.state.get("zone")):
+                self.send("release b")
             return True
         if self.state.get("root") == "battle":
             return False
@@ -1423,10 +1502,10 @@ class Player:
             battle = self.state.get("battle") or {}
             phase = battle.get("phase")
             if phase == "ended":
-                self.send("wait 12", "press a", max_frames=200)
+                self._turn_battle_page(battle.get("message") or "")
             elif phase == "script":
                 if battle.get("waiting"):
-                    self.send("wait 12", "press a", max_frames=200)
+                    self._turn_battle_page(battle.get("message") or "")
                 else:
                     self.send("wait 2")
             elif phase == "command":
@@ -1565,7 +1644,7 @@ class Player:
                 if not battle.get("waiting"):
                     self.send("wait 2")
                 else:
-                    self.send("wait 18", "press a", max_frames=200)
+                    self._turn_battle_page(battle.get("message") or "")
             elif phase == "command":
                 message = battle.get("message") or ""
                 lower = message.lower()
@@ -1695,6 +1774,43 @@ class Player:
             else:
                 self.send("wait 4")
         return won
+
+    def _turn_battle_page(self, message):
+        """FAST prints three tiles a frame. A two-line page needs the second row drawn."""
+        battle = self.state.get("battle") or {}
+        # The opening slide queues the page before the box is on screen.
+        if battle.get("introPhase") == "iris_in" or battle.get("introDrawing"):
+            self.send("wait 4")
+            return
+        text = str(message or "")
+        # A page wider than one row wraps onto line 2 even when the source has no newline.
+        two = "\n" in text or len(text) > 18
+        # SLOW reveals one tile every three frames. Line 2 of a wild page
+        # starts after the first row, so hold the box long enough to finish it.
+        pause = max(150, (len(text) + 2) // 3 + 36) if two else 18
+        target = getattr(self, "page_film_target", None)
+        report = getattr(self, "page_film", None)
+        recorded = False
+        if two and target and report is not None and not report.get("two_line_clip"):
+            display, clips, output = target
+            def show():
+                # The window grab misses the second text row. Record the
+                # framebuffer itself, then hold until that row has finished.
+                self.send("record twoline 90")
+                self.send("wait 90", max_frames=240)
+            try:
+                film(display, clips, output, "two-line", report, "end", show)
+                report["two_line_clip"] = (report.get("two-line") or {}).get("path")
+                assembled = _assemble_framebuffer_clip(output, clips, "twoline")
+                if assembled:
+                    report["two_line_clip"] = assembled
+                    report["two-line"] = {"path": assembled, "duration": None, "source": "framebuffer"}
+                recorded = True
+            except Exception as error:
+                report["two_line_error"] = str(error)
+        if not recorded:
+            self.send(f"wait {pause}", max_frames=max(400, pause + 40))
+        self.press("a", wait=12)
 
     def use_potion(self, ids=("potion", "superPotion", "hyperPotion")):
         """Spend one battle turn on medicine for the lead. The Lass outlasts Bite otherwise."""
@@ -4251,6 +4367,8 @@ def _lead(player, species):
         return
     if not player.exploring():
         _close_menus(player)
+    # Route 17 holds B as a brake. A held B swallows the menu press.
+    player.send("release b")
     player.press("b", wait=10)
     player.choose("pause", _menu_label(player, "pause", "MON"))
     _select_party(player, slot)
@@ -9221,9 +9339,10 @@ def _route17_bike(player, report):
             if _on_map(player, "route_18"):
                 return _route18_bike(player, report)
             return moved
-        tid, kind, target = picked
-        species = "dugtrio" if kind == "dugtrio" else _share_species(player)
-        _lead(player, species)
+        tid, _kind, target = picked
+        # A stopped brake leaves the pause gesture consumed. The empty frame
+        # that clears it is also the frame the road rolls, so a B tap cannot
+        # open the party menu here. Fight with whoever is already out.
         if player.state.get("root") == "battle":
             return _k_clear(player, report)
         moved = _route17_coast(player, cells, target)
@@ -9679,6 +9798,10 @@ def _yes_no(player, root_name, accept_yes):
 
 def _mount_surf(player):
     """Face the water first. SURF steps onto that tile and stays there."""
+    _field_move(player, "SURF")
+
+
+def _field_move(player, label):
     if not player.exploring():
         _close_menus(player)
     player.press("b", wait=10)
@@ -9688,7 +9811,7 @@ def _mount_surf(player):
         slot, _mon = _water_line(player)
     _select_party(player, slot)
     player.press("a", wait=6)
-    player.choose("party_ui", "SURF")
+    player.choose("party_ui", label)
     confirmed = False
     for _ in range(30):
         if player.exploring():
@@ -9714,7 +9837,7 @@ def _mount_surf(player):
         else:
             player.send("wait 6")
     if not player.exploring():
-        raise RuntimeError("Surf did not start: " + json.dumps(summary(player.state)))
+        raise RuntimeError(label + " did not start: " + json.dumps(summary(player.state)))
 
 
 def _touches(cells, start, other):
@@ -9955,25 +10078,154 @@ def _seafoam_target(floor, here):
     return best[1]
 
 
+def _b3_channel(player, report):
+    """Cavern foot 5 cannot enter foot 20. The open shore is (15, 7)."""
+    path = COAST / "SeafoamIslandsB3F.json"
+    land, surf = _terrain_sets(path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    boulders = {(obj["x"], obj["y"]) for obj in data["events"]["objects"] if "BOULDER" in obj["sprite"]}
+    warps = {(warp["x"], warp["y"]) for warp in data["events"]["warps"]}
+    holes = {(3, 16), (6, 16)}
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    east = boulders | (warps - {(25, 14), here}) | holes
+    if here == (25, 4):
+        # B4F warp 4. The stair north is B2F's east door.
+        player.step("up")
+        player.settle(limit=40)
+        if "b3f" in str(player.state.get("zone")):
+            raise RuntimeError("the B3F east stair stayed shut: " + json.dumps(summary(player.state)))
+        _checkpoint(player, report, "saved_seafoam")
+        return "yield"
+    if not _on_water(land, surf, here):
+        if here[0] >= 20:
+            return _coast_walk(player, report, land, map_surface(path), (25, 14), east, "saved_seafoam")
+        kind = _coast_walk(player, report, land, map_surface(path), (15, 7),
+                           boulders | (warps - {here}) | holes, "saved_seafoam")
+        if kind != "arrived":
+            return kind
+        _face_tile(player, (15, 8))
+        _mount_surf(player)
+        player.settle(limit=20)
+        if "b3f" not in str(player.state.get("zone")):
+            _checkpoint(player, report, "saved_seafoam")
+            return "yield"
+        landed = (player.state["player"]["x"], player.state["player"]["y"])
+        if landed != (15, 8):
+            _checkpoint(player, report, "saved_seafoam")
+            return "yield"
+    channel = boulders | warps | holes | {(15, 7), (15, 8)}
+    channel.discard(here)
+    channel.discard((23, 10))
+    kind = _coast_walk(player, report, surf, map_surface(path), (23, 10), channel, "saved_seafoam")
+    if kind != "arrived":
+        return kind
+    player.step("up")
+    player.settle(limit=40)
+    if (player.state["player"]["x"], player.state["player"]["y"]) != (23, 9):
+        raise RuntimeError("the east shore rejected Surf: " + json.dumps(summary(player.state)))
+    return _coast_walk(player, report, land, map_surface(path), (25, 14),
+                       boulders | (warps - {(25, 14)}) | holes, "saved_seafoam")
+
+
+def _b2_east(player, report):
+    """The east platform cannot step onto foot 5. Push the boulder, then leave."""
+    path = COAST / "SeafoamIslandsB2F.json"
+    land, _surf = _terrain_sets(path)
+    platform = {cell for cell in land if cell[0] >= 18 and cell[1] <= 9}
+    surface = map_surface(path)
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    if not report.get("two_line_clip"):
+        for lap in range(16):
+            if report.get("two_line_clip"):
+                break
+            goal = (25, 8) if lap % 2 == 0 else (25, 4)
+            if here == goal:
+                here = (player.state["player"]["x"], player.state["player"]["y"])
+                continue
+            kind = _coast_walk(player, report, platform, surface, goal,
+                               {(18, 6), (23, 6), (25, 3)} - {here}, "saved_seafoam")
+            if kind != "arrived":
+                return kind
+            here = (player.state["player"]["x"], player.state["player"]["y"])
+    if not _quest(player).get("EVENT_SEAFOAM3_BOULDER2_DOWN_HOLE"):
+        if here != (24, 6):
+            kind = _coast_walk(player, report, platform, surface, (24, 6),
+                               {(18, 6), (23, 6), (22, 6), (25, 3)} - {here}, "saved_seafoam")
+            if kind != "arrived":
+                return kind
+        _field_move(player, "STRENGTH")
+        # One bump. A second step follows the boulder into the hole.
+        player.step("left")
+        player.settle(limit=40)
+        if "b2f" not in str(player.state.get("zone")):
+            _checkpoint(player, report, "saved_seafoam")
+            return "yield"
+        if (player.state["player"]["x"], player.state["player"]["y"]) == (23, 6):
+            player.step("right")
+            player.settle(limit=40)
+        # A bump that does not drop the boulder is not a checkpoint.
+        if _quest(player).get("EVENT_SEAFOAM3_BOULDER2_DOWN_HOLE"):
+            _checkpoint(player, report, "saved_seafoam")
+        return "yield"
+    kind = _coast_walk(player, report, platform, surface, (25, 3),
+                       {(18, 6), (23, 6)} - {here}, "saved_seafoam")
+    if kind != "arrived":
+        return kind
+    player.step("up")
+    player.settle(limit=40)
+    if "b2f" in str(player.state.get("zone")):
+        raise RuntimeError("the B2F east stair stayed shut: " + json.dumps(summary(player.state)))
+    _checkpoint(player, report, "saved_seafoam")
+    return "yield"
+
+
 def _seafoam(player, report):
     ready = _coast_ready(player, report)
     if ready:
         return ready
     floor = _seafoam_floor(player.state.get("zone"))
     here = (player.state["player"]["x"], player.state["player"]["y"])
-    target = _seafoam_target(floor, here)
-    if target is None:
-        raise RuntimeError("Seafoam has no door: " + json.dumps(summary(player.state)))
     path = COAST / f"{floor}.json"
     land, surf = _terrain_sets(path)
     data = json.loads(path.read_text(encoding="utf-8"))
     warps = {(warp["x"], warp["y"]) for warp in data["events"]["warps"]}
     boulders = {(obj["x"], obj["y"]) for obj in data["events"]["objects"] if "BOULDER" in obj["sprite"]}
+    if floor == "SeafoamIslandsB4F":
+        # South of (20, 15) the exit current pushes back north until both
+        # B3F boulders are down. Warp 4 at (25, 4) is the east stair.
+        current = {(20, 16), (21, 16), (20, 17), (21, 17)}
+        avoid = warps | boulders | current | {(6, 1)}
+        avoid.discard((25, 4))
+        avoid.discard(here)
+        cells = (land | surf) - avoid
+        cells.add(here)
+        cells.add((25, 4))
+        kind = _coast_walk(player, report, cells, map_surface(path), (25, 4), avoid, "saved_seafoam")
+        if kind != "arrived":
+            return kind
+        if "b4f" in str(player.state.get("zone")):
+            player.send("wait 12")
+            player.settle(limit=40)
+        if "b4f" in str(player.state.get("zone")):
+            raise RuntimeError("the B4F stair stayed shut: " + json.dumps(summary(player.state)))
+        _checkpoint(player, report, "saved_seafoam")
+        return "yield"
+    if floor == "SeafoamIslandsB2F" and here[0] >= 18 and here[1] <= 9:
+        return _b2_east(player, report)
+    if floor == "SeafoamIslandsB3F":
+        # Foot 5 against foot 20 is a closed cavern pair. Enter at (15, 7).
+        return _b3_channel(player, report)
+    target = _seafoam_target(floor, here)
+    if target is None:
+        raise RuntimeError("Seafoam has no door: " + json.dumps(summary(player.state)))
     here_block = (warps | boulders | _SEAFOAM_AVOID.get(floor, set())) - {target, here}
     cells = (land | surf) - (warps | boulders | _SEAFOAM_AVOID.get(floor, set()))
     cells.add(here)
     cells.add(target)
     kind = _coast_walk(player, report, cells, map_surface(path), target, here_block, "saved_seafoam")
+    if kind == "no-route":
+        raise RuntimeError("saved_seafoam missed " + str(target) + ": no-route "
+                           + json.dumps(summary(player.state)))
     if kind != "arrived":
         return kind
     raise RuntimeError("the Seafoam stair stayed shut: " + json.dumps(summary(player.state)))
@@ -10377,6 +10629,260 @@ def _cinnabar_center(player, report):
     return "yield"
 
 
+def _leave_edge(player, report, direction, fragment, key):
+    player.step(direction)
+    player.settle(limit=80)
+    if fragment not in str(player.state.get("zone")):
+        player.step(direction)
+        player.settle(limit=80)
+    if fragment not in str(player.state.get("zone")):
+        raise RuntimeError(f"the {fragment} edge stayed shut: " + json.dumps(summary(player.state)))
+    _checkpoint(player, report, key)
+    return "yield"
+
+
+def _on_water(land, surf, here):
+    return here in surf and here not in land
+
+
+def _cinnabar_north(player, report):
+    """The north shore is open water. Surf it onto Route 21."""
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    path = COAST / "CinnabarIsland.json"
+    land, surf = _terrain_sets(path)
+    people = _map_people(path)
+    doors = _warp_tiles(path, 0)
+    surface = map_surface(path)
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    if not _on_water(land, surf, here):
+        kind = _coast_walk(player, report, land, surface, (4, 4), people | doors, "saved_cinnabar")
+        if kind != "arrived":
+            return kind
+        _face_tile(player, (3, 4))
+        _mount_surf(player)
+    kind = _coast_walk(player, report, surf, surface, (2, 0), people, "saved_cinnabar")
+    if kind != "arrived":
+        return kind
+    return _leave_edge(player, report, "up", "route_21", "saved_route21")
+
+
+def _route21_north(player, report):
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    path = COAST / "Route21.json"
+    land, surf = _terrain_sets(path)
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    if not _on_water(land, surf, here):
+        raise RuntimeError("Route 21 was not water: " + json.dumps(summary(player.state)))
+    kind = _coast_walk(player, report, surf, map_surface(path), (5, 0),
+                       _map_people(path), "saved_route21")
+    if kind != "arrived":
+        return kind
+    return _leave_edge(player, report, "up", "pallet", "saved_pallet")
+
+
+def _pallet_north(player, report):
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    path = REMAINDER / "PalletTown.json"
+    land, surf = _terrain_sets(path)
+    people = _map_people(path)
+    doors = _warp_tiles(path, 0)
+    surface = map_surface(path)
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    if _on_water(land, surf, here):
+        kind = _coast_walk(player, report, surf, surface, (4, 17), people, "saved_pallet")
+        if kind != "arrived":
+            return kind
+        player.step("left")
+        player.settle(limit=40)
+    kind = _coast_walk(player, report, land, surface, (10, 0), people | doors, "saved_pallet")
+    if kind != "arrived":
+        return kind
+    return _leave_edge(player, report, "up", "route1", "saved_route1")
+
+
+def _route1_north(player, report):
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    path = ROOT / "Source/data/viridianSlice/Route1.json"
+    kind = _coast_walk(player, report, route1_cells(), map_surface(path), (10, 0),
+                       set(), "saved_route1")
+    if kind != "arrived":
+        return kind
+    return _leave_edge(player, report, "up", "viridian_city", "saved_viridian")
+
+
+def _viridian_city(player, report):
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    path = ROOT / "Source/data/viridianSlice/ViridianCity.json"
+    cells = viridian_cells()
+    avoid = _map_people(path) | _warp_tiles(path, 0)
+    surface = map_surface(path)
+    if not _quest(player).get("BADGE_EARTH"):
+        kind = _coast_walk(player, report, cells, surface, (33, 8), avoid, "saved_viridian")
+        if kind != "arrived":
+            return kind
+        player.step("left")
+        player.settle(limit=40)
+        player.dismiss_until_explore(limit=40)
+        player.step("up")
+        player.settle(limit=80)
+        if "viridian_gym" not in str(player.state.get("zone")):
+            player.step("up")
+            player.settle(limit=80)
+        if "viridian_gym" not in str(player.state.get("zone")):
+            raise RuntimeError("Giovanni's door stayed shut: " + json.dumps(summary(player.state)))
+        _checkpoint(player, report, "saved_viridian_gym")
+        return "yield"
+    kind = _coast_walk(player, report, cells, surface, (0, 16), avoid, "saved_earth")
+    if kind != "arrived":
+        return kind
+    return _leave_edge(player, report, "left", "route_22", "saved_route22")
+
+
+def _viridian_gym(player, report):
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    path = ENDGAME / "ViridianGym.json"
+    land = set(open_map(path, 0, 20))
+    people = _map_people(path)
+    surface = map_surface(path)
+    if _quest(player).get("BADGE_EARTH"):
+        kind = _coast_walk(player, report, land - _VIRIDIAN_ARROWS, surface, (16, 16),
+                           people, "saved_earth")
+        if kind != "arrived":
+            return kind
+        return _leave_edge(player, report, "down", "viridian_city", "saved_earth")
+    cells = (land - _VIRIDIAN_ARROWS - people) | {(16, 17), (2, 2)}
+    kind = _coast_walk(player, report, cells, surface, (2, 2), set(), "saved_viridian_gym")
+    if kind != "arrived":
+        return kind
+    _lead(player, "blastoise")
+    _face_tile(player, (2, 1))
+    player.press("a", wait=8)
+    for _ in range(24):
+        if player.state.get("root") == "battle":
+            break
+        player.press("a", wait=8)
+
+    def finish():
+        return _k_clear(player, report)
+
+    filmed = report.get("film")
+    if player.state.get("root") == "battle" and filmed:
+        return film(*filmed, "giovanni", report, "end", finish)
+    return finish()
+
+
+def _route22_gate(player, report):
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    path = ROOT / "Source/data/sourceSlice/Route22.json"
+    kind = _coast_walk(player, report, set(open_map(path, 0, 40)), map_surface(path), (8, 6),
+                       {(8, 5), (25, 5)}, "saved_route22")
+    if kind != "arrived":
+        return kind
+    return _leave_edge(player, report, "up", "route_22_gate", "saved_route22_gate")
+
+
+def _route22_gate_north(player, report):
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    path = ENDGAME / "Route22Gate.json"
+    cells = set(open_map(path, 1, 13))
+    # Warp 1 arrives on (5, 7). Avoiding that tile makes the first step a no-route.
+    kind = _coast_walk(player, report, cells, map_surface(path, 1), (5, 1),
+                       {(6, 7), (7, 2)}, "saved_route22_gate")
+    if kind != "arrived":
+        return kind
+    return _leave_edge(player, report, "up", "route_23", "saved_route23")
+
+
+def _mixed_walk(player, report, land, surf, surface, goal, avoid, key):
+    """Cross land and surf. Mount when the next tile is water only."""
+    cells = (set(land) | set(surf)) - set(avoid)
+    cells.add(tuple(goal))
+    for _ in range(500):
+        ready = _coast_ready(player, report)
+        if ready:
+            return ready
+        if player.state.get("root") == "battle":
+            return _k_clear(player, report)
+        here = (player.state["player"]["x"], player.state["player"]["y"])
+        if here == tuple(goal):
+            return "arrived"
+        steps = route(cells, here, tuple(goal))
+        if not steps:
+            return "no-route"
+        nxt = neighbor(here, steps[0])
+        if _on_water(land, surf, nxt) and not _on_water(land, surf, here):
+            _face_tile(player, nxt)
+            _mount_surf(player)
+            continue
+        started = player.state.get("zone")
+        kind = player.step(steps[0])
+        if kind == "warp" or player.state.get("zone") != started:
+            _checkpoint(player, report, key)
+            return "yield"
+        if player.state.get("root") == "battle":
+            return _k_clear(player, report)
+    return "lost"
+
+
+def _route23_cave(player, report):
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    path = ENDGAME / "Route23.json"
+    land, surf = _terrain_sets(path)
+    avoid = _map_people(path) | (_warp_tiles(path, 0) - {(4, 31)})
+    kind = _mixed_walk(player, report, land, surf, map_surface(path), (4, 32), avoid, "saved_route23")
+    if kind != "arrived":
+        return kind
+    return _leave_edge(player, report, "up", "victory_road", "saved_victory_road")
+
+
+def _toward_victory(player, report):
+    """Volcano Badge is set. Surf north, then Giovanni, then the cave."""
+    zone = str(player.state.get("zone"))
+    if zone == "kanto_cinnabar_gym":
+        return _cinnabar_gym(player, report)
+    if zone == "kanto_cinnabar_pokecenter":
+        return _cinnabar_center(player, report)
+    if "pokemon_mansion" in zone:
+        return _mansion(player, report)
+    if zone == "kanto_cinnabar_island":
+        return _cinnabar_north(player, report)
+    if zone == "kanto_route_21":
+        return _route21_north(player, report)
+    if zone == "kanto_pallet_town":
+        return _pallet_north(player, report)
+    if zone == "kanto_route1":
+        return _route1_north(player, report)
+    if zone == "kanto_viridian_city":
+        return _viridian_city(player, report)
+    if zone == "kanto_viridian_gym":
+        return _viridian_gym(player, report)
+    if zone == "kanto_route_22":
+        return _route22_gate(player, report)
+    if zone == "kanto_route_22_gate":
+        return _route22_gate_north(player, report)
+    if zone == "kanto_route_23":
+        return _route23_cave(player, report)
+    return _toward_cinnabar(player, report)
+
+
 def _cinnabar_island(player, report):
     ready = _coast_ready(player, report)
     if ready:
@@ -10426,7 +10932,7 @@ def _cinnabar_island(player, report):
             raise RuntimeError("Blaine's door stayed locked: " + json.dumps(summary(player.state)))
         _checkpoint(player, report, "saved_cinnabar_gym")
         return "yield"
-    raise RuntimeError("Volcano Badge is set; Victory Road is next: " + json.dumps(summary(player.state)))
+    return _cinnabar_north(player, report)
 
 
 def _toward_cinnabar(player, report):
@@ -10481,11 +10987,15 @@ def _after_strength(player, report, display=None, clips=None, output=None):
     """
     if display is not None and clips is not None and output is not None:
         report["film"] = (display, clips, output)
+        player.page_film_target = (display, clips, output)
+    player.page_film = report
     taught = _teach_field_moves(player, report)
     if taught:
         return taught
-    if _quest(player).get("BADGE_MARSH") and not _quest(player).get("BADGE_VOLCANO"):
-        return _toward_cinnabar(player, report)
+    if _quest(player).get("BADGE_MARSH") and "victory_road" not in str(player.state.get("zone")):
+        if not _quest(player).get("BADGE_VOLCANO"):
+            return _toward_cinnabar(player, report)
+        return _toward_victory(player, report)
     place = _k_here(player)[0]
     zone = str(player.state.get("zone"))
     if place == "FuchsiaPokecenter":
