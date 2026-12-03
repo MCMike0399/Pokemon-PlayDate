@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "6054d2bd917380b074e111a757565b4e6f6bf00d",
-    "source_sha256": "646479377023ae37d52d9bed58ca7b138472f37f0f5eb9b5fda4287c6c550c43",
+    "commit": "6b9818aea3393b252dbbcd6821c15d558e31720d",
+    "source_sha256": "bf93b1b2cebd3b1533a1f78de11d63c200e6b280ca073cf18ae72f9d15a40e5d",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after the Hall card and the battle move box print pokered type names. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 9c9d907401b41ae5e79ff2a3171051ed0de22beb653055e066a6a62ef911ea3e.",
+    "scope": "Source identity after the learn box keeps the saved screen and Poof plays SFX_SWAP. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 646479377023ae37d52d9bed58ca7b138472f37f0f5eb9b5fda4287c6c550c43.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
