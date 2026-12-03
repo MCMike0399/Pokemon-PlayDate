@@ -10367,6 +10367,16 @@ def _take_warp(player, report, floor, tile):
         kind = _seafoam_go(player, report, floor, tile, avoid)
         if kind != "arrived":
             return kind
+    # Cavern maps treat the bottom row as an edge exit. Landing on it does
+    # nothing; the door opens when the player walks down into the boundary.
+    height = len(json.loads((COAST / f"{floor}.json").read_text(encoding="utf-8"))["collision"])
+    if tile[1] == height - 1:
+        player.step("down")
+        player.settle(limit=40)
+        if "seafoam" not in str(player.state.get("zone")).lower():
+            _checkpoint(player, report, "saved_seafoam")
+            return "yield"
+        raise RuntimeError("the Seafoam exit stayed shut: " + json.dumps(summary(player.state)))
     return _retrigger(player, report, tile, avoid)
 
 
