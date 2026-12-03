@@ -11,9 +11,10 @@ local function eventFor(b,p)for _,e in ipairs(b.conditions:events())do if e.kind
 function RoostContracts.run()
  local report={ok=true,passed=0,failed=0,tests={}};local saved=RulesRNG.snapshot()
  local function test(name,fn)local ok,why=pcall(fn);Autopilot.resetControls();report.tests[#report.tests+1]={name=name,ok=ok,error=not ok and tostring(why)or nil};if ok then report.passed=report.passed+1 else report.failed=report.failed+1;report.ok=false end end
- test("One exact natural Roost producer retains GenVPP10 self target7 priority0",function()
+ test("Roost retains GenVPP10 self target7 priority0 and is not a pokered level-up move",function()
   local m=moveData.roost;eq(m.pp,10);eq(m.power,0);eq(m.accuracy,0);eq(m.targetId,7);eq(m.priority,0);eq(m.type,"flying");eq(m.category,"status");eq(m.protectable,false);eq(#m.effects,1);assert(m.effects[1]:is("RoostEffect"))
-  for _,v in ipairs({{"pidgey",37},{"pidgeotto",42},{"pidgeot",44},{"spearow",33},{"fearow",41}})do assert(Pokemon(v[1],v[2]):hasMove("roost"),v[1])end
+  -- evos_moves.asm: none of these birds learn ROOST. Pidgey learns AGILITY at 36, Spearow at 36, Fearow DRILL PECK at 34.
+  for _,v in ipairs({{"pidgey",37},{"pidgeotto",42},{"pidgeot",44},{"spearow",33},{"fearow",41}})do assert(not Pokemon(v[1],v[2]):hasMove("roost"),v[1])end
  end)
  test("Odd85HP actual Roost heals43 and installs transient before narration yield",function()
   local b=fresh();b.player.hp=1;RulesRNG.seed(2);b:runScript(function()b:setDirection("player");RoostEffect():apply(b)end)
