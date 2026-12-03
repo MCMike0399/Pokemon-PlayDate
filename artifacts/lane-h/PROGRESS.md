@@ -10,7 +10,9 @@ After the merge, the same Continue on `ed554056` left the title in `HallOfFame` 
 
 The walk was started again with that note applied only while the private bundle was staged, then `git apply -R` restored the repo before the simulator launched. CONTINUE then reached Pallet (5, 6). A Route 1 wild fled with Surf still 15. The Viridian Center exit pressed down off the mat at (3, 7) and landed Viridian (23, 26). Route 2 and Viridian Forest followed. A forest battle spent Hydro Pump from 5 to 3. Surf stayed 15, Skull Bash stayed 15. At 18:43 UTC the lead entered Pewter from the south at (18, 35).
 
-Route 24 Surf, Cerulean Cave, Mewtwo, the Mew gift, the Celadon 4F LINK CABLE, the trade evolution, and save/reload have not run yet.
+Fly is not available. The post-HoF party is Blastoise level 65 with Surf, Hydro Pump, Skull Bash, and Rain Dance. Blastoise's machine list has HM03 and HM04, not HM02. The bag is 20 Poké Balls and ¥3000, with no HM02. The walk stays on foot.
+
+A real save at Pallet (5, 6) is sequence 2, Surf 15. `origin/main` `352473af` was merged after that save (`69c69815`). The walk resumes from that save. Route 24 Surf, Cerulean Cave, the pre-Mewtwo save, Mewtwo, the Mew gift, the LINK CABLE, and the reload are still ahead.
 
 ## Blockers
 
