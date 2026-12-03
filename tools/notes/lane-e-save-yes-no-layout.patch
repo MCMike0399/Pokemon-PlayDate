@@ -1,0 +1,67 @@
+diff --git a/Source/game/saveScreen.lua b/Source/game/saveScreen.lua
+index 170fc341..75ae834f 100644
+--- a/Source/game/saveScreen.lua
++++ b/Source/game/saveScreen.lua
+@@ -6,14 +6,26 @@
+ -- engine/menus/main_menu.asm PrintSaveScreenText draws the info box at
+ -- hlcoord 4, 0 with b = 8 and c = 14. SaveScreenInfoText starts at
+ -- hlcoord 5, 2 and <NEXT> is two rows, so TIME is column 5 row 8.
+--- engine/menus/save.asm SaveTheGame_YesOrNo then calls DisplayTextBoxID
+--- TWO_OPTION_MENU at hlcoord 0, 7 with cursor Y = 8 and X = 1.
+--- home/text.asm TextBoxBorder writes c inner tiles and then the right
+--- border, so data/yes_no_menu_strings.asm YES_NO (width 4, height 3,
+--- no blank line) occupies columns 0-5 and rows 7-11. That right border
+--- is the same tile as the T of TIME. The later box covers it. YES is
+--- border + SCREEN_WIDTH + 2, column 2 row 8, and NO is the next row.
+--- Text uses the uniform 12/8 scale. The covered T stays covered.
++-- Values stay on the pokered tiles: name 12, 2; badges 17, 4; dex 16, 6;
++-- play time 13, 8.
++-- engine/menus/save.asm SaveTheGame_YesOrNo uses hlcoord 0, 7 and
++-- lb bc, 8, 1. YES_NO is width 4, height 3, no blank line, so that
++-- frame is columns 0-5 and rows 7-11. Its right border is the T of TIME.
++-- The info box occupies rows 0-9. This prompt keeps column 0, cursor
++-- column 1, and the 4 by 3 size, and starts the frame at row 10 so the
++-- outer rows 10-14 do not intersect the info box. TIME stays whole.
++-- The question lines sit on rows 15 and 16, under that frame.
++-- YES is one row into the frame at column 2. NO is two rows below YES.
++-- tools/notes/lane-e-yes-no-box.patch is the generic menu at
++-- hlcoord 14, 7. That box also crosses this info box, and it does not
++-- draw this prompt. This file does not touch that patch, so it applies
++-- after it.
++-- Landing this file edits Source/. E must regenerate
++-- docs/validation/coverage-current.json when landing. test_coverage_matrix
++-- compares the Source fingerprint with snapshot.source_sha256 and fails
++-- with "matrix stale: Source fingerprint differs" until that snapshot is
++-- regenerated. Do not relabel the evidence.
++-- Text uses the uniform 12/8 scale.
+ SaveScreen = {}
+ local gfx = playdate and playdate.graphics
+ local SAVE_FIT <const> = 12
+@@ -75,6 +87,8 @@ function SaveScreen.draw(state)
+         if session:questFlag(id) == true then badges = badges + 1 end
+     end
+     GbFont.drawBox(TitleIdle.textBox(4, 0, 14, 8))
++    GbFont.drawBox(TitleIdle.textBox(0, 12, 18, 4))
++    GbFont.drawBox(TitleIdle.textBox(0, 10, 4, 3))
+     saveFitString("PLAYER", 5, 2)
+     saveFitString(Story.playerName(state.game), 12, 2)
+     saveFitString("BADGES", 5, 4)
+@@ -83,14 +97,12 @@ function SaveScreen.draw(state)
+     saveFitString(string.format("%3d", owned), 16, 6)
+     saveFitString("TIME", 5, 8)
+     saveFitString(TitleIdle.playTimeText(clock.hours, clock.minutes), 13, 8)
+-    GbFont.drawBox(TitleIdle.textBox(0, 12, 18, 4))
+-    saveFitString("Would you like to", 1, 14)
++    saveFitString("Would you like to", 1, 15)
+     saveFitString("SAVE the game?", 1, 16)
+-    GbFont.drawBox(TitleIdle.textBox(0, 7, 4, 3))
+-    local cursorRow = state.menu.selectedIndex == 2 and 10 or 8
++    local cursorRow = state.menu.selectedIndex == 2 and 13 or 11
+     saveFitChar(TitleIdle.CURSOR, 1, cursorRow)
+-    saveFitString("YES", 2, 8)
+-    saveFitString("NO", 2, 10)
++    saveFitString("YES", 2, 11)
++    saveFitString("NO", 2, 13)
+ end
+ 
+ function SaveScreen.release()
