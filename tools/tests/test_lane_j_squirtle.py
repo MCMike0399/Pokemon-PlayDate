@@ -11564,8 +11564,8 @@ def _revive_down(player):
     player.press("b", wait=10)
     player.choose("pause", _menu_label(player, "pause", "ITEM"))
     for _ in range(30):
-        if not _party_down(player) and player.exploring():
-            return
+        if not _party_down(player):
+            break
         root = player.state.get("root")
         bag = player.state.get("bag") or {}
         if root == "bag" and bag.get("phase") == "actions":
@@ -11603,6 +11603,8 @@ def _revive_down(player):
             continue
         player.press("a", wait=6)
     _close_menus(player)
+    if _party_down(player):
+        raise RuntimeError("a revive did not stand the party up: " + json.dumps(summary(player.state)))
 
 
 def _party_hurt(player):
@@ -11757,7 +11759,10 @@ def _step_warp(player, report, path, width, stand, direction, fragment, key, ext
     avoid = _vr_avoid(path, here, stand, holes)
     kind = _league_walk(player, report, path, cells, stand, avoid, key)
     if kind != "arrived":
-        return kind
+        if kind in ("yield", "blackout"):
+            return kind
+        raise RuntimeError(key + " " + str(kind) + " beside " + str(stand)
+                           + ": " + json.dumps(summary(player.state)))
     started = str(player.state.get("zone"))
     player.step(direction)
     player.settle(limit=80)
@@ -11882,8 +11887,14 @@ def _vr1(player, report):
     # and entering 2F clears that flag, so the grass grind happens first.
     # Entering 2F clears the switch. Stay on the grass side until the party is ready.
     if _league_short(player):
+        fainted = _party_down(player)
         _revive_down(player)
-        return _step_warp(player, report, path, 20, (8, 16), "down", "route_23", "saved_route23")
+        if fainted:
+            _checkpoint(player, report, "saved_revived")
+            return "yield"
+        occupied = {(npc.get("x"), npc.get("y")) for npc in (player.state.get("npcs") or [])}
+        stand = (9, 16) if (8, 16) in occupied else (8, 16)
+        return _step_warp(player, report, path, 20, stand, "down", "route_23", "saved_route23")
     if not _quest(player).get(FLOOR_SWITCH):
         pushed = _push_chain(player, report, path, 20, (5, 15), FLOOR_PUSH, FLOOR_SWITCH,
                              "saved_victory_road_1f")
