@@ -29,7 +29,8 @@ function SliceContracts.run()
             rows[y+1]=table.concat(row)
         end
         local image=SpriteFactory.makeSprite(rows,{0,0});local mask=image:getMaskImage()
-        local light={0xBB,0xFF,0xEE,0xFF,0xBB,0xFF,0xEE,0xFF};local dark={0x55,0xAA,0x55,0xAA,0x55,0xAA,0x55,0xAA}
+        -- Approved fixed-phase Bayer shades. The sprite cells use these bytes.
+        local light,dark=Shade.LIGHT,Shade.DARK
         for y=0,31 do for x=0,31 do
             local sx,sy=x//2,y//2;local opaque=sx>=1 and sx<=14 and sy>=1 and sy<=14
             eq(mask:sample(x,y),opaque and gfx.kColorWhite or gfx.kColorBlack)

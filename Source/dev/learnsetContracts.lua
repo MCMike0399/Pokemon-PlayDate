@@ -148,7 +148,10 @@ function LearnsetContracts.run()
         local options = p:getRelearnableMoves()
         assert(#options > 0); equal(options[1].move, "leechSeed")
         options[1].move = "corrupt"
-        equal(p:getRelearnableMoves()[1].move, "tackle")
+        -- pret/pokered evos_moves: Bulbasaur's first level-up is Leech Seed.
+        -- Tackle and Growl are the level-1 pair, so they are not in this query.
+        -- The fresh read must still be Leech Seed after the detached copy changes.
+        equal(p:getRelearnableMoves()[1].move, "leechSeed")
         equal(table.concat(p.moves, ","), before)
         equal(#p:getPendingMoveChoices(), 0, "query must not enqueue unsolicited learning")
     end)

@@ -7,6 +7,7 @@ local REVISION <const> = "af519899719f0754965776faac0e836a3b906e6d"
 local cached, playCached
 local eventsInstalled, planWrapped, hookRegistered, sceneWrapped, continueWrapped = false, false, false, false, false
 local giftHookRegistered = false
+local staticContractsRegistered = false
 local entering = false
 local continueDepth = 0
 local hallEnteredSet, hallHandled = false, false
@@ -670,7 +671,22 @@ function PostgameStory.installScene()
     return true
 end
 
+local function registerStaticContracts()
+    -- dev/contracts is not loaded on the first boot pass. ensureRuntime runs
+    -- again after that module exists. Registration stays in front of the
+    -- entering guard and happens once both objects are present.
+    if staticContractsRegistered or not (Contracts and HarnessBuild and HarnessBuild.enabled) then
+        return
+    end
+    if not (PostgameStaticContracts and PostgameStaticContracts.run) then
+        return
+    end
+    Contracts.register("postgame-statics", PostgameStaticContracts.run)
+    staticContractsRegistered = true
+end
+
 function PostgameStory.ensureRuntime()
+    registerStaticContracts()
     if entering then
         return
     end
@@ -679,6 +695,7 @@ function PostgameStory.ensureRuntime()
     PostgameStory.installContinue()
     PostgameStory.installHall()
     PostgameStory.installScene()
+    registerStaticContracts()
     entering = false
 end
 
@@ -695,4 +712,43 @@ function PostgameStory.releaseContinueData()
     return held
 end
 
-PostgameStory.boot()
+-- pokered af519899 data/maps/objects/CeruleanCaveB1F.asm object 1:
+-- MEWTWO, level 70, at (27, 13), SPRITE_MONSTER. scripts/CeruleanCaveB1F.asm
+-- hides it with EVENT_BEAT_MEWTWO.
+PostgameStaticContracts = {}
+function PostgameStaticContracts.run()
+    local report = {ok = true, passed = 0, failed = 0, tests = {}}
+    local function test(name, fn)
+        local passed, reason = pcall(fn)
+        report.tests[#report.tests + 1] = {
+            name = name, ok = passed, error = not passed and tostring(reason) or nil,
+        }
+        if passed then
+            report.passed = report.passed + 1
+        else
+            report.failed = report.failed + 1
+            report.ok = false
+        end
+    end
+    local id = "pokered:CERULEAN_CAVE_B1F:objects:1"
+    test("mewtwo static request", function()
+        local request = PostgameStory.staticRequest(id, {})
+        local row = PostgameStory.story().cave.mewtwo
+        assert(request.id == id, "id " .. tostring(request.id))
+        assert(request.species == "mewtwo", "species " .. tostring(request.species))
+        assert(request.level == 70, "level " .. tostring(request.level))
+        assert(row.x == 27 and row.y == 13, "position " .. tostring(row.x) .. "," .. tostring(row.y))
+        assert(row.sprite == "SPRITE_MONSTER", "sprite " .. tostring(row.sprite))
+        assert(row.flag == "EVENT_BEAT_MEWTWO", "flag " .. tostring(row.flag))
+    end)
+    return report
+end
+
+-- The harness imports this file after Contracts exists. Register the suite
+-- without installing the Hall into every other device suite. A production
+-- load has no Contracts object, and boot() installs the runtime.
+if Contracts and HarnessBuild and HarnessBuild.enabled then
+    registerStaticContracts()
+else
+    PostgameStory.boot()
+end
