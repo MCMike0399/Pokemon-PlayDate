@@ -717,15 +717,38 @@ end
 -- hides it with EVENT_BEAT_MEWTWO.
 PostgameStaticContracts = {}
 function PostgameStaticContracts.run()
+    local report = {ok = true, passed = 0, failed = 0, tests = {}}
+    local function test(name, fn)
+        local passed, reason = pcall(fn)
+        report.tests[#report.tests + 1] = {
+            name = name, ok = passed, error = not passed and tostring(reason) or nil,
+        }
+        if passed then
+            report.passed = report.passed + 1
+        else
+            report.failed = report.failed + 1
+            report.ok = false
+        end
+    end
     local id = "pokered:CERULEAN_CAVE_B1F:objects:1"
-    local request = PostgameStory.staticRequest(id, {})
-    local row = PostgameStory.story().cave.mewtwo
-    local ok = request.id == id
-        and request.species == "mewtwo" and request.level == 70
-        and row.x == 27 and row.y == 13
-        and row.sprite == "SPRITE_MONSTER"
-        and row.flag == "EVENT_BEAT_MEWTWO"
-    return {ok = ok, passed = ok and 1 or 0, failed = ok and 0 or 1, id = id}
+    test("mewtwo static request", function()
+        local request = PostgameStory.staticRequest(id, {})
+        local row = PostgameStory.story().cave.mewtwo
+        assert(request.id == id, "id " .. tostring(request.id))
+        assert(request.species == "mewtwo", "species " .. tostring(request.species))
+        assert(request.level == 70, "level " .. tostring(request.level))
+        assert(row.x == 27 and row.y == 13, "position " .. tostring(row.x) .. "," .. tostring(row.y))
+        assert(row.sprite == "SPRITE_MONSTER", "sprite " .. tostring(row.sprite))
+        assert(row.flag == "EVENT_BEAT_MEWTWO", "flag " .. tostring(row.flag))
+    end)
+    return report
 end
 
-PostgameStory.boot()
+-- The harness imports this file after Contracts exists. Register the suite
+-- without installing the Hall into every other device suite. A production
+-- load has no Contracts object, and boot() installs the runtime.
+if Contracts and HarnessBuild and HarnessBuild.enabled then
+    registerStaticContracts()
+else
+    PostgameStory.boot()
+end
