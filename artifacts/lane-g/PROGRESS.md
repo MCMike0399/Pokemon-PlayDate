@@ -2,7 +2,7 @@
 
 Clips for review live in this repo, under `artifacts/`. Later review clips go in `artifacts/lane-g-<name>/` and get a line here. `Source/` is not edited for a clip commit.
 
-Main at this note: `352473af4fd2fdf2c490f2298c41761875873003`.
+Main at this note: `1284a8d232324bf6065f01e378e2ed288f2e76a5`.
 
 ## `artifacts/lane-g-two-line/`
 
@@ -31,6 +31,10 @@ Frames from a Continue of a champion save through the Hall of Fame and the credi
 ## `artifacts/lane-g-save-yes-no/`
 
 `save-prompt.png` is the 400×240 save prompt from `two-line-boxes.mp4` at about 0:02. The YES/NO frame covers the T of TIME, so the line reads IME. That overlap was ruled faithful. `SaveTheGame_YesOrNo` is `hlcoord 0, 7` with YES/NO `two_option_menu 4, 3`, so `textBox(0, 7, 4, 3)` is the outer box columns 0–5, rows 7–11. TIME is column 5 row 8, the right border. The layout note was dropped.
+
+## `artifacts/lane-g-fly/`
+
+`fly-cities.mp4` and the `land-*.png` frames are one Simulator session, real party-menu presses, no reboot. Cerulean and Celadon both land, then the flight home to Pallet. `heap.md` is the `collectgarbage("count")` table against the 9216 KiB guard. Every landing is above 9216 KiB and the trace peak stays 13456.534 KiB. The only `not enough memory` is the harness publishing its command log after that return.
 
 ## Open notes
 
