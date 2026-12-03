@@ -135,6 +135,7 @@ class TrainerVictoryTextTest(unittest.TestCase):
         body = battle.split("function Battle:_resolveFaintCheckpoint", 1)[1].split("\nfunction ", 1)[0]
         trainer_fn = events.split("local function trainer(d, state, id)", 1)[1].split("\nlocal function ", 1)[0]
         defeat = 'self:say(playerName .. " defeated " .. self.trainerName .. "!")'
+        spoken = 'self:say(playerName .. " defeated\\n" .. self.trainerName .. "!")'
         self.assertIn(defeat, patch)
         self.assertLess(patch.index(defeat), patch.index("self.endBattleLines"))
         self.assertLess(patch.index("self.endBattleLines"), patch.index("self:say(self.prizeLine)"))
@@ -143,8 +144,8 @@ class TrainerVictoryTextTest(unittest.TestCase):
             "Drop the overworld prize. Say the defeat line, the end-battle "
             "text, and the prize before returning victory. "
             "Apply tools/notes/lane-e-trainer-victory-text.patch")
-        self.assertIn(defeat, body)
-        self.assertLess(body.index(defeat), body.index("self.endBattleLines"))
+        self.assertIn(spoken, body)
+        self.assertLess(body.index(spoken), body.index("self.endBattleLines"))
         self.assertLess(body.index("self.endBattleLines"), body.index("self:say(self.prizeLine)"))
         self.assertLess(body.index("self:say(self.prizeLine)"), body.index('return "victory"'))
         self.assertIn("dialog(r.before)", trainer_fn)
