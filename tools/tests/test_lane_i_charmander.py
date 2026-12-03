@@ -331,11 +331,13 @@ class CharmanderRun(BrockJourney):
         self.select("title.menu.selected", options.index("CONTINUE") + 1)
         self.send("press a", "wait 8")
         # The save card draws POKéDEX. That é is the Continue glyph.
-        self._record_screen("continue-card", 12)
-        # The title cue and the card can still be inside file.run. A second
-        # file.run for the Hall chunk crashes if it overlaps that load.
-        self.send("wait 180")
+        self._record_screen("continue-card", 8)
         # CONTINUE opens the save card. A is ignored until CONTINUE_DELAY elapses.
+        self.send("wait 40")
+        # Hall continue file.runs postgameStory while the load slice is 8ms.
+        # Its boot calls yieldIfDue. A live screen grab makes that yield land
+        # inside file.run, which the SDK rejects. Let the grab exit first.
+        self._finish_screen_clip("continue-card")
         self.send("press a", "wait 12")
         for _ in range(80):
             if self.state.get("root") in {"overworld", "dialog", "event"}:
@@ -1942,6 +1944,16 @@ class CharmanderRun(BrockJourney):
             return
         if start(label, seconds=seconds):
             self._screen_clip = label
+
+    def _finish_screen_clip(self, label):
+        """Wait until that grab exits. A live ffmpeg steals the 8ms load slice."""
+        recorder = getattr(self, "clip_recorder", None)
+        if not recorder:
+            return
+        for clip_label, _path, proc, _started in list(getattr(recorder, "procs", [])):
+            if clip_label == label and proc.poll() is None:
+                proc.wait(timeout=40)
+        time.sleep(0.4)
 
     def _use_strength(self):
         travel = self.observe("midgame-state").get("fieldTravel") or {}
