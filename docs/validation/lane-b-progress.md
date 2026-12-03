@@ -1945,3 +1945,36 @@ Restore and three Revives. The Indigo clerk does not stock Hyper
 Potion. The same shelf's Max Potion is the full heal, at ¥2500. Hyper
 Potion is the Saffron and Cinnabar clerk. Buy Revives first, then a
 Full Restore, then a Max Potion.
+
+## Dec 3 Gengar picker
+
+`20261203T181140Z-elite-agathas.mp4` is the stall. The cursor moved from
+SOLAR BEAM to DOUBLE EDGE and confirmed it twice. Normal does not
+affect a Ghost, so Gengar never took damage. That was the driver. The
+scorer used `effectiveness or 1`, and a reported 0 became neutral, so
+Double-Edge's 120 outranked Razor Leaf.
+
+The picker now keeps a reported 0, refuses Normal and Fighting into a
+Ghost, and chooses the highest expected damage. Hypno's Psychic is the
+choice for Gengar, Golbat, and Arbok. If Venusaur has to stay in on a
+Ghost/Poison, Grass still hits and is scored at Poison's resistance;
+Solar Beam's charge penalty leaves Razor Leaf ahead. A host dry run
+selects Razor Leaf from SOLAR BEAM with down, down, A, and selects
+Psychic for all three of those foes. Against Golbat, Double-Edge is
+still the right Venusaur move, because Grass is quartered by
+Poison/Flying.
+
+Ground still misses Gengar. The fidelity ledger row "Abilities, held
+items, natures" is the approval: Gen V abilities for the original 151,
+chosen on 2026-10-20. Levitate is ability 26. No lane E patch, and the
+Agatha plan stays Psychic.
+
+The blackout is sequence 1994, Indigo Plateau lobby `(7, 7)` facing
+up, sha256
+`274f3a96bd89772a0f4194f4b51e5eaf1ed21b9f9f672379b293bc2e54231e39`.
+Money is ¥1289. The bag has three Revives. The party is healed:
+Venusaur L77, Poliwhirl L54, Hypno L53, Pidgeot L52, Weepinbell L34,
+Sandshrew L20. Every Elite Four flag is clear. Two Victory Road wins
+that were still unsaved when the old process was stuck on the 3F warp
+are not in this file, so those trainers are fought again. The door
+stays shut until the level and stock line above is true.
