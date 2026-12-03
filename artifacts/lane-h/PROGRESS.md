@@ -26,7 +26,13 @@ The lead left Cerulean Trashed House and landed on Cerulean City (27, 9) at 20:1
 
 The walk after this note does not step on (30, 7) or (30, 9). From the trashed-house landing at (27, 9) the route to Celadon Mart 4F still exists by ordinary steps around those two tiles, then Route 5. No zone warp and no Source change.
 
-Still ahead: another Mewtwo capture at full HP, a Kadabra, selling the Nugget (¥5000) so the ¥2100 LINK CABLE can be bought, the trade evolution, and a reload.
+The resume from sequence 5 blacked out at 20 HP, woke at the Cerulean checkpoint, and healed to 181. Cave wilds brought Blastoise to 40 HP before the save. Sequence 6 is Cerulean Cave B1F (26, 13), facing up, Blastoise at 40 HP. The battle identified MEWTWO. Four Poké Balls missed. Blastoise fainted and woke at Cerulean (19, 18) with 181 HP. Mewtwo is not in the party. The path did not step on Cerulean (30, 7) or (30, 9).
+
+The scientist menu gave MEW level 5 again. That join is in the running session, not in sequence 6.
+
+`origin/main` `34d97127` is merged. That history contains `f8ff2089`. The merge brings the Cerulean thief-trigger fix. The running bundle was built before the merge, so this walk still steps around (30, 7) and (30, 9). `MallocPoolSize` is still `16645684`.
+
+Still ahead: a Mewtwo capture with more than four balls, a Kadabra, the ¥2100 LINK CABLE, the trade evolution, and a reload.
 
 ## Blockers
 
@@ -49,3 +55,5 @@ Framebuffer grabs from the harness recent-frame ring (`frame-*-display.png`), en
 | `artifacts/lane-h/20261203T200439Z-mewtwo.mp4` | 17.90s | `87b7e3daae900e29a41111356ca256ce5c3b670668a4779673cfdd9b03719a8e` | MEWTWO Lv70, full HP bar, "Go! BLASTOISE!". Four Poké Balls, no capture. 400x240, 537 frames, gbrp, luma 0 and 255. |
 | `artifacts/lane-h/20261203T200627Z-mew-gift.mp4` | 2.40s | `9d45cd60e63347fce9e3a3321068b5d6c9ef360cf8a241951b184294013cca35` | Scientist menu, cursor on MEW, LINK CABLE below. MEW level 5 then joined. 400x240, 72 frames, gbrp, luma 0 and 255. |
 | `artifacts/lane-h/20261203T202100Z-cerulean-thief.mp4` | 0.53s | `3cafa8d3856e6de2236d2778438ae9373e6324c6294258b02723c95fd56b118a` | Cerulean (30, 9). "The event could not complete. A / B: Back". The rocket is not on screen. 400x240, 16 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261203T203842Z-mewtwo.mp4` | 18.70s | `7cbcf24abd298a28f082dee99f2b0e968909b4744246db7256ed0c2959acdee9` | MEWTWO Lv70. BLASTOISE Lv66 is at 40/181 and uses HYDRO PUMP. Four Poké Balls, no capture. 400x240, 561 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261203T204031Z-mew-gift.mp4` | 2.33s | `ae521f1b7a79d4fc4fb540a26e48bf5543d23019b9eb2eb730944c481b48b312` | Second Mew gift. MEW level 5 joined after the blackout. 400x240, 70 frames, gbrp, luma 0 and 255. |
