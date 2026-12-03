@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "e18ad5239122953f14a1b5a56871b79137a4b431",
-    "source_sha256": "b1da594a8e81419e7a0b1450b80819a7193d738dbab771a081df8ec58f96a015",
+    "commit": "bcf0f9ef11906210a2d87bca2051f6b32d8235d1",
+    "source_sha256": "109559d4e9614c979ac1fc82f1510ddabbd2dd680b046c11f59f5d32e02e3da8",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after an exhausted choice counter still rejects Vaporeon's Water Gun. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 43cc48496e2f245a593e029e2ee748d2a5bea6389a2cf372a601a95fe0affc2e.",
+    "scope": "Source identity after battle learning waits out the pokered TryingToLearn pages. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 b1da594a8e81419e7a0b1450b80819a7193d738dbab771a081df8ec58f96a015.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
