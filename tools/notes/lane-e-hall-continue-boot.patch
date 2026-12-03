@@ -1,0 +1,34 @@
+diff --git a/Source/game/postgameStory.lua b/Source/game/postgameStory.lua
+index c40bdc16..a5b82c8c 100644
+--- a/Source/game/postgameStory.lua
++++ b/Source/game/postgameStory.lua
+@@ -745,10 +745,12 @@ function PostgameStaticContracts.run()
+ end
+ 
+ -- The harness imports this file after Contracts exists. Register the suite
+--- without installing the Hall into every other device suite. A production
+--- load has no Contracts object, and boot() installs the runtime.
++-- and still boot. Skipping boot() left a Hall save at HallOfFame (7, 2)
++-- because installContinue never wrapped the title Continue. A production
++-- load has no Contracts object and boots the same way.
+ if Contracts and HarnessBuild and HarnessBuild.enabled then
+     registerStaticContracts()
++    PostgameStory.boot()
+ else
+     PostgameStory.boot()
+ end
+diff --git a/tools/harness/dev_imports.lua b/tools/harness/dev_imports.lua
+index a7f3c9c1..d259a5c9 100644
+--- a/tools/harness/dev_imports.lua
++++ b/tools/harness/dev_imports.lua
+@@ -322,7 +322,7 @@ end
+ import "dev/celadonServicesContracts"
+ Contracts.register("celadon-services", CeladonServicesContracts.run)
+ 
+--- postgameStory stays out of the production boot chunk. This import is what
+--- makes contracts postgame-statics exist. The file registers only; the Hall
+--- ceremony still installs the runtime through ensureRuntime.
++-- postgameStory stays out of the production boot chunk. This import registers
++-- postgame-statics and boots the Hall continue. The ceremony also calls
++-- ensureRuntime; a title Continue never reaches that ceremony.
+ import "game/postgameStory"
