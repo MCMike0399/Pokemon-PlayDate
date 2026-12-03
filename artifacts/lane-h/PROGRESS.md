@@ -16,9 +16,11 @@ A real save at Pallet (5, 6) is sequence 2, Surf 15. `origin/main` `352473af` wa
 
 The Mew gift was tried at Cerulean Cave 1F (24, 16) facing left, the tile in front of the scientist at (23, 16). Four A presses left the root on overworld. No dialog opened. The party was still only Blastoise. The cave then had 242 encounter cells. The walk reached Cerulean Cave B1F (28, 1), 26 steps from Mewtwo, at 48 HP. A wild battle opened the move list, the lead blacked out to Cerulean, and the resume is walking back into the cave. Blastoise is level 66, 181 HP, Surf 15, Hydro Pump 5, Skull Bash 15, Rain Dance 5.
 
-The pre-Mewtwo save is sequence 5 at Cerulean Cave B1F (26, 13) facing right. Blastoise is level 66 with 20 HP. The bag is 20 Poké Balls, an Antidote, and a Nugget. Money is ¥226. A at Mewtwo left the root on overworld. No battle started and there is no Mewtwo clip. `origin/main` `8401110c` was merged after that save.
+The pre-Mewtwo save is sequence 5 at Cerulean Cave B1F (26, 13) facing right. A later resume healed at the Cerulean Center, walked back, and saved again beside Mewtwo. The battle started: MEWTWO Lv70. Blastoise was at 40 HP. Four Poké Balls missed and the lead blacked out to Cerulean with full HP. Mewtwo is not in the party. A full-HP Poké Ball against catch rate 3 is about 0.39% (four shakes of `(1/255)^(1/4)`). `origin/main` `eacd2399` is merged.
 
-Still ahead: the Gen V capture, a Mew gift that opens, selling the Nugget and buying the ¥2100 LINK CABLE, a trade evolution, and a reload that keeps the cave save. No trade-evolution species is in the party.
+The scientist menu then offered MEW and LINK CABLE. MEW level 5 joined the party.
+
+Still ahead: another Mewtwo capture, selling the Nugget (¥5000) so the ¥2100 LINK CABLE can be bought, a trade evolution, and a reload. No trade-evolution species is in the party. Money before the mart is ¥226.
 
 ## Blockers
 
@@ -38,3 +40,5 @@ Framebuffer grabs from the harness recent-frame ring (`frame-*-display.png`), en
 | `artifacts/lane-h/20261203T184300Z-route2-pewter.mp4` | 4.90s | `d6b032bde72a9e8eb43209728e79f5f85e20223a869d7013ede2decd9c22556b` | Route 2 north of the forest, walking up toward Pewter. 400x240, 147 frames, gbrp, decoded luma 0 and 255. |
 | `artifacts/lane-h/20261203T192200Z-cerulean-cave-surf.mp4` | 3.47s | `bf6a3d0c7799240671f683ce3493248be1f6e3c31b9c5d8ded37950bbfde19ff` | Party-menu Surf. The message is BLASTOISE used SURF, then the lead is inside Cerulean Cave 1F. 400x240, 104 frames, gbrp, decoded luma 0 and 255. |
 | `artifacts/lane-h/20261203T192140Z-mew-gift.mp4` | 2.03s | `a0d7961202e73918af02ef34e41dbc935687c1122f90b14a01d27496269b5dee` | Cerulean Cave 1F beside the scientist. Red faces left. No dialog box appears across the four A presses. 400x240, 61 frames, gbrp. |
+| `artifacts/lane-h/20261203T200439Z-mewtwo.mp4` | 17.90s | `87b7e3daae900e29a41111356ca256ce5c3b670668a4779673cfdd9b03719a8e` | MEWTWO Lv70, full HP bar, "Go! BLASTOISE!". Four Poké Balls, no capture. 400x240, 537 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261203T200627Z-mew-gift.mp4` | 2.40s | `9d45cd60e63347fce9e3a3321068b5d6c9ef360cf8a241951b184294013cca35` | Scientist menu, cursor on MEW, LINK CABLE below. MEW level 5 then joined. 400x240, 72 frames, gbrp, luma 0 and 255. |
