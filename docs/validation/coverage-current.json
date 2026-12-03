@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "207447d5ce6c2e682a1cddc01cd8f3ecb48c9eed",
-    "source_sha256": "5db4c05646129bcfea09dd871f5efb5bc6a58fb290a2a706bd8e40f8a20414ff",
+    "commit": "bf3f516a5ec295a03eb25028da014dd2b793c86d",
+    "source_sha256": "28b3d18503d358bc94c5f902286f24300bdb831b1656159084a0e1b5f59f0be5",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after NidoranF and Nidorina keep Double Kick instead of Poison Fang. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 b22f9a55a3afe87964af4f994e6b041e733dc79024dd6abbb077504d5e77f518.",
+    "scope": "Source identity after the weather checkpoint keeps the fainted foe until the player switches. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 5db4c05646129bcfea09dd871f5efb5bc6a58fb290a2a706bd8e40f8a20414ff.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
