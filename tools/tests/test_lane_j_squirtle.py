@@ -10633,6 +10633,14 @@ def _mansion(player, report):
             return _k_clear(player, report)
         _checkpoint(player, report, "saved_mansion_switch")
         return "yield"
+    if len(_bag_slots(player)) >= 20:
+        # A full bag refuses the ball and leaves the pickup flag unset.
+        spare = next((item for item in ("tm46", "tm11", "tm13", "tm24", "tm28", "rareCandy")
+                      if _item_count(player, item) > 0), None)
+        if spare is None:
+            raise RuntimeError("the bag is full: " + json.dumps(
+                [entry.get("id") for entry in _bag_slots(player)]))
+        _toss_one(player, spare)
     _face_tile(player, (5, 13))
     player.press("a", wait=8)
     player.dismiss_until_explore(limit=40)
