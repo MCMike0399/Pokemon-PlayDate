@@ -30,7 +30,15 @@ function FieldBattle.construct(plan)
     local ok,problem=pcall(function()
         plan.party:_withActiveForEntry(plan.index,function(lead)
             lead:resetStages()
-            battle=Battle(lead,plan.enemy,plan.npc and plan.npc.name,{party=plan.party,session=plan.session,enemyParty=plan.enemyParty,
+            -- engine/battle/get_trainer_name.asm copies wRivalName for
+            -- RIVAL1, RIVAL2 and RIVAL3. SPRITE_BLUE is that rival. Other
+            -- trainers keep the class name on the definition.
+            local trainerName = plan.npc and plan.npc.name
+            local sprite = plan.npc and plan.npc.def and plan.npc.def.source_sprite
+            if sprite == "SPRITE_BLUE" then
+                trainerName = Story.rivalName(plan.game)
+            end
+            battle=Battle(lead,plan.enemy,trainerName,{party=plan.party,session=plan.session,enemyParty=plan.enemyParty,
                 sourceFieldContext=not plan.npc and {token=plan.sourceToken, zone_id=plan.zoneID} or nil})
             scene=BattleScene(battle)
         end)

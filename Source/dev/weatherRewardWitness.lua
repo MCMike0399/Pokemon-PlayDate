@@ -26,7 +26,10 @@ function WeatherRewardWitness.run()
         assert(rewards.latest.eligible==0 and #rewards.latest.rows==0,"sand-fainted recipients must be ineligible")
         assert(p.hp==0 and e.hp==0 and p.xp==xp,"weather cannot revive or award a fainted active")
         for _,value in pairs(p.evs)do assert(value==0,"weather cannot grant dead active EVs")end
-        assert(b:phase()=="forcedSwitch" and b.enemy==z,"weather checkpoint precedes actual replacement")
+        -- core.asm HandleEnemyMonFainted chooses the player's next mon before ReplaceFaintedEnemyMon.
+        assert(b:phase()=="forcedSwitch" and b.enemy==e,"weather checkpoint precedes enemy replacement")
+        assert(b:chooseParty(2));settle()
+        assert(b.enemy==z and b:phase()=="command","the reserve is sent before the next foe")
     end)
     if b then b:clearVolatiles()end;RulesRNG.restore(rng)
     return {ok=ok,passed=ok and 1 or 0,failed=ok and 0 or 1,tests={{name="whole weather cohort commits exactly once with an explicit empty-recipient receipt",ok=ok,error=not ok and tostring(why)or nil}}}

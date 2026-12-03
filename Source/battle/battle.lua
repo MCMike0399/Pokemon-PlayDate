@@ -1973,14 +1973,19 @@ function Battle:_resolveFaintCheckpoint(lastFaintedSide)
             -- MoneyForWinningText, and only then returns to the map.
             -- endBattleLines and prizeLine are the source pages for that
             -- trainer, resolved when the battle is attached.
-            self:say(playerName .. " defeated " .. self.trainerName .. "!")
+            -- data/text/text_2.asm _TrainerDefeatedText is
+            -- "<PLAYER> defeated" at bccoord 1, 14 and wTrainerName + "!"
+            -- at hlcoord 1, 16. SPRITE_BLUE's wTrainerName is wRivalName.
+            -- Every other trainer keeps the class name. A single joined
+            -- row leaves line 2 empty when the sentence is 18 tiles.
+            self:say(playerName .. " defeated\n" .. self.trainerName .. "!")
             for _, line in ipairs(self.endBattleLines or {}) do
                 self:say(line)
             end
             if self.prizeLine then
                 self:say(self.prizeLine)
             end
-            self.message = self.prizeLine or (playerName .. " defeated " .. self.trainerName .. "!")
+            self.message = self.prizeLine or (playerName .. " defeated\n" .. self.trainerName .. "!")
         end
         -- A wild win has no extra page. pokered returns to the map after
         -- the EXP and level-up text. A trainer win already said
@@ -2244,8 +2249,18 @@ function Battle:useItem(id,partyIndex,moveSlot)
         self.selectionKind=nil
         self:clearHitPresentation()
         self:runScript(function()
-            self:say("RED used "..item.name.." on "..target.name.."!")
-            self:say(target.name.."'s "..labels[stat].." rose!")
+            -- data/text/text_7.asm _ItemUseText001 is "<PLAYER> used@"
+            -- and _ItemUseText002 is the item in wStringBuffer plus "!".
+            -- ItemUseText00 prints them with text_low, so the item name
+            -- continues that sentence. There is no "on <MON>!" row.
+            -- The name is the title, not the RED default.
+            local title = self.session and self.session:title()
+            local playerName = self.playerName or (title and title.playerName) or "RED"
+            self:say(playerName.." used "..item.name.."!")
+            -- ItemUseXStat then calls StatModifierUpEffect.
+            -- data/text/text_3.asm _MonsStatsRoseText is "<USER>'s" and
+            -- _RoseText is " rose!" after the stat name.
+            self:say(target.name.."'s\n"..labels[stat].." rose!")
             local outcome=self:resolveTurn(self:enemyTurn())
             if outcome and outcome~="replacement" then return outcome end
             return self:finishRound()
@@ -2264,8 +2279,19 @@ function Battle:useItem(id,partyIndex,moveSlot)
     self.effects:beginRound()
     self.selectionKind=nil
     self:clearHitPresentation()
+    -- data/text/text_7.asm _ItemUseText001 / _ItemUseText002, same
+    -- "<PLAYER> used" + item + "!" as the X-item line. No "on <MON>!".
+    -- A later HP, status, revive, or PP line is a party-menu text, not
+    -- a second battle row: data/text/text_2.asm _PotionText
+    -- ("<NICK>" / "recovered by <N>!"), _ReviveText
+    -- ("<NICK>" / "is revitalized!"), _AntidoteText, _BurnHealText,
+    -- _IceHealText, _AwakeningText, _ParlyzHealText, _FullHealText,
+    -- data/text/text_6.asm _PPRestoredText ("PP was restored.") and
+    -- _ItemUseNoEffectText ("It won't have any" / "effect.").
     self:runScript(function()
-        self:say("RED used "..item.name.." on "..target.name.."!")
+        local title = self.session and self.session:title()
+        local playerName = self.playerName or (title and title.playerName) or "RED"
+        self:say(playerName.." used "..item.name.."!")
         local outcome=self:resolveTurn(self:enemyTurn())
         if outcome and outcome~="replacement" then return outcome end
         return self:finishRound()
