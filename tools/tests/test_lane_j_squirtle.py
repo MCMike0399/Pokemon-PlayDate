@@ -1205,8 +1205,16 @@ class SquirtleRouteTests(unittest.TestCase):
         self.assertFalse(_route23_indigo_side(4, 32))
         self.assertFalse(_route23_indigo_side(10, 44))
         first = ENDGAME / "VictoryRoad1F.json"
-        avoid = _map_people(first) | (_warp_tiles(first, 0) - {(8, 17)})
-        self.assertIsNotNone(route(set(open_map(first, 0, 20)), (8, 17), (2, 1), avoid))
+        feet, ledges = map_surface(first)
+        avoid = _map_people(first) | (_warp_tiles(first, 0) - {(8, 17), (2, 1)})
+        cells = set(open_map(first, 0, 20))
+        self.assertIsNone(ledge_route(cells, feet, ledges, (8, 17), (2, 1), avoid, _pair_edges(first)))
+        opened = set(cells)
+        opened.update(FLOOR_GATE)
+        moved = set(avoid)
+        moved.discard((5, 15))
+        moved.add((17, 13))
+        self.assertIsNotNone(ledge_route(opened, feet, ledges, (8, 17), (2, 1), moved, _pair_edges(first)))
         third = ENDGAME / "VictoryRoad3F.json"
         avoid3 = _map_people(third) | (_warp_tiles(third, 0) - {(27, 15)}) | {(23, 15)}
         self.assertIn((24, 10), avoid3)
@@ -1214,11 +1222,18 @@ class SquirtleRouteTests(unittest.TestCase):
         second = ENDGAME / "VictoryRoad2F.json"
         cells = set(open_map(second, 0, 30))
         self.assertNotIn((7, 8), cells)
-        cells.update({(7, 8), (7, 9)})
-        avoid2 = _map_people(second) | (_warp_tiles(second, 0) - {(0, 8)})
+        feet2, ledges2 = map_surface(second)
+        avoid2 = _map_people(second) | (_warp_tiles(second, 0) - {(0, 8), (24, 14)})
         avoid2.discard((4, 14))
+        avoid2.discard((23, 16))
         avoid2.add((1, 16))
-        self.assertIsNotNone(route(cells, (0, 8), (24, 14), avoid2))
+        avoid2.add((9, 16))
+        west_only = set(cells)
+        west_only.update(WEST_GATE)
+        self.assertIsNone(ledge_route(west_only, feet2, ledges2, (0, 8), (24, 14), avoid2, _pair_edges(second)))
+        cells.update(WEST_GATE)
+        cells.update(EAST_GATE)
+        self.assertIsNotNone(ledge_route(cells, feet2, ledges2, (0, 8), (24, 14), avoid2, _pair_edges(second)))
         lobby = ENDGAME / "IndigoPlateauLobby.json"
         floor = set(open_map(lobby, 0, 16))
         self.assertIn((2, 5), floor)
@@ -11470,6 +11485,15 @@ def _mixed_walk(player, report, land, surf, surface, goal, avoid, key, blocked_e
 
 WEST_SWITCH = "EVENT_VICTORY_ROAD_2_BOULDER_ON_SWITCH1"
 WEST_PUSH = ("down", "left", "down", "left", "left")
+EAST_SWITCH = "EVENT_VICTORY_ROAD_2_BOULDER_ON_SWITCH2"
+EAST_PUSH = ("left",) * 14
+FLOOR_SWITCH = "EVENT_VICTORY_ROAD_1_BOULDER_ON_SWITCH"
+FLOOR_PUSH = ("down", "right", "right", "right", "up", "right", "up",
+              "right", "right", "right", "right", "right", "right", "right",
+              "up", "up", "right", "down")
+FLOOR_GATE = ((9, 12), (8, 13), (9, 13))
+WEST_GATE = ((7, 8), (7, 9))
+EAST_GATE = ((22, 14), (23, 14), (22, 15), (23, 15))
 ELITE = (
     ("lorelei", "lorelei", "EVENT_BEAT_LORELEIS_ROOM_TRAINER_0", "lapras", "bruno"),
     ("bruno", "bruno", "EVENT_BEAT_BRUNOS_ROOM_TRAINER_0", "dugtrio", "agatha"),
@@ -11507,6 +11531,13 @@ def _mon_level(player, species):
 def _knows(player, species, move):
     _slot, mon = _member(player, species)
     return move in ((mon or {}).get("moves") or [])
+
+
+def _party_down(player):
+    for mon in ((player.state.get("party") or {}).get("members") or []):
+        if (mon.get("hp") or 0) <= 0:
+            return True
+    return False
 
 
 def _party_hurt(player):
@@ -11573,6 +11604,75 @@ def _vr_avoid(path, here, goal, extra=()):
     return avoid
 
 
+def _pair_edges(path):
+    """Blue forbids stepping between these foot tiles in either direction."""
+    cached = getattr(_pair_edges, "cached", None)
+    if cached is None:
+        cached = {}
+        _pair_edges.cached = cached
+    key = str(path)
+    if key in cached:
+        return cached[key]
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    pairs = {tuple(pair) for pair in data["directional_rules"]["forbidden_tile_pairs"]}
+    feet, _ledges = map_surface(path)
+    blocked = set()
+    for (x, y), foot in feet.items():
+        for dx, dy in DELTAS.values():
+            nxt = (x + dx, y + dy)
+            other = feet.get(nxt)
+            if other is not None and ((foot, other) in pairs or (other, foot) in pairs):
+                blocked.add(((x, y), nxt))
+    cached[key] = blocked
+    return blocked
+
+
+def _league_walk(player, report, path, cells, goal, avoid, key):
+    """Walk without treating a forbidden pair, or a late step, as a wall."""
+    feet, ledges = map_surface(path)
+    edges = _pair_edges(path)
+    blocked = set()
+    forgot = False
+    started = player.state.get("zone")
+    for _ in range(700):
+        ready = _coast_ready(player, report)
+        if ready:
+            return ready
+        if player.state.get("zone") != started:
+            _checkpoint(player, report, key)
+            return "yield"
+        here = _here(player)
+        if here == tuple(goal):
+            return "arrived"
+        live = {(npc.get("x"), npc.get("y")) for npc in (player.state.get("npcs") or [])}
+        steps = ledge_route(cells, feet, ledges, here, tuple(goal),
+                            set(avoid) | live | blocked, edges)
+        if not steps:
+            if blocked and not forgot:
+                blocked.clear()
+                forgot = True
+                continue
+            return "no-route"
+        kind = player.step(steps[0])
+        if kind == "warp" or player.state.get("zone") != started:
+            _checkpoint(player, report, key)
+            return "yield"
+        if kind == "blocked":
+            player.settle(limit=20)
+            if _here(player) != here:
+                continue
+            nxt = neighbor(here, steps[0])
+            npc = next((item for item in (player.state.get("npcs") or [])
+                        if (item.get("x"), item.get("y")) == nxt), None)
+            if npc:
+                _face_tile(player, nxt)
+                player.press("a", wait=8)
+                continue
+            blocked.add(nxt)
+            continue
+    return "lost"
+
+
 def _step_warp(player, report, path, width, stand, direction, fragment, key, extra_cells=(), holes=()):
     """Walk to the tile beside a stair, then step onto it."""
     ready = _coast_ready(player, report)
@@ -11590,7 +11690,7 @@ def _step_warp(player, report, path, width, stand, direction, fragment, key, ext
     cells = set(open_map(path, 0, width))
     cells.update(extra_cells)
     avoid = _vr_avoid(path, here, stand, holes)
-    kind = _coast_walk(player, report, cells, map_surface(path), stand, avoid, key)
+    kind = _league_walk(player, report, path, cells, stand, avoid, key)
     if kind != "arrived":
         return kind
     started = str(player.state.get("zone"))
@@ -11637,7 +11737,7 @@ def _push_west(player, report):
             avoid = _vr_avoid(path, here, stand)
             avoid.add(boulder)
             avoid.discard(stand)
-            kind = _coast_walk(player, report, cells, map_surface(path), stand, avoid, "saved_victory_road_2f")
+            kind = _league_walk(player, report, path, cells, stand, avoid, "saved_victory_road_2f")
             if kind != "arrived":
                 return kind
         for _bump in range(2):
@@ -11660,11 +11760,70 @@ def _push_west(player, report):
     return "yield"
 
 
+def _push_chain(player, report, path, width, start, steps, flag, key, extra=()):
+    """Resume a boulder that is already partway along its solved push."""
+    if _quest(player).get(flag):
+        return None
+    chain = [start]
+    boulder = start
+    for direction in steps:
+        dx, dy = DELTAS[direction]
+        boulder = (boulder[0] + dx, boulder[1] + dy)
+        chain.append(boulder)
+    live = _live_boulder(player, chain)
+    if live is None:
+        raise RuntimeError(flag + " boulder left its line: " + json.dumps(summary(player.state)))
+    if live == chain[-1]:
+        return None
+    steps = steps[chain.index(live):]
+    boulder = live
+    _field_move(player, "STRENGTH")
+    for index, direction in enumerate(steps):
+        dx, dy = DELTAS[direction]
+        stand = (boulder[0] - dx, boulder[1] - dy)
+        here = _here(player)
+        if here != stand:
+            cells = set(open_map(path, 0, width))
+            cells.update(extra)
+            avoid = _vr_avoid(path, here, stand)
+            avoid.add(boulder)
+            avoid.discard(stand)
+            kind = _league_walk(player, report, path, cells, stand, avoid, key)
+            if kind != "arrived":
+                return kind
+        for _bump in range(2):
+            player.step(direction)
+            for _wait in range(8):
+                if player.exploring():
+                    break
+                player.send("wait 4")
+        player.settle(limit=12)
+        nxt = (boulder[0] + dx, boulder[1] + dy)
+        if index == len(steps) - 1:
+            if not _quest(player).get(flag):
+                raise RuntimeError(flag + " stayed shut: " + json.dumps(summary(player.state)))
+            _checkpoint(player, report, key)
+            return "yield"
+        moved = any((npc.get("x"), npc.get("y")) == nxt for npc in (player.state.get("npcs") or []))
+        if not moved:
+            raise RuntimeError("the boulder stayed at " + str(boulder) + ": " + json.dumps(summary(player.state)))
+        boulder = nxt
+    return "yield"
+
+
 def _vr1(player, report):
     path = ENDGAME / "VictoryRoad1F.json"
-    if _want_training(player):
+    # Foot tiles 5 and 32 cannot be crossed. The switch gate is the way up,
+    # and entering 2F clears that flag, so the grass grind happens first.
+    if _league_short(player) and not _quest(player).get(FLOOR_SWITCH) and not _party_down(player):
         return _step_warp(player, report, path, 20, (8, 16), "down", "route_23", "saved_route23")
-    return _step_warp(player, report, path, 20, (2, 1), "left", "victory_road_2f", "saved_victory_road_2f")
+    if not _quest(player).get(FLOOR_SWITCH):
+        pushed = _push_chain(player, report, path, 20, (5, 15), FLOOR_PUSH, FLOOR_SWITCH,
+                             "saved_victory_road_1f")
+        if pushed:
+            return pushed
+    return _step_warp(player, report, path, 20, (2, 1), "left", "victory_road_2f",
+                      "saved_victory_road_2f", FLOOR_GATE)
 
 
 def _vr2(player, report):
@@ -11675,10 +11834,15 @@ def _vr2(player, report):
             return _step_warp(player, report, path, 30, (27, 8), "up", "victory_road_3f",
                               "saved_victory_road_3f")
         return _step_warp(player, report, path, 30, (28, 7), "right", "route_23", "saved_route23")
-    pushed = _push_west(player, report)
+    pushed = _push_chain(player, report, path, 30, (4, 14), WEST_PUSH, WEST_SWITCH,
+                         "saved_victory_road_2f")
     if pushed:
         return pushed
-    gate = ((7, 8), (7, 9))
+    pushed = _push_chain(player, report, path, 30, (23, 16), EAST_PUSH, EAST_SWITCH,
+                         "saved_victory_road_2f", WEST_GATE)
+    if pushed:
+        return pushed
+    gate = WEST_GATE + EAST_GATE
     if _want_training(player):
         return _step_warp(player, report, path, 30, (0, 9), "up", "victory_road_1f",
                           "saved_victory_road_1f", gate)
@@ -11730,7 +11894,7 @@ def _pace_grass(player, report):
             goal = goals[(fights + 1) % len(goals)]
         avoid = set(people) | set(warps)
         avoid.discard(here)
-        steps = ledge_route(cells, surface[0], surface[1], here, goal, avoid)
+        steps = ledge_route(cells, surface[0], surface[1], here, goal, avoid, _pair_edges(path))
         if not steps:
             raise RuntimeError("the grass walk stopped at " + str(here) + ": " + json.dumps(summary(player.state)))
         player.step(steps[0])
@@ -11754,7 +11918,7 @@ def _route23_league(player, report):
         if kind != "arrived":
             return kind
         return _leave_edge(player, report, "up", "indigo", "saved_indigo")
-    if _want_training(player):
+    if _league_short(player) and not _party_down(player):
         return _pace_grass(player, report)
     land, surf = _terrain_sets(path)
     avoid = _map_people(path) | (_warp_tiles(path, 0) - {(4, 31)})
