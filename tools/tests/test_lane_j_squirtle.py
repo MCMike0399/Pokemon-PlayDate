@@ -5500,6 +5500,17 @@ def _checkpoint(player, report, key):
     _keep_bird_save(report)
 
 
+def _saved_blackout(player, report):
+    """A wipe heals the party at the last Center. Keep that save and continue."""
+    outcome = player.state.get("last_battle_outcome") or {}
+    if not outcome.get("blackout"):
+        _note_blackout(report)
+        return "blackout"
+    player.dismiss_until_explore(limit=40)
+    _checkpoint(player, report, "saved_blackout")
+    return "yield"
+
+
 def _note_blackout(report):
     report["blackouts"] = int(report.get("blackouts") or 0) + 1
     if report["blackouts"] >= 2:
@@ -6425,8 +6436,7 @@ def _k_clear(player, report, rival=False):
         raise RuntimeError("the fight did not finish: " + json.dumps(summary(player.state)))
     player.dismiss_until_explore(limit=80)
     if _lost(before, player.state.get("last_battle_outcome") or {}):
-        _note_blackout(report)
-        return "blackout"
+        return _saved_blackout(player, report)
     _checkpoint(player, report, "saved_k_line")
     return "yield"
 
@@ -11900,11 +11910,12 @@ def _vr1(player, report):
     # Foot tiles 5 and 32 cannot be crossed. The switch gate is the way up,
     # and entering 2F clears that flag, so the grass grind happens first.
     # Entering 2F clears the switch. Stay on the grass side until the party is ready.
-    # Medicine comes from the Indigo mart. Grass before that just faints the party.
-    if _want_training(player):
+    # 2F clears the switch, and the grass is on this side of it.
+    if _league_short(player):
         occupied = {(npc.get("x"), npc.get("y")) for npc in (player.state.get("npcs") or [])}
         stand = (9, 16) if (8, 16) in occupied else (8, 16)
-        return _step_warp(player, report, path, 20, stand, "down", "route_23", "saved_route23")
+        return _step_warp(player, report, path, 20, stand, "down", "route_23",
+                          "saved_route23", FLOOR_GATE)
     if not _quest(player).get(FLOOR_SWITCH):
         pushed = _push_chain(player, report, path, 20, (5, 15), FLOOR_PUSH, FLOOR_SWITCH,
                              "saved_victory_road_1f")
@@ -11974,7 +11985,7 @@ def _pace_grass(player, report):
             player.fight(limit=2500, potion_at=60, shift_to="blastoise")
             player.dismiss_until_explore(limit=80)
             if _lost(before, player.state.get("last_battle_outcome") or {}):
-                return "blackout"
+                return _saved_blackout(player, report)
             fights += 1
             if fights >= 6:
                 _checkpoint(player, report, "saved_route23_train")
@@ -12013,7 +12024,7 @@ def _route23_league(player, report):
         if kind != "arrived":
             return kind
         return _leave_edge(player, report, "up", "indigo", "saved_indigo")
-    if _want_training(player):
+    if _league_short(player) and _train_lead(player):
         _revive_down(player)
         if _train_lead(player):
             return _pace_grass(player, report)
