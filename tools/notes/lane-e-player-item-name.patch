@@ -1,0 +1,27 @@
+--- a/Source/battle/battle.lua
++++ b/Source/battle/battle.lua
+@@ -2244,7 +2244,11 @@
+         self.selectionKind=nil
+         self:clearHitPresentation()
+         self:runScript(function()
+-            self:say("RED used "..item.name.." on "..target.name.."!")
++            -- data/text/text_7.asm _ItemUseText001 is "<PLAYER> used".
++            -- The name is the title, not the RED default.
++            local title = self.session and self.session:title()
++            local playerName = self.playerName or (title and title.playerName) or "RED"
++            self:say(playerName.." used "..item.name.." on "..target.name.."!")
+             self:say(target.name.."'s "..labels[stat].." rose!")
+             local outcome=self:resolveTurn(self:enemyTurn())
+             if outcome and outcome~="replacement" then return outcome end
+@@ -2265,7 +2269,10 @@
+     self.selectionKind=nil
+     self:clearHitPresentation()
+     self:runScript(function()
+-        self:say("RED used "..item.name.." on "..target.name.."!")
++        -- data/text/text_7.asm _ItemUseText001. Same <PLAYER> as the X-item line.
++        local title = self.session and self.session:title()
++        local playerName = self.playerName or (title and title.playerName) or "RED"
++        self:say(playerName.." used "..item.name.." on "..target.name.."!")
+         local outcome=self:resolveTurn(self:enemyTurn())
+         if outcome and outcome~="replacement" then return outcome end
+         return self:finishRound()

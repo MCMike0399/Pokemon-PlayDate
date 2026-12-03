@@ -1,0 +1,35 @@
+--- a/Source/game/fieldBattle.lua
++++ b/Source/game/fieldBattle.lua
+@@ -30,7 +30,15 @@
+     local ok,problem=pcall(function()
+         plan.party:_withActiveForEntry(plan.index,function(lead)
+             lead:resetStages()
+-            battle=Battle(lead,plan.enemy,plan.npc and plan.npc.name,{party=plan.party,session=plan.session,enemyParty=plan.enemyParty,
++            -- engine/battle/get_trainer_name.asm copies wRivalName for
++            -- RIVAL1, RIVAL2 and RIVAL3. SPRITE_BLUE is that rival. Other
++            -- trainers keep the class name on the definition.
++            local trainerName = plan.npc and plan.npc.name
++            local sprite = plan.npc and plan.npc.def and plan.npc.def.source_sprite
++            if sprite == "SPRITE_BLUE" then
++                trainerName = Story.rivalName(plan.game)
++            end
++            battle=Battle(lead,plan.enemy,trainerName,{party=plan.party,session=plan.session,enemyParty=plan.enemyParty,
+                 sourceFieldContext=not plan.npc and {token=plan.sourceToken, zone_id=plan.zoneID} or nil})
+             scene=BattleScene(battle)
+         end)
+--- a/Source/game/trainerEvents.lua
++++ b/Source/game/trainerEvents.lua
+@@ -215,7 +215,12 @@
+ end
+ function TrainerEvents:attachBattle(token,battle)
+     local value,reason=info(self,token);if not value then return false,reason end
+-    if value.phase~="battle" or not battle:is("Battle") or battle.enemyParty~=value.party or battle.party~=value.session:party() or battle.trainerName~=value.definition.name then return false,"wrong-trainer-battle" end
++    local expectedName = value.definition.name
++    -- get_trainer_name.asm uses wRivalName for the blue rival classes.
++    if value.definition.sprite_source == "SPRITE_BLUE" then
++        expectedName = Story.rivalName(owners[self].game)
++    end
++    if value.phase~="battle" or not battle:is("Battle") or battle.enemyParty~=value.party or battle.party~=value.session:party() or battle.trainerName~=expectedName then return false,"wrong-trainer-battle" end
+     local descriptor = SourceEvents.has(value.definition.id) and SourceEvents.descriptor(value.definition.id) or nil
+     if descriptor and descriptor.kind == "trainer" and descriptor.won then
+         local title = value.session:title()

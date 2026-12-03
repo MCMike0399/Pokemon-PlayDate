@@ -1,0 +1,50 @@
+--- a/Source/game/bagState.lua
++++ b/Source/game/bagState.lua
+@@ -276,7 +276,7 @@
+     local visit,session=self.visit,self.session
+     local members=session:party():members()
+     self.machine:push("party", {
+-        prompt = "Use on which POKEMON?",
++        prompt = Teaching.isMachine(id) and "Use TM on which\n#MON?" or "Use item on which\n#MON?",
+         onSelect = function(index)
+             if not self.active or self.visit~=visit or self.session~=session or self.game.session~=session then return end
+             if session:party():get(index)~=members[index] then self:showMessage("That selection has changed. Try again.");return end
+@@ -516,7 +516,8 @@
+         else return self:battleUse(id,index,nil,mon) end
+     end)
+     local visit,session,battle,serial=self.visit,self.session,self.battle,self.battleSerial
+-    self.machine:push("party",{prompt="Use on which POKEMON?",onSelect=selected,onCancel=function()
++    local prompt = Teaching.isMachine(id) and "Use TM on which\n#MON?" or "Use item on which\n#MON?"
++    self.machine:push("party",{prompt=prompt,onSelect=selected,onCancel=function()
+         if self.active and self:isTop() and self.visit==visit and self.game.session==session and self.battle==battle and self.battleSerial==serial then
+             self.battleSerial=self.battleSerial+1;self.phase="list"
+         end
+--- a/Source/game/partyState.lua
++++ b/Source/game/partyState.lua
+@@ -395,7 +395,25 @@
+         partyFitChar("PK", 10, 14)
+         partyFitString("MON.", 11, 14)
+     else
+-        partyFitString(prompt, 1, 14)
++        -- data/text/text_2.asm _PartyMenuItemUseText and _PartyMenuUseTMText.
++        -- Line 1 is 17 or 16 tiles. #MON? is the PK tile plus MON?.
++        -- One row starting at column 1 cannot hold "Use on which POKEMON?":
++        -- the N sits on the right border.
++        local row1, row2 = prompt, nil
++        local newline = prompt:find("\n", 1, true)
++        if newline then
++            row1 = prompt:sub(1, newline - 1)
++            row2 = prompt:sub(newline + 1)
++        end
++        partyFitString(row1, 1, 14)
++        if row2 and row2 ~= "" then
++            if row2:sub(1, 1) == "#" then
++                partyFitChar("PK", 1, 16)
++                partyFitString(row2:sub(2), 2, 16)
++            else
++                partyFitString(row2, 1, 16)
++            end
++        end
+     end
+     if self.phase=="actions" then self.menu:draw(210,222-(16+(self.actionCount or 4)*20),180,16+(self.actionCount or 4)*20)
+     elseif self.phase=="held-actions" then self.menu:draw(210,146,180,76) end
