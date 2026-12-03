@@ -1,0 +1,48 @@
+diff --git a/Source/battle/battle.lua b/Source/battle/battle.lua
+index e430e4ab..19a4e193 100644
+--- a/Source/battle/battle.lua
++++ b/Source/battle/battle.lua
+@@ -2244,12 +2244,18 @@ function Battle:useItem(id,partyIndex,moveSlot)
+         self.selectionKind=nil
+         self:clearHitPresentation()
+         self:runScript(function()
+-            -- data/text/text_7.asm _ItemUseText001 is "<PLAYER> used".
++            -- data/text/text_7.asm _ItemUseText001 is "<PLAYER> used@"
++            -- and _ItemUseText002 is the item in wStringBuffer plus "!".
++            -- ItemUseText00 prints them with text_low, so the item name
++            -- continues that sentence. There is no "on <MON>!" row.
+             -- The name is the title, not the RED default.
+             local title = self.session and self.session:title()
+             local playerName = self.playerName or (title and title.playerName) or "RED"
+-            self:say(playerName.." used "..item.name.." on "..target.name.."!")
+-            self:say(target.name.."'s "..labels[stat].." rose!")
++            self:say(playerName.." used "..item.name.."!")
++            -- ItemUseXStat then calls StatModifierUpEffect.
++            -- data/text/text_3.asm _MonsStatsRoseText is "<USER>'s" and
++            -- _RoseText is " rose!" after the stat name.
++            self:say(target.name.."'s\n"..labels[stat].." rose!")
+             local outcome=self:resolveTurn(self:enemyTurn())
+             if outcome and outcome~="replacement" then return outcome end
+             return self:finishRound()
+@@ -2268,11 +2274,19 @@ function Battle:useItem(id,partyIndex,moveSlot)
+     self.effects:beginRound()
+     self.selectionKind=nil
+     self:clearHitPresentation()
++    -- data/text/text_7.asm _ItemUseText001 / _ItemUseText002, same
++    -- "<PLAYER> used" + item + "!" as the X-item line. No "on <MON>!".
++    -- A later HP, status, revive, or PP line is a party-menu text, not
++    -- a second battle row: data/text/text_2.asm _PotionText
++    -- ("<NICK>" / "recovered by <N>!"), _ReviveText
++    -- ("<NICK>" / "is revitalized!"), _AntidoteText, _BurnHealText,
++    -- _IceHealText, _AwakeningText, _ParlyzHealText, _FullHealText,
++    -- data/text/text_6.asm _PPRestoredText ("PP was restored.") and
++    -- _ItemUseNoEffectText ("It won't have any" / "effect.").
+     self:runScript(function()
+-        -- data/text/text_7.asm _ItemUseText001. Same <PLAYER> as the X-item line.
+         local title = self.session and self.session:title()
+         local playerName = self.playerName or (title and title.playerName) or "RED"
+-        self:say(playerName.." used "..item.name.." on "..target.name.."!")
++        self:say(playerName.." used "..item.name.."!")
+         local outcome=self:resolveTurn(self:enemyTurn())
+         if outcome and outcome~="replacement" then return outcome end
+         return self:finishRound()
