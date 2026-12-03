@@ -2002,3 +2002,13 @@ The clerk sold two Full Restores and one Max Potion. Money left is
 ¥249. Revives are still four. The party is healed: Venusaur L78 at
 241, Weepinbell L34, Poliwhirl L54, Hypno L53, Pidgeot L52, Sandshrew
 L20. 3F objects 3 and 4 are the remaining prizes, then the bench.
+
+Sequence 2008 is Victory Road 3F `(25, 12)` facing down, sha256
+`eac24b595cd4ae6e18f2da793060a98c1e298fbb8e2c4db863465bb797368e38`.
+Objects 3 and 4 paid ¥1505 each. A second Max Potion came out of that,
+so the bag is two Full Restores, two Max Potions, and four Revives.
+Money left is ¥759. The party is healed at the same levels. The grass
+step is `artifacts/lane-b/20261203T200356Z-train-victory-road.mp4`.
+Sandshrew takes a wild near his own level. Venusaur only chips an
+Onix or Graveler, and Sandslash counts as the same bench slot after
+the level-22 evolution. The door stays shut until the bench is 55.
