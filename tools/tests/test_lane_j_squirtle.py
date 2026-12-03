@@ -11143,10 +11143,11 @@ def _viridian_city(player, report):
                 return kind
             player.step("up")
             player.settle(limit=80)
-            if "pokecenter" not in str(player.state.get("zone")):
+            # The slice zone key is kanto_viridian_center, not pokecenter.
+            if "viridian_center" not in str(player.state.get("zone")):
                 player.step("up")
                 player.settle(limit=80)
-            if "pokecenter" not in str(player.state.get("zone")):
+            if "viridian_center" not in str(player.state.get("zone")):
                 raise RuntimeError("the Viridian Center stayed shut: " + json.dumps(summary(player.state)))
             _checkpoint(player, report, "saved_viridian_center")
             return "yield"
@@ -11424,7 +11425,7 @@ def _toward_victory(player, report):
         return _route1_north(player, report)
     if zone == "kanto_viridian_city":
         return _viridian_city(player, report)
-    if zone == "kanto_viridian_pokecenter":
+    if zone in ("kanto_viridian_pokecenter", "kanto_viridian_center"):
         return _viridian_center(player, report)
     if zone == "kanto_viridian_gym":
         return _viridian_gym(player, report)
