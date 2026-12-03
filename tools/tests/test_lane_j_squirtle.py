@@ -302,6 +302,8 @@ def cerulean_cells():
 
 EAST = ROOT / "Source/data/midgameEast"
 SOUTH = ROOT / "Source/data/midgameSouth"
+COAST = ROOT / "Source/data/zCoast"
+SURF_FEET = {0x14, 0x32, 0x48}
 
 
 def route9_cells():
@@ -1017,6 +1019,11 @@ class SquirtleRouteTests(unittest.TestCase):
         self.assertEqual(_sabrina_hop((1, 9)), ((1, 10), "down"))
         self.assertEqual(_sabrina_hop((5, 5)), ((2, 5), "left"))
         self.assertIsNone(_sabrina_hop((11, 11)))
+        self.assertEqual(_sabrina_leave_hop((9, 9)), ((11, 10), "down"))
+        self.assertEqual(_sabrina_leave_hop((1, 5)), ((1, 2), "down"))
+        self.assertEqual(_sabrina_leave_hop((15, 5)), ((19, 2), "down"))
+        self.assertEqual(_sabrina_leave_hop((15, 15)), ((19, 16), "down"))
+        self.assertIsNone(_sabrina_leave_hop((11, 15)))
         self.assertIsNone(_sabrina_hop((9, 9)))
         gym = Path("Source/data/midgameSaffron/SaffronGym.json")
         cells = set(open_map(gym, 0, 20))
@@ -1055,6 +1062,19 @@ class SquirtleRouteTests(unittest.TestCase):
         blocked = _warp_tiles(SOUTH / "Route16.json", 0)
         blocked.discard((26, 10))
         self.assertIsNotNone(route(road, (39, 10), (25, 10), blocked))
+        fuchsia = set(open_map(SOUTH / "FuchsiaCity.json", 0, 40))
+        fuchsia_block = _warp_tiles(SOUTH / "FuchsiaCity.json", 0) | _map_people(SOUTH / "FuchsiaCity.json")
+        self.assertIsNotNone(route(fuchsia, (0, 16), (23, 35), fuchsia_block))
+        route19_land, route19_surf = _terrain_sets(COAST / "Route19.json")
+        self.assertIsNotNone(route(route19_land, (13, 0), (10, 9), _map_people(COAST / "Route19.json")))
+        self.assertIsNotNone(route(route19_surf, (10, 10), (0, 44), {(10, 44)}))
+        route20_land, route20_surf = _terrain_sets(COAST / "Route20.json")
+        self.assertIsNotNone(route(route20_surf, (99, 8), (63, 4), _map_people(COAST / "Route20.json")))
+        self.assertIn((61, 4), route20_land)
+        self.assertEqual(_seafoam_target("SeafoamIslands1F", (4, 17)), (7, 5))
+        self.assertEqual(_seafoam_target("SeafoamIslands1F", (23, 15)), (26, 17))
+        self.assertEqual(_mansion_waypoint("PokemonMansion1F", (5, 27), False)[0], "warp")
+        self.assertEqual(_gym_waypoint((16, 17), frozenset())[:2], ("quiz", (15, 8)))
 
     def test_route16_east_road_opens_after_snorlax(self):
         path = SOUTH / "Route16.json"
@@ -1298,7 +1318,13 @@ class Player:
                 # Ding-dong needs A. The walk home ignores buttons, so A is idle then.
                 self.press("a", wait=8)
             else:
-                self.send("wait 8")
+                # Route 17 rolls south on an idle frame. Hold the brake while a menu closes.
+                if "route_17" in str(self.state.get("zone")):
+                    self.send("hold b", "wait 8")
+                else:
+                    self.send("wait 8")
+        if self.exploring():
+            return True
         if self.state.get("root") == "battle":
             return False
         raise RuntimeError(f"overlay did not clear: {summary(self.state)}")
@@ -9564,6 +9590,845 @@ def _route16_gate_west(player, report):
                        "route16_west", "route_16")
 
 
+def _terrain_sets(path):
+    """Land is collision 0. Surf feet stay crossable while the collision bit is solid."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    by_id = {grid["id"]: grid for grid in data["grids"]}
+    land, surf = set(), set()
+    for y, row in enumerate(data["collision"]):
+        for x, cell in enumerate(row):
+            foot = by_id[data["tile_ids"][y][x]]["terrain"]["foot_tile"]
+            if cell == 0:
+                land.add((x, y))
+            if foot in SURF_FEET:
+                surf.add((x, y))
+    return land, surf
+
+
+def _map_people(path):
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return {(obj["x"], obj["y"]) for obj in data["events"]["objects"]}
+
+
+def _coast_ready(player, report):
+    if player.state.get("root") == "battle":
+        return _k_clear(player, report)
+    if not player.exploring():
+        player.dismiss_until_explore(limit=40)
+    if player.state.get("root") == "battle":
+        return _k_clear(player, report)
+    return None
+
+
+def _coast_walk(player, report, cells, surface, goal, avoid, key):
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    if here == tuple(goal):
+        return "arrived"
+    started = player.state.get("zone")
+    kind = _walk(player, cells, surface, tuple(goal), avoid, report=report,
+                 yield_after=2, shift="blastoise")
+    if kind in ("blackout", "yield"):
+        return kind
+    if kind == "warp" or player.state.get("zone") != started:
+        _checkpoint(player, report, key)
+        return "yield"
+    landed = (player.state["player"]["x"], player.state["player"]["y"])
+    if landed != tuple(goal):
+        raise RuntimeError(key + " missed " + str(goal) + ": " + str(kind) + " "
+                           + json.dumps(summary(player.state)))
+    return "arrived"
+
+
+def _face_tile(player, tile):
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    direction = {
+        (0, -1): "up", (0, 1): "down", (-1, 0): "left", (1, 0): "right",
+    }.get((tile[0] - here[0], tile[1] - here[1]))
+    if direction and player.state["player"].get("facing") != direction:
+        player.press(direction, wait=4)
+    return direction
+
+
+def _yes_no(player, root_name, accept_yes):
+    """YES is the first item on the coast menus. NO is the second."""
+    for _ in range(24):
+        root = player.state.get("root")
+        if root == root_name:
+            break
+        if root == "battle":
+            return "battle"
+        if player.exploring():
+            return "explore"
+        dialog = player.state.get("dialog") or {}
+        if root == "dialog" and not dialog.get("ready"):
+            player.send("wait 6")
+        else:
+            player.press("a", wait=8)
+    if player.state.get("root") != root_name:
+        raise RuntimeError(root_name + " did not open: " + json.dumps(summary(player.state)))
+    if not accept_yes:
+        player.press("down", wait=2)
+    player.press("a", wait=8)
+    if player.state.get("root") == "battle":
+        return "battle"
+    player.dismiss_until_explore(limit=40)
+    if player.state.get("root") == "battle":
+        return "battle"
+    return "done"
+
+
+def _mount_surf(player):
+    """Face the water first. SURF steps onto that tile and stays there."""
+    if not player.exploring():
+        _close_menus(player)
+    player.press("b", wait=10)
+    player.choose("pause", _menu_label(player, "pause", "MON"))
+    slot, _mon = _member(player, "blastoise")
+    if slot is None:
+        slot, _mon = _water_line(player)
+    _select_party(player, slot)
+    player.press("a", wait=6)
+    player.choose("party_ui", "SURF")
+    confirmed = False
+    for _ in range(30):
+        if player.exploring():
+            return
+        root = player.state.get("root")
+        if root == "fieldTravel":
+            if not confirmed:
+                player.press("down", wait=2)
+                confirmed = True
+            player.press("a", wait=8)
+        elif root == "fieldMove":
+            phase = (player.state.get("field_move") or {}).get("phase")
+            if phase == "confirm":
+                player.choose("field_move", "YES")
+            else:
+                player.press("a", wait=8)
+        elif root == "dialog":
+            dialog = player.state.get("dialog") or {}
+            if dialog.get("ready"):
+                player.press("a", wait=6)
+            else:
+                player.send("wait 6")
+        else:
+            player.send("wait 6")
+    if not player.exploring():
+        raise RuntimeError("Surf did not start: " + json.dumps(summary(player.state)))
+
+
+def _touches(cells, start, other):
+    seen = {start}
+    queue = deque([start])
+    while queue:
+        x, y = queue.popleft()
+        if (x, y) == other:
+            return True
+        for nxt in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if nxt in cells and nxt not in seen:
+                seen.add(nxt)
+                queue.append(nxt)
+    return False
+
+
+def _coast_fuchsia_center(player, report):
+    path = SOUTH / "FuchsiaPokecenter.json"
+    cells = set(open_map(path, 0, 14))
+    surface = map_surface(path)
+    avoid = {(2, 3), (6, 5), (11, 2), (3, 1), (3, 7), (4, 7)}
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    avoid.discard(here)
+    if _sabrina_needs_nurse(player):
+        kind = _coast_walk(player, report, cells, surface, (3, 3), avoid, "saved_fuchsia_center")
+        if kind != "arrived":
+            return kind
+        if player.state["player"].get("facing") != "up":
+            player.press("up", wait=4)
+        player.press("a", wait=8)
+        for _ in range(40):
+            if player.exploring() and not _sabrina_needs_nurse(player):
+                break
+            event = player.state.get("event") or {}
+            menu = event.get("menu") or {}
+            if event.get("phase") == "heal-animation":
+                player.send("wait 20")
+                continue
+            if menu.get("active") and "YES" in (menu.get("options") or []):
+                player.choose("event", "YES")
+                continue
+            player.press("a", wait=8)
+        if _sabrina_needs_nurse(player):
+            raise RuntimeError("the Fuchsia nurse did not heal: " + json.dumps(summary(player.state)))
+        _checkpoint(player, report, "saved_fuchsia_healed")
+        return "yield"
+    kind = _coast_walk(player, report, cells, surface, (3, 6), avoid, "saved_fuchsia_center")
+    if kind != "arrived":
+        return kind
+    player.step("down")
+    player.settle(limit=80)
+    if "pokecenter" in str(player.state.get("zone")):
+        player.step("down")
+        player.settle(limit=80)
+    if "fuchsia_city" not in str(player.state.get("zone")):
+        raise RuntimeError("the Fuchsia Center door stayed shut: " + json.dumps(summary(player.state)))
+    _checkpoint(player, report, "saved_fuchsia")
+    return "yield"
+
+
+def _fuchsia_south(player, report):
+    """(23, 35) is the bridge. (16, 35) lands on a Route 19 dead end."""
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    if _sabrina_needs_nurse(player):
+        path = SOUTH / "FuchsiaCity.json"
+        avoid = _warp_tiles(path, 0) | _map_people(path)
+        kind = _coast_walk(player, report, set(open_map(path, 0, 40)), map_surface(path),
+                           (19, 28), avoid, "saved_fuchsia")
+        if kind != "arrived":
+            return kind
+        player.step("up")
+        player.settle(limit=80)
+        if "pokecenter" not in str(player.state.get("zone")):
+            player.step("up")
+            player.settle(limit=80)
+        if "pokecenter" not in str(player.state.get("zone")):
+            raise RuntimeError("the Fuchsia Center stayed shut: " + json.dumps(summary(player.state)))
+        _checkpoint(player, report, "saved_fuchsia_center")
+        return "yield"
+    path = SOUTH / "FuchsiaCity.json"
+    avoid = _warp_tiles(path, 0) | _map_people(path)
+    kind = _coast_walk(player, report, set(open_map(path, 0, 40)), map_surface(path),
+                       (23, 35), avoid, "saved_fuchsia")
+    if kind != "arrived":
+        return kind
+    player.step("down")
+    player.settle(limit=80)
+    if "route_19" not in str(player.state.get("zone")):
+        player.step("down")
+        player.settle(limit=80)
+    if "route_19" not in str(player.state.get("zone")):
+        raise RuntimeError("Route 19 did not open: " + json.dumps(summary(player.state)))
+    _checkpoint(player, report, "saved_route19")
+    return "yield"
+
+
+def _route19_west(player, report):
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    path = COAST / "Route19.json"
+    land, surf = _terrain_sets(path)
+    people = _map_people(path)
+    surface = map_surface(path)
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    if here in land:
+        kind = _coast_walk(player, report, land, surface, (10, 9), people, "saved_route19")
+        if kind != "arrived":
+            return kind
+        _face_tile(player, (10, 10))
+        _mount_surf(player)
+        _checkpoint(player, report, "saved_route19_surf")
+        return "yield"
+    avoid = {tile for tile in people if tile in surf}
+    kind = _coast_walk(player, report, surf, surface, (0, 44), avoid, "saved_route19")
+    if kind != "arrived":
+        return kind
+    player.step("left")
+    player.settle(limit=80)
+    if "route_20" not in str(player.state.get("zone")):
+        player.step("left")
+        player.settle(limit=80)
+    if "route_20" not in str(player.state.get("zone")):
+        raise RuntimeError("Route 20 did not open: " + json.dumps(summary(player.state)))
+    _checkpoint(player, report, "saved_route20")
+    return "yield"
+
+
+def _route20_cross(player, report):
+    """The rock at x=62 is real. The east shore is the foot-$32 channel beside it."""
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    path = COAST / "Route20.json"
+    land, surf = _terrain_sets(path)
+    people = _map_people(path)
+    doors = _warp_tiles(path, 0)
+    surface = map_surface(path)
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    if here in surf and here[0] >= 62:
+        kind = _coast_walk(player, report, surf, surface, (63, 4), people, "saved_route20")
+        if kind != "arrived":
+            return kind
+        player.step("left")
+        player.settle(limit=40)
+        player.step("left")
+        player.settle(limit=40)
+        if (player.state["player"]["x"], player.state["player"]["y"]) != (61, 4):
+            raise RuntimeError("the Seafoam shore stayed shut: " + json.dumps(summary(player.state)))
+        _checkpoint(player, report, "saved_route20_shore")
+        return "yield"
+    if here in land and _touches(land - people - doors, here, (48, 6)):
+        avoid = (people | doors) - {(48, 5)}
+        kind = _coast_walk(player, report, land, surface, (48, 5), avoid, "saved_seafoam")
+        if kind != "arrived":
+            return kind
+        raise RuntimeError("the Seafoam door stayed shut: " + json.dumps(summary(player.state)))
+    if here in land and _touches(land - people, here, (58, 11)):
+        kind = _coast_walk(player, report, land, surface, (58, 11), people | doors, "saved_route20")
+        if kind != "arrived":
+            return kind
+        _face_tile(player, (58, 12))
+        _mount_surf(player)
+        _checkpoint(player, report, "saved_route20_west")
+        return "yield"
+    if here in surf and here[0] < 62:
+        kind = _coast_walk(player, report, surf, surface, (0, 15), people | doors, "saved_route20")
+        if kind != "arrived":
+            return kind
+        player.step("left")
+        player.settle(limit=80)
+        if "cinnabar" not in str(player.state.get("zone")):
+            player.step("left")
+            player.settle(limit=80)
+        if "cinnabar_island" not in str(player.state.get("zone")):
+            raise RuntimeError("Cinnabar did not open: " + json.dumps(summary(player.state)))
+        _checkpoint(player, report, "saved_cinnabar")
+        return "yield"
+    raise RuntimeError("Route 20 has no crossing: " + json.dumps(summary(player.state)))
+
+
+_SEAFOAM_LEGS = (
+    ("SeafoamIslands1F", 1, 5),
+    ("SeafoamIslandsB1F", 2, 3),
+    ("SeafoamIslandsB2F", 3, 2),
+    ("SeafoamIslandsB3F", 1, 5),
+    ("SeafoamIslandsB2F", 7, 6),
+    ("SeafoamIslandsB1F", 6, 5),
+    ("SeafoamIslands1F", 7, 3),
+)
+_SEAFOAM_AVOID = {
+    "SeafoamIslands1F": {(17, 6), (24, 6)},
+    "SeafoamIslandsB1F": {(18, 6), (23, 6)},
+    "SeafoamIslandsB2F": {(19, 6), (22, 6)},
+    "SeafoamIslandsB3F": {(3, 16), (6, 16), (15, 8)},
+}
+
+
+def _seafoam_floor(zone):
+    tail = str(zone).split("seafoam_islands_")[-1].upper()
+    return "SeafoamIslands" + tail
+
+
+def _seafoam_warps(floor):
+    data = json.loads((COAST / f"{floor}.json").read_text(encoding="utf-8"))
+    return [(warp["x"], warp["y"]) for warp in data["events"]["warps"]]
+
+
+def _seafoam_target(floor, here):
+    """The next door on this floor. The later 1F visit is the one at warp 7."""
+    warps = _seafoam_warps(floor)
+    land, surf = _terrain_sets(COAST / f"{floor}.json")
+    boulders = {tile for tile in _map_people(COAST / f"{floor}.json")
+                if "BOULDER" in json.dumps(tile)}
+    # People tiles are read below from the sprite. Recompute properly.
+    data = json.loads((COAST / f"{floor}.json").read_text(encoding="utf-8"))
+    boulders = {(obj["x"], obj["y"]) for obj in data["events"]["objects"] if "BOULDER" in obj["sprite"]}
+    blocked = set(warps) | boulders | _SEAFOAM_AVOID.get(floor, set())
+    cells = (land | surf) - blocked
+    best = None
+    for _name, start_index, target_index in _SEAFOAM_LEGS:
+        if _name != floor:
+            continue
+        start = warps[start_index - 1]
+        target = warps[target_index - 1]
+        opened = set(cells)
+        opened.add(here)
+        opened.add(target)
+        if route(opened, here, target, blocked - {target, here}) is None:
+            continue
+        rank = abs(here[0] - start[0]) + abs(here[1] - start[1])
+        if best is None or rank < best[0]:
+            best = (rank, target)
+    if best is None:
+        return None
+    return best[1]
+
+
+def _seafoam(player, report):
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    floor = _seafoam_floor(player.state.get("zone"))
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    target = _seafoam_target(floor, here)
+    if target is None:
+        raise RuntimeError("Seafoam has no door: " + json.dumps(summary(player.state)))
+    path = COAST / f"{floor}.json"
+    land, surf = _terrain_sets(path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    warps = {(warp["x"], warp["y"]) for warp in data["events"]["warps"]}
+    boulders = {(obj["x"], obj["y"]) for obj in data["events"]["objects"] if "BOULDER" in obj["sprite"]}
+    here_block = (warps | boulders | _SEAFOAM_AVOID.get(floor, set())) - {target, here}
+    cells = (land | surf) - (warps | boulders | _SEAFOAM_AVOID.get(floor, set()))
+    cells.add(here)
+    cells.add(target)
+    kind = _coast_walk(player, report, cells, map_surface(path), target, here_block, "saved_seafoam")
+    if kind != "arrived":
+        return kind
+    raise RuntimeError("the Seafoam stair stayed shut: " + json.dumps(summary(player.state)))
+
+
+_MANSION_DOORS = {
+    "PokemonMansion1F": ((12, 6, 0x0E, 0x2D), (8, 3, 0x2D, 0x0E), (10, 8, 0x2D, 0x0E), (13, 13, 0x2D, 0x0E)),
+    "PokemonMansion2F": ((4, 2, 0x0E, 0x5F), (9, 4, 0x54, 0x0E), (3, 11, 0x5F, 0x0E)),
+    "PokemonMansion3F": ((7, 2, 0x0E, 0x5F), (7, 5, 0x5F, 0x0E)),
+    "PokemonMansionB1F": ((13, 8, 0x0E, 0x2D), (6, 11, 0x0E, 0x5F), (4, 3, 0x5F, 0x0E), (8, 8, 0x54, 0x0E)),
+}
+_MANSION_SWITCHES = {
+    "PokemonMansion1F": ((2, 5),),
+    "PokemonMansion2F": ((2, 11),),
+    "PokemonMansion3F": ((10, 5),),
+    "PokemonMansionB1F": ((20, 3), (18, 25)),
+}
+_MANSION_HOLES = {
+    ("PokemonMansion3F", 16, 14): ("PokemonMansion1F", 16, 14),
+    ("PokemonMansion3F", 17, 14): ("PokemonMansion1F", 16, 14),
+    ("PokemonMansion3F", 19, 14): ("PokemonMansion2F", 18, 14),
+}
+_GATE_SOLID = {0x54: {(0, 0), (1, 0)}, 0x5F: {(1, 0), (1, 1)}, 0x2D: {(0, 1), (1, 1)}}
+
+
+def _blocked_with_doors(data, floor, switch_on):
+    height = len(data["collision"])
+    width = len(data["collision"][0])
+    blocked = [[cell == 1 for cell in row] for row in data["collision"]]
+    for bx, by, off, on_block in _MANSION_DOORS[floor]:
+        block = on_block if switch_on else off
+        for dy in (0, 1):
+            for dx in (0, 1):
+                x, y = bx * 2 + dx, by * 2 + dy
+                if block == 0x0E:
+                    blocked[y][x] = False
+                else:
+                    blocked[y][x] = (dx, dy) in _GATE_SOLID.get(block, {(0, 0), (1, 0), (0, 1), (1, 1)})
+    return blocked, width, height
+
+
+def _mansion_floor(zone):
+    tail = str(zone).split("pokemon_mansion_")[-1].upper()
+    return "PokemonMansion" + tail
+
+
+def _mansion_waypoint(floor, here, switch_on):
+    """The next statue, stair, hole, or the tile facing the Secret Key."""
+    floors = {}
+    for name in _MANSION_DOORS:
+        raw = json.loads((COAST / f"{name}.json").read_text(encoding="utf-8"))
+        warps = {}
+        indexed = []
+        for warp in raw["events"]["warps"]:
+            indexed.append((warp["x"], warp["y"]))
+            warps[(warp["x"], warp["y"])] = warp["destination"]
+        floors[name] = {
+            "off": _blocked_with_doors(raw, name, False)[0],
+            "on": _blocked_with_doors(raw, name, True)[0],
+            "people": {(obj["x"], obj["y"]) for obj in raw["events"]["objects"]},
+            "warps": warps,
+            "indexed": indexed,
+            "width": len(raw["collision"][0]),
+            "height": len(raw["collision"]),
+        }
+
+    def walkable(name, x, y, on):
+        room = floors[name]
+        if not (0 <= x < room["width"] and 0 <= y < room["height"]):
+            return False
+        grid = room["on"] if on else room["off"]
+        if grid[y][x] or (x, y) in room["people"]:
+            return False
+        return True
+
+    start = (floor, here[0], here[1], switch_on)
+    queue = deque([start])
+    previous = {start: None}
+    found = None
+    while queue:
+        name, x, y, on = queue.popleft()
+        if name == "PokemonMansionB1F" and abs(x - 5) + abs(y - 13) == 1:
+            found = (name, x, y, on, "key", (5, 13))
+            break
+        for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+            nxt = (x + dx, y + dy)
+            hole = _MANSION_HOLES.get((name, nxt[0], nxt[1]))
+            if hole and walkable(name, nxt[0], nxt[1], on):
+                state = (hole[0], hole[1], hole[2], on)
+                if state not in previous:
+                    previous[state] = (name, x, y, on, "fall", nxt)
+                    queue.append(state)
+                continue
+            if not walkable(name, nxt[0], nxt[1], on):
+                continue
+            dest = floors[name]["warps"].get(nxt)
+            if dest and dest.get("kind") == "map":
+                arrival = "PokemonMansion" + dest["map"].replace("POKEMON_MANSION_", "")
+                tile = floors[arrival]["indexed"][dest["warp_index"] - 1]
+                state = (arrival, tile[0], tile[1], on)
+                if state not in previous:
+                    previous[state] = (name, x, y, on, "warp", nxt)
+                    queue.append(state)
+                continue
+            state = (name, nxt[0], nxt[1], on)
+            if state not in previous:
+                previous[state] = (name, x, y, on, "step", nxt)
+                queue.append(state)
+        for sx, sy in _MANSION_SWITCHES[name]:
+            if (x, y) == (sx, sy + 1):
+                state = (name, x, y, not on)
+                if state not in previous:
+                    previous[state] = (name, x, y, on, "switch", (sx, sy))
+                    queue.append(state)
+    if found is None:
+        return None
+    special = None
+    node = found[:4]
+    while previous.get(node) is not None:
+        earlier = previous[node]
+        if earlier[4] != "step":
+            special = earlier
+        node = earlier[:4]
+    if special is None:
+        return "key", (found[1], found[2])
+    return special[4], special[5]
+
+
+def _mansion_cells(floor, switch_on, goal):
+    data = json.loads((COAST / f"{floor}.json").read_text(encoding="utf-8"))
+    blocked, width, height = _blocked_with_doors(data, floor, switch_on)
+    people = {(obj["x"], obj["y"]) for obj in data["events"]["objects"]}
+    warps = {(warp["x"], warp["y"]) for warp in data["events"]["warps"]}
+    holes = {(x, y) for (name, x, y) in _MANSION_HOLES if name == floor}
+    cells = {(x, y) for y in range(height) for x in range(width)
+             if not blocked[y][x] and (x, y) not in people and (x, y) not in holes and (x, y) not in warps}
+    if goal is not None:
+        cells.add(tuple(goal))
+    return cells, people, warps, holes
+
+
+def _mansion(player, report):
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    if _holding(player, "secretKey"):
+        return _mansion_leave(player, report)
+    floor = _mansion_floor(player.state.get("zone"))
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    switch_on = _quest(player).get("EVENT_MANSION_SWITCH_ON") is True
+    waypoint = _mansion_waypoint(floor, here, switch_on)
+    if waypoint is None:
+        raise RuntimeError("the Secret Key is walled off: " + json.dumps(summary(player.state)))
+    kind, tile = waypoint
+    stand = here if kind == "key" and abs(here[0] - 5) + abs(here[1] - 13) == 1 else tile
+    if kind == "switch":
+        stand = (tile[0], tile[1] + 1)
+    cells, people, warps, holes = _mansion_cells(floor, switch_on, stand if kind in ("warp", "fall") else None)
+    avoid = people | warps | holes
+    avoid.discard(here)
+    if kind in ("warp", "fall"):
+        avoid.discard(tile)
+        stand = tile
+    if kind == "key":
+        avoid.discard(stand)
+    if here != stand:
+        walked = _coast_walk(player, report, cells, map_surface(COAST / f"{floor}.json"),
+                             stand, avoid, "saved_mansion")
+        if walked != "arrived":
+            return walked
+    if kind in ("warp", "fall"):
+        raise RuntimeError("the mansion stair stayed shut: " + json.dumps(summary(player.state)))
+    if kind == "switch":
+        _face_tile(player, tile)
+        player.press("a", wait=8)
+        answered = _yes_no(player, "coastSwitch", True)
+        if answered == "battle":
+            return _k_clear(player, report)
+        _checkpoint(player, report, "saved_mansion_switch")
+        return "yield"
+    _face_tile(player, (5, 13))
+    player.press("a", wait=8)
+    player.dismiss_until_explore(limit=40)
+    if not _holding(player, "secretKey"):
+        raise RuntimeError("the Secret Key was not there: " + json.dumps(summary(player.state)))
+    _checkpoint(player, report, "saved_secret_key")
+    return "yield"
+
+
+def _mansion_leave(player, report):
+    floor = _mansion_floor(player.state.get("zone"))
+    if floor != "PokemonMansion1F":
+        raise RuntimeError("leave the mansion from 1F: " + json.dumps(summary(player.state)))
+    path = COAST / "PokemonMansion1F.json"
+    switch_on = _quest(player).get("EVENT_MANSION_SWITCH_ON") is True
+    cells, people, warps, holes = _mansion_cells(floor, switch_on, (5, 27))
+    avoid = (people | warps | holes) - {(5, 27)}
+    kind = _coast_walk(player, report, cells, map_surface(path), (5, 27), avoid, "saved_mansion")
+    if kind != "arrived":
+        return kind
+    raise RuntimeError("the mansion door stayed shut: " + json.dumps(summary(player.state)))
+
+
+_QUIZ = (
+    (1, (15, 7), "yes"),
+    (2, (10, 1), "no"),
+    (3, (9, 7), "no"),
+    (4, (9, 13), "no"),
+    (5, (1, 13), "yes"),
+    (6, (1, 7), "no"),
+)
+_GYM_GATES = (
+    (1, 9, 3, 0x54),
+    (2, 6, 3, 0x54),
+    (3, 6, 6, 0x54),
+    (4, 3, 8, 0x5F),
+    (5, 2, 6, 0x54),
+    (6, 2, 3, 0x54),
+)
+
+
+def _gym_blocked(open_gates):
+    data = json.loads((COAST / "CinnabarGym.json").read_text(encoding="utf-8"))
+    blocked = [[cell == 1 for cell in row] for row in data["collision"]]
+    for index, bx, by, closed in _GYM_GATES:
+        block = 0x0E if index in open_gates else closed
+        for dy in (0, 1):
+            for dx in (0, 1):
+                x, y = bx * 2 + dx, by * 2 + dy
+                if block == 0x0E:
+                    blocked[y][x] = False
+                else:
+                    blocked[y][x] = (dx, dy) in _GATE_SOLID.get(block, {(0, 0), (1, 0), (0, 1), (1, 1)})
+    people = {(obj["x"], obj["y"]) for obj in data["events"]["objects"]}
+    height = len(blocked)
+    width = len(blocked[0])
+    cells = {(x, y) for y in range(height) for x in range(width) if not blocked[y][x] and (x, y) not in people}
+    return cells
+
+
+def _gym_waypoint(here, open_gates):
+    cells = _gym_blocked(open_gates)
+    start = (here[0], here[1], frozenset(open_gates))
+    queue = deque([start])
+    previous = {start: None}
+    found = None
+    while queue:
+        x, y, opened = queue.popleft()
+        if abs(x - 3) + abs(y - 3) == 1:
+            found = (x, y, opened, "blaine", (3, 3))
+            break
+        room = _gym_blocked(opened)
+        for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+            nxt = (x + dx, y + dy)
+            if nxt not in room:
+                continue
+            state = (nxt[0], nxt[1], opened)
+            if state not in previous:
+                previous[state] = (x, y, opened, "step", nxt)
+                queue.append(state)
+        for index, tile, answer in _QUIZ:
+            stand = (tile[0], tile[1] + 1)
+            if (x, y) == stand and index not in opened:
+                state = (x, y, frozenset(set(opened) | {index}))
+                if state not in previous:
+                    previous[state] = (x, y, opened, "quiz", (index, answer, stand))
+                    queue.append(state)
+    if found is None:
+        return None
+    special = None
+    node = found[:3]
+    while previous.get(node) is not None:
+        earlier = previous[node]
+        if earlier[3] != "step":
+            special = earlier
+        node = earlier[:3]
+    if special is None:
+        return "blaine", (found[0], found[1])
+    if special[3] == "quiz":
+        index, answer, stand = special[4]
+        return "quiz", stand, index, answer
+    return special[3], special[4]
+
+
+def _open_gates(player):
+    quest = _quest(player)
+    return frozenset(
+        index for index, _tile, _answer in _QUIZ
+        if quest.get(f"EVENT_CINNABAR_GYM_GATE{index}_UNLOCKED") is True
+    )
+
+
+def _cinnabar_gym(player, report):
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    if _quest(player).get("BADGE_VOLCANO"):
+        path = COAST / "CinnabarGym.json"
+        cells = _gym_blocked(_open_gates(player))
+        cells.update(set(open_map(path, 0, 20)))
+        kind = _coast_walk(player, report, cells, map_surface(path), (16, 16),
+                           _map_people(path), "saved_cinnabar_gym")
+        if kind != "arrived":
+            return kind
+        player.step("down")
+        player.settle(limit=80)
+        if "cinnabar_island" not in str(player.state.get("zone")):
+            player.step("down")
+            player.settle(limit=80)
+        if "cinnabar_island" not in str(player.state.get("zone")):
+            raise RuntimeError("the Cinnabar Gym door stayed shut: " + json.dumps(summary(player.state)))
+        _checkpoint(player, report, "saved_volcano")
+        return "yield"
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    waypoint = _gym_waypoint(here, _open_gates(player))
+    if waypoint is None:
+        raise RuntimeError("Blaine is walled off: " + json.dumps(summary(player.state)))
+    if waypoint[0] == "quiz":
+        _kind, stand, index, answer = waypoint
+        cells = _gym_blocked(_open_gates(player))
+        walked = _coast_walk(player, report, cells, map_surface(COAST / "CinnabarGym.json"),
+                             stand, _map_people(COAST / "CinnabarGym.json"), "saved_cinnabar_gym")
+        if walked != "arrived":
+            return walked
+        if player.state["player"].get("facing") != "up":
+            player.press("up", wait=4)
+        player.press("a", wait=8)
+        answered = _yes_no(player, "coastQuiz", answer == "yes")
+        if answered == "battle":
+            return _k_clear(player, report)
+        if f"EVENT_CINNABAR_GYM_GATE{index}_UNLOCKED" not in _quest(player) and not _quest(player).get(
+                f"EVENT_CINNABAR_GYM_GATE{index}_UNLOCKED"):
+            raise RuntimeError(f"quiz {index} did not open: " + json.dumps(summary(player.state)))
+        _checkpoint(player, report, "saved_cinnabar_quiz")
+        return "yield"
+    stand = waypoint[1]
+    cells = _gym_blocked(_open_gates(player))
+    walked = _coast_walk(player, report, cells, map_surface(COAST / "CinnabarGym.json"),
+                         stand, _map_people(COAST / "CinnabarGym.json"), "saved_cinnabar_gym")
+    if walked != "arrived":
+        return walked
+    _lead(player, "blastoise")
+    _face_tile(player, (3, 3))
+    player.press("a", wait=8)
+    for _ in range(24):
+        if player.state.get("root") == "battle":
+            break
+        player.press("a", wait=8)
+
+    def finish():
+        return _k_clear(player, report)
+
+    filmed = report.get("film")
+    if player.state.get("root") == "battle" and filmed:
+        return film(*filmed, "blaine", report, "end", finish)
+    return finish()
+
+
+def _cinnabar_center(player, report):
+    path = COAST / "CinnabarPokecenter.json"
+    cells = set(open_map(path, 0, 14))
+    surface = map_surface(path)
+    people = _map_people(path)
+    doors = _warp_tiles(path, 0)
+    avoid = people | doors
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    avoid.discard(here)
+    if _sabrina_needs_nurse(player):
+        kind = _coast_walk(player, report, cells, surface, (3, 2), avoid, "saved_cinnabar_center")
+        if kind != "arrived":
+            return kind
+        _face_tile(player, (3, 1))
+        player.press("a", wait=8)
+        for _ in range(40):
+            if player.exploring() and not _sabrina_needs_nurse(player):
+                break
+            event = player.state.get("event") or {}
+            menu = event.get("menu") or {}
+            if event.get("phase") == "heal-animation":
+                player.send("wait 20")
+                continue
+            if menu.get("active") and "YES" in (menu.get("options") or []):
+                player.choose("event", "YES")
+                continue
+            player.press("a", wait=8)
+        if _sabrina_needs_nurse(player):
+            raise RuntimeError("the Cinnabar nurse did not heal: " + json.dumps(summary(player.state)))
+        _checkpoint(player, report, "saved_cinnabar_healed")
+        return "yield"
+    kind = _coast_walk(player, report, cells, surface, (3, 6), avoid, "saved_cinnabar_center")
+    if kind != "arrived":
+        return kind
+    player.step("down")
+    player.settle(limit=80)
+    if "pokecenter" in str(player.state.get("zone")):
+        player.step("down")
+        player.settle(limit=80)
+    if "cinnabar_island" not in str(player.state.get("zone")):
+        raise RuntimeError("the Cinnabar Center door stayed shut: " + json.dumps(summary(player.state)))
+    _checkpoint(player, report, "saved_cinnabar")
+    return "yield"
+
+
+def _cinnabar_island(player, report):
+    ready = _coast_ready(player, report)
+    if ready:
+        return ready
+    path = COAST / "CinnabarIsland.json"
+    land, _surf = _terrain_sets(path)
+    people = _map_people(path)
+    doors = _warp_tiles(path, 0)
+    surface = map_surface(path)
+    if _sabrina_needs_nurse(player):
+        kind = _coast_walk(player, report, land, surface, (11, 12), people | doors, "saved_cinnabar")
+        if kind != "arrived":
+            return kind
+        player.step("up")
+        player.settle(limit=80)
+        if "pokecenter" not in str(player.state.get("zone")):
+            player.step("up")
+            player.settle(limit=80)
+        if "pokecenter" not in str(player.state.get("zone")):
+            raise RuntimeError("the Cinnabar Center stayed shut: " + json.dumps(summary(player.state)))
+        _checkpoint(player, report, "saved_cinnabar_center")
+        return "yield"
+    if not _holding(player, "secretKey"):
+        kind = _coast_walk(player, report, land, surface, (6, 4), people | doors, "saved_cinnabar")
+        if kind != "arrived":
+            return kind
+        player.step("up")
+        player.settle(limit=80)
+        if "mansion" not in str(player.state.get("zone")):
+            player.step("up")
+            player.settle(limit=80)
+        if "mansion" not in str(player.state.get("zone")):
+            raise RuntimeError("the mansion stayed shut: " + json.dumps(summary(player.state)))
+        _checkpoint(player, report, "saved_mansion")
+        return "yield"
+    if not _quest(player).get("BADGE_VOLCANO"):
+        avoid = (people | doors) - {(18, 3)}
+        kind = _coast_walk(player, report, land, surface, (18, 4), avoid, "saved_cinnabar")
+        if kind != "arrived":
+            return kind
+        player.step("up")
+        player.settle(limit=80)
+        if "gym" not in str(player.state.get("zone")):
+            player.step("up")
+            player.settle(limit=80)
+        if "cinnabar_gym" not in str(player.state.get("zone")):
+            raise RuntimeError("Blaine's door stayed locked: " + json.dumps(summary(player.state)))
+        _checkpoint(player, report, "saved_cinnabar_gym")
+        return "yield"
+    raise RuntimeError("Volcano Badge is set; Victory Road is next: " + json.dumps(summary(player.state)))
+
+
 def _toward_cinnabar(player, report):
     """After the Marsh Badge the cycling road runs west to Fuchsia."""
     zone = str(player.state.get("zone"))
@@ -9587,6 +10452,24 @@ def _toward_cinnabar(player, report):
         moved = _bike_zone(player, report, zone)
         if moved:
             return moved
+    if zone == "kanto_fuchsia_pokecenter":
+        return _coast_fuchsia_center(player, report)
+    if zone == "kanto_fuchsia_city":
+        return _fuchsia_south(player, report)
+    if zone == "kanto_route_19":
+        return _route19_west(player, report)
+    if zone == "kanto_route_20":
+        return _route20_cross(player, report)
+    if "seafoam" in zone:
+        return _seafoam(player, report)
+    if zone == "kanto_cinnabar_island":
+        return _cinnabar_island(player, report)
+    if "pokemon_mansion" in zone:
+        return _mansion(player, report)
+    if zone == "kanto_cinnabar_pokecenter":
+        return _cinnabar_center(player, report)
+    if zone == "kanto_cinnabar_gym":
+        return _cinnabar_gym(player, report)
     raise RuntimeError("toward Cinnabar: " + json.dumps(summary(player.state)))
 
 
@@ -9892,27 +10775,70 @@ def _saffron_to_gym(player, report):
     return "yield"
 
 
+def _sabrina_leave_hop(here):
+    """The door column is walled at y=12. These pads run back to (11, 15)."""
+    x, y = here
+    if y <= 11 and 8 <= x <= 12:
+        return (11, 10), "down"
+    if x <= 2 and y <= 6:
+        return (1, 2), "down"
+    if x >= 15 and y <= 6:
+        return (19, 2), "down"
+    if x >= 15 and y >= 14:
+        return (19, 16), "down"
+    return None
+
+
 def _leave_saffron_gym(player, report):
     path = Path("Source/data/midgameSaffron/SaffronGym.json")
     data = json.loads(path.read_text(encoding="utf-8"))
-    avoid = {(warp["x"], warp["y"]) for warp in data["events"]["warps"]}
-    avoid.update((obj["x"], obj["y"]) for obj in data["events"]["objects"])
-    here = (player.state["player"]["x"], player.state["player"]["y"])
-    avoid.discard(here)
-    avoid.discard((9, 16))
+    pads = {(warp["x"], warp["y"]) for warp in data["events"]["warps"]}
+    people = {(obj["x"], obj["y"]) for obj in data["events"]["objects"]}
     cells = set(open_map(path, 0, 20))
-    if here != (9, 16):
-        kind = _walk(player, cells, map_surface(path), (9, 16), avoid, report=report, yield_after=2)
-        if kind in ("blackout", "yield"):
-            return kind
-    player.step("down")
-    player.settle(limit=80)
-    if "saffron_city" not in str(player.state.get("zone")):
+    surface = map_surface(path)
+    here = (player.state["player"]["x"], player.state["player"]["y"])
+    hop = _sabrina_leave_hop(here)
+    avoid = set(pads) | people
+    avoid.discard(here)
+    if hop is None:
+        avoid.discard((9, 16))
+        if here != (9, 16):
+            kind = _walk(player, cells, surface, (9, 16), avoid, report=report, yield_after=2)
+            if kind in ("blackout", "yield"):
+                return kind
+            if (player.state["player"]["x"], player.state["player"]["y"]) != (9, 16):
+                raise RuntimeError("could not reach the gym door: " + str(kind) + " "
+                                   + json.dumps(summary(player.state)))
         player.step("down")
         player.settle(limit=80)
-    if "saffron_city" not in str(player.state.get("zone")):
-        raise RuntimeError("the Saffron Gym door stayed shut: " + json.dumps(summary(player.state)))
-    _checkpoint(player, report, "saved_marsh")
+        if "saffron_city" not in str(player.state.get("zone")):
+            player.step("down")
+            player.settle(limit=80)
+        if "saffron_city" not in str(player.state.get("zone")):
+            raise RuntimeError("the Saffron Gym door stayed shut: " + json.dumps(summary(player.state)))
+        _checkpoint(player, report, "saved_marsh")
+        return "yield"
+    stand, step = hop
+    pad = {
+        "up": (stand[0], stand[1] - 1),
+        "down": (stand[0], stand[1] + 1),
+        "left": (stand[0] - 1, stand[1]),
+        "right": (stand[0] + 1, stand[1]),
+    }[step]
+    avoid.discard(stand)
+    if here != stand:
+        kind = _walk(player, cells, surface, stand, avoid, report=report, yield_after=2)
+        if kind in ("blackout", "yield"):
+            return kind
+        if (player.state["player"]["x"], player.state["player"]["y"]) != stand:
+            raise RuntimeError("could not reach the exit pad: " + str(kind) + " "
+                               + json.dumps(summary(player.state)))
+    player.step(step)
+    player.settle(limit=80)
+    landed = (player.state["player"]["x"], player.state["player"]["y"])
+    if landed == stand or landed == pad:
+        raise RuntimeError("the exit pad stayed put: " + json.dumps(summary(player.state)))
+    _checkpoint(player, report, "saved_saffron_gym")
     return "yield"
 
 
