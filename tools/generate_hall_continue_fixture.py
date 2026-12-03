@@ -22,6 +22,19 @@ pokered citations, from the scripts this port already follows:
   Ticket, and one fossil. ``tools/tests/postgame_route.py`` treats those
   actors as already gone. ``HallOfFameResetEventsAndSaveScript`` clears the
   indigo range; those false flags stay false.
+- ``Source/game/ceruleanStory.lua`` adds ``ssTicket`` in the same
+  transaction that sets ``EVENT_GOT_SS_TICKET``. The ticket stays in the
+  bag. ``Source/game/fieldItems.lua`` does the same for the Town Map.
+  ``EVENT_GOT_DOME_FOSSIL`` is the fossil still in hand: this party has
+  no revived fossil Pokémon and ``wFossilItem`` is 0.
+- ``VermilionStory.captainReward`` adds ``hm01`` and sets
+  ``EVENT_GOT_HM01``. ``Source/data/machineData.lua`` maps that HM to
+  Cut and does not list it for Blastoise. ``Source/battle/moves.lua``
+  has no ``cut`` factory, so the codec cannot store the move. The bag
+  keeps HM01. A known HM move is the same kind of gift: this Blastoise
+  knows Surf, so the bag also keeps HM03.
+- Oak takes the parcel. ``EVENT_GOT_OAKS_PARCEL`` stays true and the
+  bag does not keep ``oaksParcel``.
 """
 
 import json
@@ -42,6 +55,7 @@ QUEST_FLAGS = (
     "EVENT_MET_BILL_2",
     "EVENT_LEFT_BILLS_HOUSE_AFTER_HELPING",
     "EVENT_GOT_DOME_FOSSIL",
+    "EVENT_GOT_HM01",
     "EVENT_BEAT_VIRIDIAN_GYM_GIOVANNI",
     "BADGE_BOULDER",
     "BADGE_CASCADE",
@@ -55,6 +69,23 @@ BROCK = "pokered:PEWTER_GYM:objects:1"
 # The published party is one Blastoise and the bag was empty. A catch needs
 # a ball the marts sell. Twenty is one stack, not a Master Ball.
 CATCH_BALL = {"id": "pokeBall", "quantity": 20}
+# A set flag that still owns one key item. Oak's parcel is not in this
+# list: the flag survives the handoff and the item does not.
+KEPT_FLAG_ITEMS = (
+    ("EVENT_GOT_SS_TICKET", "ssTicket"),
+    ("EVENT_GOT_TOWN_MAP", "townMap"),
+    ("EVENT_GOT_DOME_FOSSIL", "domeFossil"),
+    ("EVENT_GOT_HM01", "hm01"),
+)
+# machineData.lua definitions. Cut is HM01. The party move, when one is
+# known, requires the same flag and the same unconsumed item.
+HM_MOVES = (
+    ("cut", "EVENT_GOT_HM01", "hm01"),
+    ("fly", "EVENT_GOT_HM02", "hm02"),
+    ("surf", "EVENT_GOT_HM03", "hm03"),
+    ("strength", "EVENT_GOT_HM04", "hm04"),
+    ("flash", "EVENT_GOT_HM05", "hm05"),
+)
 
 
 def fnv(data):
@@ -70,6 +101,46 @@ def bound_checksum(schema, sequence, payload):
         raise ValueError("sequence must be a canonical decimal")
     body = f"{int(schema)}\n{sequence}\n{payload}".encode()
     return fnv(body)
+
+
+def ensure_one(slots, item_id):
+    """Key items are unique. One slot, quantity 1."""
+    found = None
+    for slot in slots:
+        if slot.get("id") == item_id:
+            if found is not None:
+                raise ValueError("duplicate key item " + item_id)
+            found = slot
+    if found is None:
+        slots.append({"id": item_id, "quantity": 1})
+    else:
+        found["quantity"] = 1
+        if list(found) != ["id", "quantity"]:
+            replacement = {"id": item_id, "quantity": 1}
+            index = slots.index(found)
+            slots[index] = replacement
+
+
+def kept_items(payload):
+    """Flags and known HM moves that still own a bag slot."""
+    wanted = []
+    flags = payload["questFlags"]
+    for flag, item in KEPT_FLAG_ITEMS:
+        if flags.get(flag) is True:
+            wanted.append(item)
+    known = set()
+    for mon in payload.get("party", {}).get("members") or []:
+        for move in mon.get("moves") or []:
+            known.add(move)
+    for move, flag, item in HM_MOVES:
+        if move in known:
+            flags[flag] = True
+            wanted.append(item)
+    ordered = []
+    for item in wanted:
+        if item not in ordered:
+            ordered.append(item)
+    return ordered
 
 
 def champion_hall_save(raw):
@@ -98,6 +169,8 @@ def champion_hall_save(raw):
             break
     else:
         slots.append(dict(CATCH_BALL))
+    for item in kept_items(payload):
+        ensure_one(slots, item)
     encoded = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
     envelope["payload"] = encoded
     envelope["checksum"] = bound_checksum(envelope["schema"], envelope["sequence"], encoded)

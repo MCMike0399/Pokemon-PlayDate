@@ -18,6 +18,8 @@ from tools.generate_hall_continue_fixture import (
     BROCK,
     CATCH_BALL,
     FIXTURE,
+    HM_MOVES,
+    KEPT_FLAG_ITEMS,
     QUEST_FLAGS,
     bound_checksum,
     champion_hall_save,
@@ -53,6 +55,35 @@ class HallContinueFixtureTest(unittest.TestCase):
         restored = champion_hall_save(stripped)
         self.assertNotEqual(stripped, restored)
         self.assertEqual(restored, FIXTURE.read_bytes())
+
+    def test_flags_match_the_bag_and_hms(self):
+        payload = json.loads(json.loads(FIXTURE.read_bytes())["payload"])
+        slots = {}
+        for slot in payload["inventory"]["slots"]:
+            self.assertNotIn(slot["id"], slots, slot["id"])
+            slots[slot["id"]] = slot["quantity"]
+        for flag, item in KEPT_FLAG_ITEMS:
+            self.assertIs(payload["questFlags"].get(flag), True, flag)
+            self.assertEqual(slots.get(item), 1, item)
+        # The parcel flag survives the handoff to Oak. The item does not.
+        self.assertIs(payload["questFlags"].get("EVENT_OAK_GOT_PARCEL"), True)
+        self.assertNotIn("oaksParcel", slots)
+        known = {move for mon in payload["party"]["members"] for move in mon["moves"]}
+        for move, flag, item in HM_MOVES:
+            if move in known:
+                self.assertIs(payload["questFlags"].get(flag), True, move)
+                self.assertEqual(slots.get(item), 1, move)
+        self.assertIn("surf", known)
+        self.assertEqual(slots.get("hm03"), 1)
+        # HM01 is Cut. This party is Blastoise, and that species cannot learn
+        # it, so the move is not written onto him. The bag keeps the HM.
+        machine = (ROOT / "Source/data/machineData.lua").read_text(encoding="utf-8")
+        self.assertIn('hm01={move="cut",consume=false}', machine)
+        blastoise = machine.split("blastoise={", 1)[1].split("}", 1)[0]
+        self.assertNotIn("hm01=true", blastoise)
+        self.assertIn("hm03=true", blastoise)
+        self.assertEqual([mon["species"] for mon in payload["party"]["members"]], ["blastoise"])
+        self.assertNotIn("cut", known)
 
 
 if __name__ == "__main__":
