@@ -52,4 +52,4 @@ class RivalDefeatNameTests(unittest.TestCase):
         self.assertIn("Story.rivalName(owners[self].game)", attach)
         self.assertIn('sprite_source == "SPRITE_BLUE"', attach)
         win = (ROOT / "Source/battle/battle.lua").read_text()
-        self.assertIn('self:say(playerName .. " defeated " .. self.trainerName .. "!")', win)
+        self.assertIn('self:say(playerName .. " defeated\\n" .. self.trainerName .. "!")', win)

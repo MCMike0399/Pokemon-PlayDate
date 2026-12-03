@@ -34,7 +34,8 @@ function BrockMechanicsContracts.run()
         local s,p=session();local t,all=team();local calls={};local mark=s.markSeen
         s.markSeen=function(owner,species)local before=RulesRNG.snapshot();local result=mark(owner,species);sameRNG(before);calls[#calls+1]=species;return result end
         local b=Battle(p,all[1],"DEX TEST",{session=s,party=s:party(),enemyParty=t})
-        eq(b.message,"DEX TEST wants to battle!");eq(s:pokedex().seen.pidgey,nil);eq(s:pokedex().seen.geodude,nil);eq(s:pokedex().seen.onix,nil);eq(#calls,0)
+        -- data/text/text_2.asm _TrainerWantsToFightText: "<TRAINER> wants" / "to fight!"
+        eq(b.message,"DEX TEST wants\nto fight!");eq(s:pokedex().seen.pidgey,nil);eq(s:pokedex().seen.geodude,nil);eq(s:pokedex().seen.onix,nil);eq(#calls,0)
         b.machine:get("script"):advance();eq(s:pokedex().seen.pidgey,true);eq(#calls,1);settle(b)
         assert(b:selectMove(selected(p,"flamethrower")));settle(b);eq(b.enemy,all[2]);eq(s:pokedex().seen.geodude,true);eq(s:pokedex().seen.onix,nil);eq(#calls,2)
         for _=1,20 do b:update()end;eq(#calls,2)
@@ -63,8 +64,9 @@ function BrockMechanicsContracts.run()
         eq(restored:pokedex().seen.pidgey,true);eq(restored:pokedex().seen.geodude,true);eq(restored:pokedex().seen.onix,nil);eq(restored:pokedex().owned.geodude,nil)
         eq(restored:party():count(),1);eq(restored:party():active().species,"charmander")
     end)
-    test("Rattata level7 natural initializer exposes real FocusEnergy producer",function()
-        local p=Pokemon("rattata",7);eq(p.moves[4],"focusEnergy");eq(moveData.focusEnergy.pp,30);eq(moveData.focusEnergy.accuracy,0)
+    test("Rattata level23 natural initializer exposes real FocusEnergy producer",function()
+        -- evos_moves.asm Rattata learns FOCUS ENERGY at 23. WriteMonMoves keeps it in the last slot.
+        local p=Pokemon("rattata",23);eq(p.moves[4],"focusEnergy");eq(moveData.focusEnergy.pp,30);eq(moveData.focusEnergy.accuracy,0)
         local b=fresh(p);local before=RulesRNG.snapshot();direct(b,"focusEnergy");eq(p.pp.focusEnergy,29);eq(b:getConditionsSnapshot().player.focus_energy,true);eq(b.effects:criticalStage(p,moveData.tackle),2);sameRNG(before)
     end)
     test("FocusEnergy repeat fails without stacking, spends attempt PP and consumes no RNG",function()

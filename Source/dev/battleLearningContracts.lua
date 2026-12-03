@@ -100,8 +100,31 @@ local function dismissLearningMessage(game, learning)
     end
     error("learning message did not end")
 end
+local function finishAskPages(game, learning)
+    -- _TryingToLearnText is six box pages. YES/NO arms only on the last one,
+    -- and each page stays up for the 10-frame scroll wait.
+    eq(learning.phase, "ask")
+    local turns = 0
+    while learning.askPage < #learning.askPages do
+        turns = turns + 1
+        assert(turns <= 8, "ask pages did not reach YES/NO")
+        Autopilot.beginFrame()
+        game.machine:handleInput()
+        for _ = 1, 9 do
+            Autopilot.beginFrame()
+            game.machine:handleInput()
+        end
+        Autopilot.beginFrame()
+        Autopilot.step({"press", "a"}, game)
+        game.machine:handleInput()
+        eq(learning.phase, "ask")
+    end
+    eq(learning.menu.isActive, true)
+    Autopilot.beginFrame()
+end
 local function declineByButtons(game, learning, seen)
     eq(learning.phase, "ask")
+    finishAskPages(game, learning)
     local id, move = learning.choiceId, learning.pendingMove
     assert(not seen[id], "declined choice " .. tostring(id) .. " reopened")
     seen[id] = move
@@ -305,6 +328,7 @@ function BattleLearningContracts.run()
         eq(learning.phase,"ask");eq(#p:getPendingMoveChoices(),count)
         Autopilot.step({"release","a"},game);Autopilot.step({"hold","b"},game);game.machine:handleInput();eq(learning.phase,"ask")
         Autopilot.step({"release","b"},game);Autopilot.beginFrame();game.machine:handleInput();eq(learning:getSnapshot().input_blocked,false)
+        finishAskPages(game, learning)
         Autopilot.step({"press","a"},game);game.machine:handleInput();eq(learning.phase,"replace");eq(#p:getPendingMoveChoices(),count);sameRNG(rng)
     end)
     test("Input-opened overlay never receives the A that advances the level message",function()
@@ -315,13 +339,18 @@ function BattleLearningContracts.run()
         -- than being the earlier press that only reveals its remaining text.
         owner.scene:syncMessage()
         owner.scene.messageDialog:advance()
-        b.machine:get("script").messageTimer=11;owner.scene.introPhase="ready";owner.scene.introDrawing=false
-        -- The A that leaves "grew to" opens the stats box. It must not also
-        -- confirm the move-learning prompt that follows the box.
-        Autopilot.step({"hold","a"},game);game.machine:handleInput();eq(game.machine:getCurrent(),"battle")
+        owner.scene.introPhase="ready";owner.scene.introDrawing=false
+        -- The A that finishes "grew to" must not also open the stats box.
+        -- The next A opens PrintStatsBox and leaves it up. A later A
+        -- dismisses the box into learning and must not answer YES/NO.
+        Autopilot.beginFrame()
+        Autopilot.step({"press","a"},game);game.machine:handleInput()
+        eq(game.machine:getCurrent(),"battle");eq(b.levelStats, nil)
+        Autopilot.beginFrame();b.machine:get("script").messageTimer=11
+        Autopilot.step({"press","a"},game);game.machine:handleInput()
         eq(b.levelStats.attack, p.atk);eq(b:getLearningSnapshot().pending, false)
         Autopilot.beginFrame();game.machine:handleInput();eq(b.levelStats ~= nil, true)
-        Autopilot.step({"release","a"},game);b.machine:get("script").messageTimer=11
+        Autopilot.beginFrame();b.machine:get("script").messageTimer=11
         Autopilot.step({"press","a"},game);game.machine:handleInput();eq(game.machine:getCurrent(),"learning")
         local learning=game.machine:get("learning");eq(learning.phase,"ask");Autopilot.beginFrame();game.machine:handleInput();eq(learning.phase,"ask")
         eq(p:hasMove("bubble"),false);eq(#p:getPendingMoveChoices(),1)
@@ -336,6 +365,7 @@ function BattleLearningContracts.run()
     test("Legacy learning caller retains immediate input behavior without an option",function()
         local game,owner,p=setup(nil,nil,{"tackle","tailWhip","withdraw","waterGun"});faint(owner)
         assert(LearningState.open(game,p));local learning=game.machine:get("learning");eq(learning:getSnapshot().input_blocked,false)
+        finishAskPages(game, learning)
         Autopilot.step({"press","a"},game);game.machine:handleInput();eq(learning.phase,"replace")
     end)
     test("Synthetic trainer team fixture preflights all mon PP HP status and array entries",function()

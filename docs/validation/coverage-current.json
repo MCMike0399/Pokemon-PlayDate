@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "6ebf874ffd02abea3403f757b2e0926618d7716e",
-    "source_sha256": "d4b6a28c0e3c4c4b538cf51fe91849576eb4717e1ae5e3b2fd163660d5e5fd0a",
+    "commit": "512cbbdafd52b6a4aa6e8f057e5510cbe22c2951",
+    "source_sha256": "aaf20c4f95707b5e3e1617fe9b496ca4a1e67b97798c42fc27778f50cf2945cb",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after THE END holds for 300 ticks before the title. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 3d9967831ec9f75cc58b3d4ad8e2a4770e041988caccae5afea16c38d33d0d8c.",
+    "scope": "Source identity after whirlwind rewards cross Charmander's level-9 Ember. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 28b3d18503d358bc94c5f902286f24300bdb831b1656159084a0e1b5f59f0be5.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",

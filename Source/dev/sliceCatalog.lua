@@ -18,15 +18,19 @@ function SliceCatalog.write(output)
     for _,name in ipairs({"Route1","ViridianCity","ViridianMart","ViridianPokecenter"}) do
         local zone=KantoSlice.create(name,{registry=TileRegistry(),dispatch=function() error("catalog cannot execute event") end,questFlag=function() return false end})
         local view=WorldView(zone,{attach=false});local image=view:render()
+        -- writeToFile snapshots the current pixels, so the actor pass can
+        -- draw on this bitmap. A second copyImage does not fit beside it.
         save(image,"slice-"..name.."-terrain")
-        local actors=image:copy();gfx.pushContext(actors)
+        gfx.pushContext(image)
         for _,def in ipairs(zone.npcDefs) do
             if not def.appearsIf or def.appearsIf() then
                 local frames=assert(SpriteFactory.npc[def.sprite]);local sprite=assert(frames[def.facing],"missing exact directional sprite")
                 sprite:draw(def.gridX*TILE_SIZE,def.gridY*TILE_SIZE-8)
             end
         end
-        gfx.popContext();save(actors,"slice-"..name.."-actors");view:dispose()
+        gfx.popContext();save(image,"slice-"..name.."-actors");view:dispose()
+        image=nil
+        collectgarbage("collect")
     end
     return report
 end

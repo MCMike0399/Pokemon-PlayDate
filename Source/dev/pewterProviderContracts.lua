@@ -84,13 +84,21 @@ function PewterProviderContracts.run()
             eq(route.collision[exit[2] + 1][exit[1] + 1], 0)
             eq(assert(route:getDoorAt(exit[1], exit[2])).to, exit[3])
         end
-        -- Protected diagnostic approval for these four openings remains pending.
+        -- Nidoran House and Speech House are installed, so their city doors
+        -- open. Arrival is the house warp, padding included, with no step
+        -- past the bottom row.
         local city=PewterWorld.isolated("PewterCity")
         eq(city.collision[8][15],0)
-        for _, cell in ipairs({{29, 13}, {7, 29}}) do
-            eq(city.collision[cell[2] + 1][cell[1] + 1], 1)
-            local ok, problem = pcall(city.getDoorAt, city, cell[1], cell[2])
-            assert(not ok and tostring(problem):find("unresolved source warp:", 1, true))
+        local houses <const> = {
+            {29, 13, "kanto_pewter_nidoran_house"},
+            {7, 29, "kanto_pewter_speech_house"},
+        }
+        for _, cell in ipairs(houses) do
+            eq(city.collision[cell[2] + 1][cell[1] + 1], 0)
+            local door = assert(city:getDoorAt(cell[1], cell[2]))
+            eq(door.to, cell[3])
+            eq(door.toX, 4)
+            eq(door.toY, 7)
         end
         eq(assert(city:getDoorAt(14,7)).to,"kanto_museum_1f")
         for _,name in ipairs(PewterSlice.names()) do for _,def in ipairs(PewterWorld.isolated(name).npcDefs) do
