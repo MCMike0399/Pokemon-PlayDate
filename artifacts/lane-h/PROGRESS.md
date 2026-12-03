@@ -4,7 +4,9 @@ Branch `cursor/lane-h-postgame`. The walk below ran on `e7ba20a7` (main `78fc707
 
 ## Position
 
-CONTINUE from the Hall fixture placed the lead at Pallet Town (5, 6). The north edge entered Route 1. One wild battle started with Blastoise level 65, 177 HP, Surf 15, Hydro Pump 5, Skull Bash 15, Rain Dance 5. The walk entered Viridian Pokemon Center, the nurse ran, and HP was still 177. Since 18:08 UTC the lead has been on the south mats, `ViridianPokecenter` (3, 7) and (4, 7), stepping left and right. Overworld, not a battle, no save this session.
+On `e7ba20a7`, CONTINUE from the Hall fixture placed the lead at Pallet Town (5, 6). The north edge entered Route 1. One wild battle started with Blastoise level 65, 177 HP, Surf 15, Hydro Pump 5, Skull Bash 15, Rain Dance 5. The walk entered Viridian Pokemon Center, the nurse ran, and HP was still 177. From 18:08 UTC the lead stepped between the south mats, `ViridianPokecenter` (3, 7) and (4, 7). Overworld, not a battle, no save. That session was stopped there.
+
+After the merge, the same Continue on `ed554056` left the title in `HallOfFame` (7, 2). The harness import registers `PostgameStaticContracts` and does not call `PostgameStory.boot()`, so `installContinue` never wraps the title and the Pallet fly warp does not run. The Hall door goes back to the Champion's room. `tools/notes/lane-e-hall-continue-boot.patch` calls `boot()` on that harness branch. `test_lane_e_hall_continue_boot` fails before the note and passes after it. Source is not patched in git.
 
 Route 24 Surf, Cerulean Cave, Mewtwo, the Mew gift, the Celadon 4F LINK CABLE, the trade evolution, and save/reload have not run on `ed554056`.
 
@@ -12,7 +14,7 @@ Route 24 Surf, Cerulean Cave, Mewtwo, the Mew gift, the Celadon 4F LINK CABLE, t
 
 The center exit is an edge door on the bottom row. The walk takes one step. From (4, 7) that step goes left onto the other mat (3, 7), and the next step goes right back. Neither press is down into the edge, so the door never starts. The one-step hold is what lets a cave hole see `stepJustFinished`. A four-step hold walks across the Mt. Moon 1F hole at (5, 5) before that check. An earlier session on this branch reached that hole and stayed on 1F. That log was replaced when this session started.
 
-`test_lane_e_mew_link_cable_gift` is green on this tree. Main `ebf208b4` registered `PostgameStaticContracts` for `pokered:CERULEAN_CAVE_B1F:objects:1`. `link_cable.evolves` lists Kadabra, Machoke, Graveler, and Haunter. The old `tools/notes/lane-e-mew-link-cable-gift.patch` does not apply and is removed. `test_lane_e_link_cable_evolves` and `test_lane_e_postgame_statics_harness` also pass.
+`test_lane_e_mew_link_cable_gift` is green on this tree. Main `ebf208b4` registered `PostgameStaticContracts` for `pokered:CERULEAN_CAVE_B1F:objects:1`. `link_cable.evolves` lists Kadabra, Machoke, Graveler, and Haunter. The old `tools/notes/lane-e-mew-link-cable-gift.patch` does not apply and is removed. `test_lane_e_link_cable_evolves` and `test_lane_e_postgame_statics_harness` also pass. `test_lane_e_hall_continue_boot` is red until `tools/notes/lane-e-hall-continue-boot.patch` is applied.
 
 ## Clips
 
