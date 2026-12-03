@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "e943c9d8e42e8477e20b83c6ee42993cd4ff36ce",
-    "source_sha256": "1d8cbf0ac3d3859ff0c83f5e389ec77a1fa53fafbae5ae4e955a068856d0e96c",
+    "commit": "d36a36d99916ae5b71259e53930b67dea13606cf",
+    "source_sha256": "a78c60bb362c587f6bbc5c1a1c01818476048c8ff152cc67050dd9ee5f0d2ac7",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after the Cerulean owner pin records the current trainerEvents.lua hash. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 70e5aa816a286e1d967b110c16ed050cdb180adbb652b000aa3f99e5ad61de94.",
+    "scope": "Source identity after the Kanto scene suite keeps CeruleanSceneContracts. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 c99a9f97644fe2a6ea01dcd5d3f67d5ee9f34b094099530bccded32acfaec677.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",

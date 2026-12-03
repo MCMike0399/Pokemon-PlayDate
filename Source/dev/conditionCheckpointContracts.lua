@@ -42,7 +42,10 @@ function ConditionCheckpointContracts.run()
  test("enemy poison waits through later player burn when both teams retain reserves",function()
     local p,q=Pokemon("squirtle",6),Pokemon("charmander",5);p.xp=p:xpForLevel(7)-1
     local e,z=Pokemon("pidgey",6),Pokemon("rattata",5);local b=setup(p,e,q,z);p.hp,e.hp,p.status,e.status=1,1,"burn","poison"
-    local xp=p.xp;round(b,true);eq(p.hp,0);eq(p.level,6);eq(p.xp,xp);same(p.evs,IndividualStats.zero());eq(b:phase(),"forcedSwitch");eq(b.enemy,z);eq(b:getRewardSnapshot().latest.eligible,0);b:clearVolatiles()
+    local xp=p.xp;round(b,true);eq(p.hp,0);eq(p.level,6);eq(p.xp,xp);same(p.evs,IndividualStats.zero());eq(b:phase(),"forcedSwitch")
+    -- core.asm HandleEnemyMonFainted calls ChooseNextMon before ReplaceFaintedEnemyMon.
+    eq(b.enemy,e);eq(e.hp,0);eq(b:getRewardSnapshot().latest.eligible,0)
+    assert(b:chooseParty(2));settle(b);eq(b.enemy,z);b:clearVolatiles()
  end)
  test("terminal matchup breaks BETWEEN cohorts before later burn without blanket deferral",function()
     local p,e=Pokemon("squirtle",6),Pokemon("pidgey",6);p.xp=p:xpForLevel(7)-1;local b=setup(p,e);p.hp,e.hp,p.status,e.status=1,1,"burn","poison"
@@ -61,15 +64,21 @@ function ConditionCheckpointContracts.run()
     local p,q=Pokemon("squirtle",6),Pokemon("charmander",6);p.xp=p:xpForLevel(7)-1;q.xp=q:xpForLevel(7)-1
     local e,z=Pokemon("pidgey",6),Pokemon("rattata",5);local b=setup(p,e,q,z)
     assert(b:chooseParty(2));settle(b);assert(b:chooseParty(1));settle(b);p.hp,e.hp,p.status,e.status=1,1,"poison","poison"
-    local xp=p.xp;round(b);eq(p.hp,0);eq(p.xp,xp);same(p.evs,IndividualStats.zero());eq(q.evs.spe,1);eq(q.xp,326);eq(q.level,8);eq(b:getLearningSnapshot().species,"charmander");eq(b.enemy,e)
-    eq(learn(b),q);settle(b);eq(b.enemy,z);eq(b:phase(),"forcedSwitch");eq(q:hasMove("ember"),true);eq(b:getRewardSnapshot().latest.eligible,1);eq(b:getRewardSnapshot().latest.rows[1].index,2);b:clearVolatiles()
+    local xp=p.xp;round(b);eq(p.hp,0);eq(p.xp,xp);same(p.evs,IndividualStats.zero());eq(q.evs.spe,1);eq(q.xp,326);eq(q.level,8)
+    -- evos_moves.asm Charmander learns EMBER at 9. Level 8 has no new move.
+    eq(b:getLearningSnapshot().pending,false);eq(q:hasMove("ember"),false);eq(b.enemy,e);eq(b:phase(),"forcedSwitch")
+    eq(b:getRewardSnapshot().latest.eligible,1);eq(b:getRewardSnapshot().latest.rows[1].index,2)
+    assert(b:chooseParty(2));settle(b);eq(b.enemy,z);eq(b:phase(),"command");b:clearVolatiles()
  end)
  test("two healthy participants resolve separate typed learning only after all member conditions",function()
-    local p,q=Pokemon("squirtle",6),Pokemon("charmander",6);p.xp=p:xpForLevel(7)-1;q.xp=q:xpForLevel(7)-1
+    -- Bubble is level 8 and Ember is level 9. One shared Pidgey award crosses each.
+    local p,q=Pokemon("squirtle",7),Pokemon("charmander",8);p.xp=p:xpForLevel(8)-1;q.xp=q:xpForLevel(9)-1
     local e,z=Pokemon("pidgey",6),Pokemon("rattata",5);local b=setup(p,e,q,z)
     assert(b:chooseParty(2));settle(b);assert(b:chooseParty(1));settle(b);p.status="burn";e.hp,e.status=1,"poison"
-    round(b);eq(b:getLearningSnapshot().species,"squirtle");eq(p.xp,281);eq(q.xp,281);eq(p.evs.spe,1);eq(q.evs.spe,1);eq(b:getRewardSnapshot().latest.rows[1].before.hp,19);eq(b.enemy,e)
-    eq(learn(b),p);settle(b);eq(b:getLearningSnapshot().species,"charmander");eq(b.enemy,e);eq(learn(b),q);settle(b);eq(b.enemy,z);eq(b:phase(),"command");eq(p:hasMove("bubble"),true);eq(q:hasMove("ember"),true);eq(b:getRewardSnapshot().awards,1);b:clearVolatiles()
+    round(b);eq(b:getLearningSnapshot().species,"squirtle");eq(p.xp,354);eq(q.xp,455);eq(p.level,8);eq(q.level,9)
+    eq(p.evs.spe,1);eq(q.evs.spe,1);eq(b:getRewardSnapshot().latest.rows[1].before.hp,21);eq(b.enemy,e)
+    eq(learn(b),p);settle(b);eq(b:getLearningSnapshot().species,"charmander");eq(b.enemy,e);eq(learn(b),q);settle(b)
+    eq(b.enemy,z);eq(b:phase(),"command");eq(p:hasMove("bubble"),true);eq(q:hasMove("ember"),true);eq(b:getRewardSnapshot().awards,1);b:clearVolatiles()
  end)
  test("seed burn curse trap cleanup and Roost precede checkpoint; sides and late rampage follow",function()
     local p,q=Pokemon("pidgeot",50),Pokemon("charmander",5);local e,z=Pokemon("pidgey",50),Pokemon("rattata",5);local b=setup(p,e,q,z)
@@ -89,10 +98,11 @@ function ConditionCheckpointContracts.run()
     eq(p.hp,91);eq(p.level,50);eq(p.evs.spe,1);eq(b.conditions:of(p).trap,nil);eq(b.conditions:of(p).rampage,nil);eq(b.conditions.sides.player.lightScreen,nil);eq(b:hasType(p,"flying"),true);eq(b.enemy,z);b:clearVolatiles()
  end)
  test("direct move reward and learning retain immediate checkpoint before later poison",function()
-    local p,q=Pokemon("charmander",6),Pokemon("squirtle",5);p.xp=p:xpForLevel(7)-1
-    local e,z=Pokemon("pidgey",6),Pokemon("rattata",5);local b=setup(p,e,q,z);p.hp=1;p.status="poison";e.hp=1
-    RulesRNG.seed(42);assert(b:selectMove(1));settle(b);eq(b:getLearningSnapshot().species,"charmander");eq(p.level,8);eq(p.hp,5);eq(p.xp,326);eq(p.evs.spe,1);eq(b.enemy,e)
-    eq(learn(b),p);settle(b);eq(p.hp,2);eq(b.enemy,z);eq(b:phase(),"command");b:clearVolatiles()
+    -- Level 8 learns nothing. Ember at 9 pauses before the poison tick.
+    local p,q=Pokemon("charmander",8),Pokemon("squirtle",5);p.xp=p:xpForLevel(9)-1
+    local e,z=Pokemon("pidgey",6),Pokemon("rattata",5);local b=setup(p,e,q,z);p.hp=5;p.status="poison";e.hp=1
+    RulesRNG.seed(42);assert(b:selectMove(1));settle(b);eq(b:getLearningSnapshot().species,"charmander");eq(p.level,9);eq(p.hp,7);eq(p.xp,491);eq(p.evs.spe,1);eq(b.enemy,e)
+    eq(learn(b),p);settle(b);eq(p.hp,4);eq(p:hasMove("ember"),true);eq(b.enemy,z);eq(b:phase(),"command");b:clearVolatiles()
  end)
  test("complete weather cohort remains immediate and excludes both sand-fainted actives",function()
     local p,q=Pokemon("squirtle",6),Pokemon("charmander",5);p.xp=p:xpForLevel(7)-1

@@ -223,8 +223,9 @@ function BrockMoveBatchContracts.run()
         assert(text:find("But it failed!",1,true));eq(b.effects.round,nil)
     end)
     test("Round context survives actual BattleScript learning overlay, then ends before enemy2 command",function()
-        local g=GameContext();contexts[#contexts+1]=g;local p=Pokemon("squirtle",6);assert(g:recruit(p))
-        assert(g.session:setIntro({stage="done",starter="squirtle",rivalStarter="bulbasaur",rivalOutcome=true}));p.xp=p:xpForLevel(7)-1
+        local g=GameContext();contexts[#contexts+1]=g;local p=Pokemon("squirtle",7);assert(g:recruit(p))
+        -- evos_moves.asm Squirtle learns BUBBLE at 8, so the KO has to cross that level.
+        assert(g.session:setIntro({stage="done",starter="squirtle",rivalStarter="bulbasaur",rivalOutcome=true}));p.xp=p:xpForLevel(8)-1
         local e,reserve=Pokemon("rattata",1),Pokemon("geodude",5);e.hp=1;own(e,{"growl"});own(reserve,{"defenseCurl"})
         local enemies=Party();assert(enemies:add(e));assert(enemies:add(reserve))
         g.machine:register("overworld",State("overworld"));g.machine:register("learning",LearningState(g));local owner=BattleState(g);g.machine:register("battle",owner)

@@ -12,8 +12,10 @@ function SideContracts.run()
  local function test(name,fn)local ok,why=pcall(fn);report.tests[#report.tests+1]={name=name,ok=ok,error=not ok and tostring(why)or nil};if ok then report.passed=report.passed+1 else report.failed=report.failed+1;report.ok=false end end
  test("Exact three side producers preserve target4 GenVPP30 25 30 and priorities",function()
   for _,v in ipairs({{"lightScreen",30},{"safeguard",25},{"tailwind",30}})do local m=moveData[v[1]];eq(m.pp,v[2]);eq(m.targetId,4);eq(m.priority,0);eq(m.protectable,false);eq(#m.effects,1)end
-  eq(#Pokemon("pikachu",45).moves,4);eq(Pokemon("pikachu",45).moves[4],"lightScreen");eq(Pokemon("butterfree",36).moves[4],"safeguard");eq(Pokemon("butterfree",30).moves[4],"tailwind")
-  for _,v in ipairs({{"pidgey",41},{"pidgeotto",47},{"pidgeot",50}})do eq(Pokemon(v[1],v[2]).moves[4],"tailwind")end
+  -- evos_moves.asm: Pikachu's last slot at 45 is THUNDER. Butterfree's is PSYBEAM at 36 and WHIRLWIND at 30.
+  -- Pidgey, Pidgeotto, and Pidgeot keep AGILITY there. Light Screen, Safeguard, and Tailwind are not those level-up moves.
+  eq(#Pokemon("pikachu",45).moves,4);eq(Pokemon("pikachu",45).moves[4],"thunder");eq(Pokemon("butterfree",36).moves[4],"psybeam");eq(Pokemon("butterfree",30).moves[4],"whirlwind")
+  for _,v in ipairs({{"pidgey",41},{"pidgeotto",47},{"pidgeot",50}})do eq(Pokemon(v[1],v[2]).moves[4],"agility")end
  end)
  test("Actual side producers tick5 5 4 once perround and refuse timer refresh",function()
   for _,v in ipairs({{"lightScreen",5},{"safeguard",5},{"tailwind",4}})do
@@ -24,7 +26,8 @@ function SideContracts.run()
   end
  end)
  test("Unsupported family names and unowned source reject without side allocation or RNG",function()
-  local b=fresh();local before=RulesRNG.snapshot();for _,kind in ipairs({"mist","auroraVeil",{},false})do eq(pcall(SideConditionEffect,kind),false);eq(b.conditions:setSideCondition(kind),false)end
+  -- Mist is a supported side. Aurora Veil and non-names are not.
+  local b=fresh();local before=RulesRNG.snapshot();for _,kind in ipairs({"auroraVeil",{},false})do eq(pcall(SideConditionEffect,kind),false);eq(b.conditions:setSideCondition(kind),false)end
   eq(b.conditions:setSideCondition("tailwind"),false);eq(next(b.conditions.sides.player),nil);same(before)
  end)
  test("Side snapshots foreignmon and pure speed/damage queries are inert",function()

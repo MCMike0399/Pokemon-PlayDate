@@ -400,7 +400,7 @@
     "data/sourceSlice/events.json": "4b0bf3adf20edbcf51ce24baaa8db4bc2549d8949581968b6f77fc9d0841e6ea",
     "data/sourceSlice/trainers.json": "d57e41eaa26bc725236407d19d4c32c914dd3ed8ed47eb236504738761e9460e",
     "domain/sessionCodec.lua": "16f44a379e6d88384a8b8786891f2146d8454c165cb1fe00b532c9ffc4e9ac07",
-    "game/ceruleanRoutes.lua": "325f48cacd159c024d97d4a7bd97c31ccb30b8a5dc89c8f6e80c51c2351eec45",
+    "game/ceruleanRoutes.lua": "f8901daf1e5167b45a53d14029930c011cf36213af43fa04190f0724968d2292",
     "game/ceruleanStory.lua": "108d63f6be18060cb5f58eb52205e4d7ee5e388d0f5d5d6452112cde84aac111",
     "game/eventState.lua": "9464c99ad8b76f1f9e9c5e8527c72eebe0ab44b28d0c39f89c1ed8ec3a98417e",
     "game/shopState.lua": "d1c67a18df2fd97667c2e9bf764becdbe6d99bc2a9a4fdd5a447439fe20b1956",
