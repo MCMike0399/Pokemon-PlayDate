@@ -2066,3 +2066,38 @@ and four Revives. The fight is
 next door, and that opening is
 `artifacts/lane-b/20261203T232644Z-elite-brunos.mp4`. Agatha stays
 Psychic first. Levitate still counts as a Ground miss.
+
+Sequence 2069 is Bruno's room `(5, 2)` facing right, sha256
+`d4486ec966fcdc8306f7cedb50e1aef6eef33b339af8ef24f69ca934f80e7581`.
+Bruno is beaten. Money is ¥12045. Poliwhirl and Pidgeot are fainted.
+Venusaur is L80 at 178. Hypno is L53 and full. The bag is two Max
+Potions and four Revives. Both Full Restores were spent in the rooms.
+
+The first Agatha fight stalled in the bag. The cursor confirmed a Max
+Potion on full-HP Venusaur, the game answered "It won't have any
+effect.", and the bag opened again. That was the driver. Confirming
+the item cleared its id, and the party chooser then substituted the
+healthy lead. The reload from 2069 put Hypno in front and the potion
+landed on him. He used Psychic.
+
+Sequence 2071 is Agatha's room `(5, 2)` facing right, sha256
+`27ab1b0dc0700bac218b7a98e82bfc634c9beeaf9cdbdbea6b931df238a6f60f`.
+Agatha is beaten. Money is ¥17985. Hypno is L55, paralyzed, at 102.
+Venusaur is L80 at 178. Weepinbell is at 77. Sandslash is full.
+Poliwhirl and Pidgeot are fainted. Revives are still four, and both
+medicine bottles are empty. The fight is
+`artifacts/lane-b/20261203T233741Z-elite-agathas.mp4`.
+
+Lance blacked the party out on Aerodactyl. Hyper Beam fainted
+Venusaur, Hypno was still paralyzed, and the Revives were not used
+before the last Pokémon fell. The blackout healed the party, halved
+the purse, and cleared every Elite Four flag. Sequence 2072 is the
+Indigo lobby `(0, 7)` facing up, sha256
+`0d8ab3322feb8ffcfbc55ec2877b4cd3055c83a8b03988303b0f10011bdccf4c`.
+Money is ¥492. The clerk sold two Full Restores and one Max Potion.
+Revives are four. The party is healed: Hypno L55, Venusaur L80,
+Poliwhirl L54, Pidgeot L53, Weepinbell L35, Sandslash L27. The loss is
+`artifacts/lane-b/20261203T234103Z-elite-lances.mp4`. The walk back
+into Bruno before that Agatha fight is
+`artifacts/lane-b/20261203T233634Z-elite-brunos.mp4`. The attempt
+stops here. Another door would start Lorelei over.
