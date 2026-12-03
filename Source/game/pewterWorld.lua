@@ -5,7 +5,7 @@ local installed=setmetatable({},{__mode="k"})
 function PewterWorld.locationPolicy()
     local policy = { sliceZones = {} }
     for _, name in ipairs(SourceMaps.names()) do
-        policy.sliceZones[SourceMaps.entry(name).id] = true
+        policy.sliceZones[SourceMaps._liveEntry(name).id] = true
     end
     return policy
 end
@@ -25,7 +25,7 @@ function PewterWorld.install(game)
     end
     local policy = game.sessionLocationPolicy and game.sessionLocationPolicy.sliceZones
     for _, name in ipairs(SourceMaps.names()) do
-        local entry = SourceMaps.entry(name)
+        local entry = SourceMaps._liveEntry(name)
         assert(policy and policy[entry.id] == true and not zoneRegistry[entry.key], "explicit unloaded source location policy required")
         for _, zone in pairs(zoneRegistry) do
             assert(zone.stableID ~= entry.id, "source stable map ID already owned")
@@ -37,8 +37,8 @@ function PewterWorld.install(game)
     installed[game] = provider
     return provider
 end
-function PewterWorld.isolated(name)
-    return SourceMaps.isolated(name)
+function PewterWorld.isolated(name, overrides)
+    return SourceMaps.isolated(name, overrides)
 end
 local dirs={up={0,-1},down={0,1},left={-1,0},right={1,0}}
 local function target(game,key,x,y,direction)

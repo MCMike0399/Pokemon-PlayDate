@@ -1,0 +1,72 @@
+diff --git a/Source/battle/battle.lua b/Source/battle/battle.lua
+index e430e4ab..f14482f6 100644
+--- a/Source/battle/battle.lua
++++ b/Source/battle/battle.lua
+@@ -1973,14 +1973,19 @@ function Battle:_resolveFaintCheckpoint(lastFaintedSide)
+             -- MoneyForWinningText, and only then returns to the map.
+             -- endBattleLines and prizeLine are the source pages for that
+             -- trainer, resolved when the battle is attached.
+-            self:say(playerName .. " defeated " .. self.trainerName .. "!")
++            -- data/text/text_2.asm _TrainerDefeatedText is
++            -- "<PLAYER> defeated" at bccoord 1, 14 and wTrainerName + "!"
++            -- at hlcoord 1, 16. SPRITE_BLUE's wTrainerName is wRivalName.
++            -- Every other trainer keeps the class name. A single joined
++            -- row leaves line 2 empty when the sentence is 18 tiles.
++            self:say(playerName .. " defeated\n" .. self.trainerName .. "!")
+             for _, line in ipairs(self.endBattleLines or {}) do
+                 self:say(line)
+             end
+             if self.prizeLine then
+                 self:say(self.prizeLine)
+             end
+-            self.message = self.prizeLine or (playerName .. " defeated " .. self.trainerName .. "!")
++            self.message = self.prizeLine or (playerName .. " defeated\n" .. self.trainerName .. "!")
+         end
+         -- A wild win has no extra page. pokered returns to the map after
+         -- the EXP and level-up text. A trainer win already said
+diff --git a/tools/tests/test_lane_e_battle_win_text.py b/tools/tests/test_lane_e_battle_win_text.py
+index 8b664421..b3aa36f7 100644
+--- a/tools/tests/test_lane_e_battle_win_text.py
++++ b/tools/tests/test_lane_e_battle_win_text.py
+@@ -26,7 +26,7 @@ PATCH = ROOT / "tools/notes/lane-e-battle-win-text.patch"
+ 
+ ENEMY_SAY = 'self:say("Enemy " .. pokemon.name .. "\\nfainted!")'
+ PLAYER_SAY = 'self:say(pokemon.name .. " fainted!")'
+-DEFEAT = 'self:say(playerName .. " defeated " .. self.trainerName .. "!")'
++DEFEAT = 'self:say(playerName .. " defeated\\n" .. self.trainerName .. "!")'
+ PRIZE = "self:say(self.prizeLine)"
+ 
+ 
+diff --git a/tools/tests/test_lane_e_rival_defeat_name.py b/tools/tests/test_lane_e_rival_defeat_name.py
+index 62d26342..ed0f7aa9 100644
+--- a/tools/tests/test_lane_e_rival_defeat_name.py
++++ b/tools/tests/test_lane_e_rival_defeat_name.py
+@@ -52,4 +52,4 @@ class RivalDefeatNameTests(unittest.TestCase):
+         self.assertIn("Story.rivalName(owners[self].game)", attach)
+         self.assertIn('sprite_source == "SPRITE_BLUE"', attach)
+         win = (ROOT / "Source/battle/battle.lua").read_text()
+-        self.assertIn('self:say(playerName .. " defeated " .. self.trainerName .. "!")', win)
++        self.assertIn('self:say(playerName .. " defeated\\n" .. self.trainerName .. "!")', win)
+diff --git a/tools/tests/test_lane_e_trainer_victory_text.py b/tools/tests/test_lane_e_trainer_victory_text.py
+index 5358f83a..137b3c48 100644
+--- a/tools/tests/test_lane_e_trainer_victory_text.py
++++ b/tools/tests/test_lane_e_trainer_victory_text.py
+@@ -135,6 +135,7 @@ class TrainerVictoryTextTest(unittest.TestCase):
+         body = battle.split("function Battle:_resolveFaintCheckpoint", 1)[1].split("\nfunction ", 1)[0]
+         trainer_fn = events.split("local function trainer(d, state, id)", 1)[1].split("\nlocal function ", 1)[0]
+         defeat = 'self:say(playerName .. " defeated " .. self.trainerName .. "!")'
++        spoken = 'self:say(playerName .. " defeated\\n" .. self.trainerName .. "!")'
+         self.assertIn(defeat, patch)
+         self.assertLess(patch.index(defeat), patch.index("self.endBattleLines"))
+         self.assertLess(patch.index("self.endBattleLines"), patch.index("self:say(self.prizeLine)"))
+@@ -143,8 +144,8 @@ class TrainerVictoryTextTest(unittest.TestCase):
+             "Drop the overworld prize. Say the defeat line, the end-battle "
+             "text, and the prize before returning victory. "
+             "Apply tools/notes/lane-e-trainer-victory-text.patch")
+-        self.assertIn(defeat, body)
+-        self.assertLess(body.index(defeat), body.index("self.endBattleLines"))
++        self.assertIn(spoken, body)
++        self.assertLess(body.index(spoken), body.index("self.endBattleLines"))
+         self.assertLess(body.index("self.endBattleLines"), body.index("self:say(self.prizeLine)"))
+         self.assertLess(body.index("self:say(self.prizeLine)"), body.index('return "victory"'))
+         self.assertIn("dialog(r.before)", trainer_fn)

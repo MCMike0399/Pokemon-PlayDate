@@ -118,6 +118,7 @@ local exporters={}
 local exporting=false
 local collecting=false
 local registering=false
+function VisualCatalog.registering() return registering end
 local protected
 local function protection()
     if not protected then

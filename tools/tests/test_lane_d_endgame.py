@@ -92,7 +92,8 @@ check(EndgameStory.entranceAction(lorelei, 4, 11, {}), "autowalk", "door autowal
 check(EndgameStory.entranceAction(lorelei, 4, 10, {}), "dont-run", "tile above the door stops a leave")
 check(EndgameStory.entranceAction(lorelei, 4, 11, {[lorelei.autowalk_event] = true}), "dont-run",
     "door stays shut after the walk")
-check(EndgameStory.entranceAction(lorelei, 4, 11, {[lorelei.flag] = true}), nil, "beaten room is quiet")
+check(EndgameStory.entranceAction(lorelei, 4, 11, {[lorelei.flag] = true}), "dont-run",
+    "beaten room still blocks the south door")
 local walk = EndgameStory.approachWalk(lorelei, 4)
 local rights, ups = 0, 0
 for _, step in ipairs(walk) do
@@ -308,7 +309,7 @@ check(EndgameStory.hallShowsCaption({kind = "player"}, "fade", 1), false, "the f
 local redRows = EndgameStory.playerHallRows({name = "RED", hours = 1, minutes = 5, money = 3000})
 check(redRows[1].text, "RED", "red's name is in the name box")
 check(redRows[1].col, 7, "name is hlcoord 7, 2")
-check(redRows[1].row, 3, "the shifted hall view draws hlcoord row 2 on the next tile")
+check(redRows[1].row, 2, "the 20 by 13 grid keeps hlcoord 7, 2 on screen")
 check(redRows[2].text, "PLAY TIME", "play time label")
 check(redRows[2].row, 6, "play time is hlcoord 1, 6")
 check(redRows[3].text, "  1:05", "hours are three right-aligned digits, minutes have a leading zero")

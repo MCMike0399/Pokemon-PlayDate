@@ -221,6 +221,12 @@ function BattleScriptPhase:exit()
 end
 
 function BattleScriptPhase:advance()
+    -- The opening slide is only adopted by a scene that attaches before
+    -- the next advance. A headless settle advances with no scene, so the
+    -- hold must not survive into a later BattleScene.
+    if self.battle.pendingSilhouette and not self.battle.presentationAttached then
+        self.battle.pendingSilhouette = nil
+    end
     if self.cancelled then return false, "script-cancelled" end
     if self.battle.pendingLearning then return false, "learning-pending" end
     local ok, kind, value = coroutine.resume(self.co)
@@ -388,8 +394,21 @@ function Battle:init(playerPokemon, enemyPokemon, trainerName, dependencies)
     end
 
     self:runScript(function()
+        -- engine/battle/core.asm:9 SlidePlayerAndEnemySilhouettesOnScreen
+        -- engine/battle/core.asm:100 jpfar PrintBeginningBattleText
+        -- Called from core.asm:6738 before StartBattle at core.asm:6763.
+        self:present("silhouetteEnter")
         if self.trainerName then
-            self:say(self.trainerName .. " wants to battle!")
+            -- data/text/text_2.asm:1258 _TrainerWantsToFightText
+            --   text_ram wTrainerName
+            --   text " wants"
+            --   line "to fight!"
+            --   prompt
+            -- engine/battle/common_text.asm:24 ld hl, TrainerWantsToFightText
+            -- engine/battle/common_text.asm:85 TrainerWantsToFightText:
+            -- engine/battle/common_text.asm:86 text_far _TrainerWantsToFightText
+            -- home/text.asm:214 PromptText writes the arrow with ldcoord_a 18, 16.
+            self:say(self.trainerName .. " wants\nto fight!", "prompt")
             self:present("trainerExit")
             self:opponentEntered()
         else
@@ -474,7 +493,10 @@ function Battle:runScript(fn)
 end
 
 -- Only callable from inside a script coroutine
-function Battle:say(text)
+function Battle:say(text, ending)
+    -- ending "prompt" is the pokered prompt on TrainerWantsToFightText.
+    -- home/text.asm:209 PromptText. The arrow stays at tile (18, 16).
+    self.messageEnding = ending
     coroutine.yield("say", text)
 end
 
@@ -600,6 +622,15 @@ end
 
 -- Optional scene handshake. Rules-only callers never acquire visual waits.
 function Battle:present(kind, details)
+    -- Battle:init asks for the opening slide before a production scene
+    -- exists. Remember it and return. BattleScene plays that slide, then
+    -- reveals the line this script says next. There is no yield, so
+    -- RewardContracts.settle and any other headless caller do not block
+    -- on a presentation they have no scene to play.
+    if kind == "silhouetteEnter" and not self.presentationAttached then
+        self.pendingSilhouette = true
+        return
+    end
     if not self.presentationAttached then
         return
     end
@@ -1720,6 +1751,12 @@ function Battle:performMoveTarget(move, handler, preparedSecondary)
         elseif effectiveness < 1 then
             self:say("It's not very effective...")
         end
+        -- fidelity-ledger.md Combat row: Gen V/B2W2 rules. Bulbapedia's
+        -- Critical hit page prints "A critical hit!" after the damage.
+        -- Showdown battle-actions.ts (9b136a8) runs secondaries() after
+        -- spreadDamage, so the burn, freeze, paralysis, and stat lines
+        -- follow the crit and effectiveness lines.
+        self:flushSecondaryLines()
 
         -- Drain / recoil: % of damage dealt (negative = recoil)
         if attacker:isAlive() and move.struggleRecoil and bodyHits > 0 then
@@ -1751,6 +1788,26 @@ function Battle:performMoveTarget(move, handler, preparedSecondary)
             return self:handleFaint()
         end
     else
+        -- Gen V Counter: twice the last physical HP loss this turn.
+        -- fidelity-ledger.md gives pokered moves the physical/special split,
+        -- so the type filter in pokered HandleCounterMove does not apply.
+        -- A special hit, a status move, and a miss leave counterDamage unset.
+        if self.currentMoveKey=="counter" then
+            local stored=self.conditions:of(attacker).counterDamage or 0
+            if stored<=0 then
+                self:say("But it failed!")
+                self.conditions:moveFinished(move,false)
+                return nil
+            end
+            DirectDamage(DEFENDER,stored*2):apply(self)
+            self.conditions:moveFinished(move,true)
+            if not self.defender:isAlive() then return self:handleFaint() end
+            if not self.attacker:isAlive() then
+                self:setDirection(self.attackerSide=="player" and "enemy" or "player")
+                return self:handleFaint()
+            end
+            return nil
+        end
         -- Status / fixed-damage move: effects carry the whole payload
         if self.currentMoveKey == "splash" then self:say("But nothing happened!") end
         local effectOutcome=self:applyMoveEffects(move)
@@ -1780,11 +1837,33 @@ function Battle:hitCount(move)
 end
 
 function Battle:applyMoveSecondaries(move, preparedSecondary, receipt)
-    for _,effect in ipairs(move.secondaries or {}) do effect:apply(self, receipt) end
-    if preparedSecondary then
-        preparedSecondary:apply(self, receipt)
-    else
-        ContactAbilities.secondaries(self.effects,self.attacker,self.defender,move,receipt)
+    -- The chance still rolls here, with contact reactions after it. Only the
+    -- narration waits. Gen V prints the crit and effectiveness lines first.
+    local held = self.deferredSecondaryLines
+    if not held then
+        held = {}
+        self.deferredSecondaryLines = held
+    end
+    local real = self.say
+    self.say = function(_, text) held[#held + 1] = text end
+    local ok, err = pcall(function()
+        for _,effect in ipairs(move.secondaries or {}) do effect:apply(self, receipt) end
+        if preparedSecondary then
+            preparedSecondary:apply(self, receipt)
+        else
+            ContactAbilities.secondaries(self.effects,self.attacker,self.defender,move,receipt)
+        end
+    end)
+    self.say = real
+    if not ok then error(err, 0) end
+end
+
+function Battle:flushSecondaryLines()
+    local lines = self.deferredSecondaryLines
+    self.deferredSecondaryLines = nil
+    if not lines then return end
+    for _, text in ipairs(lines) do
+        self:say(text)
     end
 end
 
@@ -1894,14 +1973,19 @@ function Battle:_resolveFaintCheckpoint(lastFaintedSide)
             -- MoneyForWinningText, and only then returns to the map.
             -- endBattleLines and prizeLine are the source pages for that
             -- trainer, resolved when the battle is attached.
-            self:say(playerName .. " defeated " .. self.trainerName .. "!")
+            -- data/text/text_2.asm _TrainerDefeatedText is
+            -- "<PLAYER> defeated" at bccoord 1, 14 and wTrainerName + "!"
+            -- at hlcoord 1, 16. SPRITE_BLUE's wTrainerName is wRivalName.
+            -- Every other trainer keeps the class name. A single joined
+            -- row leaves line 2 empty when the sentence is 18 tiles.
+            self:say(playerName .. " defeated\n" .. self.trainerName .. "!")
             for _, line in ipairs(self.endBattleLines or {}) do
                 self:say(line)
             end
             if self.prizeLine then
                 self:say(self.prizeLine)
             end
-            self.message = self.prizeLine or (playerName .. " defeated " .. self.trainerName .. "!")
+            self.message = self.prizeLine or (playerName .. " defeated\n" .. self.trainerName .. "!")
         end
         -- A wild win has no extra page. pokered returns to the map after
         -- the EXP and level-up text. A trainer win already said
@@ -1917,7 +2001,9 @@ function Battle:_resolveFaintCheckpoint(lastFaintedSide)
         else
             local title = self.session and self.session:title()
             local playerName = title and title.playerName or "RED"
-            self.message = playerName .. " is out of\nuseable POKéMON!\n\n"
+            -- para is a form feed. A blank line is an empty row, so
+            -- "blacked" fills one page and "out!" lands on the next.
+            self.message = playerName .. " is out of\nuseable POKéMON!\f"
                 .. playerName .. " blacked\nout!"
         end
         return "defeat"
@@ -2163,8 +2249,18 @@ function Battle:useItem(id,partyIndex,moveSlot)
         self.selectionKind=nil
         self:clearHitPresentation()
         self:runScript(function()
-            self:say("RED used "..item.name.." on "..target.name.."!")
-            self:say(target.name.."'s "..labels[stat].." rose!")
+            -- data/text/text_7.asm _ItemUseText001 is "<PLAYER> used@"
+            -- and _ItemUseText002 is the item in wStringBuffer plus "!".
+            -- ItemUseText00 prints them with text_low, so the item name
+            -- continues that sentence. There is no "on <MON>!" row.
+            -- The name is the title, not the RED default.
+            local title = self.session and self.session:title()
+            local playerName = self.playerName or (title and title.playerName) or "RED"
+            self:say(playerName.." used "..item.name.."!")
+            -- ItemUseXStat then calls StatModifierUpEffect.
+            -- data/text/text_3.asm _MonsStatsRoseText is "<USER>'s" and
+            -- _RoseText is " rose!" after the stat name.
+            self:say(target.name.."'s\n"..labels[stat].." rose!")
             local outcome=self:resolveTurn(self:enemyTurn())
             if outcome and outcome~="replacement" then return outcome end
             return self:finishRound()
@@ -2183,8 +2279,19 @@ function Battle:useItem(id,partyIndex,moveSlot)
     self.effects:beginRound()
     self.selectionKind=nil
     self:clearHitPresentation()
+    -- data/text/text_7.asm _ItemUseText001 / _ItemUseText002, same
+    -- "<PLAYER> used" + item + "!" as the X-item line. No "on <MON>!".
+    -- A later HP, status, revive, or PP line is a party-menu text, not
+    -- a second battle row: data/text/text_2.asm _PotionText
+    -- ("<NICK>" / "recovered by <N>!"), _ReviveText
+    -- ("<NICK>" / "is revitalized!"), _AntidoteText, _BurnHealText,
+    -- _IceHealText, _AwakeningText, _ParlyzHealText, _FullHealText,
+    -- data/text/text_6.asm _PPRestoredText ("PP was restored.") and
+    -- _ItemUseNoEffectText ("It won't have any" / "effect.").
     self:runScript(function()
-        self:say("RED used "..item.name.." on "..target.name.."!")
+        local title = self.session and self.session:title()
+        local playerName = self.playerName or (title and title.playerName) or "RED"
+        self:say(playerName.." used "..item.name.."!")
         local outcome=self:resolveTurn(self:enemyTurn())
         if outcome and outcome~="replacement" then return outcome end
         return self:finishRound()

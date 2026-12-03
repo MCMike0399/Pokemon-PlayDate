@@ -3,6 +3,7 @@
 import "audio/events"
 import "audio/select"
 import "audio/engine"
+import "audio/moveSfx"
 
 KantoAudio = {}
 
@@ -122,6 +123,32 @@ function KantoAudio.playCry(species)
     return KantoSynth.cry(species)
 end
 
+function KantoAudio.receiptCue(label)
+    if type(label) ~= "string" then
+        return nil
+    end
+    if not KantoEvents.fieldReceipts then
+        playdate.file.run("audio/fieldReceipts")
+    end
+    return KantoEvents.fieldReceipts[label]
+end
+
+function KantoAudio.textHold()
+    return observer.textHold or 0
+end
+
+function KantoAudio.beginReceipt(name)
+    -- TextCommand_SOUND plays the command, then WaitForSoundToFinish
+    -- before the next text command. The hold is that score length.
+    local cue = KantoEvents.cues[name]
+    local score = cue and cue.score or name
+    if not KantoReceipt then
+        playdate.file.run("audio/receiptWait")
+    end
+    KantoAudio.playCue(name)
+    observer.textHold = KantoReceipt.holdFrames(KantoSynth.scoreTicks(score))
+end
+
 function KantoAudio.trainerJingle(class, gymLeaderNo)
     return KantoEvents.trainerJingle(class, gymLeaderNo)
 end
@@ -225,6 +252,57 @@ local function noteCries(battle, battleState)
     end
 end
 
+local function sfxFrames(name)
+    return math.max(1, math.ceil(KantoSynth.scoreTicks(name) * tickSeconds * 30))
+end
+
+local function enqueueSFX(name, frames)
+    observer.sfxQueue = observer.sfxQueue or {}
+    observer.sfxQueue[#observer.sfxQueue + 1] = {name = name, frames = frames}
+end
+
+local function moveScore(key)
+    if not KantoMoveSfx then
+        -- import inside a function is not compiled, and an imported module
+        -- stays in the main chunk. The table is a separate file.run target.
+        playdate.file.run("audio/moveSfxData")
+    end
+    return KantoMoveSfx[key]
+end
+
+local function attackEffectiveness(battle, victim)
+    local move = battle.currentMove
+    if not move or move.typeless or type(move.power) ~= "number" or move.power <= 0 then
+        return 0
+    end
+    if not victim or type(battle.typeMatchup) ~= "function" then
+        return 1
+    end
+    return battle:typeMatchup(move.type, victim)
+end
+
+local function playSequence(names)
+    KantoAudio.playSFX(names[1])
+    local wait = sfxFrames(names[1])
+    for index = 2, #names do
+        enqueueSFX(names[index], wait)
+        wait = sfxFrames(names[index])
+    end
+end
+
+local function pumpSFX()
+    local queue = observer.sfxQueue
+    local head = queue and queue[1]
+    if not head then
+        return
+    end
+    head.frames = head.frames - 1
+    if head.frames <= 0 then
+        table.remove(queue, 1)
+        KantoAudio.playSFX(head.name)
+    end
+end
+
 function KantoAudio.updateGame(game)
     local stack = game and game.machine and game.machine.stack
     local root = stack and stack[1]
@@ -234,6 +312,11 @@ function KantoAudio.updateGame(game)
             KantoAudio.stop()
         end
         return
+    end
+
+    pumpSFX()
+    if observer.textHold and observer.textHold > 0 then
+        observer.textHold = observer.textHold - 1
     end
 
     if observer.game ~= game or observer.session ~= game.session then
@@ -306,6 +389,9 @@ function KantoAudio.updateGame(game)
             end
             observer.battle = battle
             observer.lowHP = nil
+            observer.moveKey = nil
+            observer.pendingCry = nil
+            observer.pendingCryFrames = nil
         end
 
         if battle then
@@ -313,11 +399,13 @@ function KantoAudio.updateGame(game)
             local hp = observer.hp
             local hit = false
             local faint = false
+            local victim = nil
             for _, mon in ipairs({battle.player, battle.enemy}) do
                 if mon and type(mon.hp) == "number" then
                     local before = hp[mon]
                     if before and mon.hp < before then
                         hit = true
+                        victim = mon
                         if mon.hp <= 0 then
                             faint = true
                         end
@@ -351,10 +439,60 @@ function KantoAudio.updateGame(game)
                 KantoAudio.playCue("caught")
             end
 
+            if observer.pendingCryFrames then
+                observer.pendingCryFrames = observer.pendingCryFrames - 1
+                if observer.pendingCryFrames <= 0 then
+                    observer.pendingCryFrames = nil
+                    if observer.pendingCry then
+                        KantoAudio.playCry(observer.pendingCry)
+                    end
+                    observer.pendingCry = nil
+                end
+            end
+            -- GetMoveSound plays the move row when the move changes.
+            -- PlayApplyingAttackSound then picks the damage score from the
+            -- type matchup: neutral, super-effective, or not very effective.
+            -- A matchup of 0 plays no damage sound. The player's own faint
+            -- is still the cry after that row, and only a score that actually
+            -- played may delay the cry.
+            local moveKey = battle.currentMoveKey
+            local moveCue = nil
+            if moveKey ~= observer.moveKey then
+                observer.moveKey = moveKey
+                moveCue = moveKey and moveScore(moveKey)
+            end
+            if not KantoAttack then
+                playdate.file.run("audio/attackSound")
+            end
             if faint then
-                KantoAudio.playSFX("faint")
+                -- FaintEnemyPokemon waits out the move row, then the thud.
+                -- The player's own faint is the cry after that row.
+                local species = battle.player and battle.player.species
+                if battle.player and battle.player.hp ~= nil and battle.player.hp <= 0 and species then
+                    -- playSFX returns false for a cue with no score.
+                    -- scoreTicks would then assert "unknown Kanto score".
+                    local played = moveCue and KantoAudio.playSFX(moveCue)
+                    if played then
+                        observer.pendingCry = species
+                        observer.pendingCryFrames = sfxFrames(moveCue)
+                    else
+                        observer.pendingCry = species
+                        KantoAudio.playCry(observer.pendingCry)
+                    end
+                else
+                    KantoAudio.playSFX("faint")
+                end
             elseif hit then
-                KantoAudio.playSFX("hit")
+                local damage = KantoAttack.cue(attackEffectiveness(battle, victim))
+                if moveCue and damage then
+                    playSequence({moveCue, damage})
+                elseif damage then
+                    KantoAudio.playSFX(damage)
+                elseif moveCue then
+                    KantoAudio.playSFX(moveCue)
+                end
+            elseif moveCue then
+                KantoAudio.playSFX(moveCue)
             end
             noteCries(battle, battleState)
         end
@@ -367,8 +505,20 @@ function KantoAudio.updateGame(game)
             end
         end
         if healing and observer.healing ~= healing then
-            KantoAudio.playSFX("healing_machine")
-            KantoAudio.playCue("heal")
+            -- AnimateHealingMachine plays SFX_HEALING_MACHINE once per
+            -- party ball, waits DelayFrames(30), then MUSIC_PKMN_HEALED.
+            -- FlashSprite8Times overlaps the jingle. The routine returns
+            -- after that jingle and DelayFrames(32). KantoHeal.plan is
+            -- that schedule. 30 Game Boy frames are 15 Playdate frames.
+            local count = healing.healCount
+            if not KantoHeal then
+                playdate.file.run("audio/healSchedule")
+            end
+            local events = KantoHeal.plan(count)
+            KantoAudio.playSFX(events[1].name)
+            for index = 2, #events do
+                enqueueSFX(events[index].name, events[index].at - events[index - 1].at)
+            end
         end
         observer.healing = healing
 
