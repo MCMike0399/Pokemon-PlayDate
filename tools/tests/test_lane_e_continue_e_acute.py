@@ -7,14 +7,11 @@ with GbFont.drawFitString, and the default fit is 12. floor(i * 8 / 12)
 turns the two-pixel accent into a detached three-pixel blob.
 
 GbFont.drawString samples the same tile into the 20 by 13 cell. That is
-the native grid scale used by the other glyphs. The unpatched Continue
-pixels are the 12px blob. tools/notes/lane-e-continue-e-acute.patch draws
-é through tileImage when the caller did not request a smaller fit, and
-those pixels match the pokered tile on the 20 by 13 cell.
+the native grid scale used by the other glyphs. drawFitString does the
+same for é when the caller did not request a smaller fit. A requested
+size still uses the 12px sample, which is the detached accent.
 """
 
-import subprocess
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -95,23 +92,15 @@ class ContinueAcuteTests(unittest.TestCase):
         self.assertIn("POKéDEX", (ROOT / "Source/game/titleIdle.lua").read_text(encoding="utf-8"))
 
         live = FONT.read_text(encoding="utf-8")
+        body = live[live.index("function GbFont.drawFitString"):live.index("function GbFont.drawChar")]
+        self.assertIn('char == "é" and size == nil', body)
+        self.assertIn("tileImage(sheetName, glyph)", body)
+        self.assertIn("GbFont.drawFitAt(sheetName, glyph, col + cursor, row, size)", body)
+        note = NOTE.read_text(encoding="utf-8")
+        self.assertIn('char == "é" and size == nil', note)
         live_pixels = continue_pixels(live, pokered)
-        self.assertEqual(live_pixels, fitted)
-        self.assertNotEqual(live_pixels, native)
-
-        with tempfile.TemporaryDirectory() as directory:
-            tree = Path(directory)
-            destination = tree / "Source/game/gbFont.lua"
-            destination.parent.mkdir(parents=True)
-            destination.write_text(live, encoding="utf-8")
-            subprocess.run(["git", "init", "-q"], cwd=tree, check=True)
-            subprocess.run(["git", "add", "Source/game/gbFont.lua"], cwd=tree, check=True)
-            applied = subprocess.run(["git", "apply", str(NOTE)], cwd=tree, check=False, capture_output=True, text=True)
-            self.assertEqual(applied.returncode, 0, applied.stderr)
-            patched = destination.read_text(encoding="utf-8")
-        patched_pixels = continue_pixels(patched, pokered)
-        self.assertEqual(patched_pixels, native)
-        self.assertNotEqual(patched_pixels, fitted)
+        self.assertEqual(live_pixels, native)
+        self.assertNotEqual(live_pixels, fitted)
         crops = Path("/opt/cursor/artifacts/lane-g-credits-r2")
         save_crop(crops / "e-acute-before.png", fitted)
         save_crop(crops / "e-acute-after.png", native)

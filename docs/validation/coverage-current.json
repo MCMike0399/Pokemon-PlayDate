@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "8e55c79afd57199e8159bfbc010ff977cf11e41c",
-    "source_sha256": "4ed88a7238c35d1bd3674f277a1b525a932decc72f5d0d138ba518e0a3f632f2",
+    "commit": "b1ef9fcc4e674b9482f3bf2b64659a26c6d9a8f8",
+    "source_sha256": "8c069e942d4e5bed14d69f860364ba95b0562e6db8e59bc63e0ae0cf823243da",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after battle item lines use the player name, SPRITE_BLUE uses the rival name, the party item prompt is two rows, and LINK CABLE names the four trade evolutions. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 258c7bc74d6ce03b64155d52398af9e72d6bdfdf24ab1fc843d750f9e0f88c38.",
+    "scope": "Source identity after Continue draws é on the native 20 by 13 cell. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 112f701af889a171b4a645f7e5de751abd966b52ff694093bfa8456a3f1cdd23.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",

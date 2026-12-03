@@ -7,6 +7,7 @@ local REVISION <const> = "af519899719f0754965776faac0e836a3b906e6d"
 local cached, playCached
 local eventsInstalled, planWrapped, hookRegistered, sceneWrapped, continueWrapped = false, false, false, false, false
 local giftHookRegistered = false
+local staticContractsRegistered = false
 local entering = false
 local continueDepth = 0
 local hallEnteredSet, hallHandled = false, false
@@ -670,7 +671,22 @@ function PostgameStory.installScene()
     return true
 end
 
+local function registerStaticContracts()
+    -- dev/contracts is not loaded on the first boot pass. ensureRuntime runs
+    -- again after that module exists. Registration stays in front of the
+    -- entering guard and happens once both objects are present.
+    if staticContractsRegistered or not (Contracts and HarnessBuild and HarnessBuild.enabled) then
+        return
+    end
+    if not (PostgameStaticContracts and PostgameStaticContracts.run) then
+        return
+    end
+    Contracts.register("postgame-statics", PostgameStaticContracts.run)
+    staticContractsRegistered = true
+end
+
 function PostgameStory.ensureRuntime()
+    registerStaticContracts()
     if entering then
         return
     end
@@ -679,6 +695,7 @@ function PostgameStory.ensureRuntime()
     PostgameStory.installContinue()
     PostgameStory.installHall()
     PostgameStory.installScene()
+    registerStaticContracts()
     entering = false
 end
 
@@ -693,6 +710,22 @@ function PostgameStory.releaseContinueData()
     local held = cached ~= nil or playCached ~= nil
     cached, playCached = nil, nil
     return held
+end
+
+-- pokered af519899 data/maps/objects/CeruleanCaveB1F.asm object 1:
+-- MEWTWO, level 70, at (27, 13), SPRITE_MONSTER. scripts/CeruleanCaveB1F.asm
+-- hides it with EVENT_BEAT_MEWTWO.
+PostgameStaticContracts = {}
+function PostgameStaticContracts.run()
+    local id = "pokered:CERULEAN_CAVE_B1F:objects:1"
+    local request = PostgameStory.staticRequest(id, {})
+    local row = PostgameStory.story().cave.mewtwo
+    local ok = request.id == id
+        and request.species == "mewtwo" and request.level == 70
+        and row.x == 27 and row.y == 13
+        and row.sprite == "SPRITE_MONSTER"
+        and row.flag == "EVENT_BEAT_MEWTWO"
+    return {ok = ok, passed = ok and 1 or 0, failed = ok and 0 or 1, id = id}
 end
 
 PostgameStory.boot()
