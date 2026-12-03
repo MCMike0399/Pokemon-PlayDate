@@ -1,6 +1,6 @@
 # Lane K progress, Cerulean thief trigger
 
-`git ls-remote origin refs/heads/main` is `1284a8d232324bf6065f01e378e2ed288f2e76a5`. `543f7b00` is an ancestor. That main was merged normally. Pool stayed `16645684`. No `Source/` edits on this branch. PR #9 was not touched.
+`git ls-remote origin refs/heads/main` at the handoff was `1284a8d232324bf6065f01e378e2ed288f2e76a5`. `543f7b00` is an ancestor. A later fetch is `f8ff20897b2b801d6f062772f1249e2a091ec986` (Cerulean owner pin). Both were merged normally. The repro is still red after the second merge: `lane-h hidden retriggered pokered:CERULEAN_CITY:objects:2 at 30,7`. Pool stayed `16645684`. No `Source/` edits on this branch. PR #9 was not touched.
 
 ## Handoff
 
