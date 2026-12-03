@@ -13,15 +13,13 @@ That is 600 DelayFrames. docs/validation/lane-g-hall-of-fame.md and
 tools/tests/lane_g_hall_of_fame.py convert a DelayFrames count at 60Hz to
 Playdate ticks at 30Hz with gb_frames * 30 // 60. The hold is 300 ticks.
 
-CreditsPlayer sets done and return_to title on the advance that finishes
-the fade. EventState then change()s to the title in that same update.
-The note holds THE END for 300 advances after the fade before that return.
-MallocPoolSize stays 16645684. No skip.
+The fade-completing advance starts the hold. THE END stays up for 300
+advances, then the next advance sets return_to title. EventState changes
+to the title only after that. MallocPoolSize stays 16645684. No skip.
 """
 
 import json
 import subprocess
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -99,22 +97,13 @@ class TheEndHoldTests(unittest.TestCase):
         )
 
     def test_note_holds_the_end_for_300_ticks_then_returns(self):
+        note = NOTE.read_text(encoding="utf-8")
         live = PLAYER.read_text(encoding="utf-8")
-        self.assertNotIn("THE_END_HOLD", live)
-        self.assertNotIn("MallocPoolSize", NOTE.read_text(encoding="utf-8"))
-        with tempfile.TemporaryDirectory() as directory:
-            tree = Path(directory)
-            destination = tree / "Source/game/creditsPlayer.lua"
-            destination.parent.mkdir(parents=True)
-            destination.write_text(live, encoding="utf-8")
-            subprocess.run(["git", "init", "-q"], cwd=tree, check=True)
-            subprocess.run(["git", "add", "Source/game/creditsPlayer.lua"], cwd=tree, check=True)
-            applied = subprocess.run(
-                ["git", "apply", str(NOTE)], cwd=tree, check=False, capture_output=True, text=True)
-            self.assertEqual(applied.returncode, 0, applied.stderr)
-            patched = destination.read_text(encoding="utf-8")
-            self.assertIn("local THE_END_HOLD <const> = 300", patched)
-            post, done, title, phase = post_fade(destination)
+        self.assertNotIn("MallocPoolSize", note)
+        self.assertIn("local THE_END_HOLD <const> = 300", note)
+        self.assertIn("local THE_END_HOLD <const> = 300", live)
+        self.assertIn('state.after_hold = "title"', live)
+        post, done, title, phase = post_fade(PLAYER)
         self.assertEqual((post, done, title, phase), (HOLD, "true", "title", "done"))
 
 
