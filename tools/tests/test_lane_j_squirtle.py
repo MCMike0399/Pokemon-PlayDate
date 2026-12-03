@@ -12034,6 +12034,19 @@ def _route23_league(player, report):
         if kind != "arrived":
             return kind
         return _leave_edge(player, report, "up", "indigo", "saved_indigo")
+    if _league_short(player) and y > 80:
+        lead = _train_lead(player)
+        if lead:
+            _lead(player, lead)
+        land, surf = _terrain_sets(path)
+        avoid = _map_people(path) | _warp_tiles(path, 0)
+        avoid.discard((x, y))
+        kind = _mixed_walk(player, report, land, surf, map_surface(path), (10, 44),
+                           avoid, "saved_route23")
+        if kind == "no-route":
+            raise RuntimeError("Route 23 stopped south of the grass: " + json.dumps(summary(player.state)))
+        if kind != "arrived":
+            return kind
     if _league_short(player):
         _revive_down(player)
         return _pace_grass(player, report)
