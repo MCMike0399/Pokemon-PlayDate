@@ -57,7 +57,8 @@ function SourceTextContracts.run()
             local expanded = SourceText.expand(token, {target = "PIDGEY", user = "RED"})
             assert(not expanded:find("<", 1, true), token)
         end
-        equal(SourceText.expand("#MON <PLAYER> <RIVAL>"), "POKEMON RED BLUE")
+        -- constants/charmap.asm charmap "#", $54 ; "POKé". #MON is POKéMON.
+        equal(SourceText.expand("#MON <PLAYER> <RIVAL>"), "POKéMON RED BLUE")
         equal(SourceText.expand("<PC> <TM> <……> <DOT>"), "PC TM …… .")
         equal(SourceText.expand("A<LINE>B<PARA>C@"), "A\nB\fC")
         rejects(function() SourceText.expand("<MISSING>") end)

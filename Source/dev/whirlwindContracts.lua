@@ -264,7 +264,9 @@ function WhirlwindContracts.run()
   eq(b:hasType(p,"flying"),true);eq(b.conditions:sideTurns(p,"tailwind"),4);eq(e.pp.whirlwind,18)
  end)
  test("Repeated phaze reentry preserves per-opponent participants and actual once-only reward/learning",function()
-  local p,bench,a,z=Pokemon("charmander",6),Pokemon("bulbasaur",6),Pokemon("bulbasaur",6),Pokemon("squirtle",6)
+  -- evos_moves.asm Charmander learns EMBER at 9. Bulbasaur still learns LEECH SEED at 7.
+  local p,bench,a,z=Pokemon("charmander",8),Pokemon("bulbasaur",6),Pokemon("bulbasaur",6),Pokemon("squirtle",6)
+  p.xp=p:xpForLevel(9)-1
   own(p,{"whirlwind","dragonRage"});own(bench,{"whirlwind"});own(a,{"growl"});own(z,{"growl"})
   p.spe,bench.spe,a.spe,z.spe=1000,1000,1,1;local party,enemies=roster(p,bench),roster(a,z)
   local b=fresh(p,a,{party=party,enemyParty=enemies},"TRAINER");assert(b:chooseParty(2));settle(b)
@@ -274,14 +276,16 @@ function WhirlwindContracts.run()
   local before=RulesRNG.snapshot();local context=b.effects.round;for _=1,20 do b:update()end
   eq(b:selectMove(1),false);eq(b.enemy,a);eq(b.effects.round,context);sameRNG(before)
   local first=learning(b);eq(first,p);settle(b,true);assert(b:getLearningSnapshot().pending);eq(b.enemy,a)
-  local second=learning(b);eq(second,bench);settle(b);eq(b.enemy,z);eq(p.xp,237);eq(bench.xp,237)
+  local second=learning(b);eq(second,bench);settle(b);eq(b.enemy,z);eq(p.xp,464);eq(bench.xp,237)
   eq(p:hasMove("ember"),true);eq(bench:hasMove("leechSeed"),true);eq(b:getRewardSnapshot().awards,1)
   assert(b.participants[p]and b.participants[bench],"returning opponent lost prior actual participants")
-  z.hp=1;RulesRNG.seed(1);assert(b:selectMove(2));settle(b);eq(b.outcome,"victory");eq(p.xp,288);eq(bench.xp,288);eq(b:getRewardSnapshot().awards,2)
+  z.hp=1;RulesRNG.seed(1);assert(b:selectMove(2));settle(b);eq(b.outcome,"victory");eq(p.xp,505);eq(bench.xp,288);eq(b:getRewardSnapshot().awards,2)
   eq(p.evs.spa,1);eq(p.evs.def,1);eq(bench.evs.spa,1);eq(bench.evs.def,1)
  end)
  test("Entry hazard faint uses actual incoming identity before XP/learning and normal replacement",function()
-  local p,a,z=Pokemon("charmander",6),Pokemon("rattata",100),Pokemon("bulbasaur",6);z.hp=1
+  -- EMBER is level 9, so the hazard faint has to cross that level before the foe is replaced.
+  local p,a,z=Pokemon("charmander",8),Pokemon("rattata",100),Pokemon("bulbasaur",6);z.hp=1
+  p.xp=p:xpForLevel(9)-1
   own(p,{"spikes","whirlwind"});own(a,{"growl"});own(z,{"growl"})
   local session=sessionWith(p);local seen=0
   session.markSeen=function(owner,species)if species=="bulbasaur"then seen=seen+1 end;return GameSession.markSeen(owner,species)end
@@ -292,7 +296,7 @@ function WhirlwindContracts.run()
   settle(b,true);eq(z.hp,0);eq(b.enemy,z);assert(b:getLearningSnapshot().pending);eq(b:getRewardSnapshot().awards,1)
   eq(session:pokedex().seen.bulbasaur,true);eq(seen,1,"hazard-fainted opponent seen on actual entry exactly once")
   local before=RulesRNG.snapshot();for _=1,10 do b:update()end;eq(b.enemy,z);sameRNG(before)
-  eq(learning(b),p);settle(b);eq(b.enemy,a);eq(b.outcome,nil);eq(p.xp,294);eq(p:hasMove("ember"),true);eq(b:getRewardSnapshot().latest.foe.species,"bulbasaur")
+  eq(learning(b),p);settle(b);eq(b.enemy,a);eq(b.outcome,nil);eq(p.xp,510);eq(p:hasMove("ember"),true);eq(b:getRewardSnapshot().latest.foe.species,"bulbasaur")
   eq(b.awardedEnemies[z],true);eq(b.awardedEnemies[a],nil);eq(z.pp.growl,40)
  end)
  test("Faint replacement after earlier phaze uses ordinary trainer announcement and retains reward markers",function()
