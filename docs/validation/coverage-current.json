@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "6ebf874ffd02abea3403f757b2e0926618d7716e",
-    "source_sha256": "d4b6a28c0e3c4c4b538cf51fe91849576eb4717e1ae5e3b2fd163660d5e5fd0a",
+    "commit": "86d2b9c61db911ba540264daa132a5f0114fc425",
+    "source_sha256": "1448709c270a7fb9a8db1e9881f2cc42bfecae3bc352531a8690bfc028bc9451",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after THE END holds for 300 ticks before the title. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 3d9967831ec9f75cc58b3d4ad8e2a4770e041988caccae5afea16c38d33d0d8c.",
+    "scope": "Source identity after the harness registers the Mewtwo static suite. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 d4b6a28c0e3c4c4b538cf51fe91849576eb4717e1ae5e3b2fd163660d5e5fd0a.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
