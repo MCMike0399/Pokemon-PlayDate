@@ -59,6 +59,49 @@ local function copy(value)
     return result
 end
 
+-- The decoded catalogue is already resident. A second deep copy of the row
+-- planes, palettes, warps and tilesets does not fit beside it. Those tables
+-- are immutable; map shells and the tile-membership table are still new, so
+-- replacing a map field or a tile entry stays detached from the cache.
+local function copyCatalogue(data)
+    local SHARED_FIELDS = {
+        tile_rows = true,
+        palette = true,
+        warps = true,
+        tileset = true,
+    }
+    local maps = {}
+    for name, map in pairs(data.maps) do
+        local detached = {}
+        for field, item in pairs(map) do
+            if SHARED_FIELDS[field] then
+                detached[field] = item
+            else
+                detached[field] = copy(item)
+            end
+        end
+        maps[name] = detached
+        if GameBootstrap then
+            GameBootstrap.yieldIfDue()
+        end
+    end
+    local result = {}
+    for key, value in pairs(data) do
+        if key == "maps" then
+            result[key] = maps
+        elseif key == "tiles" and type(value) == "table" then
+            local tiles = {}
+            for tileKey, tile in pairs(value) do
+                tiles[tileKey] = tile
+            end
+            result[key] = tiles
+        else
+            result[key] = copy(value)
+        end
+    end
+    return result
+end
+
 local function catalogue()
     if not manifest then
         local data = SourceMaps.record("data/sourceMaps.json")
@@ -91,7 +134,15 @@ end
 
 local function readRecord(path)
     if recordOverrides and recordOverrides[path] then
-        return copy(recordOverrides[path])
+        local record = recordOverrides[path]
+        -- A fixture that replaces the whole catalogue must not deep-copy every
+        -- tile-row table. Those planes are immutable strings; duplicating them
+        -- beside the resident catalogue is the allocation that no longer fits.
+        if type(path) == "string" and path:find("sourceMapCache/compact.json", 1, true)
+            and type(record) == "table" and type(record.maps) == "table" then
+            return copyCatalogue(record)
+        end
+        return copy(record)
     elseif ShippedDataPolicy and ShippedDataPolicy.maps() then
         return ShippedDataPolicy.readBundleJSON(path)
     end
@@ -259,7 +310,7 @@ function SourceMaps.terrain(key)
 end
 
 function SourceMaps.compact()
-    return copy(compactData())
+    return copyCatalogue(compactData())
 end
 
 -- Internal provider input only. Consumers must treat this validated catalogue

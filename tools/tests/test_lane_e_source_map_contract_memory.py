@@ -47,6 +47,34 @@ class SourceMapContractMemoryTests(unittest.TestCase):
         self.assertIn("compact.maps[name]", body)
         self.assertNotIn("compactData", body)
 
+    def test_catalogue_copies_share_immutable_tile_rows(self):
+        maps = (ROOT / "Source/world/sourceMaps.lua").read_text(encoding="utf-8")
+        body = maps[maps.index("local function copyCatalogue"):maps.index("function SourceMaps.compact")]
+        for field in ("tile_rows", "palette", "warps", "tileset"):
+            self.assertIn(f"{field} = true", body)
+        self.assertIn("SHARED_FIELDS[field]", body)
+        self.assertIn("detached[field] = item", body)
+        self.assertIn("tiles[tileKey] = tile", body)
+        compact = maps[maps.index("function SourceMaps.compact"):maps.index("function SourceMaps._sharedCompact")]
+        self.assertIn("copyCatalogue(compactData())", compact)
+        record = maps[maps.index("local function readRecord"):maps.index("function SourceMaps.record")]
+        self.assertIn("copyCatalogue(record)", record)
+
+    def test_full_map_contracts_do_not_keep_a_second_expanded_copy(self):
+        text = (ROOT / "Source/dev/sourceMapContracts.lua").read_text(encoding="utf-8")
+        every = text[text.index('test("every production Zone'):text.index('test("isolated facades')]
+        self.assertIn("SourceMaps._runtimePadded(name)", every)
+        self.assertNotIn("SourceMaps.padded(name)", every)
+        terrain = text[text.index('test("source terrain queries'):text.index('test("compatibility dispatch')]
+        self.assertIn("SourceMaps._sharedCompact()", terrain)
+        self.assertNotIn("SourceMaps.compact()", terrain)
+        isolated = text[text.index('test("isolated facades'):text.index('test("all construction facades')]
+        create = isolated.index("SourceMaps.createZone")
+        self.assertLess(isolated.index("isolated = nil"), create)
+        self.assertIn('collectgarbage("collect")', isolated[create:isolated.index("same(provider:snapshot()")])
+        self.assertNotIn("registries[isolated.registry] = true", isolated)
+        self.assertIn("isolated.registry._isolatedProof", isolated)
+
     def test_selected_suite_drops_the_other_contract_closures(self):
         text = (ROOT / "Source/dev/contracts.lua").read_text(encoding="utf-8")
         run = text[text.index("function Contracts.run"):text.index("function Contracts.", text.index("function Contracts.run") + 1)]
