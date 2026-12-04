@@ -1834,27 +1834,12 @@ class Player:
                 foe_hp = ((battle.get("enemy") or {}).get("hp") or 0)
                 foe_max = ((battle.get("enemy") or {}).get("maxHP") or (battle.get("enemy") or {}).get("maxHp") or 0)
                 if ready and finish and "POKEMON" in (menu.get("options") or []):
-                    _slot, trainee = _member(self, finish)
-                    trainee_hp = (trainee or {}).get("hp") or 0
-                    trainee_max = (trainee or {}).get("maxHP") or (trainee or {}).get("maxHp") or 0
-                    # A switch resolves before the foe moves, so the trainee can
-                    # leave a Fearow without taking Drill Peck. Blastoise now
-                    # knocks Sandshrew out in one hit, so the trainee has to open
-                    # those fights itself or it never gains experience.
-                    dangerous = foe in ("fearow", "ditto")
-                    safe_finish = foe in ("sandshrew", "spearow")
-                    healthy = trainee_hp >= max(36, trainee_max // 2)
+                    # Spearow's Fury Attack hit five times and left Dugtrio at 3 HP.
+                    # The switch resolves before that move, and the trainee still
+                    # shares the experience because it started the fight.
                     _bslot, blast = _member(self, "blastoise")
                     blast_up = bool(blast) and (blast.get("hp") or 0) > 0
-                    if active == finish and dangerous and blast_up:
-                        want = "blastoise"
-                        self.choose("battle", "POKEMON")
-                        continue
-                    if active != finish and safe_finish and healthy:
-                        want = finish
-                        self.choose("battle", "POKEMON")
-                        continue
-                    if active == finish and not dangerous and 0 < player_hp <= max(12, (max_hp or trainee_max) // 4) and blast_up:
+                    if active == finish and blast_up:
                         want = "blastoise"
                         self.choose("battle", "POKEMON")
                         continue
@@ -11703,6 +11688,10 @@ def _train_lead(player):
             lead = species
     if lead:
         return lead
+    # Lapras waits until the two who can reach the Elite Four are ready.
+    # Sending her while they are hurt spends the grass on a level 16.
+    if _mon_level(player, "pidgeot") < 55 or _mon_level(player, "dugtrio") < 45:
+        return None
     _slot, mon = _member(player, "lapras")
     hp = (mon or {}).get("hp") or 0
     max_hp = (mon or {}).get("maxHP") or (mon or {}).get("maxHp") or hp
@@ -12032,8 +12021,8 @@ def _vr3(player, report):
 def _pace_grass(player, report):
     """Route 23 grass is the only wild table Victory Road's collision can reach.
 
-    Pidgeot can open. Dugtrio and Lapras open Sandshrew and Spearow, and the
-    switch resolves before a Fearow or Ditto can hit them.
+    Pidgeot can open. Dugtrio and Lapras open and switch to Blastoise before
+    the wild move, including Spearow's Fury Attack, and still share the XP.
     """
     trainee = _train_lead(player) or _best_conscious(player)
     if trainee is None:
