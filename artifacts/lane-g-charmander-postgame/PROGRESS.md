@@ -20,3 +20,18 @@ No `tools/notes/lane-e-*` note and no new test. The guard object is absent and t
 After the cave snapshot was recorded, the Simulator reported `not enough memory` while publishing the aggregated command log. Every command in that log, including the cave snapshot, had already completed with status ok.
 
 The earlier frames in this folder were the Hall fixture, not sequence 512. Those bytes are replaced by the frames above.
+
+## Mewtwo at Cerulean Cave B1F
+
+Main `6abf7676` is merged. The session is the sequence 513 save from check 4: Pallet `(9, 6)` facing right, sha256 `8d03c1c2c4d4d1404447548258d782980987db0a02a7e3e31b2539daa92e0cc3`. `MallocPoolSize` is `16645684`. Journey profile, real button presses.
+
+`EVENT_BEAT_MEWTWO` is true. This port has no `TOGGLE_MEWTWO` flag. Mewtwo is already party slot 5, level 70, 234 HP, moves Swift, Psychic, Barrier, and Recover. No catch was attempted, and no battle was started.
+
+| Check | Verdict | Evidence |
+| --- | --- | --- |
+| Mewtwo's object is absent at B1F `(27, 13)` | **Not reached.** Continue never opened the save, so the walk did not start. | `mewtwo-continue-blocked.png` (sha256 `d4e04f7e750c544d5e250112539fc4287b4cf40b70691f603eef8ade57a88cb2`). Clip `mewtwo-continue-blocked-01.png` through `mewtwo-continue-blocked-08.png`. |
+| Save and reload on that tile, party still has Mewtwo | **Not reached.** The title stays on the message and the overworld never loads. | Same frame. |
+
+Continue returns `cannot-install-session`. `CeruleanContent.installArt` asserts `source actor art replaced` at `Source/data/ceruleanContent.lua:303`. `releaseDepartedStrips` clears the shared rendered cache and deletes only `cerulean_` keys. `EndgameStory.prepareArt` publishes unmapped actors through that cache under `endgame_` keys. Pallet's Oak is `SPRITE_OAK` (`data/endgame/visual.json`), so the key is `endgame_sprite_oak`. The first Pallet build stores it. The continue rebuild releases the cache, leaves the sprite table, and the second `installArt` aborts. The title shows "The save could not be opened."
+
+The handoff is `tools/notes/lane-e-departed-sprite-release.patch`. `tools/tests/test_lane_e_departed_sprite_release.py` fails on this tree with that assert. The patch applies with `git apply --check`, and the same probe prints `departed-sprites-reinstalled` on a patched temp tree. No `Source/` edits.
