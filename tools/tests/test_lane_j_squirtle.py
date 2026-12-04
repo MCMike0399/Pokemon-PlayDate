@@ -1779,8 +1779,20 @@ class Player:
                     self._turn_battle_page(battle.get("message") or "")
             elif phase == "command":
                 message = battle.get("message") or ""
-                # "Go! PIDGEOT!" can sit on the command menu. A clears it.
-                # Waiting here left the fight open and the checkpoint raised.
+                menu = battle.get("menu") or {}
+                # "Go! DUGTRIO!" sits on an active FIGHT cursor. A confirms the
+                # move, and Fearow's Drill Peck lands before the switch.
+                # Open the party while that menu is up. A only clears the line
+                # when the cursor is not taking input yet.
+                finish = getattr(self, "finish_with", None)
+                active = ((battle.get("player") or {}).get("species") or "")
+                ready = bool(menu.get("active")) and not battle.get("inMoveSelect")
+                if ready and finish and active == finish and "POKEMON" in (menu.get("options") or []):
+                    _bslot, blast = _member(self, "blastoise")
+                    if blast and (blast.get("hp") or 0) > 0:
+                        want = "blastoise"
+                        self.choose("battle", "POKEMON")
+                        continue
                 if message.startswith("Go!") and not battle.get("inMoveSelect"):
                     self.press("a", wait=6)
                     continue
@@ -1872,6 +1884,13 @@ class Player:
                                 continue
                     self.choose("battle", "FIGHT")
                 else:
+                    # FIGHT was already confirmed. Leave the move list so the
+                    # next command can switch the trainee out.
+                    if finish and active == finish:
+                        _bslot, blast = _member(self, "blastoise")
+                        if blast and (blast.get("hp") or 0) > 0:
+                            self.press("b", wait=4)
+                            continue
                     move_menu = battle.get("moveMenu") or {}
                     options = move_menu.get("options") or []
                     if not options:
@@ -11689,7 +11708,7 @@ def _train_lead(player):
     """
     lead = None
     gap = 0
-    for species, goal, floor in (("pidgeot", 55, 30), ("dugtrio", 45, 30), ("blastoise", 55, 30)):
+    for species, goal, floor in (("pidgeot", 55, 30), ("dugtrio", 45, 70), ("blastoise", 55, 30)):
         short = goal - _mon_level(player, species)
         _slot, mon = _member(player, species)
         hp = (mon or {}).get("hp") or 0
