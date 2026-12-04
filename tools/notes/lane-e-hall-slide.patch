@@ -1,0 +1,19 @@
+--- a/Source/game/endgameStory.lua	2026-12-04 00:22:57.286055623 +0000
++++ b/Source/game/endgameStory.lua	2026-12-04 08:46:37.400547267 +0000
+@@ -349,6 +349,16 @@
+         scx = (scx + spec.step) % 256
+     end
+     local x, y = EndgameStory.hallPicOrigin(scx, spec.scy)
++    -- Scroll front pic right. Wrapping an origin that is still past the
++    -- right edge draws the trailing 56px edge on the left of the LCD.
++    -- Those frames are partial slices. Leave the pic off the right until
++    -- its unwrapped origin is inside the 160px screen.
++    if spec.step < 0 then
++        local unwrapped = (96 - scx) % 256
++        if unwrapped >= 160 then
++            x = unwrapped
++        end
++    end
+     return {pic = spec.pic, scx = scx, scy = spec.scy, x = x, y = y}
+ end
+ 

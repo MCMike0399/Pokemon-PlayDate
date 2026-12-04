@@ -1,0 +1,10 @@
+--- a/Source/game/creditsDraw.lua	2026-12-03 14:40:51.287626776 +0000
++++ b/Source/game/creditsDraw.lua	2026-12-04 08:46:37.360546151 +0000
+@@ -347,6 +347,7 @@
+     ["MAP DESIGN"] = 5, ["KENJI MATSUSIMA"] = 2,
+     ["PRODUCT TESTING"] = 2, ["AKIYOSHI KAKEI"] = 3, ["KAZUKI TSUCHIYA"] = 2,
+     ["MASAMITSU YUDA"] = 3, ["SPECIAL THANKS"] = 3,
++    ["TATSUYA HISHIDA"] = 2,
+     ["YASUHIRO SAKAI"] = 3, ["WATARU YAMAGUCHI"] = 2, ["KAZUYUKI YAMAMOTO"] = 1,
+     ["AKIHITO TOMISAWA"] = 2, ["HIROSHI KAWAMOTO"] = 2, ["TOMOMICHI OOTA"] = 3,
+     ["PRODUCERS"] = 5, ["SHIGERU MIYAMOTO"] = 2, ["TAKASHI KAWAGUCHI"] = 1,
