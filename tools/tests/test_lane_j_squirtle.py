@@ -1240,6 +1240,9 @@ class SquirtleRouteTests(unittest.TestCase):
         self.assertNotIn((1, 5), floor)
         self.assertIn((8, 5), floor)
         self.assertIn((8, 1), floor)
+        # The nurse tile is the only step into (8, 5). The counter talk is (7, 7).
+        nurse_avoid = _map_people(lobby) | _warp_tiles(lobby, 0)
+        self.assertIsNotNone(route(floor, (2, 5), (7, 7), nurse_avoid - {(2, 5), (7, 7)}))
 
     def test_route16_east_road_opens_after_snorlax(self):
         path = SOUTH / "Route16.json"
@@ -12280,12 +12283,15 @@ def _indigo_buy(player, report):
 def _indigo_heal(player, report):
     path = ENDGAME / "IndigoPlateauLobby.json"
     here = _here(player)
-    avoid = _vr_avoid(path, here, (8, 5))
+    # (8, 5) is a pocket whose only entrance is the nurse tile. The counter
+    # is the wall at (7, 6). Stand south of it, the same gap the clerk uses.
+    avoid = _vr_avoid(path, here, (7, 7))
     kind = _coast_walk(player, report, set(open_map(path, 0, 16)), map_surface(path),
-                       (8, 5), avoid, "saved_indigo")
+                       (7, 7), avoid, "saved_indigo")
     if kind != "arrived":
         return kind
-    _face_tile(player, (7, 5))
+    if (player.state.get("player") or {}).get("facing") != "up":
+        player.press("up", wait=4)
     player.press("a", wait=8)
     for _ in range(40):
         if player.exploring() and not _party_hurt(player):
