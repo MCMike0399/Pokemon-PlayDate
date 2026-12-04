@@ -131,13 +131,15 @@ end
 
 -- home/yes_no.asm InitYesNoTextBoxParameters: border at hlcoord 14, 7,
 -- cursor at column 15 row 8. YES_NO_MENU is two_option_menu 4, 3, so the
--- frame is 6 by 5. Single-spaced lines put NO on the next row. Item 0 is YES.
+-- frame is 6 by 5. PlaceString <NEXT> is two rows unless
+-- BIT_SINGLE_SPACED_LINES, and YesNoChoice does not set that bit, so NO
+-- is row 10. Item 0 is YES.
 function GbFont.drawYesNo(selectedIndex)
     GbFont.drawBox(TitleIdle.textBox(14, 7, 4, 3))
-    local row = selectedIndex == 2 and 9 or 8
+    local row = selectedIndex == 2 and 10 or 8
     GbFont.drawChar(TitleIdle.CURSOR, 15, row)
     GbFont.drawString("YES", 16, 8)
-    GbFont.drawString("NO", 16, 9)
+    GbFont.drawString("NO", 16, 10)
 end
 
 function GbFont.drawBox(box)
