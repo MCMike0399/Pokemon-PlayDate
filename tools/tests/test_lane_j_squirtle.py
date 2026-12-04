@@ -1594,6 +1594,11 @@ class Player:
             elif phase == "confirm-new":
                 self.send("wait 8")
                 self.choose("title", "YES")
+            elif phase == "message":
+                # "The save could not be opened." waits on A, then the menu
+                # can try CONTINUE again. Sitting on the message burned the
+                # session and stopped the supervisor.
+                self.press("a", wait=12)
             else:
                 self.send("wait 10")
         raise RuntimeError(f"title did not start the game: {summary(self.state)}")
