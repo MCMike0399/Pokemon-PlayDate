@@ -98,7 +98,14 @@ def patched_tree():
     check = subprocess.run(
         ["git", "apply", "--check", str(NOTE)], cwd=dest, capture_output=True, text=True, check=False)
     if check.returncode != 0:
-        raise AssertionError(check.stderr or check.stdout)
+        # The note is already the landed box. Reverse-check proves the hunks
+        # are still those lines, then the live file is the tree.
+        reverse = subprocess.run(
+            ["git", "apply", "--reverse", "--check", str(NOTE)],
+            cwd=ROOT, capture_output=True, text=True, check=False)
+        if reverse.returncode != 0:
+            raise AssertionError(check.stderr or reverse.stderr or check.stdout)
+        return SOURCE
     applied = subprocess.run(
         ["git", "apply", str(NOTE)], cwd=dest, capture_output=True, text=True, check=False)
     if applied.returncode != 0:
