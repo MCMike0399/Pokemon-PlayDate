@@ -190,11 +190,38 @@ function WorldView:applyTiles(plan)
 end
 function WorldView:render()
     assert(not self.disposed, "world view disposed")
+    local cells = self.zone.width * self.zone.height
+    -- A 40x36 city bitmap is malloc(184336). The catalog builds that image
+    -- from an unattached view whose tilemap is already the same size, and
+    -- the pool returns "not enough memory" while both buffers are live.
+    -- Drop the tilemap, then stamp the image table per cell. Attached views
+    -- keep the tilemap; those callers render small rooms beside it.
+    local stampCells = self.tilemap and not self.attached and cells > 1024
+    if stampCells then
+        if self.sprite then
+            self.sprite:remove()
+            self.sprite = nil
+        end
+        self.tilemap = nil
+        collectgarbage("collect")
+    end
     local image = gfx.image.new(self.zone.width * TILE_SIZE, self.zone.height * TILE_SIZE, gfx.kColorWhite)
     gfx.pushContext(image)
     gfx.setDrawOffset(0, 0)
     gfx.setImageDrawMode(gfx.kDrawModeCopy)
-    self.tilemap:draw(0, 0)
+    if stampCells then
+        local size = TILE_SIZE
+        for y = 1, self.zone.height do
+            local row = self.zone.tiles[y]
+            local dy = (y - 1) * size
+            for x = 1, self.zone.width do
+                self.images:getImage(row[x]):draw((x - 1) * size, dy)
+            end
+            if GameBootstrap then GameBootstrap.yieldIfDue() end
+        end
+    else
+        self.tilemap:draw(0, 0)
+    end
     self.zone.registry:paintPalletField(self)
     gfx.popContext()
     return image

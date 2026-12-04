@@ -57,16 +57,19 @@ function PewterCatalogExporter.writer(sink)
         local view
         local ok,problem=pcall(function()
             view=WorldView(zone,{attach=false});local image=view:render()
+            view:dispose();view=nil;collectgarbage("collect")
             save(image,"pewter-"..name.."-terrain","terrain",{zone_id=d.id,source_width=d.source_width,padding=d.padding})
             local viewport=gfx.image.new(400,240,gfx.kColorWhite)
             local cx=math.max(0,math.min(zone.width*TILE_SIZE-400,zone.spawn.x*TILE_SIZE-200))
             local cy=math.max(0,math.min(zone.height*TILE_SIZE-240,zone.spawn.y*TILE_SIZE-120))
             gfx.pushContext(viewport);gfx.setDrawOffset(0,0);image:draw(-cx,-cy);gfx.popContext()
             save(viewport,"pewter-"..name.."-viewport","map-viewport",{zone_id=d.id})
+            viewport=nil;collectgarbage("collect")
             local collision=gfx.image.new(zone.width*TILE_SIZE,zone.height*TILE_SIZE,gfx.kColorWhite)
             gfx.pushContext(collision);gfx.setDrawOffset(0,0);gfx.setColor(gfx.kColorBlack)
             for y,row in ipairs(zone.collision)do for x,value in ipairs(row)do if value==1 then gfx.fillRect((x-1)*TILE_SIZE,(y-1)*TILE_SIZE,TILE_SIZE,TILE_SIZE)end end end
             gfx.popContext();save(collision,"pewter-"..name.."-collision","collision",{zone_id=d.id})
+            collision=nil;collectgarbage("collect")
             local actors=image:copy();gfx.pushContext(actors);gfx.setDrawOffset(0,0)
             for _,def in ipairs(zone.npcDefs)do
                 if not def.appearsIf or def.appearsIf() then
@@ -78,6 +81,7 @@ function PewterCatalogExporter.writer(sink)
                 end
             end
             gfx.popContext();save(actors,"pewter-"..name.."-actors","actors",{zone_id=d.id})
+            actors=nil;collectgarbage("collect")
             local definition=PewterSlice.padded(name);local specs=PewterSlice.specs(name,definition)
             local overlay=image:copy();local events={};local connections={}
             gfx.pushContext(overlay);gfx.setDrawOffset(0,0);gfx.setFont(gfx.getSystemFont());gfx.setLineWidth(1)
