@@ -34,4 +34,16 @@ Main `6abf7676` is merged. The session is the sequence 513 save from check 4: Pa
 
 Continue returns `cannot-install-session`. `CeruleanContent.installArt` asserts `source actor art replaced` at `Source/data/ceruleanContent.lua:303`. `releaseDepartedStrips` clears the shared rendered cache and deletes only `cerulean_` keys. `EndgameStory.prepareArt` publishes unmapped actors through that cache under `endgame_` keys. Pallet's Oak is `SPRITE_OAK` (`data/endgame/visual.json`), so the key is `endgame_sprite_oak`. The first Pallet build stores it. The continue rebuild releases the cache, leaves the sprite table, and the second `installArt` aborts. The title shows "The save could not be opened."
 
-The handoff is `tools/notes/lane-e-departed-sprite-release.patch`. `tools/tests/test_lane_e_departed_sprite_release.py` fails on this tree with that assert. The patch applies with `git apply --check`, and the same probe prints `departed-sprites-reinstalled` on a patched temp tree. No `Source/` edits.
+The handoff is `tools/notes/lane-e-departed-sprite-release.patch`. Before main `b456876f`, `tools/tests/test_lane_e_departed_sprite_release.py` failed on this tree with that assert. No `Source/` edits in that pass.
+
+## Mewtwo at Cerulean Cave B1F, after b456876f
+
+Main `b456876fe9072c62ffa2ff7d71d03d6419543067` is merged (`b0af0e32`, `25609a6d`). The same sequence 513 save starts at Pallet `(9, 6)` facing right. `MallocPoolSize` stays `16645684`. Journey profile, real button presses. No catch was attempted.
+
+| Check | Verdict | Evidence |
+| --- | --- | --- |
+| Continue opens | **Pass.** The title does not show "The save could not be opened." The overworld is Pallet `(9, 6)` facing right. The simulator log has no `CeruleanContent.installArt` assert. `EVENT_BEAT_MEWTWO` is true. Mewtwo is party slot 5, level 70, 234 HP. There is still no `TOGGLE_MEWTWO` flag. | `pallet-opened.png` (sha256 `54476a63e767d951b9a823f354302848cbd2de8e96365ce1fd077183c36c3798`). Clip `pallet-opened-01.png` through `pallet-opened-06.png`. |
+| Mewtwo's object is absent at B1F `(27, 13)` | **Pass.** The walk went Pallet, Route 1, Viridian, the forest, Pewter, Route 3, Route 4, Mt. Moon, Cerulean, Route 24, then Surf into the cave and down to B1F. The player is settled at `(27, 13)` facing right. The npc list is `objects:2` and `objects:3` only. `pokered:CERULEAN_CAVE_B1F:objects:1` is not present, and the frame shows the empty platform. | `b1f-mewtwo.png` (sha256 `e0edceed54e549388c01d9fecc1cb08fa285a62a229c51127b04903c5cdb6257`). Clip `b1f-mewtwo-01.png` through `b1f-mewtwo-08.png`. |
+| Save and reload, Mewtwo still in the party | **Pass.** SAVE wrote sequence 514 at B1F `(27, 13)` facing right. A new process continued to that tile, settled, facing right. `EVENT_BEAT_MEWTWO` stayed true. Party slot 5 is still Mewtwo, level 70, 234 HP. The object is still absent. The checkpoint stayed Pallet `(3, 17)` facing up. | `b1f-saved.png` (sha256 `cb44385004f789be1666984d4d26f1d0268d8e030ac0b51d348530aaca79ce3d`). `b1f-reload.png` is the same bytes. Clip `b1f-reload-01.png` through `b1f-reload-08.png`. |
+
+The host rejected the walk reply as incomplete per-command results: the published result carried the final B1F snapshot and status ok, and only the first 68 command entries. The save file and the frames above are the record of the walk. No new lane-e note. `test_lane_e_departed_sprite_release.py` passes on this tree.
