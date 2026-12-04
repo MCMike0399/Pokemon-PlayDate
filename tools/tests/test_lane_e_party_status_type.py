@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 PROBE = r"""
+function import() end
 function Class(name)
     local class = {}
     _G[name] = class
