@@ -571,6 +571,15 @@ function PostgameStory.checkHall(game)
     end
     hallHandled = true
     noteLiveParty(game)
+    -- HallOfFameOakCongratulationsScript hides TOGGLE_CERULEAN_CAVE_GUY on
+    -- every ceremony. HallOfFameResetEventsAndSaveScript then resets the
+    -- Indigo range and saves. This entry runs only because that hide is
+    -- already set, so the plan's write is not a false-to-true and transact
+    -- rejects the reset and the save. Re-arm the hide; the same plan sets
+    -- it again, and the one-time completion guard stays in place.
+    if game.session:questFlag(caveHide) == true then
+        game.session:setQuestFlag(caveHide, false)
+    end
     return SourceEvents.dispatch(game, story().rematch.oak_id)
 end
 
@@ -745,10 +754,12 @@ function PostgameStaticContracts.run()
 end
 
 -- The harness imports this file after Contracts exists. Register the suite
--- without installing the Hall into every other device suite. A production
--- load has no Contracts object, and boot() installs the runtime.
+-- and still boot. Skipping boot() left a Hall save at HallOfFame (7, 2)
+-- because installContinue never wrapped the title Continue. A production
+-- load has no Contracts object and boots the same way.
 if Contracts and HarnessBuild and HarnessBuild.enabled then
     registerStaticContracts()
+    PostgameStory.boot()
 else
     PostgameStory.boot()
 end

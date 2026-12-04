@@ -7,9 +7,9 @@ import hashlib,json,re
 from pathlib import Path
 from tools.verify_moves.parse_lua import Reader,TOKEN
 ROOT=Path(__file__).resolve().parents[1]
-CONTRACT_SHA256='5a333bb45ccb6476689bec438822696ae9c343f20d7b728ad9ac8a42a4d0a6b5'
+CONTRACT_SHA256='745c068ce2789999c5ca9dbfdab8aeb345f5aa2a8a1365e6eeb395fb2a921d88'
 META_SHA256='c277e8d18b6c8523281b84dbc43db136e576c03395d9b5ef3e6763d62cb424dd'
-PROTECTION_SHA256='66c23d6bd5e78ecfae62a656e0c0612c793dc902be41d48fc351cf1bd900d462'
+PROTECTION_SHA256='a4c1052bfa6f95d1d8c225268d6db7226fb0636da003e4c681aa87a43fc41827'
 PAYLOAD=('effects','secondaries')
 ABILITY_FIELDS=('contact','hasSecondary','ohko','typeImmunity','sandWeakened')
 RULE_FIELDS=('powerRule','damageRule','attemptRule','chargeRule','lockRule','weatherAccuracy','ignoreDefensive','ignoreEvasion','selfDestruct','recharge','defrost')

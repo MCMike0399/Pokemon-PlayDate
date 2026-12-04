@@ -268,6 +268,10 @@ def generate_moves(data, preserve_existing=False):
     for key in EXTRA_MOVE_KEYS:
         if key not in keys:
             keys.append(key)
+    # HM01 follows Swords Dance in the pokered move table. The field file
+    # keeps the handler and must not assign the row again.
+    if "cut" not in keys and "gust" in keys:
+        keys.insert(keys.index("gust"), "cut")
 
     moves_by_ident = {r["identifier"]: r for r in data["moves"]}
     changelog = {}

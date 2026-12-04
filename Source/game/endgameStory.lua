@@ -1,5 +1,6 @@
 -- League story generated from pinned pokered. Decisions read story.json.
 -- Badge writes happen only through Giovanni's confirmed victory.
+import "game/drawnText"
 EndgameStory = {}
 local CONTENT <const> = "endgame"
 local REVISION <const> = "af519899719f0754965776faac0e836a3b906e6d"
@@ -248,7 +249,14 @@ function EndgameStory.monTypes(species)
     if not types then
         return {}
     end
-    return {types[1], types[2]}
+    -- visual.json keeps the pokered constant. PrintMonType draws names.asm.
+    local function show(value)
+        if DrawnText and DrawnText.typeName then
+            return DrawnText.typeName(value)
+        end
+        return value
+    end
+    return {show(types[1]), types[2] and show(types[2]) or nil}
 end
 
 function EndgameStory.hallPhotoTiming()
@@ -1179,6 +1187,16 @@ function EndgameStory.check(game)
         return SourceEvents.dispatch(game, data.hall_of_fame.oak_id)
     elseif currentZone.stableID == "pokered:CHAMPIONS_ROOM"
         and not game.session:questFlag(data.champion.flag) then
+        -- HallOfFameResetEventsAndSaveScript clears EVENT_BEAT_CHAMPION_RIVAL
+        -- with the Indigo range. ChampionsRoomRivalText uses that one event
+        -- for the intro battle versus the after-text. A Hall continue clears
+        -- the quest flag and leaves pokered:CHAMPIONS_ROOM:objects:1 set, so
+        -- trainerPlan plays the after-text and never starts the rematch.
+        -- Write only while the bit is still set: setTrainerDefeated always
+        -- drops the live actor lease.
+        if game.session:trainerDefeated(data.champion.id) then
+            game.session:setTrainerDefeated(data.champion.id, false)
+        end
         if armed.justWalked == data.champion.id then
             armed.justWalked = nil
             armed.champion = "fought"

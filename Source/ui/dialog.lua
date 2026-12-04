@@ -86,6 +86,13 @@ function Dialog.showsArrow(ending)
     return ending == "prompt" or ending == "para" or ending == "cont"
 end
 
+-- home/text.asm TextCommand_PAUSE. Joypad skips the wait when A or B is
+-- already held. Otherwise DelayFrames 30. DelayFrames is one 60Hz vblank,
+-- and a Playdate frame is two of those, so the wait is 15 ticks. The next
+-- command then runs with no new press. learn_move.asm uses this for
+-- OneTwoAndText and PoofText.
+Dialog.TEXT_PAUSE_FRAMES = 30 * 30 // 60
+
 function Dialog.paginate(text)
     local pages = {}
     local function emit(rows)
@@ -113,12 +120,14 @@ function Dialog:show(lines, onComplete)
     assert(type(lines) == "table" and #lines > 0, "nonempty dialogue required")
     self.font = gfx.getFont()
     self.lines, self.legacy, self.arrows, self.fanfares = {}, {}, {}, {}
+    self.pauses, self.sounds = {}, {}
+    self.pauseFrames = 0
     self.receiptHold = nil
     self.receiptStarted = nil
     for _, entry in ipairs(lines) do
-        local text, ending, fanfare = entry, nil, nil
+        local text, ending, fanfare, sound = entry, nil, nil, nil
         if type(entry) == "table" then
-            text, ending, fanfare = entry.text, entry.ending, entry.fanfare
+            text, ending, fanfare, sound = entry.text, entry.ending, entry.fanfare, entry.sound
         end
         assert(type(text) == "string" and utf8.len(text), "valid UTF-8 dialogue required")
         local pages = Dialog.paginate(text)
@@ -131,6 +140,10 @@ function Dialog:show(lines, onComplete)
             -- The sound command follows the whole text_far, so it belongs
             -- to the last page of that label.
             self.fanfares[#self.fanfares + 1] = index == #pages and fanfare or false
+            -- text_pause belongs to that same last page. A wrapped overflow
+            -- is not its own pause.
+            self.pauses[#self.pauses + 1] = index == #pages and ending == "pause" or false
+            self.sounds[#self.sounds + 1] = index == #pages and sound or false
         end
     end
     self.currentLine = 1
@@ -211,6 +224,23 @@ function Dialog:handleInput()
             return
         end
     end
+    -- TextCommand_PAUSE does not place ▼ and does not wait for a new A.
+    -- A or B already held skips DelayFrames. Otherwise the page stays for
+    -- TEXT_PAUSE_FRAMES and the next command runs on its own.
+    if self.pauses and self.pauses[self.currentLine] then
+        local held = playdate.buttonIsPressed(playdate.kButtonA)
+            or playdate.buttonIsPressed(playdate.kButtonB)
+        self.pauseFrames = (self.pauseFrames or 0) + 1
+        if held or self.pauseFrames >= Dialog.TEXT_PAUSE_FRAMES then
+            local sound = self.sounds and self.sounds[self.currentLine]
+            self.pauseFrames = 0
+            if sound and KantoAudio and KantoAudio.playSFX then
+                KantoAudio.playSFX(sound)
+            end
+            self:advance()
+        end
+        return
+    end
     if not self.pageShown then
         self.pageShown = true
         self.holdFrames = 0
@@ -254,6 +284,7 @@ function Dialog:advance()
         self.shownFrames = 0
         self.receiptStarted = nil
         self.receiptHold = nil
+        self.pauseFrames = 0
         if self.currentLine > #self.lines then
             self.isActive = false
             local callback = self.onComplete

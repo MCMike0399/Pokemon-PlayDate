@@ -134,6 +134,11 @@ moveData = {
     swordsDance = function()
         return Move{ name = "SWORDS DANCE", type = "normal", category = "status", power = 0, accuracy = 0, pp = 30, targetId = 7, contact = false, hasSecondary = false, ohko = false, breaksProtect = false, protectable = false, effects = { ModifyStat(ATTACKER, "atk", 2) } }
     end,
+    -- HM01. pokered data/moves/moves.asm: CUT, no extra effect, power 50, NORMAL, accuracy 95, PP 30.
+    -- Lane E: regenerate docs/validation/coverage-current.json after this Source edit.
+    cut = function()
+        return Move{ name = "CUT", type = "normal", category = "physical", power = 50, accuracy = 95, pp = 30, targetId = 10, contact = true, hasSecondary = false, ohko = false, breaksProtect = false, protectable = true }
+    end,
     gust = function()
         return Move{ name = "GUST", type = "flying", category = "special", power = 40, accuracy = 100, pp = 35, targetId = 10, contact = false, hasSecondary = false, ohko = false, breaksProtect = false, protectable = true }
     end,
