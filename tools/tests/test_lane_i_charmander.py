@@ -3807,7 +3807,10 @@ class CharmanderRun(BrockJourney):
 
         One search from Cerulean to Route 23 exceeds the route node cap.
         Each hop is the next road, the same way the cave walk was staged.
+        The north step out of Lance's room starts the Champion script, so
+        drain has to be able to stop on the win before this method returns.
         """
+        self._release_drain = self._hold_champion_ending
         self._flee_wilds = True
         self.config["name"] = "cerulean-natural"
         self.config["max_blackouts"] = 4
