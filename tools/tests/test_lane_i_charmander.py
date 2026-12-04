@@ -3938,7 +3938,9 @@ class CharmanderRun(BrockJourney):
                 self._record_screen("hall-of-fame", 50)
                 hall_recorded = True
             if phase == "credits" and not recorded:
-                self._record_screen("credits", 150)
+                # The roll returns to the title at about 181 seconds. Keep
+                # this grab open through THE END.
+                self._record_screen("credits", 200)
                 recorded = True
             if phase == "credits":
                 credits_waits += 1
@@ -3965,6 +3967,7 @@ class CharmanderRun(BrockJourney):
             raise ProtocolError("credits never started")
         if not ending_recorded:
             raise ProtocolError("THE END was not on screen")
+        self._finish_screen_clip("credits")
         self._finish_screen_clip("the-end")
         for _ in range(40):
             if self._slot_sequence() > before:
