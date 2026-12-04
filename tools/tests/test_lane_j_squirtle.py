@@ -12057,6 +12057,11 @@ def _pace_grass(player, report):
             if _lost(before, player.state.get("last_battle_outcome") or {}):
                 return _saved_blackout(player, report)
             fights += 1
+            # Stop before the next Fearow wipes the party. The following
+            # session walks to Viridian while the tank can still get there.
+            if _heal_trip(player):
+                _checkpoint(player, report, "saved_route23_train")
+                return "yield"
             if fights >= 6:
                 _checkpoint(player, report, "saved_route23_train")
                 return "yield"
