@@ -130,6 +130,23 @@ local function noteAt(score, index)
     return packedApi().noteAt(score, index)
 end
 
+local function loadScoreChunk(path)
+    -- file.run keeps the compiled pdz for the path after it returns. The note
+    -- table is copied into KantoScores and later cleared, but that chunk stays
+    -- for the rest of the session. load returns the function to us; dropping
+    -- it after the decode leaves nothing for the next map to retain.
+    local loader = playdate.file.load
+    if type(loader) ~= "function" then
+        playdate.file.run(path)
+        return
+    end
+    local chunk = loader(path)
+    if type(chunk) ~= "function" then
+        error("missing score " .. path)
+    end
+    chunk()
+end
+
 local function ensureScore(name)
     if KantoScores and KantoScores[name] then
         return bindScore(KantoScores[name])
@@ -137,12 +154,9 @@ local function ensureScore(name)
     KantoScores = KantoScores or {}
     releaseIdleScores(name)
     -- import() is only legal while a pdz is loading, and pdc 3.1.2 treats a
-    -- literal "audio/score/" prefix as a file request. file.run loads the
-    -- compiled score pdz the first time that score plays.
-    local scorePath = "audio/score/" .. name
-    local loaded, _ = pcall(function()
-        playdate.file.run(scorePath)
-    end)
+    -- literal "audio/score/" prefix as a file request. The score pdz is loaded
+    -- the first time that score plays, then the chunk is discarded.
+    local loaded = pcall(loadScoreChunk, "audio/score/" .. name)
     local score = loaded and KantoScores[name]
     if not score then
         return nil
