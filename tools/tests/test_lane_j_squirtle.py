@@ -1833,15 +1833,28 @@ class Player:
                 finish = getattr(self, "finish_with", None)
                 foe_hp = ((battle.get("enemy") or {}).get("hp") or 0)
                 foe_max = ((battle.get("enemy") or {}).get("maxHP") or (battle.get("enemy") or {}).get("maxHp") or 0)
-                if ready and finish and foe_max and "POKEMON" in (menu.get("options") or []):
+                if ready and finish and "POKEMON" in (menu.get("options") or []):
                     _slot, trainee = _member(self, finish)
-                    trainee_up = bool(trainee) and (trainee.get("hp") or 0) > 0
-                    soft = max(6, foe_max // 6)
-                    if trainee_up and active != finish and 0 < foe_hp <= soft:
+                    trainee_hp = (trainee or {}).get("hp") or 0
+                    trainee_max = (trainee or {}).get("maxHP") or (trainee or {}).get("maxHp") or 0
+                    # A switch resolves before the foe moves, so the trainee can
+                    # leave a Fearow without taking Drill Peck. Blastoise now
+                    # knocks Sandshrew out in one hit, so the trainee has to open
+                    # those fights itself or it never gains experience.
+                    dangerous = foe in ("fearow", "ditto")
+                    safe_finish = foe in ("sandshrew", "spearow")
+                    healthy = trainee_hp >= max(36, trainee_max // 2)
+                    _bslot, blast = _member(self, "blastoise")
+                    blast_up = bool(blast) and (blast.get("hp") or 0) > 0
+                    if active == finish and dangerous and blast_up:
+                        want = "blastoise"
+                        self.choose("battle", "POKEMON")
+                        continue
+                    if active != finish and safe_finish and healthy:
                         want = finish
                         self.choose("battle", "POKEMON")
                         continue
-                    if active == finish and foe_hp > soft and 0 < player_hp <= max(12, max_hp // 4):
+                    if active == finish and not dangerous and 0 < player_hp <= max(12, (max_hp or trainee_max) // 4) and blast_up:
                         want = "blastoise"
                         self.choose("battle", "POKEMON")
                         continue
@@ -1911,6 +1924,9 @@ class Player:
                         "diglett": ("DIG",), "dugtrio": ("DIG", "SLASH"),
                         "lapras": ("ICEBEAM", "SURF", "WATERGUN"),
                     }.get(species) or ()
+                    # Dig spends a turn underground. Slash finishes a weakened wild in one hit.
+                    if species == "dugtrio" and foe_max and 0 < foe_hp <= max(6, foe_max // 6):
+                        forced = ("SLASH", "DIG")
                     index = None
                     for want in forced:
                         for move_index, name in enumerate(options, start=1):
@@ -12016,14 +12032,12 @@ def _vr3(player, report):
 def _pace_grass(player, report):
     """Route 23 grass is the only wild table Victory Road's collision can reach.
 
-    Blastoise takes the hits. The thin member switches in for the last blow,
-    which is the only way a level 15 survives a level 26 and still gains XP.
+    Pidgeot can open. Dugtrio and Lapras open Sandshrew and Spearow, and the
+    switch resolves before a Fearow or Ditto can hit them.
     """
     trainee = _train_lead(player) or _best_conscious(player)
     if trainee is None:
         raise RuntimeError("the party is too hurt to train: " + json.dumps(summary(player.state)))
-    _lead(player, trainee)
-    player.finish_with = None
     path = ENDGAME / "Route23.json"
     cells = set(open_map(path, 0, 20))
     surface = map_surface(path)
@@ -12034,7 +12048,8 @@ def _pace_grass(player, report):
     for _ in range(400):
         if player.state.get("root") == "battle":
             before = player.state.get("last_battle_outcome")
-            player.finish_with = None
+            trainee = _train_lead(player) or _best_conscious(player)
+            player.finish_with = trainee if trainee in ("dugtrio", "lapras") else None
             player.fight(limit=2500, potion_at=60, shift_to="blastoise")
             player.dismiss_until_explore(limit=80)
             if _lost(before, player.state.get("last_battle_outcome") or {}):
@@ -12047,6 +12062,15 @@ def _pace_grass(player, report):
         if not player.exploring():
             player.dismiss_until_explore(limit=40)
             continue
+        trainee = _train_lead(player) or _best_conscious(player)
+        if trainee is None:
+            raise RuntimeError("the party is too hurt to train: " + json.dumps(summary(player.state)))
+        if trainee in ("dugtrio", "lapras"):
+            _lead(player, trainee)
+            player.finish_with = trainee
+        else:
+            _lead(player, trainee)
+            player.finish_with = None
         here = _here(player)
         goal = goals[fights % len(goals)]
         if here == goal:
@@ -12092,7 +12116,10 @@ def _route23_league(player, report):
                           "saved_route22_gate")
     if _league_short(player) and y > 80:
         lead = _train_lead(player)
-        if lead:
+        # The approach can meet a Fearow before the grass loop can switch.
+        if lead in ("dugtrio", "lapras"):
+            _lead(player, "blastoise")
+        elif lead:
             _lead(player, lead)
         land, surf = _terrain_sets(path)
         avoid = _map_people(path) | _warp_tiles(path, 0)
