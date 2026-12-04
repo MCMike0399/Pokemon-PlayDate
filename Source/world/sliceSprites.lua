@@ -2,6 +2,19 @@
 SliceSprites = {}
 local loaded
 local rendered = {}
+function SliceSprites.releaseDepartedStrips()
+    -- The decoded strip catalogue is only needed while frames are built.
+    -- Rendered frames are rebuilt by the next city's install after the mark.
+    loaded = nil
+    rendered = {}
+    if SpriteFactory and type(SpriteFactory.npc) == "table" then
+        for key in pairs(SpriteFactory.npc) do
+            if type(key) == "string" and key:sub(1, 5) == "kanto" then
+                SpriteFactory.npc[key] = nil
+            end
+        end
+    end
+end
 local keys = { youngster="kantoYoungster", gambler="kantoGambler", girl="kantoGirl", gambler_asleep="kantoGamblerAsleep", fisher="kantoFisher", clerk="kantoClerk", cooltrainer_m="kantoCooltrainerM", nurse="kantoNurse", gentleman="kantoGentleman", link_receptionist="kantoLinkReceptionist" }
 local function data()
     if not loaded then loaded = assert(json.decodeFile("data/viridianSlice/sprites.json")); assert(loaded.source_revision == "af519899719f0754965776faac0e836a3b906e6d") end

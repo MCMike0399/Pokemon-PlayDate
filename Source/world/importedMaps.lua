@@ -26,12 +26,17 @@ local function array(value,count)
     assert(seen==count,"sparse imported array")
 end
 local IDENTITY <const> = {id=true,key=true,name=true,width=true,height=true,revision=true,padding=true}
-local function tileCatalogue(store)
-    if not store.tileIndex then
-        local record = SourceMaps.record("data/sourceMapCache/tiles.json")
-        store.tileIndex = assert(record.tiles, "imported tile catalogue missing")
+local function metadata(store, key)
+    local value
+    if store.lazy then
+        -- One key. The decoded tiles.json table is the departed-map residue.
+        value = SourceMaps.tileRecord(key)
+    else
+        value = store.data.tiles[key]
     end
-    return store.tileIndex
+    value = value or store.base[key]
+    assert(value, "unknown persistent imported tile key: " .. tostring(key))
+    return value
 end
 local function loadHeavy(store, d)
     if not store.lazy or d.tile_rows then return d end
@@ -74,12 +79,6 @@ local function rowKey(store,d,x,y)
     assert(integer(x,0,d.width-1) and integer(y,0,d.height-1),"imported cell outside map")
     local id=assert(tonumber(d.tile_rows[y+1]:sub(x*2+1,x*2+2),16),"invalid compact cell index")
     return assert(d.palette[id],"unknown compact palette index")
-end
-local function metadata(store,key)
-    local tiles = store.lazy and tileCatalogue(store) or store.data.tiles
-    local value=tiles[key] or store.base[key]
-    assert(value,"unknown persistent imported tile key: "..tostring(key))
-    return value
 end
 local function normalized(store,payload)
     object(payload,{schema=true,zone_count=true,zones=true})

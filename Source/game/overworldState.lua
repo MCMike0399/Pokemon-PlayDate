@@ -266,6 +266,9 @@ function ExploreSubstate:handleInput()
         return
     end
     local player = game.player
+    -- switchZone nils the player before enter builds the next one. Update
+    -- already returns; input on that frame must not index the missing player.
+    if not player then return end
     local direction = playdate.buttonIsPressed(playdate.kButtonUp)
         or playdate.buttonIsPressed(playdate.kButtonDown)
         or playdate.buttonIsPressed(playdate.kButtonLeft)
