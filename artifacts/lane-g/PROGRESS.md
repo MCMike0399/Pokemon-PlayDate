@@ -2,7 +2,7 @@
 
 Clips for review live in this repo, under `artifacts/`. Later review clips go in `artifacts/lane-g-<name>/` and get a line here. `Source/` is not edited for a clip commit.
 
-Main at this note: `5dc2cbc932f8d9d96c7bbeff0ac1e93a86ae67a7` (`3b22ef89` is an ancestor).
+Main at this note: `652f49f8e3bbbd06a4055ca924cc67ae879b8d22` (`3b22ef89` is an ancestor).
 
 ## `artifacts/lane-g-two-line/`
 
@@ -55,10 +55,25 @@ The six TryingToLearn rows, `Which move should` / `be forgotten?`, `Abandon lear
 
 `tools/notes/lane-e-learn-forget-boxes.patch` draws MESSAGE_BOX in the GB font, ▼ at column 18 row 16 on `cont` / `para` / `prompt`, YES/NO at `hlcoord 14, 7` (YES row 8, NO row 10, solid ▶ in column 15), and a names-only list at `hlcoord 4, 7`. It does not clear the screen, so the field or battle already drawn stays behind the box. `tools/notes/lane-e-learn-forget-sequence.patch` drops the Forget-and-learn page. `1, 2 and...` and `1, 2 and... Poof!` use `text_pause`: 30 DelayFrames, which is 15 Playdate ticks, then the next page with no new A. `SFX_SWAP` plays as Poof appears, and `And...` follows the forgot page. Landing either note edits `Source/`, so E regenerates `docs/validation/coverage-current.json`. `test_live_learn_box_keeps_the_pokered_screen` and `test_live_poof_auto_advances_without_input` fail on live `Source/`. The patched-tree tests pass after `git apply --check` with no `--3way`. `MallocPoolSize` stays 16645684.
 
+## `artifacts/lane-g-landed/`
+
+Real A, Down, and B presses in the Simulator, compared with pret/pokered `af519899`. `MallocPoolSize` stays 16645684.
+
+| Item | Verdict | Frames |
+|---|---|---|
+| YES/NO at `hlcoord 14, 7` | Not faithful. The nurse menu box is columns 14–19, rows 7–11, and the cursor is the solid ▶. YES is row 8. NO and its cursor are row 9. `PlaceString` `<NEXT>` is two rows unless `BIT_SINGLE_SPACED_LINES`, and `YesNoChoice` does not set that bit, so NO is row 10. The learn prompt's own YES/NO already uses row 10. | `yes-no.png`, `yes-no-no.png`. The learn box is `learn-ask-6.png`. |
+| Learn / forget, Poof, `SFX_SWAP` | Faithful. MESSAGE_BOX over the bedroom. Ask pages, names-only list, then `1, 2 and...` advances to `1, 2 and... Poof!` with no new A. The forgot page has ▼, then `And...`. The installed cue is `SFX_SWAP` (`SFX_Swap_1`), played as Poof appears. | `learn-ask-1.png`, `learn-ask-6.png`, `learn-moves.png`, `learn-poof-1.png`, `learn-poof-3.png`, `learn-poof-5.png`, `learn-and.png` |
+| Hall card type names | Faithful. Oddish shows `TYPE1/` `GRASS` and `TYPE2/` `POISON`. Abra shows `TYPE1/` `PSYCHIC` and no `TYPE2/`. | `hall-oddish.png`, `hall-abra.png` |
+| Battle type name | Faithful. The move box reads `TYPE/` `PSYCHIC` `10/10` for Psychic. The word is `names.asm`, not `PSYCHIC_TYPE`. | `battle-type.png` |
+| Bag ¥ tile | Faithful. The balance is the charmap ¥ tile and `3000`, not a system-font dollar. | `bag-yen.png` |
+
+`tools/notes/lane-e-yes-no-rows.patch` moves that shared NO row to 10. `test_live_yes_no_puts_no_on_row_10` fails on live `Source/`. `test_note_applies_cleanly_and_puts_no_on_row_10` passes after `git apply --check` with no `--3way`. Landing it edits `Source/game/gbFont.lua`, so E regenerates `docs/validation/coverage-current.json`.
+
 ## Open notes
 
-- `tools/notes/lane-e-learn-forget-boxes.patch` — unapplied. The learn box, YES/NO, name list, ▼, and the screen behind the box still miss pokered.
-- `tools/notes/lane-e-learn-forget-sequence.patch` — unapplied. Poof still waits for A, `SFX_SWAP` does not play, and the Forget-and-learn confirm is still there.
+- `tools/notes/lane-e-yes-no-rows.patch` — unapplied. The shared YES/NO box still prints NO on row 9.
+- `tools/notes/lane-e-learn-forget-boxes.patch` — landed on this main. The new capture matches the box, the list, the arrow, and the saved field.
+- `tools/notes/lane-e-learn-forget-sequence.patch` — landed on this main. Poof auto-advances and `SFX_SWAP` is the installed cue.
 - `tools/notes/lane-e-the-end-hold.patch` — THE END holds 300 Playdate ticks before the title. `THE_END_HOLD` is already in `Source/game/creditsPlayer.lua` on this main.
 - `tools/notes/lane-e-battle-item-use-text.patch` — unapplied. In-battle item text is still `<PLAYER> used <ITEM> on <MON>!`.
 - `tools/notes/lane-e-trainer-defeated-text.patch` — unapplied. The defeat line is one row, so row 16 is empty for `ASH defeated GARY!`.
