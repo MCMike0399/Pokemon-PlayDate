@@ -29,7 +29,9 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 HALL_SAVE = FIXTURES / "lane-h-hall-continue-8e72131f.json"
 PALLET_SAVE = FIXTURES / "lane-h-pallet-continue.json"
-HALL_SHA = "8e72131fa1b88f59d3192a82a2e2d3da856ccf3b725b6860ccc69dcbc95d1cc1"
+# The bag now keeps the ticket, the Town Map, the Dome Fossil, HM01, and
+# HM03 with the flags. This is the file pin, not a new heap measurement.
+HALL_SHA = "038a50cf8c8dfaa1a456523ae1f2f335798f5cd47b84e626af2e4da9c46af89d"
 POOL_BYTES = "16645684"
 SDK = Path(os.environ.get("PLAYDATE_SDK_PATH", "/home/ubuntu/Developer/PlaydateSDK"))
 DATA = SDK / "Disk/Data"

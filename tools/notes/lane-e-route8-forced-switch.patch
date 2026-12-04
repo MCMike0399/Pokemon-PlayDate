@@ -1,0 +1,22 @@
+diff --git a/Source/battle/battleScene.lua b/Source/battle/battleScene.lua
+--- a/Source/battle/battleScene.lua
++++ b/Source/battle/battleScene.lua
+@@ -196,8 +196,16 @@ function BattleScene:completeSelection(cancelled)
+     if not self.battle.isFlashing then self.flashHide=false end
+     if self.battle.shakeTimer<=0 then self.shakeX,self.shakeY=0,0 end
+     if cancelled and self.battle.shiftChoice then
+-        self.shiftSeen = nil
+-        self:updateShiftMenu()
++        -- pret/pokered af519899 engine/battle/core.asm HandleEnemyMonFainted
++        -- .next9: carry from the shift party jumps to .next7 and the foe is
++        -- sent. Reopening YES/NO lets the next A walk back into this party.
++        if self.battle:declineShift() then
++            self.shiftMenu:hide()
++            self.shiftSeen, self.shiftShown, self.shiftArmed = nil, 0, false
++        else
++            self.shiftSeen = nil
++            self:updateShiftMenu()
++        end
+     end
+     return true
+ end

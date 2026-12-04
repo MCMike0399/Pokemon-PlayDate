@@ -9,8 +9,8 @@ pokered item. The four trade evolutions are pokered
 data/pokemon/evos_moves.asm for KADABRA, MACHOKE, GRAVELER, and HAUNTER.
 The cave guard hides in pokered scripts/HallOfFame.asm HideObject.
 
-This fails on origin/main and passes once
-tools/notes/lane-e-mew-link-cable-gift.patch is applied.
+The static registration landed on main in ebf208b4. The test passes on the
+tree. The lane-e note that inserted it no longer applies and is not reapplied.
 """
 
 import json
