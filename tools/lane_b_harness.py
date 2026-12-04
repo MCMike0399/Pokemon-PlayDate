@@ -204,10 +204,12 @@ LANCE_MOVES = {
 }
 # Poliwhirl's Water move is the Aerodactyl lead and the Dragon hit. Venusaur
 # is the switch for a Hyper Beam, and Hypno only stays while he can act.
-LANCE_ORDER = ('poliwhirl', 'venusaur', 'pidgeot', 'hypno')
-KEY_SPECIES = ('venusaur', 'poliwhirl', 'hypno', 'pidgeot')
-AGATHA_ORDER = ('hypno', 'venusaur', 'poliwhirl', 'pidgeot')
-HP_HEAL = 0.45
+LANCE_ORDER = ('poliwhirl', 'venusaur', 'pidgeot', 'hypno', 'venomoth', 'golbat')
+KEY_SPECIES = ('venusaur', 'poliwhirl', 'hypno', 'pidgeot', 'venomoth', 'golbat')
+AGATHA_ORDER = ('hypno', 'venomoth', 'poliwhirl', 'golbat', 'venusaur', 'pidgeot')
+LORELEI_ORDER = ('poliwhirl', 'venusaur', 'pidgeot', 'hypno', 'venomoth', 'golbat')
+BRUNO_ORDER = ('venusaur', 'poliwhirl', 'pidgeot', 'golbat', 'hypno', 'venomoth')
+HP_HEAL = 0.30
 HP_BEAM = 0.45
 FOE_DANGEROUS = 0.18
 
@@ -238,6 +240,14 @@ def _order_for(species):
         return LANCE_ORDER
     if species in ('gengar', 'haunter', 'gastly', 'golbat', 'arbok'):
         return AGATHA_ORDER
+    if species in ('dewgong', 'cloyster', 'slowbro', 'jynx', 'lapras'):
+        return LORELEI_ORDER
+    if species in ('onix', 'hitmonlee', 'hitmonchan', 'machamp'):
+        return BRUNO_ORDER
+    if species in ('alakazam', 'exeggutor'):
+        return ('venomoth', 'pidgeot', 'venusaur', 'poliwhirl', 'golbat', 'hypno')
+    if species in ('rhydon', 'charizard', 'arcanine'):
+        return ('poliwhirl', 'venusaur', 'pidgeot', 'venomoth', 'hypno', 'golbat')
     return KEY_SPECIES
 
 
@@ -249,16 +259,26 @@ def _find(members, species, predicate):
 
 
 def heal_choice(bag, mon):
-    """Full Restore cures. Max Potion and Hyper Potion are the HP bottles."""
+    """Sleep takes an Awakening or a Full Heal. The last Full Restore stays for a status."""
     bag = bag or {}
     status = _status(mon)
-    if status in ('paralyze', 'freeze', 'sleep', 'burn', 'poison', 'badPoison') and bag.get('fullRestore', 0) > 0:
-        return 'fullRestore'
+    if status == 'sleep':
+        if bag.get('awakening', 0) > 0:
+            return 'awakening'
+        if bag.get('fullHeal', 0) > 0:
+            return 'fullHeal'
+        if bag.get('fullRestore', 0) > 0:
+            return 'fullRestore'
+    if status in ('paralyze', 'freeze', 'burn', 'poison', 'badPoison'):
+        if bag.get('fullHeal', 0) > 0:
+            return 'fullHeal'
+        if bag.get('fullRestore', 0) > 0:
+            return 'fullRestore'
     if bag.get('maxPotion', 0) > 0:
         return 'maxPotion'
     if bag.get('hyperPotion', 0) > 0:
         return 'hyperPotion'
-    if bag.get('fullRestore', 0) > 0:
+    if bag.get('fullRestore', 0) >= 2:
         return 'fullRestore'
     return None
 
@@ -284,8 +304,8 @@ def choose_battle_item(members, foe, bag, message='', foe_moves=(), skip=(), act
     if revive_item is None and bag.get('maxRevive', 0) > 0:
         revive_item = 'maxRevive'
     if dangerous and revive_item:
-        # Any fainted key, in the order this foe wants. A healthy teammate
-        # earlier in that order does not hide the one who is down.
+        # One Revive for the answer who is down. A later fainted teammate
+        # waits, so the bag still has a bottle for the next room.
         for species in order:
             if species not in KEY_SPECIES:
                 continue
@@ -294,22 +314,25 @@ def choose_battle_item(members, foe, bag, message='', foe_moves=(), skip=(), act
                 continue
             if not _alive(mon):
                 return (revive_item, index)
+            break
 
-    def needs_cure(mon):
-        return (
-            _status(mon) in ('paralyze', 'freeze', 'sleep', 'burn', 'poison', 'badPoison')
-            and bag.get('fullRestore', 0) > 0)
+    def cure_item(mon):
+        if _status(mon) not in ('paralyze', 'freeze', 'sleep', 'burn', 'poison', 'badPoison'):
+            return None
+        return heal_choice(bag, mon)
 
     if active and 1 <= active <= len(members):
         mon = members[active - 1]
-        if mon.get('species') in KEY_SPECIES and _alive(mon) and needs_cure(mon):
-            return ('fullRestore', active)
+        item = cure_item(mon) if mon.get('species') in KEY_SPECIES and _alive(mon) else None
+        if item:
+            return (item, active)
     for species in order:
         index, mon = _find(members, species, _alive)
         if not index or index in skipped:
             continue
-        if needs_cure(mon):
-            return ('fullRestore', index)
+        item = cure_item(mon)
+        if item:
+            return (item, index)
         break
     if not dangerous:
         return None

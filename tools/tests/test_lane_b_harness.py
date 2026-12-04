@@ -276,6 +276,20 @@ class LaneBHarnessTest(unittest.TestCase):
             choose_battle_item(fainted, foe, {'revive': 0, 'maxRevive': 1}, active=2),
             ('maxRevive', 1))
 
+    def test_sleep_spends_a_full_heal_and_the_last_full_restore_stays(self):
+        asleep = [{'species': 'hypno', 'hp': 177, 'maxHP': 177, 'status': 'sleep'}]
+        haunter = {'species': 'haunter', 'hp': 100, 'maxHP': 123}
+        self.assertEqual(
+            choose_battle_item(asleep, haunter, {'fullHeal': 2, 'awakening': 0, 'fullRestore': 1, 'revive': 3}, active=1),
+            ('fullHeal', 1))
+        self.assertEqual(
+            choose_battle_item(asleep, haunter, {'awakening': 1, 'fullHeal': 2, 'fullRestore': 1}, active=1),
+            ('awakening', 1))
+        hurt = [{'species': 'poliwhirl', 'hp': 20, 'maxHP': 139, 'status': 'none'}]
+        self.assertIsNone(choose_battle_item(
+            hurt, {'species': 'dewgong', 'hp': 80, 'maxHP': 169},
+            {'fullRestore': 1, 'revive': 3, 'maxPotion': 0}, active=1))
+
     def test_walk_inputs_wait_until_the_battle_is_over(self):
         self.assertFalse(walk_allowed({'root': 'battle', 'battle': {
             'phase': 'script', 'outcome': 'ongoing'}}))

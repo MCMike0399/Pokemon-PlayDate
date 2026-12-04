@@ -2162,3 +2162,53 @@ party, halved the purse, and cleared every Elite Four flag. Sequence
 Money is ¥1389. The clerk sold three Revives. Venusaur is L81. The
 loss is `artifacts/lane-b/20261204T001706Z-elite-agathas.mp4`. The
 attempt stops here.
+
+Main `652f49f8` is merged. `Source/data/endgame/story.json`,
+`Source/dev/caveEncounterContracts.lua`, and
+`Source/game/ceruleanRoutes.lua` are back to main's bytes. The Route 22
+second-rival change remains in `tools/notes/lane-d-route22-second-rival.patch`.
+The trainer names were the same glyphs either way, and the indoor
+encounter contract is not a runtime fix.
+
+The next parties are pokered `data/trainers/parties.asm`. The Bulbasaur
+line is the third `Rival3Data` row. The chart is Gen V.
+
+Lorelei: Dewgong 54, Cloyster 53, Slowbro 54, Jynx 56, Lapras 56.
+Poliwhirl leads. Water resists Water and Ice, and Surf is special.
+Venusaur comes in for Slowbro once the ice move is spent. A fresh
+Blizzard is not his fight.
+
+Bruno: Onix 53, Hitmonchan 55, Hitmonlee 55, Onix 56, Machamp 58.
+Venusaur leads. Grass is 4x on Onix and Fighting is resisted by Poison.
+Poliwhirl's Surf is the other Onix hit. Pidgeot's Wing Attack and
+Hypno's Psychic take the fighting trio.
+
+Agatha: Gengar 56, Golbat 56, Haunter 55, Arbok 58, Gengar 60. Ghost
+and Poison. Normal does not hit the ghosts, and Ground misses Levitate.
+Hypno leads with Psychic. Venomoth's Psybeam is the second Psychic hit.
+Golbat's Flying moves are neutral on a Ghost, which is a hit Sandslash
+does not have. No Normal attacker stays in this room. Sleep is a Full
+Heal. Awakening is ¥200, and the Indigo clerk does not stock it.
+
+Lance: Gyarados 58, Dragonair 56, Dragonair 56, Aerodactyl 60,
+Dragonite 62. Poliwhirl's Surf leads Aerodactyl, where Water is 4x,
+and it is the Water hit on the dragons. This party has no Ice move.
+Hypno stays out only while he is not paralyzed. A live Hyper Beam
+switches to a healthier teammate. The recharge turn stays in.
+
+Champion, Bulbasaur starter: Pidgeot 61, Alakazam 59, Rhydon 61,
+Exeggutor 61, Gyarados 63, Charizard 65. Venomoth's Signal Beam is 2x
+on Alakazam and 4x on Exeggutor. Poliwhirl's Surf is 4x on Rhydon and
+2x on Charizard. Venusaur's Grass is 4x on Rhydon and neutral on
+Gyarados. Hypno does not stay in on Alakazam.
+
+The bag is rationed across all five fights. One Revive for the answer
+who is down, not for the whole bench. Sleep spends an Awakening, then
+a Full Heal, then a Full Restore. The last Full Restore is not a
+potion. Every trainer except the Elite Four is already paid, and wild
+fights pay ¥0. TM21 is in the PC and sells for ¥2500. With ¥1389 that
+buys four Great Balls and two Full Heals, and the three Revives stay.
+Sandslash and Weepinbell leave for the PC. Venomoth and Golbat are the
+Victory Road catches. Hypno, Poliwhirl, and Pidgeot take a short set of
+wild fights, and then the door opens.
+
