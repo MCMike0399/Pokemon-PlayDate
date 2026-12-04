@@ -68,38 +68,33 @@ function LearningContracts.run()
         equal(result.results[1].move, "ember"); equal(state.active, false)
     end)
 
-    test("Full set and both back paths preserve every move and PP", function()
+    test("Full set cancel from the forget list preserves every move and PP", function()
         local p = pending("charmander", 21, 22)
         p:usePP("scratch"); p:usePP("growl")
         local before, pp = table.concat(p.moves, ","), copyPP(p)
         local game, state = setup(p)
         equal(state.phase, "ask"); unchanged(p, before, pp)
         state.menu.onSelect(1); equal(state.phase, "replace")
-        state.menu.onSelect(3); equal(state.phase, "confirm"); unchanged(p, before, pp)
-        state.menu.onCancel(); equal(state.phase, "replace"); equal(state.menu.selectedIndex, 3)
-        unchanged(p, before, pp)
         state.menu.onCancel(); equal(state.phase, "ask"); unchanged(p, before, pp)
         equal(#p:getPendingMoveChoices(), 1)
         game.machine:pop()
     end)
 
-    test("Replacement is committed only after explicit confirmation", function()
+    test("The forget list writes the move and says the poof pages", function()
         local p = pending("charmander", 21, 22)
         p:usePP("scratch"); local scratchPP = p.pp.scratch
         local game, state = setup(p)
         state.menu.onSelect(1); state.menu.onSelect(2)
-        equal(state.phase, "confirm"); equal(p.moves[2], "growl")
-        state.menu.onSelect(2); equal(state.phase, "replace", "BACK option")
-        equal(state.menu.selectedIndex, 2); equal(p.moves[2], "growl")
-        state.menu.onSelect(2); state.menu.onSelect(1)
         equal(state.phase, "message"); equal(p.moves[2], "rage")
         equal(p.pp.growl, nil); equal(p.pp.rage, moveData.rage.maxPP)
         equal(p.pp.scratch, scratchPP); equal(#p:getPendingMoveChoices(), 0)
-        -- data/text/text_4.asm _ForgotAndText and _LearnedMove1Text.
-        -- Each `line` is the second row. The forgotten move ends with "!".
-        equal(#state.dialog.lines, 2, "forgot/learned pages")
-        equal(state.dialog.lines[1], p.name .. " forgot\n" .. moveData.growl.name .. "!")
-        equal(state.dialog.lines[2], p.name .. " learned\n" .. moveData.rage.name .. "!")
+        -- text_4.asm _OneTwoAndText, _PoofText, _ForgotAndText, _LearnedMove1Text.
+        equal(#state.dialog.lines, 5, "poof, forgot, and, learned")
+        equal(state.dialog.lines[1], "1, 2 and...")
+        equal(state.dialog.lines[2], "1, 2 and... Poof!")
+        equal(state.dialog.lines[3], p.name .. " forgot\n" .. moveData.growl.name .. "!")
+        equal(state.dialog.lines[4], "And...")
+        equal(state.dialog.lines[5], p.name .. " learned\n" .. moveData.rage.name .. "!")
         messageComplete(state); equal(game.machine:getCurrent(), "world")
     end)
 
@@ -138,7 +133,10 @@ function LearningContracts.run()
         local p = pending("charmander", 21, 22)
         local called = false
         local game, state = setup(p, function() called = true end)
-        state.menu.onSelect(1); state.menu.onSelect(1)
+        -- The forget list writes as soon as it returns a move. Capture that
+        -- callback before it runs, which is the write the old confirm page used
+        -- to defer.
+        state.menu.onSelect(1)
         local stale = state.menu.onSelect
         local before, pp = table.concat(p.moves, ","), copyPP(p)
         game.machine:change("world")
@@ -149,21 +147,24 @@ function LearningContracts.run()
         game.machine:pop()
     end)
 
-    test("Callbacks from a previous view cannot skip confirmation or consume the next event", function()
+    test("Callbacks from a previous view cannot consume the next event", function()
         local p = pending("bulbasaur", 19, 27)
         local game, state = setup(p)
         local oldAsk = state.menu.onSelect
         state.menu.onSelect(1)
         oldAsk(2); equal(state.phase, "replace", "old ask must not open stop confirmation")
+        local oldList = state.menu.onSelect
+        local oldListCancel = state.menu.onCancel
         state.menu.onSelect(1)
-        local oldConfirm = state.menu.onSelect
-        state.menu.onCancel(); oldConfirm(1)
-        equal(state.phase, "replace"); equal(#p:getPendingMoveChoices(), 2)
-        state.menu.onCancel(); state.menu.onSelect(2); state.menu.onSelect(1)
+        equal(state.phase, "message"); equal(#p:getPendingMoveChoices(), 1)
+        -- The list callback wrote once. A repeat, and its cancel, belong to
+        -- that previous view and must not touch the poof page or the next move.
+        oldList(2); oldListCancel()
+        equal(state.phase, "message"); equal(#p:getPendingMoveChoices(), 1)
         local oldMessage = state.dialog.onComplete
         messageComplete(state)
         equal(state.pendingMove, "razorLeaf"); equal(state.phase, "ask")
-        oldConfirm(1); oldMessage()
+        oldList(1); oldMessage()
         equal(#p:getPendingMoveChoices(), 1); equal(state.phase, "ask")
         game.machine:pop()
     end)
@@ -221,7 +222,7 @@ function LearningContracts.run()
         end
         draw(); equal(state.phase, "ask"); equal(state.menu.selectedIndex, 1)
         state.menu.onSelect(1); draw(); equal(state.phase, "replace")
-        state.menu.onSelect(1); draw(); equal(state.phase, "confirm")
+        state.menu.onCancel(); draw(); equal(state.phase, "ask")
         unchanged(p, before, pp); equal(#p:getPendingMoveChoices(), 1)
         game.machine:pop()
     end)

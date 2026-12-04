@@ -162,7 +162,7 @@ function BideContracts.run()
         local n=0;while b:phase()=="script"and not b.pendingLearning do n=n+1;assert(n<100);b.machine:get("script"):advance()end
         assert(b.pendingLearning,"actual XP Bubble choice");eq(b:getConditionsSnapshot().player.bide_turns,1);eq(b:getConditionsSnapshot().player.bide_damage,3)
         local context=b.effects.round;local rng=RulesRNG.snapshot();assert(owner:openPendingLearning());local l=g.machine:get("learning");l:handleInput();eq(l.phase,"ask")
-        l.menu.onSelect(1);l.menu.onSelect(1);l.menu.onSelect(1);eq(l.phase,"message");eq(p.moves[1],"bubble");eq(p.pp.bide,nil)
+        l.menu.onSelect(1);l.menu.onSelect(1);eq(l.phase,"message");eq(p.moves[1],"bubble");eq(p.pp.bide,nil)
         for _=1,10 do g.machine:update();g.machine:draw()end;eq(b.effects.round,context);sameRNG(rng)
         assert(l.dialog.onComplete)();l:handleInput();eq(g.machine:getCurrent(),"battle");settle(b);eq(b.enemy,reserve);eq(b:phase(),"command")
         eq(p:hasMove("bide"),false);auto(b);eq(b:getConditionsSnapshot().player.bide_turns,2);eq(p:hasMove("bide"),false)
