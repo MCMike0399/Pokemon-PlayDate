@@ -12262,8 +12262,12 @@ def _indigo_buy(player, report):
     for item in ("tm27", "tm11", "tm24"):
         _shop_sell(player, item)
     report["indigo_money"] = int((player.state.get("inventory") or {}).get("money") or 0)
-    _shop_buy(player, "fullRestore", 3000, 5)
+    # One Full Restore first, then Revives, then any Full Restore the rest can buy.
+    # Filling the bag with Full Restores would leave no yen for a Revive.
+    if report["indigo_money"] >= 4500:
+        _shop_buy(player, "fullRestore", 3000, 1)
     _shop_buy(player, "revive", 1500, 8)
+    _shop_buy(player, "fullRestore", 3000, 5)
     if len(_bag_slots(player)) < 20 or _item_count(player, "maxPotion") > 0:
         _shop_buy(player, "maxPotion", 2500, 3)
     _close_shop(player)
