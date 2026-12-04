@@ -1,0 +1,14 @@
+diff --git a/Source/game/endgameStory.lua b/Source/game/endgameStory.lua
+index 0c80afa5..e17effd8 100644
+--- a/Source/game/endgameStory.lua
++++ b/Source/game/endgameStory.lua
+@@ -1187,6 +1187,9 @@ function EndgameStory.check(game)
+         return SourceEvents.dispatch(game, data.hall_of_fame.oak_id)
+     elseif currentZone.stableID == "pokered:CHAMPIONS_ROOM"
+         and not game.session:questFlag(data.champion.flag) then
++        -- A Hall continue clears the quest flag and leaves the trainer bit.
++        -- trainerPlan then plays the after-text and never starts the rematch.
++        game.session:setTrainerDefeated(data.champion.id, false)
+         if armed.justWalked == data.champion.id then
+             armed.justWalked = nil
+             armed.champion = "fought"
