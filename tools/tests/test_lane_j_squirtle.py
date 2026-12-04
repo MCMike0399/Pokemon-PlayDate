@@ -11701,8 +11701,21 @@ def _train_lead(player):
 
 
 def _heal_trip(player):
-    """Pidgeot or Dugtrio is fainted and nobody left can gain the levels they need."""
-    return _train_lead(player) is None and _party_down(player) and _best_conscious(player) is not None
+    """The grass tank cannot take another Fearow, or the trainees are already down.
+
+    A blackout halves the money, and three of those left 1225. Heal while
+    Blastoise is still standing. Pidgeot heals before a low-HP Fearow.
+    """
+    if _train_lead(player) is None and _party_down(player) and _best_conscious(player) is not None:
+        return True
+    if not _league_short(player):
+        return False
+    lead = _train_lead(player)
+    if lead == "pidgeot":
+        _slot, mon = _member(player, "pidgeot")
+        return ((mon or {}).get("hp") or 0) < 70
+    _slot, mon = _member(player, "blastoise")
+    return ((mon or {}).get("hp") or 0) < 90
 
 
 def _best_conscious(player):
