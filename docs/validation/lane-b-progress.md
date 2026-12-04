@@ -2276,3 +2276,36 @@ hit on the dragons. This party has no Ice move. Champion: Venomoth
 leads Alakazam and Exeggutor, Poliwhirl leads Rhydon and Charizard, and
 Venusaur leads Rhydon when the Water answer is down.
 
+## The shift prompt was the driver pressing NO
+
+The cursor sits on YES because that is the default. The harness request
+that answered it was `wait 14`, `press down`, `press a`. Down moves to
+NO and A confirms it. The party never opened, and the next line is the
+foe sending out its Pokémon. A was not pressed on YES. The same YES
+press does open the party: session `3fe0bdef01af` snapshot 01958 is
+`root=party` after `wait 14`, `press a` on Hitmonlee's prompt.
+
+- `20261204T001353Z-elite-brunos.mp4` at about 0:42. Session
+  `3fe0bdef01af`, snapshot 01821, Onix fainted, prompt up. Request
+  01822 is `press down` then `press a`. The next snapshot is Hitmonchan
+  sent, with Venusaur still out.
+- `20261204T022959Z-elite-brunos.mp4` at about 0:37. Session
+  `674b1d762d88`, snapshot 01193, same prompt. Request 01194 is the
+  same NO. Hitmonchan is sent with Venusaur out.
+- `20261204T023205Z-elite-agathas.mp4` at about 0:50. Same session,
+  snapshot 01555, Gengar fainted. Request 01556 is the same NO. Golbat
+  is sent with Hypno still out.
+
+The driver scored the fainted Pokémon still in the snapshot. Venusaur
+is first for every Bruno species, so Onix's answer was the Venusaur
+already out, and the prompt became NO as Hitmonchan was coming. Both
+Bruno clips then opened the party from the fight menu and switched,
+and Hitmonchan got that free hit. Golbat's answer was already Hypno,
+so that NO was the stay, reached by scoring the fainted Gengar.
+
+The prompt now remembers `about to use HITMONCHAN`. YES is A, and the
+party menu selects the planned switch before the foe is sent. Down
+then A stays only when that Pokémon is already out. Hitmonchan,
+Hitmonlee, and Machamp plan Hypno, then Pidgeot. Onix still plans
+Venusaur. Golbat still plans Hypno.
+

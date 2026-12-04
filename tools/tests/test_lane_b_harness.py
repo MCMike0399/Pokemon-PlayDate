@@ -14,8 +14,8 @@ from tempfile import TemporaryDirectory
 
 from tools.lane_b_harness import (
     attach_record, battle_continues_after_clip, choose_battle_item, choose_field,
-    clip_frames, coherent_clip_frames, command_span, leave_move_menu_for_item,
-    walk_allowed,
+    clip_frames, coherent_clip_frames, command_span, incoming_from_message,
+    leave_move_menu_for_item, shift_prompt, walk_allowed,
 )
 
 
@@ -299,6 +299,31 @@ class LaneBHarnessTest(unittest.TestCase):
         self.assertTrue(walk_allowed({'root': 'overworld', 'battle': {
             'phase': 'ended', 'outcome': 'ran'}}))
         self.assertFalse(walk_allowed(None))
+
+    def test_shift_prompt_yes_sends_hypno_in_before_hitmonchan(self):
+        # The fainted Onix is still the snapshot foe. The line that just
+        # left the screen names Hitmonchan. YES is A on the default cursor.
+        party = [
+            {'species': 'venusaur', 'hp': 200, 'maxHP': 250, 'status': 'none'},
+            {'species': 'poliwhirl', 'hp': 140, 'maxHP': 160, 'status': 'none'},
+            {'species': 'pidgeot', 'hp': 150, 'maxHP': 170, 'status': 'none'},
+            {'species': 'golbat', 'hp': 110, 'maxHP': 130, 'status': 'none'},
+            {'species': 'hypno', 'hp': 160, 'maxHP': 180, 'status': 'none'},
+            {'species': 'venomoth', 'hp': 120, 'maxHP': 140, 'status': 'none'},
+        ]
+        self.assertEqual(
+            incoming_from_message('BRUNO is about to use HITMONCHAN!'), 'hitmonchan')
+        self.assertIsNone(incoming_from_message('Will RED\nchange POKéMON?'))
+        commands, slot = shift_prompt(party, 1, 'hitmonchan')
+        self.assertEqual(commands, ['wait 14', 'press a', 'wait 8'])
+        self.assertNotIn('press down', commands)
+        self.assertEqual(slot, 5)
+        commands, slot = shift_prompt(party, 5, 'golbat')
+        self.assertEqual(commands, ['wait 14', 'press down', 'press a', 'wait 8'])
+        self.assertIsNone(slot)
+        commands, slot = shift_prompt(party, 1, 'onix')
+        self.assertEqual(commands, ['wait 14', 'press down', 'press a', 'wait 8'])
+        self.assertIsNone(slot)
 
 
 if __name__ == '__main__':

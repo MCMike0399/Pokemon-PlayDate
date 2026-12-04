@@ -208,7 +208,9 @@ LANCE_ORDER = ('poliwhirl', 'venusaur', 'pidgeot', 'hypno', 'venomoth', 'golbat'
 KEY_SPECIES = ('venusaur', 'poliwhirl', 'hypno', 'pidgeot', 'venomoth', 'golbat')
 AGATHA_ORDER = ('hypno', 'venomoth', 'poliwhirl', 'golbat', 'venusaur', 'pidgeot')
 LORELEI_ORDER = ('poliwhirl', 'venusaur', 'pidgeot', 'hypno', 'venomoth', 'golbat')
+# Onix wants Grass. The fighting trio wants Psychic, then Flying.
 BRUNO_ORDER = ('venusaur', 'poliwhirl', 'pidgeot', 'golbat', 'hypno', 'venomoth')
+BRUNO_FIGHTING = ('hypno', 'pidgeot', 'golbat', 'venomoth', 'venusaur', 'poliwhirl')
 HP_HEAL = 0.30
 HP_BEAM = 0.45
 FOE_DANGEROUS = 0.18
@@ -242,13 +244,60 @@ def _order_for(species):
         return AGATHA_ORDER
     if species in ('dewgong', 'cloyster', 'slowbro', 'jynx', 'lapras'):
         return LORELEI_ORDER
-    if species in ('onix', 'hitmonlee', 'hitmonchan', 'machamp'):
+    if species == 'onix':
         return BRUNO_ORDER
+    if species in ('hitmonlee', 'hitmonchan', 'machamp'):
+        return BRUNO_FIGHTING
     if species in ('alakazam', 'exeggutor'):
         return ('venomoth', 'pidgeot', 'venusaur', 'poliwhirl', 'golbat', 'hypno')
     if species in ('rhydon', 'charizard', 'arcanine'):
         return ('poliwhirl', 'venusaur', 'pidgeot', 'venomoth', 'hypno', 'golbat')
     return KEY_SPECIES
+
+
+def planned_index(members, species):
+    """The first living answer at a quarter HP or more. A sleeper waits."""
+    fallback = None
+    for name in _order_for(species or ''):
+        for index, mon in enumerate(members or [], 1):
+            if mon.get('species') != name or (mon.get('hp') or 0) <= 0:
+                continue
+            if mon.get('status') in ('freeze', 'sleep'):
+                continue
+            if name == 'hypno' and mon.get('status') == 'paralyze':
+                continue
+            ratio = (mon.get('hp') or 0) / max(1, mon.get('maxHP') or 1)
+            if ratio >= 0.25:
+                return index
+            if fallback is None:
+                fallback = index
+    return fallback
+
+
+def incoming_from_message(message):
+    """The species named by 'about to use HITMONCHAN'. The prompt replaces that line."""
+    text = message or ''
+    marker = 'about to use '
+    at = text.lower().find(marker)
+    if at < 0:
+        return None
+    name = text[at + len(marker):].split('!')[0].split('\n')[0]
+    name = ''.join(ch for ch in name.lower() if ch.isalnum())
+    return name or None
+
+
+def shift_prompt(members, active, incoming):
+    """Buttons for 'Will RED change POKéMON?'.
+
+    The cursor starts on YES. A opens the party for the planned switch.
+    Down then A is NO, and the foe sends the next Pokémon with no party menu.
+    `incoming` is the species from the line the prompt just replaced. The
+    battle snapshot still names the fainted Pokémon.
+    """
+    want = planned_index(members, incoming)
+    if want and want != active:
+        return ['wait 14', 'press a', 'wait 8'], want
+    return ['wait 14', 'press down', 'press a', 'wait 8'], None
 
 
 def _find(members, species, predicate):
