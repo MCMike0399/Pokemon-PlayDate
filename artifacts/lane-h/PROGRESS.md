@@ -145,3 +145,29 @@ Route 8, for the next resume. Standing on (27, 6) opened a party screen. The pro
 | `artifacts/lane-h/20261204T031310Z-link-cable-evolve.mp4` | 10.57s | `b681d6f9fea730deef3dfb45744c54cdfed063e768c4883d99ab3c4eb9e9c68a` | LINK CABLE used on KADABRA. The result is ALAKAZAM. 400x240, 317 frames, gbrp, luma 0 and 255. |
 | `artifacts/lane-h/20261204T031337Z-reload-alakazam.mp4` | 0.87s | `9766a92f5d651868f550c8087d6cedfae39fe56769dc3ea7be69f734509ab410` | The reloaded process on Route 24. ALAKAZAM is in the party. 400x240, 26 frames, gbrp, luma 0 and 255. |
 | `artifacts/lane-h/20261204T032136Z-buy-super-potions.mp4` | 9.27s | `e979b396d3ad92b24ad3bf2471fc0a9cfb58c40abf17c807973dae3ee54ae0e7` | Celadon Mart 2F. One SUPER POTION. 400x240, 278 frames, gbrp, luma 0 and 255. |
+
+## Route 8 shift party, 2026-12-04
+
+The Route 8 stop was reproduced from sequence 29 by real input. The approach save is sequence 30, checksum `e4874bbf`, Route 8 (29, 6) facing up, ¥1540, BLASTOISE level 66 at 184/184. One step left onto (28, 6) engages the lass `pokered:ROUTE_8:objects:7` (26, 6), sight 2 to the right, party of five level 19. Standing on (29, 6) is outside that sight. This is the shift party, not a forced switch and not a flag left set.
+
+BLASTOISE was sent. SURF knocked out PIDGEY. Battle style is SHIFT on a fresh harness directory, so the question "Will RED change POKéMON?" appeared. A on YES opened the party. The prompt was "Choose a POKEMON!". The cursor was on BLASTOISE, 184/184. A on that row printed "BLASTOISE is already out!". B cleared the notice and the same list returned. The next B closed the party and showed the YES/NO question again. The next A opened the same party. That loop is what looked like B never leaving.
+
+pret/pokered `af519899` `engine/battle/core.asm` `HandleEnemyMonFainted` asks YES/NO, and YES calls `DisplayPartyMenu`. Carry from that party jumps `.next9` to `.next7` and the foe is sent with the lead still out. `ChooseNextMon` and `wForcePlayerToChooseMon` disable B only when the battle mon has 0 HP. `SwitchPlayerMon` is the voluntary withdraw. The port sets `forcedSwitch` only from `finishRound` when the player mon is not alive, and that B block ("Choose a POKEMON to continue.") was seen later, when BLASTOISE had actually fainted. The live lead here was alive, so cancel was allowed. `BattleScene:completeSelection` still calls `updateShiftMenu` on a cancelled shift party, which shows YES/NO again instead of `declineShift`.
+
+`tools/notes/lane-e-route8-forced-switch.patch` calls `declineShift` before any fallback that reopens the question. `tools/tests/test_lane_e_route8_forced_switch.py` fails on the clean tree (`declineShift` index -1) and passes with the patch applied. The patch is not applied. Source is unchanged. The walk past this lass pressed B on the question, which already calls `declineShift`.
+
+The way around the five-PIDGEY lass is east through Lavender, Route 12, Route 13, Route 14, and Route 15. Snorlax was not woken. One blackout on Route 15 woke at the Lavender Center door. The second pass did not refight beaten trainers and reached the Fuchsia Mart.
+
+| Check | Result |
+| --- | --- |
+| Route 8 party | Product difference confirmed. Shift-party B returns to YES/NO. The foe is not sent. Patch and failing test are in `tools/notes` and `tools/tests`. Not applied. |
+| Ultra Ball | PASS. Fuchsia Mart (4, 5). Three ULTRA BALLs, ¥1200 each. Before-shop sequence 36, checksum `3c3e3a7c`, ¥4545. After-shop sequence 37, checksum `25554fe5`, ¥945. One SUPER POTION was already owned and was not bought again. |
+| Status | Not applied. No Sleep Powder or Thunder Wave user was reachable. TM45 on Route 24 was not picked up. |
+| Mewtwo | In progress from sequence 37. `EVENT_BEAT_MEWTWO` is still unset. |
+
+| Clip | Duration | sha256 | What it shows |
+| --- | --- | --- | --- |
+| `artifacts/lane-h/20261204T052800Z-route8-party.mp4` | 7.23s | `647225777ed724797e97f7af555b73ff3e365447733aea7ddb83ddb9f68c91b8` | Route 8 lass. The shift party, A on BLASTOISE, "BLASTOISE is already out!", then B back to the same list. 400x240, 217 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T061503Z-buy-ultra-balls.mp4` | 4.13s | `eccceb523ed1cc2562b8a68a824a827b39fe9d286b57c86e401e86ca6340f1b1` | Fuchsia Mart. Three ULTRA BALLs. 400x240, 124 frames, gbrp, luma 0 and 255. |
+
+The Route 8 repro save for lane K is `artifacts/lane-h/route8-approach-seq30-e4874bbf.json`, sequence 30, checksum `e4874bbf`. Stills of the open list and the already-out notice are `route8-party-open.png` and `route8-already-out.png`.
