@@ -112,3 +112,5 @@ This walk booted `tools/tests/fixtures/lane-h-hall-continue-8e72131f.json` (sequ
 | Save and reload | PASS. Sequence 7, checksum `56122bcc`, Celadon Mart 4F (5, 5) facing down, ¥4340, Blastoise level 66 and MEW level 5. A new process offered CONTINUE and landed on that tile. Not the Hall. |
 
 Route 9 after the Rock Tunnel blackout, for lane K. Save `artifacts/lane-h/route9-tree-closed-seq4-f68ae2ef.json`, sequence 4, checksum `f68ae2ef`. Location is Route 9 (4, 8). A step right was blocked. Cut terrain is removed when the map reloads, which is the pokered `LoadTileBlockMap` rule, and the blackout had left the map. Cut opened (5, 8) again. This is not a new defect and there is no lane-e note. The file copied during the earlier party-menu stall is the same sequence 3, checksum `24c3d6f6`, as the before-cut save. That copy is not a new slot.
+
+After the walk, `origin/main` `6751d432` was merged. That history contains `7644f3b2` and `3b22ef89`. `MallocPoolSize` is still `16645684`.
