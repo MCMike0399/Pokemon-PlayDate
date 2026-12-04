@@ -34,6 +34,10 @@ function SourceMaps.createZone(name, adapter, registry, overrides, desired)
     -- The previous zone's sprites and decoded rows are already unreferenced.
     -- Incremental GC has not always finished before the next city, so the
     -- floor stays about 500 KiB above main and the zone build crosses the pool.
+    -- Tile metadata from the departed map is not part of this definition.
+    if SourceMaps.releaseTileCatalogue then
+        SourceMaps.releaseTileCatalogue()
+    end
     collectgarbage("collect")
     local entry = SourceMaps.entry(name)
     if BootTrace then
