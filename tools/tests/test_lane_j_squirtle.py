@@ -1779,6 +1779,11 @@ class Player:
                     self._turn_battle_page(battle.get("message") or "")
             elif phase == "command":
                 message = battle.get("message") or ""
+                # "Go! PIDGEOT!" can sit on the command menu. A clears it.
+                # Waiting here left the fight open and the checkpoint raised.
+                if message.startswith("Go!") and not battle.get("inMoveSelect"):
+                    self.press("a", wait=6)
+                    continue
                 lower = message.lower()
                 menu = battle.get("menu") or {}
                 # A residual line stays in battle.message after the script returns
@@ -4284,6 +4289,8 @@ def _settle_catch(player):
             battle = player.state.get("battle") or {}
             if battle.get("phase") in ("ended", "script") or battle.get("waiting"):
                 player.send("wait 8", "press a", max_frames=200)
+            elif battle.get("phase") == "command":
+                player.press("a", wait=6)
             else:
                 player.send("wait 4")
         elif root == "learning":
@@ -4951,6 +4958,11 @@ def _route17_open_pause(player):
 
 def _pause(player, report, key):
     hill = str(player.state.get("zone")) == "kanto_route_17"
+    if player.state.get("root") == "battle":
+        # A grass checkpoint can land on an open command menu. Finish the
+        # fight before the catch settler waits it out and stops the run.
+        player.fight(limit=800, potion_at=60, shift_to="blastoise")
+        player.dismiss_until_explore(limit=40)
     if hill:
         _route17_open_pause(player)
     elif not player.exploring():
@@ -11703,8 +11715,8 @@ def _train_lead(player):
 def _heal_trip(player):
     """The grass tank cannot take another Fearow, or the trainees are already down.
 
-    A blackout halves the money, and three of those left 1225. Heal while
-    Blastoise is still standing. Pidgeot heals before a low-HP Fearow.
+    A blackout halves the money. Heal while Blastoise is still standing.
+    Pidgeot heals before a low-HP Fearow.
     """
     if _train_lead(player) is None and _party_down(player) and _best_conscious(player) is not None:
         return True
@@ -11713,9 +11725,9 @@ def _heal_trip(player):
     lead = _train_lead(player)
     if lead == "pidgeot":
         _slot, mon = _member(player, "pidgeot")
-        return ((mon or {}).get("hp") or 0) < 70
+        return ((mon or {}).get("hp") or 0) < 45
     _slot, mon = _member(player, "blastoise")
-    return ((mon or {}).get("hp") or 0) < 90
+    return ((mon or {}).get("hp") or 0) < 50
 
 
 def _best_conscious(player):
