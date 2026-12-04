@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "7e5d494e21a76e5baef1ffa9067484eeadc9af3e",
-    "source_sha256": "e248b366bc7d3f2fddd4bff48ed78ca7a1064a385cb82e4470f293de0f6661d5",
+    "commit": "5077fbe5ab08d5e62a16ebf70c5ecf5ba189703f",
+    "source_sha256": "7201bb6bdeb696320e8c5b18e05ba3a1e0fe2608bc0e333a182b53213f873c60",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after the generic YES/NO box draws NO on row 10. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 60a390116d859442bfb9700e56a36fc3eac34a746c5d5c35884a455719f9a0db.",
+    "scope": "Source identity after departed map caches and score chunks are released before the next city. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 e248b366bc7d3f2fddd4bff48ed78ca7a1064a385cb82e4470f293de0f6661d5.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
