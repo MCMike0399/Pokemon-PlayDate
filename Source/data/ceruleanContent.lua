@@ -174,16 +174,24 @@ local extraSprites
 function CeruleanContent.releaseDepartedStrips()
     -- zEndgame and zRemainder strips are a second sprite catalogue. Rendered
     -- frames are rebuilt by the next map's installArt after definition.begin.
+    -- prepareArt publishes unmapped actors through this same cache. Pallet's
+    -- Oak is endgame_sprite_oak, and any other non-cerulean_ family uses the
+    -- cache the same way. Drop every factory slot that still points at a
+    -- cached frame, including cerulean_ and endgame_ keys, before the cache
+    -- is cleared. A prefix filter leaves the table in SpriteFactory.npc, and
+    -- the next installArt asserts "source actor art replaced".
     extraSprites = nil
-    rendered = {}
-    walks = {}
     if SpriteFactory and type(SpriteFactory.npc) == "table" then
-        for key in pairs(SpriteFactory.npc) do
-            if type(key) == "string" and (key:sub(1, 9) == "cerulean_" or key:sub(1, 8) == "endgame_") then
+        for key, images in pairs(SpriteFactory.npc) do
+            if type(key) == "string" and (key:sub(1, 9) == "cerulean_"
+                or key:sub(1, 8) == "endgame_"
+                or (rendered[key] ~= nil and rendered[key] == images)) then
                 SpriteFactory.npc[key] = nil
             end
         end
     end
+    rendered = {}
+    walks = {}
 end
 local function sameValue(left, right)
     if type(left) ~= type(right) then
