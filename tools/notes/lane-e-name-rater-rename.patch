@@ -1,0 +1,10 @@
+--- a/Source/game/namingState.lua
++++ b/Source/game/namingState.lua
+@@ -423,6 +423,7 @@
+                 end
+                 say(NameRater.lines(state), function()
+                     ask("How about it?", function()
++                        NameRater.answer(state, true)
+                         say(NameRater.WHAT, function()
+                             game.machine:push("naming", {
+                                 kind = "mon",
