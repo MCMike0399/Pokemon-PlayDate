@@ -445,8 +445,12 @@ class CharmanderRun(BrockJourney):
             # the game is running. The pin refresh stays with lane E.
             if "stale source" not in str(error):
                 raise
+            # The staged main.lua is the harness entry. Project the repository
+            # sources, which are what source-manifest.json and original-main.lua
+            # still hash. The pin refresh stays with lane E.
             from tools.generate_cerulean_journey import project
-            self.export = cerulean.validate_export(project(source.build / "Source"), source)
+            repo = Path(__file__).resolve().parents[2] / "Source"
+            self.export = cerulean.validate_export(project(repo), source)
         self.source_trainers.update(self.export["trainers"])
         self.source_trainers[cerulean.BRIDGE_RIVAL] = self.export["rivals"][cerulean.BRIDGE_RIVAL][self.starter]
         self.scenes = source.read("data/ceruleanStory/scenes.json")
