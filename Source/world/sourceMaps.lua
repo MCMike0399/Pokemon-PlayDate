@@ -277,6 +277,9 @@ local tileTextBody
 function SourceMaps.releaseTileCatalogue()
     tileText = nil
     tileCache = nil
+    -- Weak values still keep a city definition while any zone held it. The
+    -- zone is already gone; drop the cache table so the definition can follow.
+    rawCache = setmetatable({}, { __mode = "v" })
 end
 
 -- One map, or the shared tile metadata. Neither path retains compact.json.
@@ -875,7 +878,6 @@ function SourceMaps._runtimePadded(name)
     end
     return definition
 end
-
 -- A load may validate actors several times before publishing a world change.
 -- Keep its private immutable definition only until that load finishes.
 function SourceMaps._withRuntimeDefinitions(callback)

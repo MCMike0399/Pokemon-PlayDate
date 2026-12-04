@@ -171,7 +171,20 @@ local EXTRA_SPRITE_CATALOGS <const> = {
     "data/zRemainder/sprites.json",
 }
 local extraSprites
-
+function CeruleanContent.releaseDepartedStrips()
+    -- zEndgame and zRemainder strips are a second sprite catalogue. Rendered
+    -- frames are rebuilt by the next map's installArt after definition.begin.
+    extraSprites = nil
+    rendered = {}
+    walks = {}
+    if SpriteFactory and type(SpriteFactory.npc) == "table" then
+        for key in pairs(SpriteFactory.npc) do
+            if type(key) == "string" and key:sub(1, 9) == "cerulean_" then
+                SpriteFactory.npc[key] = nil
+            end
+        end
+    end
+end
 local function sameValue(left, right)
     if type(left) ~= type(right) then
         return false

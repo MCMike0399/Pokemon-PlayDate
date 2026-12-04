@@ -395,6 +395,21 @@ function TileRegistry:releaseRenderedImages()
     local store = stores[self]
     if store then store.images = {} end
 end
+function TileRegistry:releaseDepartedImports()
+    local store = stores[self]
+    if not store then return end
+    for id = #store.entries, BASE_COUNT + 1, -1 do
+        local entry = store.entries[id]
+        if entry and entry.key then store.keys[entry.key] = nil end
+        store.entries[id] = nil
+        if store.images then store.images[id] = nil end
+    end
+    -- Two compiled tileset imagetables stay live after the city that opened
+    -- them. They are the departed presentation, same as the rendered slots.
+    for index = #atlasRecent, 1, -1 do
+        atlasRecent[index] = nil
+    end
+end
 function TileRegistry:renderImported(value, renderer)
     local id = self:id(value)
     assert(id > BASE_COUNT, "base images are provided by TileFactory")

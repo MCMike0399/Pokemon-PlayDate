@@ -1185,6 +1185,14 @@ local function releaseDepartingWorld()
     -- until the next map's score replaces it. Drop it before the next
     -- definition, or the bed and the destination city are in the pool together.
     if KantoSynth and KantoSynth.unloadAll then KantoSynth.unloadAll() end
+    -- Imported tile slots and the two tileset atlases belong to the map that
+    -- left. The next definition.begin is the measurement, so both are gone
+    -- before the collect below.
+    if WorldTiles and WorldTiles.releaseDepartedImports then WorldTiles:releaseDepartedImports() end
+    if SliceSprites and SliceSprites.releaseDepartedStrips then SliceSprites.releaseDepartedStrips() end
+    if CeruleanContent and CeruleanContent.releaseDepartedStrips then CeruleanContent.releaseDepartedStrips() end
+    if FieldMoves and FieldMoves.releaseDepartedMaps then FieldMoves.releaseDepartedMaps() end
+    if FieldEncounters and FieldEncounters.releaseDepartedZone then FieldEncounters.releaseDepartedZone() end
     collectgarbage("collect")
     collectgarbage("collect")
 end
