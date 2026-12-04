@@ -3849,6 +3849,9 @@ class CharmanderRun(BrockJourney):
         got_mew = self.flag("EVENT_GOT_MEW")
         beat_mewtwo = self.flag("EVENT_BEAT_MEWTWO")
         self._record_screen("post-hof-reload", 18)
+        # The session ends on this screen. Wait out the grab so the file
+        # is the Pallet continue, not the slice before ffmpeg is stopped.
+        self._finish_screen_clip("post-hof-reload")
         self.summary["reload_flags"] = {
             "EVENT_GOT_MEW": got_mew,
             "EVENT_BEAT_MEWTWO": beat_mewtwo,
