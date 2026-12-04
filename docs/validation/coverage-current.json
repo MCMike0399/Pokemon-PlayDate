@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "e967ed45ddd7cac1c62b1d2d433a97e13e27a94d",
-    "source_sha256": "9b770b4318102b07e44bf0fe14e395e79827a2944de2dd090f2a5a6843e54a34",
+    "commit": "0119afc3ce7452dc81e7340837ff3c7e2a23aff0",
+    "source_sha256": "60a390116d859442bfb9700e56a36fc3eac34a746c5d5c35884a455719f9a0db",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after a Hall continue clears the champion trainer bit before the rematch script. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 690c7eb8b5ec0ab06270ca14c000c2477592e98fe26e761b0b96818a7d879965.",
+    "scope": "Source identity after a repeat Hall of Fame re-arms the cave hide so the Indigo reset and the post-Hall save commit. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 9b770b4318102b07e44bf0fe14e395e79827a2944de2dd090f2a5a6843e54a34.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
