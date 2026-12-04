@@ -2147,3 +2147,18 @@ prize left, and the Indigo clerk does not stock Hyper Potion.
 A full teammate earlier in the key list was hiding the Pokémon who was
 actually out. The potion now goes to him, and a Max Revive is used once
 the Revives are gone.
+
+Sequence 2076 is Lorelei's room `(5, 2)` facing right. Lorelei is
+beaten. Money is ¥6036. The fight is
+`artifacts/lane-b/20261204T000446Z-elite-loreleis.mp4`. Sequence 2077
+is Bruno's room `(5, 2)` facing right. Bruno is beaten. Money is
+¥11778. The fight is
+`artifacts/lane-b/20261204T001353Z-elite-brunos.mp4`. The bottles were
+gone before Agatha. Haunter put the party to sleep, Hypno and Venusaur
+fainted, and Sandslash could not hurt a Ghost. The blackout healed the
+party, halved the purse, and cleared every Elite Four flag. Sequence
+2078 is the Indigo lobby `(0, 7)` facing up, sha256
+`d098b6f95429749b669e042a7df3c9dd6bd9dd31e8edf0fe3ebb44e4271ae9ee`.
+Money is ¥1389. The clerk sold three Revives. Venusaur is L81. The
+loss is `artifacts/lane-b/20261204T001706Z-elite-agathas.mp4`. The
+attempt stops here.
