@@ -3942,8 +3942,9 @@ class CharmanderRun(BrockJourney):
                 recorded = True
             if phase == "credits":
                 credits_waits += 1
-                # The roll is most of the credits phase. THE END is the last hold.
-                if credits_waits == 240 and not ending_recorded:
+                # Each wait is 12 frames. THE END is the last hold, at about
+                # 171 seconds, so this grab starts just before that card.
+                if credits_waits == 400 and not ending_recorded:
                     self._record_screen("the-end", 40)
                     ending_recorded = True
             if root == "title":
@@ -3962,6 +3963,9 @@ class CharmanderRun(BrockJourney):
                 + str(self.state.get("root")) + " " + str(self._map_name()))
         if not recorded:
             raise ProtocolError("credits never started")
+        if not ending_recorded:
+            raise ProtocolError("THE END was not on screen")
+        self._finish_screen_clip("the-end")
         for _ in range(40):
             if self._slot_sequence() > before:
                 self._archive_earned_save()
