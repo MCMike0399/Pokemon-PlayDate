@@ -1,21 +1,14 @@
 # Lane E queue
 
-Triage tree is `cursor/lane-k-qa` `22cb5974`, which merges `origin/main` `c98beb58b5d8da1bda6666d26cf8c01f10655864`. That main contains `3b22ef89` and `7644f3b2`. The notes other than Hall continue were checked on `9e60f48b` (`7644f3b2`); the only later main commit boots the Hall continue. Every `git apply --check` below is plain, with no `--3way`, on that tree. `MallocPoolSize` stayed `16645684`. No `Source/` edit is on this branch. PR #9 was not touched.
+Re-triage against `origin/main` `652f49f8e3bbbd06a4055ca924cc67ae879b8d22`. The proof run is a clean worktree of that SHA. Twenty-one tests, 7.111s, all OK: Cut, the YES/NO box (including the save-screen box), the postgame scene retry, type names, learn/forget boxes, learn/forget sequence, bag ¥, the Hideout spinner, the Champion rematch, and ability-message order. `MallocPoolSize` stayed `16645684`. No `Source/` edit is on `cursor/lane-k-qa`. PR #9 was not touched.
 
 A Source patch stales `docs/validation/coverage-current.json`. Regenerate that snapshot when landing any note that edits `Source/`.
 
 ## Ranked
 
-Finish-blockers first. The first row has no note that turns its test green.
+Finish-blockers first.
 
-1. **Open heap, do not land the current note.** `cursor/lane-h-postgame` `d7fedf599ceed34392acf8a0e8b203629cc50c11`. Note `tools/notes/lane-e-departed-tile-registry.patch`. Test `test_lane_e_departed_tile_registry`. **Obsolete as a fix.** `git apply --check` passes. Unpatched, the Viridian Center definition grows from 11162.9 KiB to 12088.3 KiB (925 KiB) after Mt. Moon, Route 4, and Cerulean. After the patch it still grows 12293.3 to 12752.4 (459 KiB). The bound is 96 KiB, so the test stays red. Cerulean City did inflate in that run.
-2. **Still needed.** `cursor/lane-k-qa` `9e60f48b`. Note `tools/notes/lane-e-cut.patch`. Test `test_lane_e_cut.test_hm01_cut_is_a_normal_physical_move`. Red: `moveData has no cut row`. Green after `git apply`. pokered `moves.asm` is `CUT`, power 50, accuracy 95, PP 30. `hm01` teaches `"cut"`, and `LearningState` reads `moveData[move].name`, so teaching HM01 has no definition. Fly, Surf, Strength, and Flash are absent the same way; this note is only Cut.
-3. **Still needed.** `cursor/lane-h-postgame` `d7fedf599ceed34392acf8a0e8b203629cc50c11`. Note `tools/notes/lane-e-postgame-scene-retry.patch`. Test `test_lane_e_postgame_scene_retry`. Red: `HideoutTowerController.advance` never calls `PostgameStory.ensureRuntime`. Green after apply. Without the retry, a boot that runs before the controller exists never wraps the Hall, Mew, or Mewtwo scene.
-4. **Still needed.** `cursor/lane-k-qa` `9e60f48b`. Note `tools/notes/lane-e-yes-no-box.patch`. Test `test_lane_e_yes_no_box`. Red: `GbFont.drawYesNo is missing`. Green after apply. Learn, forget, and PC YES/NO still use the system-font menu.
-5. **Still needed.** `cursor/lane-h-postgame` `d7fedf599ceed34392acf8a0e8b203629cc50c11`. Note `tools/notes/lane-e-type-display-names.patch`. Test `test_lane_e_type_display_names`. Red: the Hall card prints `PSYCHIC_TYPE` instead of `PSYCHIC`. Green after apply.
-6. **Still needed.** `cursor/lane-i-device-perf` `d9d5432f6c43fe1672a8c909f6172670d7c85f04`. Note `tools/notes/lane-e-ability-message-order.patch`. Test `test_lane_e_ability_message_order`. Red: `It's super effective!` follows `ONIX held on with Sturdy!`. Green after apply.
-7. **Still needed.** `cursor/lane-k-qa` `9e60f48b`. Note `tools/notes/lane-e-bag-yen.patch`. Test `test_lane_e_bag_yen`. Red: the bag still draws `"$"`. Green after apply.
-8. **Still needed.** `cursor/lane-k-qa` `9e60f48b`. Note `tools/notes/lane-e-facility-spinner.patch`. Test `test_lane_e_spinner_sight`. Red: the Hideout spinner has no `remaining % 2 == 1` tile swap. Green after apply. Sight range already matches.
+1. **Open heap.** `cursor/lane-e-departed-tile-heap-f857` `25f65c16ffdd6aa505636241a3624fa50c81e95e` does not change `Source/`. `test_lane_e_departed_tile_registry` on that SHA is red: Viridian Center `definition.begin` grew from 11187.9 KiB to 12079.3 KiB (891.4 KiB) after Mt. Moon 1F, Route 4 and Cerulean. The bound is 96 KiB. The same walk on main `652f49f8` grew from 11189.2 KiB to 12080.6 KiB (891.4 KiB) and the return probe was `tileIndex=held keys=943`. `SourceMaps.tileMetadata` does keep the decoded `tiles.json` catalogue. That table is about 400 KiB of the 891, not the whole 891. `tools/notes/lane-e-departed-tile-registry.patch` stays obsolete (459 KiB when it was applied). `tools/notes/lane-e-departed-tile-heap-fit.patch` reads one tile, drops `tileIndex`, drops imported tile-registry slots, and drops the two cached tileset imagetables. After `git apply` on `652f49f8` the same walk is 11193.1 KiB to 11462.7 KiB (269.6 KiB) with `tileIndex=clear keys=0 imported=0`. `test_lane_e_departed_tile_heap_fit.py` (`test_center_return_names_the_catalogue_and_stays_within_96_kib`) is red on main and still red after the patch, because 269.6 is over 96. The patch does not change `MallocPoolSize`. Regenerate `docs/validation/coverage-current.json` when landing it.
 
 ## Already landed
 
@@ -23,6 +16,16 @@ The paired test is green on this tree. `git apply --check` fails, or the note is
 
 | Note | Branch | SHA | Test | Reason |
 | --- | --- | --- | --- | --- |
+| `lane-e-cut.patch` | `origin/main` | `652f49f8` | `test_lane_e_cut.test_hm01_cut_is_a_normal_physical_move` | Green on `652f49f8`. HM01 Cut is a normal physical move in `moveData`. Landed in `5ae17657` / `397661e0`. |
+| `lane-e-yes-no-box.patch` | `origin/main` | `652f49f8` | `test_lane_e_yes_no_box` | Green on `652f49f8`, including `test_save_screen_yes_no_stays_at_column_0`. The live box is the pokered tile box. Landed in `53086a69`. |
+| `lane-e-postgame-scene-retry.patch` | `origin/main` | `652f49f8` | `test_lane_e_postgame_scene_retry.test_controller_load_retries_the_postgame_scene` | Green on `652f49f8`. Landed with `9013c819`. |
+| `lane-e-type-display-names.patch` | `origin/main` | `652f49f8` | `test_lane_e_type_display_names` | Green on `652f49f8`. The Hall card prints `PSYCHIC`. Landed with `6054d2bd`. |
+| `lane-e-learn-forget-boxes.patch` | `origin/main` | `652f49f8` | `test_lane_e_learn_forget_boxes` | Green on `652f49f8`. Landed with `6b9818ae`. |
+| `lane-e-learn-forget-sequence.patch` | `origin/main` | `652f49f8` | `test_lane_e_learn_forget_sequence` | Green on `652f49f8`. Poof auto-advances. Landed with `6b9818ae`. |
+| `lane-e-bag-yen.patch` | `origin/main` | `652f49f8` | `test_lane_e_bag_yen` | Green on `652f49f8`. The bag balance uses the yen tile. Landed with `6bb52b3a`. |
+| `lane-e-facility-spinner.patch` | `origin/main` | `652f49f8` | `test_lane_e_spinner_sight` | Green on `652f49f8`. The Hideout spinner flips once per step. Landed with `00a68633`. |
+| `lane-e-champion-rematch.patch` | `origin/main` | `652f49f8` | `test_lane_e_champion_rematch` | Green on `652f49f8`. The champion room clears a stale trainer bit before dispatch. Landed with `e967ed45`. |
+| `lane-e-ability-message-order.patch` | `origin/main` | `652f49f8` | `test_lane_e_ability_message_order.test_ability_follows_crit_and_effectiveness` | Green on `652f49f8`. Ability lines follow crit and effectiveness. Landed with `4822a398`. |
 | `lane-e-hall-continue-boot.patch` | `cursor/lane-h-postgame` | `d7fedf59` | `test_lane_e_hall_continue_boot` | Landed in `6261d473` / `c98beb58`. The harness branch calls `PostgameStory.boot()`, and the landed test is green. The old diff does not apply. |
 | `lane-e-cerulean-thief-trigger.patch` | `cursor/lane-k-qa` | `9e60f48b` | `test_lane_e_cerulean_thief_trigger` | Landed in `6966ba04`. Beaten or hidden tiles no longer dispatch the thief. |
 | `lane-e-party-item-prompt.patch` | `cursor/lane-k-qa` | `9e60f48b` | `test_lane_e_party_item_prompt` | The two-line item prompt is already in the party push. |

@@ -1,0 +1,112 @@
+--- a/Source/world/sourceMaps.lua
++++ b/Source/world/sourceMaps.lua
+@@ -267,6 +267,12 @@
+ end
+ 
+ local tileIndex
++-- One decoded tile at a time. tiles.json is about 195 KiB on disk and about
++-- 890 KiB once every record is a Lua table. Keeping that table in tileIndex
++-- is what the Viridian Center return still holds after releaseDepartingWorld.
++-- The next map reads the one key it was asked for and the catalogue stays nil.
++local tileCache = {}
++local tileFromCatalogue
+ -- One map, or the shared tile metadata. Neither path retains compact.json.
+ local function mapRecord(name)
+     if recordOverrides or compact then
+@@ -282,11 +288,15 @@
+     if recordOverrides or compact then
+         return compactData().tiles[key]
+     end
+-    if not tileIndex then
+-        local record = SourceMaps.record("data/sourceMapCache/tiles.json")
+-        tileIndex = assert(record.tiles, "source tile catalogue missing")
+-    end
+-    return tileIndex[key]
++    return tileFromCatalogue(key)
++end
++
++function SourceMaps.releaseTileCatalogue()
++    tileIndex = nil
++    tileCache = {}
++    -- Weak values still keep a city definition while any zone held it. The
++    -- zone is already gone; drop the cache table so the definition can follow.
++    rawCache = setmetatable({}, { __mode = "v" })
+ end
+ 
+ local function doorTileIDs(constant)
+@@ -422,6 +432,37 @@
+     error("truncated tile record: " .. key)
+ end
+ 
++-- Assigned after the extractor. tileMetadata runs only once this file has loaded.
++tileFromCatalogue = function(key)
++    if tileCache[key] ~= nil then
++        local cached = tileCache[key]
++        if cached == false then return nil end
++        return cached
++    end
++    if type(key) ~= "string" or key == "" or key:find('"', 1, true) or key:find("\\", 1, true) then
++        return nil
++    end
++    local path = "data/sourceMapCache/tiles.json"
++    -- The whole file is under 200 KiB. Decoding every tile is the 890 KiB table.
++    local text = readSourcePrefix(path, 262144)
++    local headerEnd = text:find('"tiles":', 1, true)
++    assert(headerEnd, "source tile catalogue missing")
++    assert(#text < 262144, "source tile catalogue truncated")
++    local head = text:sub(1, headerEnd - 1):gsub(",%s*$", "") .. "}"
++    local header = json.decode(head)
++    assert(type(header) == "table" and header.schema == 1 and header.source_revision == revision,
++        "unverified source record: " .. path)
++    if not text:find('"' .. key .. '":', 1, true) then
++        text = nil
++        tileCache[key] = false
++        return nil
++    end
++    local tile = extractJSONObject(text, key)
++    text = nil
++    tileCache[key] = tile
++    return tile
++end
++
+ function SourceMaps.directTiles(keys)
+     assert(type(keys) == "table" and #keys > 0, "tile keys required")
+     if tileGrids and tileGrids[1] then
+--- a/Source/world/zone.lua
++++ b/Source/world/zone.lua
+@@ -1184,6 +1184,11 @@
+     -- until the next map's score replaces it. Drop it before the next
+     -- definition, or the bed and the destination city are in the pool together.
+     if KantoSynth and KantoSynth.unloadAll then KantoSynth.unloadAll() end
++    -- tiles.json stays decoded in SourceMaps.tileMetadata unless this runs.
++    -- The next definition.begin is the measurement, so the catalogue has to
++    -- be gone before the collect below. Regenerate coverage-current.json.
++    if SourceMaps and SourceMaps.releaseTileCatalogue then SourceMaps.releaseTileCatalogue() end
++    if WorldTiles and WorldTiles.releaseDepartedImports then WorldTiles:releaseDepartedImports() end
+     collectgarbage("collect")
+     collectgarbage("collect")
+ end
+--- a/Source/world/tileRegistry.lua
++++ b/Source/world/tileRegistry.lua
+@@ -395,6 +395,21 @@
+     local store = stores[self]
+     if store then store.images = {} end
+ end
++function TileRegistry:releaseDepartedImports()
++    local store = stores[self]
++    if not store then return end
++    for id = #store.entries, BASE_COUNT + 1, -1 do
++        local entry = store.entries[id]
++        if entry and entry.key then store.keys[entry.key] = nil end
++        store.entries[id] = nil
++        if store.images then store.images[id] = nil end
++    end
++    -- Two compiled tileset imagetables stay live after the city that opened
++    -- them. They are the departed presentation, same as the rendered slots.
++    for index = #atlasRecent, 1, -1 do
++        atlasRecent[index] = nil
++    end
++end
+ function TileRegistry:renderImported(value, renderer)
+     local id = self:id(value)
+     assert(id > BASE_COUNT, "base images are provided by TileFactory")
