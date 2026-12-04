@@ -3886,6 +3886,9 @@ class CharmanderRun(BrockJourney):
         return outcome.get("won") is True and "CHAMPIONS_ROOM" in trainer
 
     def _champion(self):
+        # The rival intro, the win, Oak, and the credits are one event.
+        # Drain has to stop when the win is up so the ceremony can record it.
+        self._release_drain = self._hold_champion_ending
         self._pin_elite_trainers()
         if self._on("ChampionsRoom") and not self.flag("EVENT_BEAT_CHAMPION_RIVAL"):
             self.drain()

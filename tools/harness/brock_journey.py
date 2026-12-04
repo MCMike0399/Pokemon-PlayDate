@@ -500,6 +500,10 @@ class BrockJourney(ParcelJourney):
 
     def drain(self,stop_phase=None):
         for _ in range(1200):
+            # A later walk can take the ceremony back. One check per step
+            # keeps the Hall script out of this bound.
+            release=getattr(self,'_release_drain',None)
+            if release is not None and release():return
             if self.advance_event(stop_phase):continue
             root=self.state.get('root')
             if root=='party' and not self.training_mode:
