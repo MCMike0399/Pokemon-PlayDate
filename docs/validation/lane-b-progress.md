@@ -2138,6 +2138,12 @@ in and attacks. The cases are in `tools/tests/test_lane_b_harness.py`.
 
 Every Victory Road trainer is already paid, and Route 23 has no
 battles. Wild fights pay ¥0. ¥492 cannot buy a Revive at ¥1500, and
-the Indigo clerk does not stock Hyper Potion. The Max Revive at
-Victory Road 3F `(26, 5)` is still on the ground. That is the small
-step, then the lobby door.
+the Indigo clerk does not stock Hyper Potion. The Max Revive at Victory Road 3F `(26, 5)` is in the bag. Sequence
+2074 is the Indigo lobby `(7, 7)` facing up, after the nurse, with that
+Max Revive, four Revives, two Full Restores, and one Max Potion. Money
+is still ¥492. No Victory Road trainer and no Route 23 trainer had a
+prize left, and the Indigo clerk does not stock Hyper Potion.
+
+A full teammate earlier in the key list was hiding the Pokémon who was
+actually out. The potion now goes to him, and a Max Revive is used once
+the Revives are gone.

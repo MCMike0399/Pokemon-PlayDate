@@ -263,7 +263,7 @@ def heal_choice(bag, mon):
     return None
 
 
-def choose_battle_item(members, foe, bag, message='', foe_moves=(), skip=()):
+def choose_battle_item(members, foe, bag, message='', foe_moves=(), skip=(), active=None):
     """The item to use before FIGHT, and the party slot it targets.
 
     A fainted key Pokemon is revived while the foe still has a fight left.
@@ -280,9 +280,12 @@ def choose_battle_item(members, foe, bag, message='', foe_moves=(), skip=()):
     dangerous = foe_ratio >= FOE_DANGEROUS
     order = _order_for(foe.get('species') or '')
     skipped = set(skip or ())
-    if dangerous and bag.get('revive', 0) > 0:
-        # Revive the answer who is down. A healthy later teammate does not
-        # get a bottle while the one who should be in is already up.
+    revive_item = 'revive' if bag.get('revive', 0) > 0 else None
+    if revive_item is None and bag.get('maxRevive', 0) > 0:
+        revive_item = 'maxRevive'
+    if dangerous and revive_item:
+        # Any fainted key, in the order this foe wants. A healthy teammate
+        # earlier in that order does not hide the one who is down.
         for species in order:
             if species not in KEY_SPECIES:
                 continue
@@ -290,20 +293,35 @@ def choose_battle_item(members, foe, bag, message='', foe_moves=(), skip=()):
             if not index or index in skipped or mon is None:
                 continue
             if not _alive(mon):
-                return ('revive', index)
-            break
+                return (revive_item, index)
+
+    def needs_cure(mon):
+        return (
+            _status(mon) in ('paralyze', 'freeze', 'sleep', 'burn', 'poison', 'badPoison')
+            and bag.get('fullRestore', 0) > 0)
+
+    if active and 1 <= active <= len(members):
+        mon = members[active - 1]
+        if mon.get('species') in KEY_SPECIES and _alive(mon) and needs_cure(mon):
+            return ('fullRestore', active)
     for species in order:
         index, mon = _find(members, species, _alive)
         if not index or index in skipped:
             continue
-        if _status(mon) == 'paralyze' and species == 'hypno' and bag.get('fullRestore', 0) > 0:
-            return ('fullRestore', index)
-        if _status(mon) in ('freeze', 'sleep', 'paralyze') and bag.get('fullRestore', 0) > 0:
+        if needs_cure(mon):
             return ('fullRestore', index)
         break
     if not dangerous:
         return None
     limit = HP_BEAM if foe_threatens_hyper_beam(foe_moves, message) else HP_HEAL
+    # The Pokémon who is out gets the potion. A full teammate earlier in
+    # the list must not hide him.
+    if active and 1 <= active <= len(members):
+        mon = members[active - 1]
+        if mon.get('species') in KEY_SPECIES and _alive(mon) and _hp_ratio(mon) < limit:
+            item = heal_choice(bag, mon)
+            if item:
+                return (item, active)
     for species in order:
         index, mon = _find(members, species, _alive)
         if not index or index in skipped:

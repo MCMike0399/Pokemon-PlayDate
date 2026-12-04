@@ -258,6 +258,24 @@ class LaneBHarnessTest(unittest.TestCase):
         self.assertIsNone(
             choose_battle_item(party, {'species': 'gengar', 'hp': 4, 'maxHP': 180}, {'revive': 3}))
 
+    def test_the_pokemon_who_is_out_gets_the_potion(self):
+        # Venusaur is full and earlier in the key list. Poliwhirl is the one
+        # Dewgong can finish, so the Max Potion is his.
+        party = [
+            {'species': 'poliwhirl', 'hp': 23, 'maxHP': 136, 'status': 'none'},
+            {'species': 'venusaur', 'hp': 247, 'maxHP': 247, 'status': 'none'},
+        ]
+        bag = {'revive': 4, 'fullRestore': 2, 'maxPotion': 1, 'maxRevive': 1}
+        foe = {'species': 'dewgong', 'hp': 92, 'maxHP': 169}
+        self.assertEqual(choose_battle_item(party, foe, bag, active=1), ('maxPotion', 1))
+        fainted = [
+            {'species': 'poliwhirl', 'hp': 0, 'maxHP': 136, 'status': 'none'},
+            {'species': 'venusaur', 'hp': 247, 'maxHP': 247, 'status': 'none'},
+        ]
+        self.assertEqual(
+            choose_battle_item(fainted, foe, {'revive': 0, 'maxRevive': 1}, active=2),
+            ('maxRevive', 1))
+
     def test_walk_inputs_wait_until_the_battle_is_over(self):
         self.assertFalse(walk_allowed({'root': 'battle', 'battle': {
             'phase': 'script', 'outcome': 'ongoing'}}))
