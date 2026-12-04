@@ -2212,3 +2212,32 @@ Sandslash and Weepinbell leave for the PC. Venomoth and Golbat are the
 Victory Road catches. Hypno, Poliwhirl, and Pidgeot take a short set of
 wild fights, and then the door opens.
 
+Victory Road 3F produced the two catches. Golbat is L41 with Bite,
+Supersonic, Confuse Ray, and Wing Attack. Venomoth is L40 with Poison
+Powder, Leech Life, Stun Spore, and Psybeam. Those are the moves the
+wild battle gave them. Psybeam is the Ghost hit. Signal Beam is not
+on this Venomoth. The short set moved Pidgeot from L53 to L54. The
+clip is `artifacts/lane-b/20261204T020258Z-train-victory-road.mp4`.
+¥289 still could not buy a Full Restore, a Max Potion, or another
+Revive, so the door opened on three Revives, two Full Heals, and one
+Potion.
+
+Sequence 2099 is Lorelei's room `(5, 2)` facing right. Lorelei is
+beaten. Money is ¥5833. Poliwhirl is fainted and the Revives are gone.
+The fight is `artifacts/lane-b/20261204T021709Z-elite-loreleis.mp4`.
+Sequence 2100 is Bruno's room `(5, 2)` facing right. Bruno is beaten.
+Money is ¥11575. Venusaur is L82 at 34 HP, Pidgeot and Poliwhirl are
+fainted, and one Full Heal is left. The fight is
+`artifacts/lane-b/20261204T022959Z-elite-brunos.mp4`.
+
+Agatha sent Gengar while Hypno was already down. The blackout healed
+the party at Indigo Plateau `(9, 6)`, halved the purse to ¥5787, and
+cleared every Elite Four flag. The loss is
+`artifacts/lane-b/20261204T023205Z-elite-agathas.mp4`. The clerk then
+sold three Revives. Sequence 2101 is the Indigo lobby `(0, 7)` facing
+up, sha256
+`fdd1326d7e07334c70083cb92f78fc871597ed3c0fbead9f85ec0bb2698104b9`.
+Money is ¥1287. The party is Poliwhirl L55, Hypno L56, Venusaur L82,
+Pidgeot L54, Golbat L41, and Venomoth L40, with three Revives and one
+Potion. The attempt stops here. Branch `9a0723bc`.
+
