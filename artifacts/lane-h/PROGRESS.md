@@ -114,3 +114,34 @@ This walk booted `tools/tests/fixtures/lane-h-hall-continue-8e72131f.json` (sequ
 Route 9 after the Rock Tunnel blackout, for lane K. Save `artifacts/lane-h/route9-tree-closed-seq4-f68ae2ef.json`, sequence 4, checksum `f68ae2ef`. Location is Route 9 (4, 8). A step right was blocked. Cut terrain is removed when the map reloads, which is the pokered `LoadTileBlockMap` rule, and the blackout had left the map. Cut opened (5, 8) again. This is not a new defect and there is no lane-e note. The file copied during the earlier party-menu stall is the same sequence 3, checksum `24c3d6f6`, as the before-cut save. That copy is not a new slot.
 
 After the walk, `origin/main` `6751d432` was merged. That history contains `7644f3b2` and `3b22ef89`. `MallocPoolSize` is still `16645684`.
+
+## Sequence 7 continuation, 2026-12-04
+
+This walk continued from sequence 7, checksum `56122bcc`, Celadon Mart 4F (5, 5), ¥4340. The save is `artifacts/lane-h/post-hof-seq7-56122bcc.json`. `origin/main` was fetched again and is still `6751d432`, so there was nothing new to merge. `MallocPoolSize` is still `16645684`. No Source edit. The name-rater note already on this branch is `ce809bb2`. No new lane-e note: the evolution and the reload completed, and the Route 8 stop is recorded below with its save.
+
+| Check | Result |
+| --- | --- |
+| Trade evolution | PASS. Game Corner prize ABRA level 6 from the counter at Game Corner Prize Room (3, 3). Sequence 10, checksum `7a18707c`, ¥3340. TM01 taught: teleport, mega punch. Day Care deposit, then 2361 steps on Route 5. Withdrawal sequence 25, checksum `995e9a39`, ¥2240, ABRA level 16, xp 2736. Day Care does not play the evolution. Route 24 grass raised xp to 3228 and the level-up scene showed KADABRA level 17. LINK CABLE then showed ALAKAZAM level 17. Before-cable sequence 27, checksum `b5a8e0ce`. After-cable sequence 28, checksum `58cdc935`, Route 24 (4, 30), ¥2240. |
+| Save and reload | PASS. A new process continued sequence 28 and landed on Route 24 (4, 30). The party was ALAKAZAM level 17, MEW level 5, BLASTOISE level 66. Not the Hall. |
+| Super Potion | PASS. Celadon Mart 2F, one SUPER POTION, ¥700. Sequence 29, checksum `6c0474c9`, ¥1540. The 2F list does not stock ULTRA BALL. |
+| Ultra Ball | Not bought. The nearest mart that stocks them is Fuchsia. The walk from Celadon stopped on Route 8 (27, 6). |
+| Status | Not applied. No Sleep Powder or Thunder Wave user in the party can move before MEWTWO. ALAKAZAM knows teleport and mega punch. TM45 is a Route 24 item ball and was not picked up. |
+| Mewtwo | FAIL. Not reached. `EVENT_BEAT_MEWTWO` is still unset. The resume save is sequence 29, checksum `6c0474c9`, Celadon Mart 2F (5, 5), one SUPER POTION, 18 POKé BALLs, ¥1540. |
+
+Route 8, for the next resume. Standing on (27, 6) opened a party screen. The prompt was "Choose a POKEMON!". BLASTOISE was 184/184 and the rejection line was "BLASTOISE is already out!". The cursor sat on MEW. B did not leave the screen. The same screen opened again on a later pass at (23, 5). Both tries were stopped there. Mewtwo was not fought, so the flag was not set and he was not caught.
+
+| Clip | Duration | sha256 | What it shows |
+| --- | --- | --- | --- |
+| `artifacts/lane-h/20261204T015424Z-sell-nugget.mp4` | 10.60s | `b3861b1433846d0680261684076205f5a748ca40a35e70b60da7eda7dc6ebe98` | Celadon Mart 2F. The NUGGET is sold. 400x240, 318 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T015432Z-buy-tm01.mp4` | 5.50s | `475e72383903acbcdf24489cf28baeba4ed78b36f7bd4c6e320c5887410ac084` | The other 2F counter. TM01. 400x240, 165 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T015504Z-coin-case.mp4` | 6.10s | `2e8ff1efe202f5c21825ce919c66ab548ffc231c01b4e2f23a6e1ed982b55053` | Celadon Diner. The COIN CASE gift. 400x240, 183 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T023336Z-buy-coins.mp4` | 14.13s | `48c5146dfd046f51e726f0e51f1977734e60f2f0a532495564d7d1cbbda42f09` | Game Corner. Three coin purchases. Sequence 9, checksum `82408992`, 150 coins, ¥3340. 400x240, 424 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T023410Z-prize-abra.mp4` | 16.77s | `ab75d5fb951a954e354786e65d4d61712e45c8b27a5d07b9b46cd6ea85e2ab97` | Prize Room. ABRA level 6 joins. 400x240, 503 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T023423Z-teach-mega-punch.mp4` | 7.57s | `60e71fd777ce198857f6238727e45c7fa65b012a6a3b882557d8018826ac1a41` | TM01 taught to ABRA. Moves are teleport and mega punch. 400x240, 227 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T021150Z-daycare-deposit.mp4` | 7.43s | `7b30693a07f67bc189ae67c905b844602efe2c2e1cd5f995ac1aba9622037873` | Day Care. ABRA is left with the gentleman. 400x240, 223 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T024530Z-daycare-withdraw.mp4` | 4.80s | `adca69c243fb88055da6658bf8e3135689b41dc8d031dbaa1b6bfd46e45f9b09` | Withdrawal. ABRA is level 16. 400x240, 144 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T031252Z-abra-level.mp4` | 29.00s | `4b0a40d61d99ca6e2d530bcf82d1c75aa9531eee6b3e0ac9f7ab0e7186e66430` | Route 24. ABRA level 16 uses MEGA PUNCH. 400x240, 870 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T031310Z-level-evolution.mp4` | 6.20s | `1772001d2b427fd1c88e7fe0b07a064440e2f85348cef1bd49fbb790735a6909` | "What? ABRA is evolving!" The result is KADABRA level 17. 400x240, 186 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T031310Z-link-cable-evolve.mp4` | 10.57s | `b681d6f9fea730deef3dfb45744c54cdfed063e768c4883d99ab3c4eb9e9c68a` | LINK CABLE used on KADABRA. The result is ALAKAZAM. 400x240, 317 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T031337Z-reload-alakazam.mp4` | 0.87s | `9766a92f5d651868f550c8087d6cedfae39fe56769dc3ea7be69f734509ab410` | The reloaded process on Route 24. ALAKAZAM is in the party. 400x240, 26 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T032136Z-buy-super-potions.mp4` | 9.27s | `e979b396d3ad92b24ad3bf2471fc0a9cfb58c40abf17c807973dae3ee54ae0e7` | Celadon Mart 2F. One SUPER POTION. 400x240, 278 frames, gbrp, luma 0 and 255. |
