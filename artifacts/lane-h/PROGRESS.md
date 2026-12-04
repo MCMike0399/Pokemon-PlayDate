@@ -83,3 +83,32 @@ Framebuffer grabs from the harness recent-frame ring (`frame-*-display.png`), en
 | `artifacts/lane-h/20261203T212914Z-mew-gift.mp4` | 2.10s | `8cb81426682a02769807f02c5872cc501aca7d976250a2c24e5bbee4b2deeb89` | Third Mew gift. MEW level 5 joined and was saved. 400x240, 63 frames, gbrp, luma 0 and 255. |
 | `artifacts/lane-h/20261203T220459Z-vermilion-sailor.mp4` | 2.13s | `e788feee88625e593729c9d37b80667f5436d6921e9015db06908a7a7f211e08` | Vermilion dock. "You need a ticket to get aboard." 400x240, 64 frames, gbrp, luma 0 and 255. |
 | `artifacts/lane-h/20261203T220858Z-route9-tree.mp4` | 2.13s | `16a475149945a43bf50739a2b46d58eb094c539628d81f5cd9c84189b3de5fb8` | Route 9 (4, 8) facing the cut tree. Two steps right stayed on that tile. 400x240, 64 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261203T232445Z-mewtwo.mp4` | 24.37s | `587fc68e50f18e8e0fcbf2e33529da5ff9cc136aff4bd1a1001136069fd9bef6` | MEWTWO Lv70. BLASTOISE Lv65 is at 179/179 and throws a POKé BALL. Four attempts, then a blackout. 400x240, 731 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T000456Z-mew-gift.mp4` | 2.40s | `f1f7fd3888838b147e18947b242d5fc6295558164d50f2d30c394587fef6955a` | Cerulean Cave 1F. The scientist menu has the cursor on MEW, LINK CABLE below. MEW level 5 joined. 400x240, 72 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T000530Z-teach-cut.mp4` | 6.27s | `887c9b514b6ba1149df2b473f50d4cb7f66822b5bcf9c217ac7a00b1bfd3451a` | "Use TM on which POKéMON?" MEW is the second slot. The later save has pound and cut. 400x240, 188 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T000400Z-surf-board.mp4` | 2.87s | `e14feb2154320654387c7893eef88c006200d4aecaa47ccd8b1d5ae0b35800a7` | Field menu, SURF highlighted, BLASTOISE at 138/181. Earlier Route 24 boardings were overwritten in this file. 400x240, 86 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T000800Z-route9-cut.mp4` | 3.97s | `40bdbb300fd654b380a3321b7efe915a2ff51fcdc7534203d98c90412708f6fe` | First Cut. The step from Route 9 (4, 8) landed on (5, 8). 400x240, 119 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T010226Z-route9-cut-again.mp4` | 3.97s | `cb82ae4fe1156aaba82ef4749e6b597fb704f4673f114a36a561b3355bc7ee19` | Cut again after the tree reloaded. The party cursor is on MEW, then Route 9 (5, 8) is open. 400x240, 119 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T011743Z-celadon-drink.mp4` | 2.27s | `beb611949851c879666ce1864aca4d45562f018487214d231e0d24bb0bc9b4b8` | Celadon Mart roof. "FRESH WATER popped". 400x240, 68 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T011800Z-link-cable.mp4` | 4.90s | `b020f0c5f4a10a272e49db523613e9117322c0157eb80c13df77204a6d85df87` | Celadon Mart 4F. LINK CABLE, ¥2100, quantity 1, YES. 400x240, 147 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T011832Z-reload-title.mp4` | 7.17s | `f851b180b822891f6ab52745f4a65bb7647f880710a513010944e65c7e919a71` | Second process. Copyright, then CONTINUE, RED, 8 badges. 400x240, 215 frames, gbrp, luma 0 and 255. |
+| `artifacts/lane-h/20261204T012100Z-reload-celadon.mp4` | 2.00s | `e32d6b5eb73af488b15f30d14f66a5891efc677062d8f9977bcfd2bcdf014c3f` | That Continue landed in Celadon Mart 4F, in front of the counter. 400x240, 60 frames, gbrp, luma 0 and 255. |
+
+## Squirtle Hall fixture, 2026-12-04
+
+This walk booted `tools/tests/fixtures/lane-h-hall-continue-8e72131f.json` (sequence 1, checksum `6aa7ad78`) on the merge `199ee760` of `origin/main` `7644f3b2`. That history contains `3b22ef89`. `MallocPoolSize` is still `16645684`. The hall-continue note and the scene-retry note were staged only in the private bundle. Source in git is unchanged. No new lane-e note: the gift, Cut, the cable, and the reload all completed, and the thief guard stayed landed.
+
+| Check | Result |
+| --- | --- |
+| Hall Continue | PASS. Overworld Pallet Town (5, 6). Not the Hall. |
+| Fly | Not available. No HM02. |
+| Route to Cerulean Cave | PASS. Pallet, Route 1, Viridian, Route 2, the forest, Pewter, Route 3, Route 4, Mt. Moon, Cerulean, Route 24, Surf into Cerulean Cave 1F. One Route 24 blackout woke at Cerulean (19, 18). |
+| Mewtwo | FAIL. Pre-fight save sequence 2, checksum `f4721a30`, Cerulean Cave B1F (26, 13), ¥1003, 20 Poké Balls, `EVENT_BEAT_MEWTWO` absent. The log counted four throw attempts. HP stayed 179 through three and was 40 after the fourth. The next turn blacked out to Cerulean (19, 18). The flag stayed unset. The bag's next save has 18 Poké Balls. Later approaches chipped HP and left the cave without a flee. |
+| Mew gift | PASS. Scientist at Cerulean Cave 1F (24, 16). `EVENT_GOT_MEW` is set. Party is Blastoise level 66 and MEW level 5. |
+| Cut | PASS. HM01 taught to MEW (pound, cut). The item stayed in the bag. The step from Route 9 (4, 8) landed on (5, 8). |
+| Cerulean thief | (30, 9) was stepped and the walk continued to (31, 9). (30, 7) was not stepped. `TOGGLE_CERULEAN_ROCKET` is set. No "event could not complete" box. The guard on main is in effect. |
+| LINK CABLE | PASS. Route 9, Route 10, Rock Tunnel, Lavender, Route 8, the underground, Route 7, Celadon. Roof Fresh Water, then 4F LINK CABLE at ¥2100. Before-shop sequence 5, checksum `65a40ea5`, ¥6640. After-cable sequence 6, checksum `e9d6b637`, ¥4340. The ¥2300 difference is the drink plus the cable. Both items are in the bag. The Nugget was not sold. |
+| Trade evolution | Not reached. No Kadabra, Machoke, Graveler, or Haunter was caught. A Rock Tunnel Graveler was a trainer. The published Route 5 trade is still Nidoran♂ for Nidoran♀. |
+| Save and reload | PASS. Sequence 7, checksum `56122bcc`, Celadon Mart 4F (5, 5) facing down, ¥4340, Blastoise level 66 and MEW level 5. A new process offered CONTINUE and landed on that tile. Not the Hall. |
+
+Route 9 after the Rock Tunnel blackout, for lane K. Save `artifacts/lane-h/route9-tree-closed-seq4-f68ae2ef.json`, sequence 4, checksum `f68ae2ef`. Location is Route 9 (4, 8). A step right was blocked. Cut terrain is removed when the map reloads, which is the pokered `LoadTileBlockMap` rule, and the blackout had left the map. Cut opened (5, 8) again. This is not a new defect and there is no lane-e note. The file copied during the earlier party-menu stall is the same sequence 3, checksum `24c3d6f6`, as the before-cut save. That copy is not a new slot.
