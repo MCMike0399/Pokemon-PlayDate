@@ -1,15 +1,17 @@
 diff --git a/Source/game/postgameStory.lua b/Source/game/postgameStory.lua
-index a5b82c8c..59719816 100644
+index a5b82c8c..a1d998dd 100644
 --- a/Source/game/postgameStory.lua
 +++ b/Source/game/postgameStory.lua
-@@ -571,6 +571,13 @@ function PostgameStory.checkHall(game)
+@@ -571,6 +571,15 @@ function PostgameStory.checkHall(game)
      end
      hallHandled = true
      noteLiveParty(game)
-+    -- The first Hall set TOGGLE_CERULEAN_CAVE_GUY. This entry only runs
-+    -- because that flag is already set. The same plan writes it true again,
-+    -- and GameSession:transact requires one false->true guard. Clear it for
-+    -- this commit; the plan sets it back, so the cave guard stays hidden.
++    -- HallOfFameOakCongratulationsScript hides TOGGLE_CERULEAN_CAVE_GUY on
++    -- every ceremony. HallOfFameResetEventsAndSaveScript then resets the
++    -- Indigo range and saves. This entry runs only because that hide is
++    -- already set, so the plan's write is not a false-to-true and transact
++    -- rejects the reset and the save. Re-arm the hide; the same plan sets
++    -- it again, and the one-time completion guard stays in place.
 +    if game.session:questFlag(caveHide) == true then
 +        game.session:setQuestFlag(caveHide, false)
 +    end
