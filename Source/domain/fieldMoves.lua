@@ -7,6 +7,14 @@ local combined = setmetatable({}, {__mode="v"})
 local maps = {}
 local recentMap, previousMap
 local parts = {}
+function FieldMoves.releaseDepartedMaps()
+    -- The two retained field maps and every decoded part belong to maps
+    -- already left. The next enter reloads the one map it is standing on.
+    for key in pairs(maps) do maps[key] = nil end
+    for key in pairs(parts) do parts[key] = nil end
+    recentMap, previousMap = nil, nil
+    combined[1] = nil
+end
 local function copy(value)
     if value == nil then return nil end
     return Party._primitive(value)
