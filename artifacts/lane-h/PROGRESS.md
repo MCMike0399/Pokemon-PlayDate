@@ -171,3 +171,17 @@ The way around the five-PIDGEY lass is east through Lavender, Route 12, Route 13
 | `artifacts/lane-h/20261204T061503Z-buy-ultra-balls.mp4` | 4.13s | `eccceb523ed1cc2562b8a68a824a827b39fe9d286b57c86e401e86ca6340f1b1` | Fuchsia Mart. Three ULTRA BALLs. 400x240, 124 frames, gbrp, luma 0 and 255. |
 
 The Route 8 repro save for lane K is `artifacts/lane-h/route8-approach-seq30-e4874bbf.json`, sequence 30, checksum `e4874bbf`. Stills of the open list and the already-out notice are `route8-party-open.png` and `route8-already-out.png`.
+
+## Mewtwo retry, 2026-12-04
+
+`origin/main` `6abf7676` was merged at the Cerulean Cave save and fast-forwarded as `b2a8dac4`. `MallocPoolSize` is still `16645684`. The Route 8 patch stays unapplied. No Source edit.
+
+Running from the cave wilds, instead of fighting them, reached the tile beside MEWTWO. Fighting those wilds had blacked out to the Cerulean Center. The pre-fight save is sequence 40, checksum `579a06da`, Cerulean Cave B1F (26, 13), ¥1025, BLASTOISE level 70 at 154/196, ULTRA BALL x3, SUPER POTION x1. `EVENT_BEAT_MEWTWO` is absent. Sequence 41, checksum `69118eff`, is the same tile and bag.
+
+| Check | Result |
+| --- | --- |
+| Ultra Ball | PASS, already recorded above. Three remained at the cave. |
+| Status | Not applied. No Sleep Powder or Thunder Wave user. TM45 was not picked up. |
+| Mewtwo | FAIL. Not caught. Three ULTRA BALLs were thrown. The text was "Oh no! The POKEMON broke free." MEWTWO is level 70 and his HP bar stayed full. BLASTOISE then fainted. MEW was sent and fainted. The fight was stopped before ALAKAZAM could use TELEPORT, so the flee did not run and the flag was not written. A later open of the same bag showed ULTRA BALL x3 still, then stopped on a key item. He is not in the party. |
+
+Stills, each 400x240, luma 0 and 255: `mewtwo-command.png` (MEWTWO level 70, BLASTOISE 154/196), `mewtwo-broke-free.png`, `mewtwo-ultra-ball-x3.png`.
