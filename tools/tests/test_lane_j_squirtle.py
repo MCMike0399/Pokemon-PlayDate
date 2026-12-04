@@ -11877,7 +11877,7 @@ def _league_walk(player, report, path, cells, goal, avoid, key):
     return "lost"
 
 
-def _step_warp(player, report, path, width, stand, direction, fragment, key, extra_cells=(), holes=()):
+def _step_warp(player, report, path, width, stand, direction, fragment, key, extra_cells=(), holes=(), commit=True):
     """Walk to the tile beside a stair, then step onto it."""
     ready = _coast_ready(player, report)
     if ready:
@@ -11908,6 +11908,10 @@ def _step_warp(player, report, path, width, stand, direction, fragment, key, ext
         player.settle(limit=80)
     if not _zone_has(player.state.get("zone"), fragment):
         raise RuntimeError(key + " stayed on " + started + ": " + json.dumps(summary(player.state)))
+    # Lorelei's autowalk moves her off the STAY tile before a pause save.
+    # Continue then says the save could not be opened. Fight before saving.
+    if not commit:
+        return "entered"
     _checkpoint(player, report, key)
     return "yield"
 
@@ -12333,7 +12337,10 @@ def _indigo_lobby(player, report):
     path = ENDGAME / "IndigoPlateauLobby.json"
     if _want_training(player):
         return _step_warp(player, report, path, 16, (8, 10), "down", "indigo_plateau", "saved_indigo")
-    return _step_warp(player, report, path, 16, (8, 1), "up", "lorelei", "saved_lorelei")
+    entered = _step_warp(player, report, path, 16, (8, 1), "up", "lorelei", "saved_lorelei", commit=False)
+    if entered == "entered" or _zone_has(player.state.get("zone"), "lorelei"):
+        return _elite(player, report, "lorelei", "EVENT_BEAT_LORELEIS_ROOM_TRAINER_0", "lapras", "bruno")
+    return entered
 
 
 def _indigo_plateau(player, report):
