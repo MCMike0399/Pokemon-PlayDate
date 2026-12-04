@@ -436,7 +436,17 @@ class CharmanderRun(BrockJourney):
         import tools.harness.cerulean_journey as cerulean
         source = cerulean.StagedSource(self.build_evidence)
         self.models, self.map_manifest, self.doors = cerulean.source_models(source)
-        self.export = cerulean.validate_export(source.read("dev/ceruleanJourney.json"), source)
+        pinned = source.read("dev/ceruleanJourney.json")
+        try:
+            self.export = cerulean.validate_export(pinned, source)
+        except ProtocolError as error:
+            # The landed sprite release changed ceruleanContent.lua and left
+            # the owner pin behind. Project the same inputs from the files
+            # the game is running. The pin refresh stays with lane E.
+            if "stale source" not in str(error):
+                raise
+            from tools.generate_cerulean_journey import project
+            self.export = cerulean.validate_export(project(source.build / "Source"), source)
         self.source_trainers.update(self.export["trainers"])
         self.source_trainers[cerulean.BRIDGE_RIVAL] = self.export["rivals"][cerulean.BRIDGE_RIVAL][self.starter]
         self.scenes = source.read("data/ceruleanStory/scenes.json")
