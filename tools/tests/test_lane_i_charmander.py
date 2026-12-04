@@ -3845,7 +3845,7 @@ class CharmanderRun(BrockJourney):
         """The Hall save continued. Mew and Mewtwo stay set, and nothing is written."""
         got_mew = self.flag("EVENT_GOT_MEW")
         beat_mewtwo = self.flag("EVENT_BEAT_MEWTWO")
-        self._record_screen("reload", 18)
+        self._record_screen("post-hof-reload", 18)
         self.summary["reload_flags"] = {
             "EVENT_GOT_MEW": got_mew,
             "EVENT_BEAT_MEWTWO": beat_mewtwo,
