@@ -179,7 +179,7 @@ function CeruleanContent.releaseDepartedStrips()
     walks = {}
     if SpriteFactory and type(SpriteFactory.npc) == "table" then
         for key in pairs(SpriteFactory.npc) do
-            if type(key) == "string" and key:sub(1, 9) == "cerulean_" then
+            if type(key) == "string" and (key:sub(1, 9) == "cerulean_" or key:sub(1, 8) == "endgame_") then
                 SpriteFactory.npc[key] = nil
             end
         end
