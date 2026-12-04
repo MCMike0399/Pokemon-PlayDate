@@ -37,6 +37,7 @@ local priorities <const> = {
     pc_enter = 3,
     pc_withdraw = 3,
     tink = 3,
+    swap = 2,
     -- GetMoveSound copies these modifiers onto SFX_FAINT_FALL.
     faint_fall = 1,
     faint_fall_agility = 1,

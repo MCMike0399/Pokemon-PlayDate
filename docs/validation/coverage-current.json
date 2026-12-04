@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "d36a36d99916ae5b71259e53930b67dea13606cf",
-    "source_sha256": "a78c60bb362c587f6bbc5c1a1c01818476048c8ff152cc67050dd9ee5f0d2ac7",
+    "commit": "00a68633f8dc10a7fac3bacb05d3f2a9fd25742e",
+    "source_sha256": "690c7eb8b5ec0ab06270ca14c000c2477592e98fe26e761b0b96818a7d879965",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after the Kanto scene suite keeps CeruleanSceneContracts. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 c99a9f97644fe2a6ea01dcd5d3f67d5ee9f34b094099530bccded32acfaec677.",
+    "scope": "Source identity after the Hideout spinner flips facility tiles once per simulated step. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 ed9ce41a7cadaffcc1d60554791998bb1d7d16b6afbeace54b3fa2e6ebd9383a.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
@@ -2292,7 +2292,7 @@
     },
     "runtime-hm-current": {
       "path": "Source/data/fieldMoveBattleData.lua",
-      "sha256": "3a74e339434964cbf04882f421092bf74aeef2517bea4b4fddfc0e7b1dbdd6a2",
+      "sha256": "a3098790e204aa9999892032a3a1ba8caa50d9da204c70c1974d9727deb97b1b",
       "kind": "source",
       "scope": "Fixed c1ef3b7a runtime HM declarations and explicit singles dispatch only; no full mechanics, field availability, regional fidelity or checkpoint acceptance."
     },
@@ -73509,7 +73509,7 @@
       },
       "source": {
         "canonical_key": "cut",
-        "definition_file": "Source/data/fieldMoveBattleData.lua"
+        "definition_file": "Source/battle/moves.lua"
       },
       "notes": "Fixed B explicitly registers singles HM battle dispatch. Original 145/0 regression run includes 25 HM cases: damage/status gates, PP/RNG and Fly charge/airborne cleanup. Surf underwater/doubles behavior and later field availability are unaccepted. No current-source rerun, regional fidelity or full-move certification; facet levels retained.",
       "campaign_path": {

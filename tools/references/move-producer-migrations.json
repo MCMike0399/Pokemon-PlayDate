@@ -2620,9 +2620,25 @@
         "sim/battle-actions.ts:879,1091,1656",
         "sim/pokemon.ts:2257"
       ]
+    },
+    "cut": {
+      "epoch": 19,
+      "row": "Move{ name = \"CUT\", type = \"normal\", category = \"physical\", power = 50, accuracy = 95, pp = 30, targetId = 10, contact = true, hasSecondary = false, ohko = false },",
+      "move_id": 15,
+      "metadata": {
+        "contact": true,
+        "secondary": false,
+        "ohko": false,
+        "typeImmunity": false
+      },
+      "primary_revision": "9b136a8c8cdb860a8ab96fa063f906604e352547",
+      "primary_locations": [
+        "data/moves/moves.asm",
+        "data/moves.ts"
+      ]
     }
   },
-  "protection_metadata_artifact_sha256": "66c23d6bd5e78ecfae62a656e0c0612c793dc902be41d48fc351cf1bd900d462",
+  "protection_metadata_artifact_sha256": "a4c1052bfa6f95d1d8c225268d6db7226fb0636da003e4c681aa87a43fc41827",
   "earned_b_moves": {
     "version": 17,
     "primary_revision": "9b136a8c8cdb860a8ab96fa063f906604e352547",
@@ -2641,5 +2657,5 @@
     },
     "scope": "Ordinary singles, existing producers only. Rest sleep uses two blocked actions; Snore Gen5 power40, ordinary accuracy/flinch; Yawn duration2/order23; shared Foresight condition; Revenge positive opposing move damage in the current logical round."
   },
-  "substitute_policy_sha256": "67766813458d239d47e0ea1c40f125c23ed197556031360c971d26a834d52f40"
+  "substitute_policy_sha256": "3a196d2f69b181b4325ec8f0ff7bbcd3f7f2a48e1fc1d3fc9ef42cd1face9437"
 }

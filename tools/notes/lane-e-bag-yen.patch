@@ -1,0 +1,14 @@
+diff --git a/Source/game/bagState.lua b/Source/game/bagState.lua
+index 9619193c..6ce314f7 100644
+--- a/Source/game/bagState.lua
++++ b/Source/game/bagState.lua
+@@ -410,7 +410,8 @@ function BagState:draw()
+     gfx.clear(gfx.kColorWhite)
+     gfx.setColor(gfx.kColorBlack)
+     gfx.drawText(self.options and self.options.mode=="held" and ("GIVE: "..self.options.holder.name) or "ITEM", 12, 8)
+-    gfx.drawText("$" .. self.game.session:inventory():money(), 286, 8)
++    -- constants/charmap.asm money sign is $f0. The system font has no yen tile.
++    GbFont.drawMoneyRight("¥" .. self.game.session:inventory():money(), 388, 8)
+     local slots = self:visibleSlots()
+     local first = math.max(1, self.selected - 6)
+     if not self.options.mode then

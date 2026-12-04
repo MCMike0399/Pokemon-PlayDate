@@ -308,6 +308,7 @@ KantoEvents = {
     ["zapdos"] = {id=75, const="ZAPDOS", source="scripts/PowerPlant.asm:114"},
   },
   cues = {
+    ["SFX_SWAP"] = {score="swap", kind="sfx", source="engine/pokemon/learn_move.asm:212", token="SFX_SWAP"},
     ["arrow_tiles"] = {score="arrow_tiles", kind="sfx", source="scripts/ViridianGym.asm:46", token="SFX_ARROW_TILES"},
     ["badge"] = {score="item", kind="jingle", source="home/text.asm:546", token="SFX_GET_ITEM_1"},
     ["bicycle"] = {score="bicycle", kind="music", source="home/audio.asm:27", token="MUSIC_BIKE_RIDING"},
