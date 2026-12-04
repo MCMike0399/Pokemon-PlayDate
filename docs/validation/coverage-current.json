@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "6261d4734736f7bf8d4b1da748d85ec7a3133271",
-    "source_sha256": "d0e713ac927c86dbb9f591c7a98a3258c0d7ff2e79fe6f6200c4293f7492316a",
+    "commit": "e967ed45ddd7cac1c62b1d2d433a97e13e27a94d",
+    "source_sha256": "9b770b4318102b07e44bf0fe14e395e79827a2944de2dd090f2a5a6843e54a34",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after the harness import boots the Hall of Fame continue. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 a78c60bb362c587f6bbc5c1a1c01818476048c8ff152cc67050dd9ee5f0d2ac7.",
+    "scope": "Source identity after a Hall continue clears the champion trainer bit before the rematch script. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 690c7eb8b5ec0ab06270ca14c000c2477592e98fe26e761b0b96818a7d879965.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
@@ -2292,7 +2292,7 @@
     },
     "runtime-hm-current": {
       "path": "Source/data/fieldMoveBattleData.lua",
-      "sha256": "3a74e339434964cbf04882f421092bf74aeef2517bea4b4fddfc0e7b1dbdd6a2",
+      "sha256": "a3098790e204aa9999892032a3a1ba8caa50d9da204c70c1974d9727deb97b1b",
       "kind": "source",
       "scope": "Fixed c1ef3b7a runtime HM declarations and explicit singles dispatch only; no full mechanics, field availability, regional fidelity or checkpoint acceptance."
     },
@@ -73509,7 +73509,7 @@
       },
       "source": {
         "canonical_key": "cut",
-        "definition_file": "Source/data/fieldMoveBattleData.lua"
+        "definition_file": "Source/battle/moves.lua"
       },
       "notes": "Fixed B explicitly registers singles HM battle dispatch. Original 145/0 regression run includes 25 HM cases: damage/status gates, PP/RNG and Fly charge/airborne cleanup. Surf underwater/doubles behavior and later field availability are unaccepted. No current-source rerun, regional fidelity or full-move certification; facet levels retained.",
       "campaign_path": {

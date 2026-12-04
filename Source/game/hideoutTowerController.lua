@@ -45,3 +45,11 @@ function HideoutTowerController.afterExit(state)
         KantoScenes.reconcileActors(state.game)
     end
 end
+
+-- The harness imports postgameStory before this file. boot() then runs
+-- installScene while HideoutTowerController is still nil, so the gift and
+-- Mewtwo plans stay empty steps. A title Continue never reaches the Hall
+-- ceremony's second ensureRuntime. Retry now that advance exists.
+if PostgameStory and PostgameStory.ensureRuntime then
+    PostgameStory.ensureRuntime()
+end

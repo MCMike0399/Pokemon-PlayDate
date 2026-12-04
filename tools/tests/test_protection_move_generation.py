@@ -24,8 +24,8 @@ def generate(text,folder):
 class ProtectionProducerTests(unittest.TestCase):
     def test_exact425_literal_flags_roster_and_noninferred_target_examples(self):
         metadata=c.protection_metadata();rows=c.read_rows((ROOT/'Source/battle/moves.lua').read_text())
-        self.assertEqual(len(metadata),425);self.assertEqual(set(metadata),set(rows))
-        self.assertEqual(sum(v['protectable']for v in metadata.values()),332)
+        self.assertEqual(len(metadata),426);self.assertEqual(set(metadata),set(rows))
+        self.assertEqual(sum(v['protectable']for v in metadata.values()),333)
         self.assertEqual([k for k,v in metadata.items()if v['breaksProtect']],['feint'])
         for k,row in rows.items():
             value=c.fields(row)

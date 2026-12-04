@@ -1,0 +1,290 @@
+diff --git a/Source/dev/battleLearningContracts.lua b/Source/dev/battleLearningContracts.lua
+index 383cfb43..35ca8baa 100644
+--- a/Source/dev/battleLearningContracts.lua
++++ b/Source/dev/battleLearningContracts.lua
+@@ -262,12 +262,11 @@ function BattleLearningContracts.run()
+         finishMessage(learning);eq(game.machine:getCurrent(),"battle");eq(p.moves[1],"tackle");eq(p.pp.tackle,3);sameRNG(rng)
+         settle(b);eq(b:phase(),"ended")
+     end)
+-    test("Explicit replacement confirmation learns only selected slot at full PP",function()
++    test("The forget list learns only the selected slot at full PP",function()
+         local game,owner,p=setup(nil,nil,{"tackle","tailWhip","withdraw","waterGun"});p.pp.tackle=3;p.pp.waterGun=2
+         faint(owner);local learning=overlay(game,owner)
+-        learning.menu.onSelect(1);learning.menu.onSelect(4);eq(learning.phase,"confirm")
+-        learning.menu.onCancel();eq(learning.phase,"replace");eq(p.moves[4],"waterGun");eq(p.pp.waterGun,2)
+-        learning.menu.onSelect(4);learning.menu.onSelect(1);eq(p.moves[4],"bubble");eq(p.pp.bubble,30);eq(p.pp.waterGun,nil);eq(p.pp.tackle,3)
++        learning.menu.onSelect(1);learning.menu.onCancel();eq(learning.phase,"ask");eq(p.moves[4],"waterGun");eq(p.pp.waterGun,2)
++        learning.menu.onSelect(1);learning.menu.onSelect(4);eq(learning.phase,"message");eq(p.moves[4],"bubble");eq(p.pp.bubble,30);eq(p.pp.waterGun,nil);eq(p.pp.tackle,3)
+         finishMessage(learning);eq(game.machine:getCurrent(),"battle")
+     end)
+     test("All actual participating recipients resolve sequentially before enemy2",function()
+diff --git a/Source/dev/bideContracts.lua b/Source/dev/bideContracts.lua
+index d2429549..835c6750 100644
+--- a/Source/dev/bideContracts.lua
++++ b/Source/dev/bideContracts.lua
+@@ -162,7 +162,7 @@ function BideContracts.run()
+         local n=0;while b:phase()=="script"and not b.pendingLearning do n=n+1;assert(n<100);b.machine:get("script"):advance()end
+         assert(b.pendingLearning,"actual XP Bubble choice");eq(b:getConditionsSnapshot().player.bide_turns,1);eq(b:getConditionsSnapshot().player.bide_damage,3)
+         local context=b.effects.round;local rng=RulesRNG.snapshot();assert(owner:openPendingLearning());local l=g.machine:get("learning");l:handleInput();eq(l.phase,"ask")
+-        l.menu.onSelect(1);l.menu.onSelect(1);l.menu.onSelect(1);eq(l.phase,"message");eq(p.moves[1],"bubble");eq(p.pp.bide,nil)
++        l.menu.onSelect(1);l.menu.onSelect(1);eq(l.phase,"message");eq(p.moves[1],"bubble");eq(p.pp.bide,nil)
+         for _=1,10 do g.machine:update();g.machine:draw()end;eq(b.effects.round,context);sameRNG(rng)
+         assert(l.dialog.onComplete)();l:handleInput();eq(g.machine:getCurrent(),"battle");settle(b);eq(b.enemy,reserve);eq(b:phase(),"command")
+         eq(p:hasMove("bide"),false);auto(b);eq(b:getConditionsSnapshot().player.bide_turns,2);eq(p:hasMove("bide"),false)
+diff --git a/Source/dev/chargeLockContracts.lua b/Source/dev/chargeLockContracts.lua
+index 1b27493e..ba089964 100644
+--- a/Source/dev/chargeLockContracts.lua
++++ b/Source/dev/chargeLockContracts.lua
+@@ -199,7 +199,7 @@ function ChargeLockContracts.run()
+         g.machine:change("battle",p,e,{name="CHARGE LEARN",markInteracted=function()end},enemies);local b=owner.battle;settle(b);RulesRNG.seed(1);assert(b:selectMove(1))
+         local n=0;while b:phase()=="script"and not b.pendingLearning do n=n+1;assert(n<100);b.machine:get("script"):advance()end
+         assert(b.pendingLearning,"actual XP Leech Seed choice");eq(b.conditions:lockedKey(p),"solarBeam");local receipt=b.effects.round;local before=RulesRNG.snapshot()
+-        assert(owner:openPendingLearning());local l=g.machine:get("learning");l:handleInput();eq(l.phase,"ask");l.menu.onSelect(1);l.menu.onSelect(1);l.menu.onSelect(1)
++        assert(owner:openPendingLearning());local l=g.machine:get("learning");l:handleInput();eq(l.phase,"ask");l.menu.onSelect(1);l.menu.onSelect(1)
+         eq(p.moves[1],"leechSeed");eq(p.pp.solarBeam,nil);for _=1,10 do g.machine:update();g.machine:draw()end;eq(b.effects.round,receipt);sameRNG(before)
+         assert(l.dialog.onComplete)();l:handleInput();settle(b);eq(b.enemy,reserve);auto(b)
+         eq(b.conditions:lockedKey(p),nil);eq(p:hasMove("solarBeam"),false);eq(p.moves[1],"leechSeed");eq(p.pp.leechSeed,10);eq(p.pp.solarBeam,nil);eq(#p.moves,4)
+@@ -215,7 +215,7 @@ function ChargeLockContracts.run()
+         local n=0;while b:phase()=="script"and not b.pendingLearning do n=n+1;assert(n<100);b.machine:get("script"):advance()end
+         assert(b.pendingLearning,"actual XP Growth choice");eq(p.level,43);eq(b:getConditionsSnapshot().player.rampage_remaining,1)
+         local receipt=b.effects.round;local before=RulesRNG.snapshot();assert(owner:openPendingLearning());local l=g.machine:get("learning");l:handleInput();eq(l.phase,"ask")
+-        l.menu.onSelect(1);l.menu.onSelect(1);l.menu.onSelect(1);eq(p.moves[1],"growth");eq(p.pp.petalDance,nil)
++        l.menu.onSelect(1);l.menu.onSelect(1);eq(p.moves[1],"growth");eq(p.pp.petalDance,nil)
+         for _=1,10 do g.machine:update();g.machine:draw()end;eq(b.effects.round,receipt);sameRNG(before);assert(l.dialog.onComplete)();l:handleInput();settle(b);eq(b.enemy,reserve)
+         -- Level 42 with Special Attack -6. The stored Petal Dance still hits the replacement once.
+         auto(b);eq(reserve.hp,62);eq(b.conditions:lockedKey(p),nil);assert(p.confusion);eq(p:hasMove("petalDance"),false);eq(p.moves[1],"growth");eq(p.pp.growth,40);eq(#p.moves,4)
+diff --git a/Source/dev/fieldMoveContracts.lua b/Source/dev/fieldMoveContracts.lua
+index 2fe71c6c..ead6f3a3 100644
+--- a/Source/dev/fieldMoveContracts.lua
++++ b/Source/dev/fieldMoveContracts.lua
+@@ -167,7 +167,6 @@ function FieldMoveContracts.run()
+             g.machine:pop();retained(1);same(snapshot(g),before)
+             assert(bag:useMachine("hm05",flashIndex));eq(learning.phase,"ask")
+             learning.menu.onSelect(1);eq(learning.phase,"replace")
+-            learning.menu.onSelect(1);eq(learning.phase,"confirm")
+             learning.menu.onSelect(1);eq(learning.messageKind,"learned")
+             assert(otherFlash:hasMove("flash"))
+             eq(g.session:inventory():quantity("hm01"),1)
+diff --git a/Source/dev/learningContracts.lua b/Source/dev/learningContracts.lua
+index 61af7118..e9b46086 100644
+--- a/Source/dev/learningContracts.lua
++++ b/Source/dev/learningContracts.lua
+@@ -68,38 +68,33 @@ function LearningContracts.run()
+         equal(result.results[1].move, "ember"); equal(state.active, false)
+     end)
+ 
+-    test("Full set and both back paths preserve every move and PP", function()
++    test("Full set cancel from the forget list preserves every move and PP", function()
+         local p = pending("charmander", 21, 22)
+         p:usePP("scratch"); p:usePP("growl")
+         local before, pp = table.concat(p.moves, ","), copyPP(p)
+         local game, state = setup(p)
+         equal(state.phase, "ask"); unchanged(p, before, pp)
+         state.menu.onSelect(1); equal(state.phase, "replace")
+-        state.menu.onSelect(3); equal(state.phase, "confirm"); unchanged(p, before, pp)
+-        state.menu.onCancel(); equal(state.phase, "replace"); equal(state.menu.selectedIndex, 3)
+-        unchanged(p, before, pp)
+         state.menu.onCancel(); equal(state.phase, "ask"); unchanged(p, before, pp)
+         equal(#p:getPendingMoveChoices(), 1)
+         game.machine:pop()
+     end)
+ 
+-    test("Replacement is committed only after explicit confirmation", function()
++    test("The forget list writes the move and says the poof pages", function()
+         local p = pending("charmander", 21, 22)
+         p:usePP("scratch"); local scratchPP = p.pp.scratch
+         local game, state = setup(p)
+         state.menu.onSelect(1); state.menu.onSelect(2)
+-        equal(state.phase, "confirm"); equal(p.moves[2], "growl")
+-        state.menu.onSelect(2); equal(state.phase, "replace", "BACK option")
+-        equal(state.menu.selectedIndex, 2); equal(p.moves[2], "growl")
+-        state.menu.onSelect(2); state.menu.onSelect(1)
+         equal(state.phase, "message"); equal(p.moves[2], "rage")
+         equal(p.pp.growl, nil); equal(p.pp.rage, moveData.rage.maxPP)
+         equal(p.pp.scratch, scratchPP); equal(#p:getPendingMoveChoices(), 0)
+-        -- data/text/text_4.asm _ForgotAndText and _LearnedMove1Text.
+-        -- Each `line` is the second row. The forgotten move ends with "!".
+-        equal(#state.dialog.lines, 2, "forgot/learned pages")
+-        equal(state.dialog.lines[1], p.name .. " forgot\n" .. moveData.growl.name .. "!")
+-        equal(state.dialog.lines[2], p.name .. " learned\n" .. moveData.rage.name .. "!")
++        -- text_4.asm _OneTwoAndText, _PoofText, _ForgotAndText, _LearnedMove1Text.
++        equal(#state.dialog.lines, 5, "poof, forgot, and, learned")
++        equal(state.dialog.lines[1], "1, 2 and...")
++        equal(state.dialog.lines[2], "1, 2 and... Poof!")
++        equal(state.dialog.lines[3], p.name .. " forgot\n" .. moveData.growl.name .. "!")
++        equal(state.dialog.lines[4], "And...")
++        equal(state.dialog.lines[5], p.name .. " learned\n" .. moveData.rage.name .. "!")
+         messageComplete(state); equal(game.machine:getCurrent(), "world")
+     end)
+ 
+@@ -221,7 +216,7 @@ function LearningContracts.run()
+         end
+         draw(); equal(state.phase, "ask"); equal(state.menu.selectedIndex, 1)
+         state.menu.onSelect(1); draw(); equal(state.phase, "replace")
+-        state.menu.onSelect(1); draw(); equal(state.phase, "confirm")
++        state.menu.onCancel(); draw(); equal(state.phase, "ask")
+         unchanged(p, before, pp); equal(#p:getPendingMoveChoices(), 1)
+         game.machine:pop()
+     end)
+diff --git a/Source/dev/teachingContracts.lua b/Source/dev/teachingContracts.lua
+index e2a0711d..b469c0a4 100644
+--- a/Source/dev/teachingContracts.lua
++++ b/Source/dev/teachingContracts.lua
+@@ -102,13 +102,13 @@ function TeachingContracts.run()
+         assert(b:useMachine("tm21",1));eq(g.machine:getCurrent(),"learning");eq(l:getSnapshot().mode,"machine");eq(l.phase,"ask");eq(#p:getPendingMoveChoices(),0)
+         local stale=l.menu.onSelect;g.machine:pop();stale(1);eq(l.active,false);same(snapshot(g,p),before)
+     end)
+-    test("Machine replacement UI commits through session only after explicit confirmation",function()
++    test("Machine replacement UI commits when the forget list returns the move",function()
+         local g,p,bag=setup("bulbasaur",25);assert(bag:add("tm21",1));local b,l=ui(g);local before=snapshot(g,p)
+-        assert(b:useMachine("tm21",1));l.menu.onSelect(1);eq(l.phase,"replace");l.menu.onSelect(1);eq(l.phase,"confirm");same(snapshot(g,p),before)
+-        l.menu.onSelect(2);eq(l.phase,"replace");same(snapshot(g,p),before);l.menu.onSelect(1);l.menu.onSelect(1);eq(l.phase,"message");eq(p.moves[1],"megaDrain");retainedMachine(bag,"tm21",1)
++        assert(b:useMachine("tm21",1));l.menu.onSelect(1);eq(l.phase,"replace");l.menu.onCancel();eq(l.phase,"ask");same(snapshot(g,p),before)
++        l.menu.onSelect(1);l.menu.onSelect(1);eq(l.phase,"message");eq(p.moves[1],"megaDrain");retainedMachine(bag,"tm21",1)
+     end)
+     test("Session swap makes queued UI confirmation inert against both inventories",function()
+-        local g,p,bag=setup("bulbasaur",25);assert(bag:add("tm21",1));local b,l=ui(g);assert(b:useMachine("tm21",1));l.menu.onSelect(1);l.menu.onSelect(1)
++        local g,p,bag=setup("bulbasaur",25);assert(bag:add("tm21",1));local b,l=ui(g);assert(b:useMachine("tm21",1));l.menu.onSelect(1);eq(l.phase,"replace")
+         local h,q,other=setup();g.session=h.session;local beforeBag=bag:toData();local before=assert(PokemonCodec.encode(p));l.menu.onSelect(1)
+         same(bag:toData(),beforeBag);same(assert(PokemonCodec.encode(p)),before);eq(other:quantity("tm21"),0);eq(l.messageKind,"failed")
+     end)
+diff --git a/Source/game/learningState.lua b/Source/game/learningState.lua
+index fc0c26ac..7f94faf5 100644
+--- a/Source/game/learningState.lua
++++ b/Source/game/learningState.lua
+@@ -225,35 +225,34 @@ function LearningState:showReplacement(selected)
+         options[#options + 1] = move.name .. "  " .. (self.pokemon.pp[key] or 0) .. "/" .. move.maxPP
+     end
+     self.menu.columns = 1
++    -- learn_move.asm writes the move when the list returns it. There is no
++    -- "Forget X and learn Y?" page. OneTwoAndText, then PoofText on that
++    -- same line, then ForgotAndText and LearnedMove1Text.
+     self.menu:show(options, self:guard(function(index)
+         self.slot = index
+-        self:showConfirmation()
+-    end), self:guard(function() self:showAsk() end))
+-    if selected then self.menu.selectedIndex = selected end
+-end
+-
+-function LearningState:showConfirmation()
+-    self.viewGeneration = self.viewGeneration + 1
+-    gfx.sprite.addDirtyRect(0, 0, 400, 240)
+-    self.phase = "confirm"
+-    local forgotten = moveData[self.pokemon.moves[self.slot]].name
+-    local name = moveData[self.pendingMove].name
+-    -- LearnMove writes the move as soon as the list returns it. This
+-    -- session still asks before that write. YES commits; NO returns to
+-    -- the same list slot. _HMCantDeleteText blocks an HM.
+-    self.prompt = "Forget " .. forgotten .. " and\nlearn " .. name .. "?"
+-    self.menu:show({"YES", "NO"}, self:guard(function(index)
+-        if index == 2 then self:showReplacement(self.slot); return end
+         if Teaching.protectedMove(self.pokemon.moves[self.slot]) then
+-            self:message({"HM techniques can't be deleted!"},"protected-hm");return
++            self:message({"HM techniques can't be deleted!"}, "protected-hm"); return
+         end
+         local result = self:resolveChoice("learn", self.slot)
+         self.results[#self.results + 1] = result
+-        if result.kind=="failed" then self:message({"That machine could not be used."},"failed");return end
+-        -- _ForgotAndText ends the move with "!". _LearnedMove1Text is the next page.
+-        self:message({self.pokemon.name .. " forgot\n" .. moveData[result.forgotten].name .. "!",
+-            self.pokemon.name .. " learned\n" .. moveData[result.move].name .. "!"}, "learned")
+-    end), self:guard(function() self:showReplacement(self.slot) end))
++        if result.kind == "failed" then self:message({"That machine could not be used."}, "failed"); return end
++        local forgotten = moveData[result.forgotten].name
++        local learned = moveData[result.move].name
++        local mon = self.pokemon.name
++        -- OneTwoAndText is text_pause (DelayFrames 30, no button). The
++        -- text_asm then plays SFX_SWAP and PoofText continues the same
++        -- line, followed by another text_pause. ForgotAndText then shows
++        -- the forgotten move and "And...". Nothing waits for a new A
++        -- until that prompt.
++        self:message({
++            { text = "1, 2 and...", ending = "pause", sound = "SFX_SWAP" },
++            { text = "1, 2 and... Poof!", ending = "pause" },
++            { text = mon .. " forgot\n" .. forgotten .. "!", ending = "para" },
++            { text = "And...", ending = "prompt" },
++            { text = mon .. " learned\n" .. learned .. "!", ending = "prompt" },
++        }, "learned")
++    end), self:guard(function() self:showAsk() end))
++    if selected then self.menu.selectedIndex = selected end
+ end
+ 
+ function LearningState:finish(kind)
+diff --git a/Source/ui/dialog.lua b/Source/ui/dialog.lua
+index c59ec07d..76b52fa6 100644
+--- a/Source/ui/dialog.lua
++++ b/Source/ui/dialog.lua
+@@ -86,6 +86,13 @@ function Dialog.showsArrow(ending)
+     return ending == "prompt" or ending == "para" or ending == "cont"
+ end
+ 
++-- home/text.asm TextCommand_PAUSE. Joypad skips the wait when A or B is
++-- already held. Otherwise DelayFrames 30. DelayFrames is one 60Hz vblank,
++-- and a Playdate frame is two of those, so the wait is 15 ticks. The next
++-- command then runs with no new press. learn_move.asm uses this for
++-- OneTwoAndText and PoofText.
++Dialog.TEXT_PAUSE_FRAMES = 30 * 30 // 60
++
+ function Dialog.paginate(text)
+     local pages = {}
+     local function emit(rows)
+@@ -113,12 +120,14 @@ function Dialog:show(lines, onComplete)
+     assert(type(lines) == "table" and #lines > 0, "nonempty dialogue required")
+     self.font = gfx.getFont()
+     self.lines, self.legacy, self.arrows, self.fanfares = {}, {}, {}, {}
++    self.pauses, self.sounds = {}, {}
++    self.pauseFrames = 0
+     self.receiptHold = nil
+     self.receiptStarted = nil
+     for _, entry in ipairs(lines) do
+-        local text, ending, fanfare = entry, nil, nil
++        local text, ending, fanfare, sound = entry, nil, nil, nil
+         if type(entry) == "table" then
+-            text, ending, fanfare = entry.text, entry.ending, entry.fanfare
++            text, ending, fanfare, sound = entry.text, entry.ending, entry.fanfare, entry.sound
+         end
+         assert(type(text) == "string" and utf8.len(text), "valid UTF-8 dialogue required")
+         local pages = Dialog.paginate(text)
+@@ -131,6 +140,10 @@ function Dialog:show(lines, onComplete)
+             -- The sound command follows the whole text_far, so it belongs
+             -- to the last page of that label.
+             self.fanfares[#self.fanfares + 1] = index == #pages and fanfare or false
++            -- text_pause belongs to that same last page. A wrapped overflow
++            -- is not its own pause.
++            self.pauses[#self.pauses + 1] = index == #pages and ending == "pause" or false
++            self.sounds[#self.sounds + 1] = index == #pages and sound or false
+         end
+     end
+     self.currentLine = 1
+@@ -211,6 +224,23 @@ function Dialog:handleInput()
+             return
+         end
+     end
++    -- TextCommand_PAUSE does not place ▼ and does not wait for a new A.
++    -- A or B already held skips DelayFrames. Otherwise the page stays for
++    -- TEXT_PAUSE_FRAMES and the next command runs on its own.
++    if self.pauses and self.pauses[self.currentLine] then
++        local held = playdate.buttonIsPressed(playdate.kButtonA)
++            or playdate.buttonIsPressed(playdate.kButtonB)
++        self.pauseFrames = (self.pauseFrames or 0) + 1
++        if held or self.pauseFrames >= Dialog.TEXT_PAUSE_FRAMES then
++            local sound = self.sounds and self.sounds[self.currentLine]
++            self.pauseFrames = 0
++            if sound and KantoAudio and KantoAudio.playSFX then
++                KantoAudio.playSFX(sound)
++            end
++            self:advance()
++        end
++        return
++    end
+     if not self.pageShown then
+         self.pageShown = true
+         self.holdFrames = 0
+@@ -254,6 +284,7 @@ function Dialog:advance()
+         self.shownFrames = 0
+         self.receiptStarted = nil
+         self.receiptHold = nil
++        self.pauseFrames = 0
+         if self.currentLine > #self.lines then
+             self.isActive = false
+             local callback = self.onComplete

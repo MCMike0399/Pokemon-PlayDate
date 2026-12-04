@@ -8,7 +8,7 @@
     "mansion": "joint channel loop is tick 1788480; shipped loop is channel 1 period 9315"
   },
   "checkpoint": {
-    "manifest_sha256": "3f0d8683db4159837af759523baa166168f269db89865cce0067ff1b205e0389",
+    "manifest_sha256": "e8cd3116d1d3bdee753ef7e979e618f820a496bfebf278dbd1a56edfdeb17586",
     "maps": 222,
     "routed_maps": 222,
     "unavailable": {}
@@ -671,7 +671,7 @@
   "menu_adaptation": "two source pitches, gates 3+5 ticks; native 30FPS chirp",
   "revision": "af519899719f0754965776faac0e836a3b906e6d",
   "schema": 3,
-  "score_sha256": "1b3df3c0eac743023529676ee7f25039626545ecf2897d2fdd5823979b0cf3b7",
+  "score_sha256": "169fdc33467690d657cd8e9de641c83eada1852d244dcf7d8ee9fcca9940a974",
   "scores": {
     "alarm": {
       "adapted": false,
@@ -1093,6 +1093,13 @@
       "notes": 253,
       "ticks": 1636
     },
+    "swap": {
+      "adapted": false,
+      "asset": "audio1:SFX_Swap_1",
+      "loop": null,
+      "notes": 2,
+      "ticks": 13
+    },
     "text": {
       "adapted": true,
       "asset": "audio1:SFX_Press_AB_1",
@@ -1146,11 +1153,11 @@
   "target": "Playdate synth adaptation",
   "tools_sha256": {
     "tools/audio/catalog.py": "52f6d57d510d88130eb4e1d2791c14464769ef2af428b35362dfe9c5256991b2",
-    "tools/audio/scores.py": "759fa22b06de836d72dd5da086e8a52f3b2002bd787896369c4a889c298c4433",
+    "tools/audio/scores.py": "58c6c09f7db3c644df9df6735f92df6efc3f095ace33ce8d3a09a03ddd2da70d",
     "tools/audio/source.py": "73ce33da16d31bbd0bfede9ea54176092ffe60ee399cd7a33a7545aef83c60b5",
     "tools/audio/trace.py": "68649d309ab655ba3717c6df8bd104fb6cf3dec88bded79d300da1a20f2723a1"
   },
-  "total_notes": 21297,
+  "total_notes": 21299,
   "waveforms": {
     "audio1-wave0": {
       "path": "Source/audio/waves/audio1-wave0.wav",

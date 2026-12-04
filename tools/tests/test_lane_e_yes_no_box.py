@@ -58,6 +58,20 @@ class YesNoBoxTests(unittest.TestCase):
         self.assertIn("GbFont.drawYesNo(self.selectedIndex)", drawn)
         self.assertNotIn("MallocPoolSize", (ROOT / "tools/notes/lane-e-yes-no-box.patch").read_text())
 
+    def test_save_screen_yes_no_stays_at_column_0(self):
+        # SaveTheGame_YesOrNo uses hlcoord 0, 7. The standard box stays at 14, 7.
+        # YES_NO has no blank line, so both put NO on the row after YES.
+        save = (pokered() / "engine/menus/save.asm").read_text().splitlines()
+        window = "\n".join(save[185:193])
+        self.assertIn("hlcoord 0, 7", window)
+        self.assertIn("lb bc, 8, 1", window)
+        screen = (ROOT / "Source/game/saveScreen.lua").read_text()
+        self.assertIn("TitleIdle.textBox(0, 7, 4, 3)", screen)
+        self.assertIn('saveFitString("YES", 2, 8)', screen)
+        self.assertIn('saveFitString("NO", 2, 9)', screen)
+        self.assertIn("selectedIndex == 2 and 9 or 8", screen)
+        self.assertNotIn("TitleIdle.textBox(14, 7, 4, 3)", screen)
+
 
 if __name__ == "__main__":
     unittest.main()
