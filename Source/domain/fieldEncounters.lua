@@ -344,6 +344,14 @@ function FieldEncounters.resolve(token)
 end
 
 local stepRequest = requestStorage()
+function FieldEncounters.releaseDepartedZone()
+    -- prepareZone keeps the map just left so the next step can reuse its
+    -- policy. That reference is the departed Zone, so drop it before the
+    -- next definition is decoded.
+    preparedZone, preparedData, preparedTotal = nil, nil, nil
+    stepRequest.session, stepRequest.party, stepRequest.zone = nil, nil, nil
+    stepRequest.data, stepRequest.lead = nil, nil
+end
 local stepBusy = false
 
 local function clearStepRequest()
