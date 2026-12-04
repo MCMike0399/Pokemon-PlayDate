@@ -42,16 +42,34 @@ end
 function VermilionCatalogExporter.tiles()
     local previous = PewterCatalogExporter.legacyTiles()
     for key in pairs(shared.tiles()) do previous[key] = true end
-    local metadata <const> = SourceMaps._sharedCompact()
     local result = {}
-    for _, name in ipairs(VermilionCatalogExporter.maps()) do
-        for _, key in ipairs(metadata.maps[name].palette) do
-            if not previous[key] then
-                assert(metadata.tiles[key])
-                result[key] = true
-            end
+    local function consider(key)
+        if not previous[key] then
+            assert(SourceMaps.hasTile(key), "vermilion palette tile missing")
+            result[key] = true
         end
     end
+    -- The explicit compare already holds the first inventory. Decoding
+    -- compact.json again beside it is the reload that dies. A resident
+    -- catalogue is read in place; otherwise each map entry supplies its palette.
+    if SourceMaps.catalogueIsResident and SourceMaps.catalogueIsResident() then
+        local metadata = SourceMaps._sharedCompact()
+        for _, name in ipairs(VermilionCatalogExporter.maps()) do
+            for _, key in ipairs(metadata.maps[name].palette) do
+                if not previous[key] then
+                    assert(metadata.tiles[key])
+                    result[key] = true
+                end
+            end
+        end
+        return result
+    end
+    for _, name in ipairs(VermilionCatalogExporter.maps()) do
+        for _, key in ipairs(SourceMaps.descriptor(name).palette) do
+            consider(key)
+        end
+    end
+    if SourceMaps.releaseUnsharedTileIndex then SourceMaps.releaseUnsharedTileIndex() end
     return result
 end
 
@@ -100,10 +118,34 @@ function VermilionCatalogExporter.inventory()
             end
         end
     end
-    for _, name in ipairs(VermilionCatalogExporter.maps()) do
+    -- The explicit compare already holds the first inventory and its catalogue.
+    -- Widths, heights, and palette keys do not need that decode beside them.
+    local provider = WorldDeltas.definitionProvider and WorldDeltas.definitionProvider()
+    if provider and provider.releaseCatalogue then provider:releaseCatalogue() end
+    if SourceMaps._releaseSharedCompact then SourceMaps._releaseSharedCompact() end
+    if VisualCatalog._dropProtectedCache then VisualCatalog._dropProtectedCache() end
+    collectgarbage("collect")
+    local mapNames = VermilionCatalogExporter.maps()
+    local sizes = {}
+    for _, name in ipairs(mapNames) do
+        local width, height = SourceMaps.mapSize(name)
+        sizes[name] = { width, height }
+        if GameBootstrap then GameBootstrap.yieldIfDue() end
+    end
+    local tileList = keys(VermilionCatalogExporter.tiles())
+    local packageMaps <const> = SourceMaps.record(root .. "manifest-entries.json").maps
+    -- Map sizes and tile keys are copied out. Drop the previous catalogue
+    -- before the declaration rows, and again before the next compact decode.
+    provider = WorldDeltas.definitionProvider and WorldDeltas.definitionProvider()
+    if provider and provider.releaseCatalogue then provider:releaseCatalogue() end
+    if SourceMaps._releaseSharedCompact then SourceMaps._releaseSharedCompact() end
+    if VisualCatalog._dropProtectedCache then VisualCatalog._dropProtectedCache() end
+    collectgarbage("collect")
+    local released = playdate.file.open("catalog-mark.txt", playdate.file.kFileAppend)
+    if released then released:write("vermilion-catalogue-released\t" .. tostring(collectgarbage("count")) .. "\n"); released:close() end
+    for _, name in ipairs(mapNames) do
         result.map_count = result.map_count + 1
-        local frame = SourceMaps.descriptor(name)
-        local width, height = frame.width, frame.height
+        local width, height = sizes[name][1], sizes[name][2]
         if GameBootstrap then GameBootstrap.yieldIfDue() end
         for _, kind in ipairs(kinds) do
             local viewport <const> = kind == "viewport"
@@ -112,28 +154,16 @@ function VermilionCatalogExporter.inventory()
                 viewport and "map-viewport" or kind == "events" and "events-warps-connections" or kind)
         end
     end
-    local packageMaps <const> = SourceMaps.record(root .. "manifest-entries.json").maps
     assert(result.map_count == #keys(packageMaps), "Vermilion package map membership differs")
     for name, entry in pairs(packageMaps) do
         assert(SourceMaps.entry(name).path == entry.path and entry.path == root .. name .. ".json",
             "Vermilion map belongs to another package")
     end
-    for _, key in ipairs(keys(VermilionCatalogExporter.tiles())) do
+    for _, key in ipairs(tileList) do
         result.tile_count = result.tile_count + 1
         asset(result.images, "tile_imported_" .. VisualCatalog.stableName(key), 32, 32, "imported-tile", false)
     end
-    -- Map sizes and tile keys are copied out. The shared catalogue is about
-    -- 1.7 MiB, and the strip/pose rows plus their detached copy do not fit
-    -- beside it.
-    local provider = WorldDeltas.definitionProvider and WorldDeltas.definitionProvider()
-    if provider and provider.releaseCatalogue and SourceMaps._releaseSharedCompact then
-        provider:releaseCatalogue()
-        SourceMaps._releaseSharedCompact()
-        collectgarbage("collect")
-        local file = playdate.file.open("catalog-mark.txt", playdate.file.kFileAppend)
-        if file then file:write("vermilion-catalogue-released\t" .. tostring(collectgarbage("count")) .. "\n"); file:close() end
-    end
-    local actors <const> = VermilionCatalogExporter.actors()
+    local actors = VermilionCatalogExporter.actors()
     for _, source in ipairs(keys(actors)) do
         local entry <const> = actors[source]
         local strip <const> = entry.strip
@@ -154,7 +184,7 @@ function VermilionCatalogExporter.inventory()
         if owned then result.new_pose_count = result.new_pose_count + 1 end
         asset(owned and result.images or result.shared_images, pose.name, 32, 32, pose.owner .. "-character", true)
     end
-    local ship <const> = SourceMaps.record("data/vermilionShip/art.json")
+    local ship = SourceMaps.record("data/vermilionShip/art.json")
     asset(result.images, "vermilion-ship-hull", #ship.hull.cells[1] * 32, #ship.hull.cells * 32, "ship-source-art", true)
     asset(result.images, "vermilion-ship-smoke", 32, 32, "ship-source-art", true)
     asset(result.images, "vermilion-ship-water", 32, 32, "ship-source-art", true)
@@ -162,7 +192,7 @@ function VermilionCatalogExporter.inventory()
         add(result.images, "vermilion-ship-frame-" .. frame, ship.map_width_cells * 32,
             ship.band.height_cells * 32, "ship-presentation")
     end
-    local field <const> = SourceMaps.record("data/fieldMoves.json")
+    local field = SourceMaps.record("data/fieldMoves.json")
     for _, palette in ipairs({"228", "128"}) do
         asset(result.images, "vermilion-cut-palette-" .. palette, 32, 32, "cut-source-art", true)
     end
@@ -184,10 +214,23 @@ function VermilionCatalogExporter.inventory()
     table.sort(result.images, function(a, b) return a.path < b.path end)
     table.sort(result.shared_images, function(a, b) return a.path < b.path end)
     pinnedActors = nil
+    -- fieldMoves.json is about 542KB decoded and is still in scope here.
+    -- compact.json does not fit beside it on the second inventory.
+    ship, field, actors = nil, nil, nil
+    -- Row build can touch the catalogue again. Drop that decode, and the
+    -- previous protection list, before compact.json is parsed again.
+    if provider and provider.releaseCatalogue then provider:releaseCatalogue() end
+    if SourceMaps._releaseSharedCompact then SourceMaps._releaseSharedCompact() end
+    if VisualCatalog._dropProtectedCache then VisualCatalog._dropProtectedCache() end
     collectgarbage("collect")
     local before = playdate.file.open("catalog-mark.txt", playdate.file.kFileAppend)
     if before then before:write("vermilion-before-reload\t" .. tostring(collectgarbage("count")) .. "\n"); before:close() end
-    if provider and provider.retargetCatalogue and SourceMaps._sharedCompact then
+    -- A second declaration list is already live here during the contract's
+    -- explicit compare. compact.json parsed beside that list is the reload
+    -- that dies. Leave the catalogue released; the next _sharedCompact loads
+    -- it after that list is gone. The single-inventory reload still fits.
+    if provider and provider.retargetCatalogue and SourceMaps._sharedCompact
+        and collectgarbage("count") < 12000 then
         provider:retargetCatalogue(SourceMaps._sharedCompact())
     end
     local after = playdate.file.open("catalog-mark.txt", playdate.file.kFileAppend)

@@ -176,12 +176,26 @@ function CeruleanCatalogExporter.inventory()
     assert(#mapNames == result.map_count, "explicit Cerulean map inventory changed")
     local tiles = keys(CeruleanCatalogExporter.tiles())
     assert(#tiles == result.tile_count, "explicit Cerulean tile inventory changed")
+    -- Registration still validates beside the boot catalogue. A later call
+    -- already has that decode resident. Descriptor copies and declaration rows
+    -- do not fit beside it, so drop it before either. The next reload parses it.
+    if not (VisualCatalog.registering and VisualCatalog.registering()) then
+        local provider = WorldDeltas and WorldDeltas.definitionProvider and WorldDeltas.definitionProvider()
+        if provider and provider.releaseCatalogue then provider:releaseCatalogue() end
+        if SourceMaps._releaseSharedCompact then SourceMaps._releaseSharedCompact() end
+        if VisualCatalog._dropProtectedCache then VisualCatalog._dropProtectedCache() end
+        collectgarbage("collect")
+    end
+    local sizes = {}
+    for _, name in ipairs(mapNames) do
+        local frame = SourceMaps.descriptor(name)
+        sizes[name] = { frame.width, frame.height }
+    end
     for _, key in ipairs(tiles) do
         asset("tile_imported_" .. VisualCatalog.stableName(key), 32, 32, "imported-tile", false)
     end
     for _, name in ipairs(mapNames) do
-        local frame = SourceMaps.descriptor(name)
-        local width, height = frame.width, frame.height
+        local width, height = sizes[name][1], sizes[name][2]
         if GameBootstrap then GameBootstrap.yieldIfDue() end
         for _, kind in ipairs(mapKinds) do
             local viewport = kind == "viewport"

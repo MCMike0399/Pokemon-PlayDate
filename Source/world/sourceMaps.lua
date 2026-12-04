@@ -3,7 +3,7 @@
 SourceMaps = {}
 local revision <const> = "af519899719f0754965776faac0e836a3b906e6d"
 local manifest
-local compact, tileGrids
+local compact, tileGrids, tileIndex
 local separateCaches = false
 local recordOverrides
 local runtimeDefinitions
@@ -215,7 +215,9 @@ function SourceMaps._activeCompactMap(name)
 end
 
 function SourceMaps._releaseSharedCompact()
-    compact, tileGrids = nil, nil
+    -- The next compact.json decode needs the previous catalogue's bytes back.
+    -- tileIndex is the same tile metadata, kept when a reader missed the compact.
+    compact, tileGrids, tileIndex = nil, nil, nil
     collectgarbage("collect")
 end
 
@@ -266,7 +268,6 @@ local function manifestHash()
     return catalogueHeader().manifest_sha256
 end
 
-local tileIndex
 -- One map, or the shared tile metadata. Neither path retains compact.json.
 local function mapRecord(name)
     if recordOverrides or compact then
@@ -317,6 +318,22 @@ end
 -- as read-only; public compact/descriptor/tile getters still return copies.
 function SourceMaps._sharedCompact()
     return compactData()
+end
+
+-- True while compact.json is already decoded. Palette scans use the resident
+-- catalogue, and otherwise one map entry at a time, so a second inventory
+-- does not decode the whole file beside the first.
+function SourceMaps.catalogueIsResident()
+    return compact ~= nil
+end
+
+-- The per-map palette scan fills tileIndex only when compact.json is absent.
+-- Those tile records are not the palette keys the caller keeps.
+function SourceMaps.releaseUnsharedTileIndex()
+    if compact == nil and tileIndex ~= nil then
+        tileIndex = nil
+        collectgarbage("collect")
+    end
 end
 
 function SourceMaps._isSharedCompact(data)
@@ -882,6 +899,13 @@ end
 
 function SourceMaps.descriptor(name)
     return copy(mapRecord(name))
+end
+
+-- Width and height only. descriptor() copies tile rows, and that copy does
+-- not fit beside a second catalog inventory.
+function SourceMaps.mapSize(name)
+    local map = mapRecord(name)
+    return map.width, map.height
 end
 
 function SourceMaps.cell(name, x, y)

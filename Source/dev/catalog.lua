@@ -120,6 +120,9 @@ local collecting=false
 local registering=false
 function VisualCatalog.registering() return registering end
 local protected
+function VisualCatalog._dropProtectedCache()
+    protected = nil
+end
 local function protection()
     if not protected then
         protected=assert(json.decodeFile("dev/catalogProtected.json"),"reviewed catalog inventory missing")
@@ -182,6 +185,13 @@ function VisualCatalog.runExporter(name,consume,prepared)
     local record=assert(exporters[name],"unknown exporter")
     -- The catalog command already built this inventory. Building it again
     -- beside the retained declarations does not fit in the pool.
+    local function dropCatalogue()
+        local provider=WorldDeltas and WorldDeltas.definitionProvider and WorldDeltas.definitionProvider()
+        if provider and provider.releaseCatalogue then provider:releaseCatalogue() end
+        if SourceMaps and SourceMaps._releaseSharedCompact then SourceMaps._releaseSharedCompact() end
+        collectgarbage("collect")
+    end
+    if not prepared then dropCatalogue() end
     local inventory=prepared or rows(record);local allowed,seen={},{}
     for _,entry in ipairs(inventory.images) do allowed[entry.path]=entry end
     assert(not collecting,"exporter already collecting");collecting=true
@@ -210,6 +220,7 @@ function VisualCatalog.runExporter(name,consume,prepared)
                 sink.save(stem.."__"..bg,composite,category.."-background")
             end end
         end
+        dropCatalogue()
         local metadata=record.writer(sink)
         for path in pairs(allowed) do assert(seen[path],"missing declared exporter output: "..path) end
         allowed=nil
@@ -247,7 +258,10 @@ function VisualCatalog.expectedInventory()
     -- Decode the shared map catalogue before the protected image list is
     -- copied. Doing it afterwards asks for the catalogue while the Lua heap
     -- is already near the 16 MiB pool, and the decode dies with
-    -- "not enough memory".
+    -- "not enough memory". A previous call's decoded protection list stays
+    -- reachable here, and the Vermilion reload then dies near 12706 KiB.
+    VisualCatalog._dropProtectedCache()
+    collectgarbage("collect")
     if SourceMaps and SourceMaps._sharedCompact then SourceMaps._sharedCompact() end
     collectgarbage("collect")
     local result={schema=1,exporters={},protected_count=1635,review_status="additions unreviewed"}

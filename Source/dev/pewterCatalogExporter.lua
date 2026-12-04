@@ -13,16 +13,30 @@ end
 function PewterCatalogExporter.legacyTiles()
     -- Membership only. SourceMaps.compact() deep-copies the whole catalogue
     -- and that copy no longer fits beside a full boot in the 16 MiB pool.
-    local metadata = SourceMaps._sharedCompact()
+    -- A resident catalogue is the same table the boot already decoded. When
+    -- that decode was released, one map entry is enough for its palette.
     local tiles = {}
+    if SourceMaps.catalogueIsResident and SourceMaps.catalogueIsResident() then
+        local metadata = SourceMaps._sharedCompact()
+        for _, profile in ipairs({ "viridian", "pewter" }) do
+            for _, name in ipairs(SourceMaps.names(profile)) do
+                for _, key in ipairs(metadata.maps[name].palette) do
+                    assert(metadata.tiles[key], "legacy palette tile missing")
+                    tiles[key] = true
+                end
+            end
+        end
+        return tiles
+    end
     for _, profile in ipairs({ "viridian", "pewter" }) do
         for _, name in ipairs(SourceMaps.names(profile)) do
-            for _, key in ipairs(metadata.maps[name].palette) do
-                assert(metadata.tiles[key], "legacy palette tile missing")
+            for _, key in ipairs(SourceMaps.descriptor(name).palette) do
+                assert(SourceMaps.hasTile(key), "legacy palette tile missing")
                 tiles[key] = true
             end
         end
     end
+    if SourceMaps.releaseUnsharedTileIndex then SourceMaps.releaseUnsharedTileIndex() end
     return tiles
 end
 function PewterCatalogExporter.writer(sink)
@@ -52,6 +66,8 @@ function PewterCatalogExporter.writer(sink)
         end
         report.tiles[#report.tiles+1]={stable_key=key,path=prefix..".png",protected_shared=protected.tiles[key] or false}
     end
+    source, protected, metadata = nil, nil, nil
+    collectgarbage("collect")
     for _,name in ipairs(PewterSlice.names()) do
         local zone=PewterWorld.isolated(name);local d=PewterSlice.descriptor(name)
         local view
@@ -65,12 +81,9 @@ function PewterCatalogExporter.writer(sink)
             gfx.pushContext(viewport);gfx.setDrawOffset(0,0);image:draw(-cx,-cy);gfx.popContext()
             save(viewport,"pewter-"..name.."-viewport","map-viewport",{zone_id=d.id})
             viewport=nil;collectgarbage("collect")
-            local collision=gfx.image.new(zone.width*TILE_SIZE,zone.height*TILE_SIZE,gfx.kColorWhite)
-            gfx.pushContext(collision);gfx.setDrawOffset(0,0);gfx.setColor(gfx.kColorBlack)
-            for y,row in ipairs(zone.collision)do for x,value in ipairs(row)do if value==1 then gfx.fillRect((x-1)*TILE_SIZE,(y-1)*TILE_SIZE,TILE_SIZE,TILE_SIZE)end end end
-            gfx.popContext();save(collision,"pewter-"..name.."-collision","collision",{zone_id=d.id})
-            collision=nil;collectgarbage("collect")
-            local actors=image:copy();gfx.pushContext(actors);gfx.setDrawOffset(0,0)
+            -- The terrain file is already written. Draw the NPCs on that image
+            -- so the actors sheet does not allocate a second city bitmap.
+            gfx.pushContext(image);gfx.setDrawOffset(0,0)
             for _,def in ipairs(zone.npcDefs)do
                 if not def.appearsIf or def.appearsIf() then
                     local strip=PewterSlice.sprite(def.source_sprite)
@@ -80,11 +93,19 @@ function PewterCatalogExporter.writer(sink)
                     sprite:draw(def.gridX*TILE_SIZE,def.gridY*TILE_SIZE-8)
                 end
             end
-            gfx.popContext();save(actors,"pewter-"..name.."-actors","actors",{zone_id=d.id})
-            actors=nil;collectgarbage("collect")
+            gfx.popContext()
+            save(image,"pewter-"..name.."-actors","actors",{zone_id=d.id})
+            image=nil;collectgarbage("collect")
+            local collision=gfx.image.new(zone.width*TILE_SIZE,zone.height*TILE_SIZE,gfx.kColorWhite)
+            gfx.pushContext(collision);gfx.setDrawOffset(0,0);gfx.setColor(gfx.kColorBlack)
+            for y,row in ipairs(zone.collision)do for x,value in ipairs(row)do if value==1 then gfx.fillRect((x-1)*TILE_SIZE,(y-1)*TILE_SIZE,TILE_SIZE,TILE_SIZE)end end end
+            gfx.popContext();save(collision,"pewter-"..name.."-collision","collision",{zone_id=d.id})
+            collision=nil;collectgarbage("collect")
+            view=WorldView(zone,{attach=false});image=view:render()
+            view:dispose();view=nil;collectgarbage("collect")
             local definition=PewterSlice.padded(name);local specs=PewterSlice.specs(name,definition)
-            local overlay=image:copy();local events={};local connections={}
-            gfx.pushContext(overlay);gfx.setDrawOffset(0,0);gfx.setFont(gfx.getSystemFont());gfx.setLineWidth(1)
+            local events={};local connections={}
+            gfx.pushContext(image);gfx.setDrawOffset(0,0);gfx.setFont(gfx.getSystemFont());gfx.setLineWidth(1)
             for _,kind in ipairs({"objects","background_events","warps"})do
                 for index,event in ipairs(definition.events[kind])do
                     local x,y=event.x*TILE_SIZE,event.y*TILE_SIZE
@@ -115,7 +136,8 @@ function PewterCatalogExporter.writer(sink)
                 connections[#connections+1]={id=id,direction=direction,target_map=connection.target_map,
                     entry_lateral_adjustment_cells=connection.entry_lateral_adjustment_cells,status=specs[id].status}
             end
-            gfx.popContext();save(overlay,"pewter-"..name.."-events","events-warps-connections",{zone_id=d.id})
+            gfx.popContext();save(image,"pewter-"..name.."-events","events-warps-connections",{zone_id=d.id})
+            image=nil;collectgarbage("collect")
             report.maps[#report.maps+1]={name=name,zone_id=d.id,width=zone.width,height=zone.height,source_width=d.source_width,padding=d.padding,
                 events=events,connections=connections,directional_rules=definition.directional_rules,issues=zone:getBindingIssues(),
                 campaign_ready=zone:isCampaignReady(),slice_ready=zone:isSliceReady()}
