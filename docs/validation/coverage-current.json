@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "commit": "0119afc3ce7452dc81e7340837ff3c7e2a23aff0",
-    "source_sha256": "60a390116d859442bfb9700e56a36fc3eac34a746c5d5c35884a455719f9a0db",
+    "commit": "7e5d494e21a76e5baef1ffa9067484eeadc9af3e",
+    "source_sha256": "e248b366bc7d3f2fddd4bff48ed78ca7a1064a385cb82e4470f293de0f6661d5",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after a repeat Hall of Fame re-arms the cave hide so the Indigo reset and the post-Hall save commit. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 9b770b4318102b07e44bf0fe14e395e79827a2944de2dd090f2a5a6843e54a34.",
+    "scope": "Source identity after the generic YES/NO box draws NO on row 10. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 60a390116d859442bfb9700e56a36fc3eac34a746c5d5c35884a455719f9a0db.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",
