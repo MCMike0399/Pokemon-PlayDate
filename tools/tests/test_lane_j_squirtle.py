@@ -11760,9 +11760,12 @@ def _best_conscious(player):
 
 
 def _indigo_stocked(player):
+    """One Full Restore and one Revive. The clerk's price and 306 yen cannot buy more
+    until the disposable TMs are sold, and Victory Road pays nothing if those fights are skipped.
+    """
     return (_knows(player, "lapras", "iceBeam")
-            and _item_count(player, "fullRestore") >= 3
-            and _item_count(player, "revive") >= 4)
+            and _item_count(player, "fullRestore") >= 1
+            and _item_count(player, "revive") >= 1)
 
 
 def _want_training(player):
@@ -12209,12 +12212,44 @@ def _close_shop(player):
     player.dismiss_until_explore(limit=20)
 
 
+def _shop_sell(player, item):
+    """Sell one disposable TM. Key items and TM13 stay; Ice Beam is taught first."""
+    if _item_count(player, item) < 1:
+        return
+    seen = 0
+    for _ in range(80):
+        if _item_count(player, item) < 1:
+            return
+        shop = player.state.get("shop") or {}
+        phase = shop.get("phase")
+        if phase == "mode":
+            player.choose("shop", "SELL")
+            seen = 0
+        elif phase == "browse":
+            if shop.get("item") == item:
+                player.press("a", wait=4)
+                seen = 0
+            else:
+                player.press("down", wait=2)
+                seen += 1
+                if seen > 24:
+                    raise RuntimeError("the clerk has no " + item + ": " + json.dumps(summary(player.state)))
+        elif phase == "quantity":
+            if (shop.get("quantity") or 1) == 1 and shop.get("item") == item:
+                player.press("a", wait=4)
+            else:
+                player.press("b", wait=4)
+        elif phase == "confirm":
+            player.choose("shop", "YES")
+        elif phase == "result":
+            player.press("a", wait=4)
+        else:
+            player.send("wait 4")
+    raise RuntimeError(item + " did not sell: " + json.dumps(summary(player.state)))
+
+
 def _indigo_buy(player, report):
     path = ENDGAME / "IndigoPlateauLobby.json"
-    for item in ("tm11", "tm27"):
-        if len(_bag_slots(player)) >= 19 and _item_count(player, item) > 0:
-            _toss_one(player, item)
-            break
     here = _here(player)
     avoid = _vr_avoid(path, here, (2, 5))
     kind = _coast_walk(player, report, set(open_map(path, 0, 16)), map_surface(path),
@@ -12223,12 +12258,16 @@ def _indigo_buy(player, report):
         return kind
     if not _talk_shop(player):
         raise RuntimeError("the Indigo clerk stayed shut: " + json.dumps(summary(player.state)))
+    # TM27 is 2500, TM11 and TM24 are 1000. With 306 that is one Full Restore and one Revive.
+    for item in ("tm27", "tm11", "tm24"):
+        _shop_sell(player, item)
+    report["indigo_money"] = int((player.state.get("inventory") or {}).get("money") or 0)
     _shop_buy(player, "fullRestore", 3000, 5)
     _shop_buy(player, "revive", 1500, 8)
     if len(_bag_slots(player)) < 20 or _item_count(player, "maxPotion") > 0:
         _shop_buy(player, "maxPotion", 2500, 3)
     _close_shop(player)
-    if _item_count(player, "fullRestore") < 1 or _item_count(player, "revive") < 4:
+    if _item_count(player, "fullRestore") < 1 or _item_count(player, "revive") < 1:
         raise RuntimeError("the Indigo clerk did not sell medicine: " + json.dumps(summary(player.state)))
     _checkpoint(player, report, "saved_indigo_mart")
     return "yield"
@@ -12272,7 +12311,7 @@ def _indigo_lobby(player, report):
         _teach(player, "tm13", "lapras", "iceBeam")
         _checkpoint(player, report, "saved_indigo_ice")
         return "yield"
-    if _item_count(player, "fullRestore") < 5 or _item_count(player, "revive") < 6:
+    if _item_count(player, "fullRestore") < 1 or _item_count(player, "revive") < 1:
         return _indigo_buy(player, report)
     if _party_hurt(player):
         return _indigo_heal(player, report)
