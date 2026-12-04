@@ -2241,3 +2241,38 @@ Money is ¥1287. The party is Poliwhirl L55, Hypno L56, Venusaur L82,
 Pidgeot L54, Golbat L41, and Venomoth L40, with three Revives and one
 Potion. The attempt stops here. Branch `9a0723bc`.
 
+Item budget before the door
+
+The door stays shut until every party member is at least L58, Hypno and
+Poliwhirl are at least L62, and the bag holds at least four Full
+Restores, four Revives, and four Full Heals. Venusaur is already L82.
+Hypno's Psychic leads Agatha, and Venomoth's Psybeam is the second
+Ghost hit. Poliwhirl's Surf leads Lance, where Water is 4x on
+Aerodactyl. Golbat stays a Golbat. The PC holds Spearow 17, Meowth 10,
+Rattata 15, Metapod 12, Sandslash 27, and Weepinbell 35. None of them
+takes a league place.
+
+Indigo stocks Full Restore at ¥3000, Revive at ¥1500, and Full Heal at
+¥600. It does not stock Hyper Potion or Awakening. Still on the ground:
+TM43 (sell ¥2500), a Rare Candy (¥2400), TM17 (¥1500), TM05 (¥1500),
+TM47 (¥1500), a Guard Spec (¥350), a Full Heal, a hidden Full Restore
+on Victory Road 2F, a hidden Ultra Ball (¥600), and a hidden Full
+Restore on Route 23. The Full Heals and Full Restores stay. The spare
+TMs, the candy, the Guard Spec, the Ultra Ball, and the Potion are the
+sale. With ¥1287 that purse buys two more Revives, four Full Heals, and
+the Full Restores it still covers.
+
+One Revive and one Full Heal per room, and one Full Restore, except
+Agatha, who may spend two Full Restores and two Full Heals. A room does
+not borrow the next room's bottle.
+
+Lorelei: Poliwhirl leads. Venusaur comes in for Slowbro once the ice
+move is spent. Bruno: Venusaur leads. Grass is 4x on Onix. Poliwhirl's
+Surf is the other Onix hit. Pidgeot's Wing Attack and Hypno's Psychic
+take the fighting trio. Agatha: Hypno leads with Psychic. Venomoth's
+Psybeam is next. No Normal or Fighting move into a Ghost, and Ground
+misses Levitate. Lance: Poliwhirl leads Aerodactyl. Surf is the Water
+hit on the dragons. This party has no Ice move. Champion: Venomoth
+leads Alakazam and Exeggutor, Poliwhirl leads Rhydon and Charizard, and
+Venusaur leads Rhydon when the Water answer is down.
+
