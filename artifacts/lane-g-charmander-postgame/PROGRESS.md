@@ -1,22 +1,20 @@
 # Charmander postgame smoke
 
-Main `6751d432` is an ancestor of this branch. The Simulator session ran on `b9f42f4a` with the journey profile, `MallocPoolSize` `16645684`, and real A presses. No `Source/` edits.
+Main `6751d432` is an ancestor of this branch. The Simulator sessions used the journey profile, `MallocPoolSize` `16645684`, and real button presses. No `Source/` edits.
 
 ## Save hash
 
-| File | Expected | Result |
-| --- | --- | --- |
-| `adventure.b.json` sequence 512 | sha256 `5d299290dde5c5d24b835cf4a83e3a96f72529616bd5f44cbb4e52a06c950282`, 28655 bytes, on `cursor/lane-i-device-perf` `e518d343` | **Not verified.** Those bytes are not in this checkout, the user store, or this agent's store. `docs/validation/lane-i-progress.md` on `e518d343` names the copy as `/cursor/stores/self/artifacts/lane-i/charmander-8/saves/seq-512/`. That store is not mounted here. The sibling `adventure.a.json` sequence 511 (`957dba2d…`) is absent for the same reason. |
-
-The continue below is the committed Hall fixture `tools/tests/fixtures/lane-h-hall-continue-8e72131f.json`, sha256 `8e72131fa1b88f59d3192a82a2e2d3da856ccf3b725b6860ccc69dcbc95d1cc1`, 3343 bytes. It is a Hall of Fame save with one team (Blastoise 65) and `TOGGLE_CERULEAN_CAVE_GUY` set. It is not sequence 512 and not the Charmander party.
+`git ls-remote` shows `db0f4bb3207cad5d04b33ef5e57dee5f4c7ca3bc` as `refs/heads/cursor/lane-i-device-perf`. The file at that commit, `artifacts/lane-i/charmander-seq512-adventure.b.json`, is 28655 bytes and sha256 `5d299290dde5c5d24b835cf4a83e3a96f72529616bd5f44cbb4e52a06c950282`. **Hash verified.** Envelope sequence 512, Hall of Fame `(5, 2)` facing up, checkpoint Pallet `(3, 17)` facing up, starter Charmander, two Hall of Fame teams, `TOGGLE_CERULEAN_CAVE_GUY` true.
 
 ## Verdicts
 
 | Check | Verdict | Evidence |
 | --- | --- | --- |
-| 1. Hall continue leaves the Hall | **Observed on the Hall fixture.** After Continue, the live zone is `kanto_pallet_town` / `pokered:PALLET_TOWN`, player `(5, 6)` facing down, settled. The checkpoint stays Pallet `(3, 17)` facing up. `(5, 6)` down is the fly warp in `data/maps/special_warps.asm` `.PalletTown`. `(3, 17)` up is the Hall plan's blackout checkpoint. Lane I's note of the real sequence 512 continue is the same cell: Pallet `(5, 6)` down. No defect note. | `pallet-continue-display.png` (sha256 `5bcf3b3e34fb9741c4fe31258e44f55367c8a8f85dfd0c59802c422f75085452`). The raw shot `pallet-continue.png` is the same bytes. |
-| 2. Cerulean Cave guard is gone | **Not run.** Sequence 512 was not loaded, so the Cerulean entrance was not shown. | |
-| 3. Enter Cerulean Cave 1F | **Not run.** Same missing save. | |
-| 4. Postgame save and reload returns to the saved tile | **Not run.** A reload of the original Hall file takes the Hall continue path again. The check needs a save made after that continue, from sequence 512. | |
+| 1. Hall continue leaves the Hall | **Pass.** Zone `kanto_pallet_town` / `pokered:PALLET_TOWN`, player `(5, 6)` facing down, settled. Checkpoint stays Pallet `(3, 17)` facing up. `(5, 6)` down is the fly warp in `data/maps/special_warps.asm` `.PalletTown`. | `pallet-continue.png` (sha256 `f65ab8b5354eab4b0be29299d30a4e718de33d221c9f0129b14f6b13a29e322f`). Clip `pallet-continue-01.png` through `pallet-continue-16.png`. |
+| 2. Cerulean Cave guard is gone | **Hide is set. The entrance tile was not reached.** After Continue, and again in the sequence 513 save, `TOGGLE_CERULEAN_CAVE_GUY` is true. `LateKantoStory.actorMetadata` hides `pokered:CERULEAN_CITY:objects:10` while that flag is true. The 13-tile plaza that holds the guard `(4, 12)` and the cave door `(4, 11)` does not meet the streets entered from Route 4 `(89, 10)` / `(89, 11)`. The only land seam into the plaza is Route 4 `(89, 4)`, east of the one-way ledge at `(60, 4)`. `tools/tests/test_lane_k_route4_exit.py` already requires that eastbound step to stay solid, matching pret/pokered `af519899`. The plaza's water touches only the plaza, and Route 4's pond has no passable shore. | Live snapshot and sequence 513 `questFlags`. |
+| 3. Enter Cerulean Cave 1F | **Not entered.** The door is in that same plaza. The port's feet, ledges, and connections match the pokered block map, so there is no walk or surf from the Pallet continue tile onto the door. No debug warp was used. | Same graph as check 2. |
+| 4. Postgame save and reload returns to the saved tile | **Pass.** After four steps east, SAVE wrote sequence 513 at Pallet `(9, 6)` facing right (29072 bytes, sha256 `8d03c1c2c4d4d1404447548258d782980987db0a02a7e3e31b2539daa92e0cc3`). A new process seeded with that file continued to the same tile, settled, facing right. The checkpoint stayed `(3, 17)` up and the cave flag stayed true. | `pallet-before-save.png`, `save-menu.png`, `save-confirm.png` (cursor on YES, 8 badges, Pokédex 13, time 7:44), `save-done.png`, `reload-pallet.png` (sha256 `54476a63e767d951b9a823f354302848cbd2de8e96365ce1fd077183c36c3798`). Clip `reload-pallet-01.png` through `reload-pallet-12.png`. |
 
-No `tools/notes/lane-e-*` note and no new failing test. The continue cell matches the landed pokered spawn in `tools/tests/test_lane_k_hof_continue_pallet.py`.
+No `tools/notes/lane-e-*` note and no new test. Checks 2 and 3 stop where pokered's Route 4 ledge and the Cerulean plaza stop. A test that required a path onto the door would disagree with `test_lane_k_route4_exit.py`.
+
+The earlier frames in this folder were the Hall fixture, not sequence 512. Those bytes are replaced by the frames above.
