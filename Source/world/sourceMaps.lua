@@ -266,7 +266,19 @@ local function manifestHash()
     return catalogueHeader().manifest_sha256
 end
 
-local tileIndex
+-- tiles.json decodes to about 593 KiB. The whole table stayed reachable after
+-- the map left and the Center return sat ~892 KiB above the first visit.
+-- Read the one requested key, the same way directTiles reads one grid.
+-- releaseTileCatalogue drops that text before the next definition.
+local tileText
+local tileCache
+local tileTextBody
+
+function SourceMaps.releaseTileCatalogue()
+    tileText = nil
+    tileCache = nil
+end
+
 -- One map, or the shared tile metadata. Neither path retains compact.json.
 local function mapRecord(name)
     if recordOverrides or compact then
@@ -278,15 +290,10 @@ local function mapRecord(name)
     return map
 end
 
-local function tileMetadata(key)
-    if recordOverrides or compact then
-        return compactData().tiles[key]
-    end
-    if not tileIndex then
-        local record = SourceMaps.record("data/sourceMapCache/tiles.json")
-        tileIndex = assert(record.tiles, "source tile catalogue missing")
-    end
-    return tileIndex[key]
+local tileMetadata
+
+function SourceMaps.tileRecord(key)
+    return tileMetadata(key)
 end
 
 local function doorTileIDs(constant)
@@ -396,6 +403,22 @@ local function readSourcePrefix(path, limit)
     return text or ""
 end
 
+tileTextBody = function()
+    if tileText then
+        return tileText
+    end
+    local text = readSourcePrefix("data/sourceMapCache/tiles.json", 262144)
+    local headerEnd = text:find('"tiles":', 1, true)
+    assert(headerEnd, "source tile catalogue missing")
+    local head = text:sub(1, headerEnd - 1):gsub(",%s*$", "") .. "}"
+    local header = json.decode(head)
+    assert(type(header) == "table" and header.schema == 1 and header.source_revision == revision,
+        "unverified source tile catalogue")
+    tileText = text
+    tileCache = {}
+    return tileText
+end
+
 local function extractJSONObject(text, key)
     local marker = '"' .. key .. '":'
     local at = text:find(marker, 1, true)
@@ -420,6 +443,20 @@ local function extractJSONObject(text, key)
         end
     end
     error("truncated tile record: " .. key)
+end
+
+tileMetadata = function(key)
+    if recordOverrides or compact then
+        return compactData().tiles[key]
+    end
+    if tileCache and tileCache[key] then
+        return tileCache[key]
+    end
+    local text = tileTextBody()
+    local record = extractJSONObject(text, key)
+    assert(type(record) == "table" and record.key == key, "source tile record mismatch")
+    tileCache[key] = record
+    return record
 end
 
 function SourceMaps.directTiles(keys)
@@ -773,6 +810,7 @@ end
 local retainedRuntime = {}
 local retainedRuntimeOrder = {}
 local RETAINED_RUNTIME <const> = 2
+
 local function retainRuntime(name, definition)
     for index, key in ipairs(retainedRuntimeOrder) do
         if key == name then

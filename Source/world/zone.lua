@@ -1172,6 +1172,7 @@ local function releaseDepartingWorld()
     playdate.graphics.sprite.removeAll()
     if SourceMaps and SourceMaps.releaseRetainedRuntime then SourceMaps.releaseRetainedRuntime() end
     if SourceMaps and SourceMaps._releaseTileGrids then SourceMaps._releaseTileGrids() end
+    if SourceMaps and SourceMaps.releaseTileCatalogue then SourceMaps.releaseTileCatalogue() end
     if SourceActors and SourceActors.releaseDepartedProfiles then
         SourceActors.releaseDepartedProfiles()
     end
