@@ -67,11 +67,13 @@ Real A, Down, and B presses in the Simulator, compared with pret/pokered `af5198
 | Battle type name | Faithful. The move box reads `TYPE/` `PSYCHIC` `10/10` for Psychic. The word is `names.asm`, not `PSYCHIC_TYPE`. | `battle-type.png` |
 | Bag ¥ tile | Faithful. The balance is the charmap ¥ tile and `3000`, not a system-font dollar. | `bag-yen.png` |
 
-`tools/notes/lane-e-yes-no-rows.patch` moves that shared NO row to 10. `test_live_yes_no_puts_no_on_row_10` fails on live `Source/`. `test_note_applies_cleanly_and_puts_no_on_row_10` passes after `git apply --check` with no `--3way`. Landing it edits `Source/game/gbFont.lua`, so E regenerates `docs/validation/coverage-current.json`.
+`tools/notes/lane-e-yes-no-rows.patch` moves that shared NO row to 10. At that capture, `test_live_yes_no_puts_no_on_row_10` failed on live `Source/`. `test_note_applies_cleanly_and_puts_no_on_row_10` passed after `git apply --check` with no `--3way`. Landing it edits `Source/game/gbFont.lua`, so E regenerates `docs/validation/coverage-current.json`.
+
+`yes-no.png` and `yes-no-no.png` are that earlier capture. Main `6751d432` includes `7e5d494e`. A later Simulator pass, real A then Down, opens the Viridian Center nurse and the Pewter Mart quantity confirm. Both use the shared box. YES is row 8, row 9 is blank, NO is row 10, and the solid ▶ sits in column 15 on the selected row. The nurse box and the mart box are the same pixels, and those rows match the learn prompt in `learn-ask-6.png` and pokered `YesNoChoice`. Faithful. Frames: `yes-no-nurse-yes.png`, `yes-no-nurse-no.png`, `yes-no-mart-yes.png`, `yes-no-mart-no.png`.
 
 ## Open notes
 
-- `tools/notes/lane-e-yes-no-rows.patch` — unapplied. The shared YES/NO box still prints NO on row 9.
+- `tools/notes/lane-e-yes-no-rows.patch` — landed on this main. The nurse and the mart confirm put NO on row 10.
 - `tools/notes/lane-e-learn-forget-boxes.patch` — landed on this main. The new capture matches the box, the list, the arrow, and the saved field.
 - `tools/notes/lane-e-learn-forget-sequence.patch` — landed on this main. Poof auto-advances and `SFX_SWAP` is the installed cue.
 - `tools/notes/lane-e-the-end-hold.patch` — THE END holds 300 Playdate ticks before the title. `THE_END_HOLD` is already in `Source/game/creditsPlayer.lua` on this main.
