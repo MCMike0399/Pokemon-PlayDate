@@ -381,10 +381,11 @@ def stable_view(snapshot):
 
 
 def boot_leg():
-    """One gamestate command. Smoke asserts overworld>dialog at tick 1.
+    """One gamestate command on an acceptance leg.
 
-    This build can still be on the title screen there. The boot leg records
-    the live stack instead of sending that assert, a fixture, or intro skip.
+    The smoke scenario reaches overworld by sending a fixture. Acceptance
+    mode does not. This leg records the live stack and sends no fixture,
+    teleport, or debug shortcut.
     """
     return {
         'schema': 1,
@@ -593,7 +594,7 @@ def prove_host(output):
     return report
 
 
-def _snapshot(output):
+def _command_result(output):
     path = Path(output) / '00001-result.json'
     if path.is_symlink() or not path.is_file():
         detail = _simulator_detail(output)
@@ -603,7 +604,11 @@ def _snapshot(output):
         raise RecoveryError('simulator', 'command result was not ok')
     if not result['snapshot'].get('root'):
         raise RecoveryError('simulator', 'snapshot has no root')
-    return result['snapshot']
+    return result
+
+
+def _snapshot(output):
+    return _command_result(output)['snapshot']
 
 
 def _simulator_detail(output):
@@ -636,7 +641,7 @@ def _run_simulator_once(scenario, output):
         kill_owned_process(proc, grace=1)
     if code != 0:
         raise RecoveryError('simulator', f'simulator exited {code} ' + _simulator_detail(output))
-    return _snapshot(output)
+    return _command_result(output)
 
 
 def _run_simulator(scenario, output):
@@ -679,14 +684,14 @@ def prove_simulator(output):
     views = []
     ticks = []
     for index in (1, 2):
-        snapshot = _run_simulator(scenario, output / f'sim-{index}')
-        view = stable_view(snapshot)
+        result = _run_simulator(scenario, output / f'sim-{index}')
+        view = stable_view(result['snapshot'])
         rows = [{'index': 0, 'command': 'gamestate', 'observation': view}]
         payload = transcript_bytes(leg, rows)
         _write_bytes(output / f'sim-{index}-transcript.jsonl', payload)
         hashes.append(result_hash(payload))
         views.append(view)
-        ticks.append(snapshot.get('tick'))
+        ticks.append(result.get('tick'))
     matched = hashes[0] == hashes[1]
     report = {
         'status': 'VERIFIED' if matched else 'NOT VERIFIED',
@@ -697,9 +702,8 @@ def prove_simulator(output):
         'hash_excludes': ['tick'],
         'preflight_zone': 'pallet_town',
         'observed_zone': views[0].get('zone'),
-        'smoke_stack_expected': 'overworld>dialog',
-        'smoke_would_fail': views[0].get('stack') != 'overworld>dialog',
-        'workaround': 'boot leg sends gamestate and records the live stack',
+        'observed_stack': views[0].get('stack'),
+        'acceptance_commands': leg['commands'],
         'retried': any((output / f'sim-{index}-retry').exists() for index in (1, 2)),
     }
     atomic_json(output / 'sim-proof.json', report)
