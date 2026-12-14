@@ -7,16 +7,16 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-import tempfile
 import time
 import unittest
 import uuid
 
 from tools.harness.protocol import OwnerLock, ProtocolError
 from tools.harness.run import runtime_lock_path
+from tools.tests import _env as host_env
 
 ROOT = Path(__file__).resolve().parents[2]
-SDK = Path(os.environ.get("PLAYDATE_SDK_PATH", "/home/ubuntu/Developer/PlaydateSDK"))
+SDK = host_env.playdate_sdk()
 SIMULATOR = SDK / "bin/PlaydateSimulator"
 GUARD_KIB = 9 * 1024
 POOL_LINE = "MallocPoolSize=16645684"
@@ -96,7 +96,7 @@ class ProductionDoorBudgetTests(unittest.TestCase):
             self.skipTest("Playdate Simulator is not installed")
         if not os.environ.get("DISPLAY"):
             self.fail("DISPLAY is unset; source tools/cloud/env.sh")
-        stage = Path(tempfile.mkdtemp(prefix="prod-door-budget-"))
+        stage = host_env.scratch_dir("prod-door-budget")
         self.addCleanup(shutil.rmtree, stage, True)
         self.evidence = stage
         source = stage / "Source"

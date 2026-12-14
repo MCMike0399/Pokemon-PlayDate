@@ -21,7 +21,6 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -29,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from tools.harness.run import sdk_path
+from tools.tests import _env as host_env
 PARTY = ROOT / "Source/game/partyState.lua"
 PAUSE = ROOT / "Source/game/pauseState.lua"
 PATCH = ROOT / "tools/notes/lane-e-party-import.patch"
@@ -89,7 +89,7 @@ class PartyImportTests(unittest.TestCase):
                 shutil.rmtree(output)
             scenario = output.parent / "party-import-boot.json"
         else:
-            work = Path(tempfile.mkdtemp(prefix="party-import-boot-"))
+            work = host_env.scratch_dir("party-import-boot")
             self.addCleanup(shutil.rmtree, work, True)
             output = work / "run"
             scenario = work / "scenario.json"
@@ -133,7 +133,7 @@ class PartyImportTests(unittest.TestCase):
         proc = subprocess.run(
             [
                 sys.executable, "tools/harness/run.py",
-                "--sdk", str(sdk_path(os.environ.get("PLAYDATE_SDK_PATH"))),
+                "--sdk", str(sdk_path(str(host_env.playdate_sdk()))),
                 "--scenario", str(scenario),
                 "--output", str(output),
                 "--timeout", "180",

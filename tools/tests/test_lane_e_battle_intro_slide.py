@@ -20,7 +20,6 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -30,9 +29,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from tools.harness.run import sdk_path
+from tools.tests import _env as host_env
 
 PATCH = ROOT / "tools/notes/lane-e-battle-intro-slide.patch"
-CORE = Path(os.environ.get("POKERED_REFERENCE_DIR", "/tmp/pokered")) / "engine/battle/core.asm"
+CORE = host_env.pokered_reference() / "engine/battle/core.asm"
 SCENARIO = {
     "commands": [
         {
@@ -92,7 +92,7 @@ class BattleIntroSlideTests(unittest.TestCase):
                 shutil.rmtree(output)
             scenario = output.parent / "battle-intro-slide.json"
         else:
-            work = Path(tempfile.mkdtemp(prefix="battle-intro-slide-"))
+            work = host_env.scratch_dir("battle-intro-slide")
             self.addCleanup(shutil.rmtree, work, True)
             output = work / "run"
             scenario = work / "scenario.json"
@@ -102,7 +102,7 @@ class BattleIntroSlideTests(unittest.TestCase):
         proc = subprocess.run(
             [
                 sys.executable, "tools/harness/run.py",
-                "--sdk", str(sdk_path(os.environ.get("PLAYDATE_SDK_PATH"))),
+                "--sdk", str(sdk_path(str(host_env.playdate_sdk()))),
                 "--scenario", str(scenario),
                 "--output", str(output),
                 "--timeout", "180",
