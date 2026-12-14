@@ -1,21 +1,3375 @@
-# Current whole-game coverage
+# Coverage release punch list
 
-This checkout installs 222 source maps. The earlier header that said 108/222
-was the 5.5a checkpoint, and it is not the current install. Accepted Simulator
-campaign maps remain the historical 149/222 through checkpoint B. Device-playable
-maps remain 0/222. The full campaign remains unfinished.
+Release fails. Findings: 3234.
 
-The 41 B map rows are partial/source-only. The named Chip Away and Snorlax SDK
-proofs qualify only their recorded behavior, not campaign completion. Existing
-row proofs and historical declarations retain their original scopes; no row
-is promoted to accepted_milestone.
+## Totals by check
 
-All 1,512 rows remain: 248 map slots (222 ordinary named maps plus aliases and
-unused slots), 430 moves including five runtime field moves, 131 items and
-375 audio source files. Inventory membership is not acceptance. Campaign path,
-regional fidelity and full mechanics stay separate.
+| Check | Findings |
+| --- | ---: |
+| missing_inventory | 2356 |
+| unresolved_dependency | 0 |
+| reachable_unimplemented | 266 |
+| unexplained_exclusion | 4 |
+| missing_acceptance | 595 |
+| stale_acceptance | 0 |
+| unassigned_deficiency | 0 |
+| open_defect | 13 |
 
-Three earned-save B journeys and actual two-process restarts, final common-build
-checks, native visual inspection and checkpoint hardware verification remain
-required. See the implementation proof, coverage JSON and progress ledger for
-their distinct scopes. Actual earned saves stay outside Git.
+## Totals by lane
+
+| Lane | Findings |
+| --- | ---: |
+| W0-4c | 1 |
+| M1-SAVE-A | 4 |
+| M1-SAVE-B | 3 |
+| M1-BATRULE | 6 |
+| M1-ITEM | 52 |
+| M1-HELD | 112 |
+| M1-MOVE-BEHAVIOR | 81 |
+| M1-ABILITY | 118 |
+| M1-BATUI | 1 |
+| M1-PARTY-A | 3 |
+| M1-PC-DEX | 306 |
+| M1-FRONT | 1 |
+| M1-LEAGUE | 50 |
+| M1-HALL | 2 |
+| M1-RESIDENCY | 4 |
+| M1-HARNESS | 4 |
+| M2-A | 1529 |
+| M2-B | 314 |
+| M2-C1 | 100 |
+| M2-C2 | 127 |
+| M2-C3 | 20 |
+| M2-D1 | 98 |
+| M2-E | 35 |
+| M2-F1 | 14 |
+| M2-F2 | 195 |
+| M2-F3 | 44 |
+| M3-MEAS | 1 |
+| M4-FREEZE | 3 |
+| M4-NAT | 3 |
+| M4-REG | 3 |
+
+## W0-4c
+
+- `open_defect` `kanto-provenance`. Five Kanto provenance hashes differ from the qualified manifest. Evidence is tools/generate_region_registrations.py:110.
+
+## M1-SAVE-A
+
+- `missing_acceptance` `system:save-continue campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `system:save-continue full_mechanics`. full_mechanics verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:save-continue regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `open_defect` `lorelei-1337`. Continue refused save sequence 1337 after Lorelei left the actor at (6, 2). Evidence is save sha256 e5d213ac71d7ce9ad42bc4b5990f1e60adbcde2d837ad6c2468a5042ba578396.
+
+## M1-SAVE-B
+
+- `missing_acceptance` `system:safe-newgame-recovery campaign_path`. campaign_path verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `system:safe-newgame-recovery full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `system:safe-newgame-recovery regional_fidelity`. regional_fidelity verification is sdk_scoped on integrated implementation.
+
+## M1-BATRULE
+
+- `missing_acceptance` `system:battle-owner campaign_path`. campaign_path verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `system:battle-owner full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `system:battle-owner regional_fidelity`. regional_fidelity verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `system:current-reward-correctness campaign_path`. campaign_path verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `system:current-reward-correctness full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `system:current-reward-correctness regional_fidelity`. regional_fidelity verification is sdk_scoped on integrated implementation.
+
+## M1-ITEM
+
+- `missing_acceptance` `item:antidote full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:awakening full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:burnHeal full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:escapeRope full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:lightBall full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:oaksParcel full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:parlyzHeal full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:pokeBall full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:potion full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:tm34 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:townMap full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_inventory` `item:celadonMart2FClerk1Text`. The mechanics entry has no coverage row.
+- `missing_inventory` `item:celadonMart2FClerk2Text`. The mechanics entry has no coverage row.
+- `missing_inventory` `item:celadonMart4FClerkText`. The mechanics entry has no coverage row.
+- `missing_inventory` `item:celadonMart5FClerk1Text`. The mechanics entry has no coverage row.
+- `missing_inventory` `item:celadonMart5FClerk2Text`. The mechanics entry has no coverage row.
+- `missing_inventory` `item:ceruleanMartClerkText`. The mechanics entry has no coverage row.
+- `missing_inventory` `item:cinnabarMartClerkText`. The mechanics entry has no coverage row.
+- `missing_inventory` `item:fuchsiaMartClerkText`. The mechanics entry has no coverage row.
+- `missing_inventory` `item:indigoPlateauLobbyClerkText`. The mechanics entry has no coverage row.
+- `missing_inventory` `item:lavenderMartClerkText`. The mechanics entry has no coverage row.
+- `missing_inventory` `item:pewterMartClerkText`. The mechanics entry has no coverage row.
+- `missing_inventory` `item:saffronMartClerkText`. The mechanics entry has no coverage row.
+- `missing_inventory` `item:vermilionMartClerkText`. The mechanics entry has no coverage row.
+- `missing_inventory` `item:viridianMartClerkText`. The mechanics entry has no coverage row.
+- `open_defect` `guard-spec-dire-hit`. Guard Spec and Dire Hit stay unsupported, and Celadon Mart 5F sells both. Evidence is Source/battle/battle.lua:2250.
+- `open_defect` `item-effects-unsupported`. 94 of 125 item definitions set effect to unsupported. Evidence is Source/data/items.lua.
+- `reachable_unimplemented` `item:calcium`. Reachable CALCIUM verdict is unimplemented.
+- `reachable_unimplemented` `item:carbos`. Reachable CARBOS verdict is unimplemented.
+- `reachable_unimplemented` `item:direHit`. Reachable DIRE HIT verdict is unimplemented.
+- `reachable_unimplemented` `item:escapeRope`. Reachable ESCAPE ROPE verdict is unimplemented.
+- `reachable_unimplemented` `item:greatBall`. Reachable GREAT BALL verdict is partial.
+- `reachable_unimplemented` `item:guardSpec`. Reachable GUARD SPEC. verdict is unimplemented.
+- `reachable_unimplemented` `item:heartScale`. Reachable HEART SCALE verdict is unimplemented.
+- `reachable_unimplemented` `item:hpUp`. Reachable HP UP verdict is unimplemented.
+- `reachable_unimplemented` `item:iron`. Reachable IRON verdict is unimplemented.
+- `reachable_unimplemented` `item:ironBall`. Reachable IRON BALL verdict is unimplemented.
+- `reachable_unimplemented` `item:kingsRock`. Reachable KING'S ROCK verdict is unimplemented.
+- `reachable_unimplemented` `item:leftovers`. Reachable LEFTOVERS verdict is unimplemented.
+- `reachable_unimplemented` `item:lightBall`. Reachable LIGHT BALL verdict is partial.
+- `reachable_unimplemented` `item:maxRepel`. Reachable MAX REPEL verdict is unimplemented.
+- `reachable_unimplemented` `item:nugget`. Reachable NUGGET verdict is unimplemented.
+- `reachable_unimplemented` `item:pokeBall`. Reachable POKE BALL verdict is partial.
+- `reachable_unimplemented` `item:pokeDoll`. Reachable POKE DOLL verdict is unimplemented.
+- `reachable_unimplemented` `item:ppUp`. Reachable PP UP verdict is unimplemented.
+- `reachable_unimplemented` `item:prismScale`. Reachable PRISM SCALE verdict is unimplemented.
+- `reachable_unimplemented` `item:protein`. Reachable PROTEIN verdict is unimplemented.
+- `reachable_unimplemented` `item:rareCandy`. Reachable RARE CANDY verdict is unimplemented.
+- `reachable_unimplemented` `item:repel`. Reachable REPEL verdict is unimplemented.
+- `reachable_unimplemented` `item:sunStone`. Reachable SUN STONE verdict is unimplemented.
+- `reachable_unimplemented` `item:superRepel`. Reachable SUPER REPEL verdict is unimplemented.
+- `reachable_unimplemented` `item:ultraBall`. Reachable ULTRA BALL verdict is partial.
+
+## M1-HELD
+
+- `missing_acceptance` `held-native:236 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_inventory` `held_item:antidote`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:aspearBerry`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:awakening`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:balmMushroom`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:bigMushroom`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:bigPearl`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:blackSludge`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:burnHeal`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:calcium`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:carbos`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:cometShard`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:direHit`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:dragonScale`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:elixir`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:escapeRope`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:ether`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:everstone`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:fireStone`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:freshWater`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:fullHeal`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:fullRestore`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:greatBall`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:guardSpec`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:heartScale`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:hpUp`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:hyperPotion`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:iceHeal`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:iron`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:ironBall`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:laggingTail`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:leafStone`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:lemonade`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:leppaBerry`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:luckyEgg`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:luckyPunch`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:lumBerry`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:masterBall`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:maxElixir`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:maxEther`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:maxPotion`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:maxRepel`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:maxRevive`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:metalCoat`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:metalPowder`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:nugget`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:parlyzHeal`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:payapaBerry`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:pearl`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:poisonBarb`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:pokeBall`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:pokeDoll`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:potion`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:ppUp`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:prismScale`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:protein`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:quickClaw`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:quickPowder`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:rareCandy`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:rawstBerry`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:repel`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:revive`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:sharpBeak`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:shedShell`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:shucaBerry`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:silverPowder`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:smokeBall`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:sodaPop`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:softSand`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:starPiece`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:stardust`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:stick`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:sunStone`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:superPotion`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:superRepel`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:thickClub`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:thunderStone`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:tinyMushroom`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:toxicOrb`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:twistedSpoon`. The coverage row has no mechanics inventory entry.
+- `missing_inventory` `held_item:ultraBall`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:waterStone`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:xAccuracy`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:xAttack`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:xDefend`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:xSpecial`. The mechanics entry has no coverage row.
+- `missing_inventory` `held_item:xSpeed`. The mechanics entry has no coverage row.
+- `reachable_unimplemented` `held_item:calcium`. Reachable CALCIUM verdict is unimplemented.
+- `reachable_unimplemented` `held_item:carbos`. Reachable CARBOS verdict is unimplemented.
+- `reachable_unimplemented` `held_item:direHit`. Reachable DIRE HIT verdict is unimplemented.
+- `reachable_unimplemented` `held_item:escapeRope`. Reachable ESCAPE ROPE verdict is unimplemented.
+- `reachable_unimplemented` `held_item:greatBall`. Reachable GREAT BALL verdict is partial.
+- `reachable_unimplemented` `held_item:guardSpec`. Reachable GUARD SPEC. verdict is unimplemented.
+- `reachable_unimplemented` `held_item:heartScale`. Reachable HEART SCALE verdict is unimplemented.
+- `reachable_unimplemented` `held_item:hpUp`. Reachable HP UP verdict is unimplemented.
+- `reachable_unimplemented` `held_item:iron`. Reachable IRON verdict is unimplemented.
+- `reachable_unimplemented` `held_item:ironBall`. Reachable IRON BALL verdict is unimplemented.
+- `reachable_unimplemented` `held_item:kingsRock`. Reachable KING'S ROCK verdict is unimplemented.
+- `reachable_unimplemented` `held_item:leftovers`. Reachable LEFTOVERS verdict is unimplemented.
+- `reachable_unimplemented` `held_item:lightBall`. Reachable LIGHT BALL verdict is partial.
+- `reachable_unimplemented` `held_item:maxRepel`. Reachable MAX REPEL verdict is unimplemented.
+- `reachable_unimplemented` `held_item:nugget`. Reachable NUGGET verdict is unimplemented.
+- `reachable_unimplemented` `held_item:pokeBall`. Reachable POKE BALL verdict is partial.
+- `reachable_unimplemented` `held_item:pokeDoll`. Reachable POKE DOLL verdict is unimplemented.
+- `reachable_unimplemented` `held_item:ppUp`. Reachable PP UP verdict is unimplemented.
+- `reachable_unimplemented` `held_item:prismScale`. Reachable PRISM SCALE verdict is unimplemented.
+- `reachable_unimplemented` `held_item:protein`. Reachable PROTEIN verdict is unimplemented.
+- `reachable_unimplemented` `held_item:rareCandy`. Reachable RARE CANDY verdict is unimplemented.
+- `reachable_unimplemented` `held_item:repel`. Reachable REPEL verdict is unimplemented.
+- `reachable_unimplemented` `held_item:sunStone`. Reachable SUN STONE verdict is unimplemented.
+- `reachable_unimplemented` `held_item:superRepel`. Reachable SUPER REPEL verdict is unimplemented.
+- `reachable_unimplemented` `held_item:ultraBall`. Reachable ULTRA BALL verdict is partial.
+
+## M1-MOVE-BEHAVIOR
+
+- `missing_acceptance` `move:airCutter full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:assurance full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:bide full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:blazeKick full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:captivate full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:chipAway full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:crabhammer full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:crossChop full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:crossPoison full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:drillRun full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:electroBall full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:endeavor full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:feint full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:focusEnergy full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:hurricane full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:karateChop full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:leafBlade full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:lightScreen full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:nightSlash full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:petalDance full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:protect full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:psychoCut full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:ragePowder full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:rainDance full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:razorLeaf full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:razorWind full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:reflect full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:roar full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:safeguard full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:shadowClaw full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:skullBash full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:skyAttack full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:slash full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:solarBeam full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:stoneEdge full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:substitute full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:suckerPunch full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:sweetScent full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:tailwind full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:thunder full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:whirlwind full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:worrySeed full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `reachable_unimplemented` `move:bide`. Reachable BIDE verdict is partial.
+- `reachable_unimplemented` `move:bind`. Reachable BIND verdict is partial.
+- `reachable_unimplemented` `move:blizzard`. Reachable BLIZZARD verdict is unimplemented.
+- `reachable_unimplemented` `move:clamp`. Reachable CLAMP verdict is partial.
+- `reachable_unimplemented` `move:conversion`. Reachable CONVERSION verdict is unimplemented.
+- `reachable_unimplemented` `move:counter`. Reachable COUNTER verdict is unimplemented.
+- `reachable_unimplemented` `move:defenseCurl`. Reachable DEFENSE CURL verdict is partial.
+- `reachable_unimplemented` `move:dig`. Reachable DIG verdict is unimplemented.
+- `reachable_unimplemented` `move:disable`. Reachable DISABLE verdict is unimplemented.
+- `reachable_unimplemented` `move:fireSpin`. Reachable FIRE SPIN verdict is partial.
+- `reachable_unimplemented` `move:fly`. Reachable FLY verdict is partial.
+- `reachable_unimplemented` `move:focusEnergy`. Reachable FOCUS ENERGY verdict is partial.
+- `reachable_unimplemented` `move:growth`. Reachable GROWTH verdict is unimplemented.
+- `reachable_unimplemented` `move:haze`. Reachable HAZE verdict is unimplemented.
+- `reachable_unimplemented` `move:highJumpKick`. Reachable HIGH JUMP KICK verdict is unimplemented.
+- `reachable_unimplemented` `move:hyperBeam`. Reachable HYPER BEAM verdict is partial.
+- `reachable_unimplemented` `move:jumpKick`. Reachable JUMP KICK verdict is unimplemented.
+- `reachable_unimplemented` `move:leechSeed`. Reachable LEECH SEED verdict is partial.
+- `reachable_unimplemented` `move:lowKick`. Reachable LOW KICK verdict is partial.
+- `reachable_unimplemented` `move:metronome`. Reachable METRONOME verdict is partial.
+- `reachable_unimplemented` `move:minimize`. Reachable MINIMIZE verdict is partial.
+- `reachable_unimplemented` `move:mirrorMove`. Reachable MIRROR MOVE verdict is partial.
+- `reachable_unimplemented` `move:petalDance`. Reachable PETAL DANCE verdict is partial.
+- `reachable_unimplemented` `move:psywave`. Reachable PSYWAVE verdict is unimplemented.
+- `reachable_unimplemented` `move:rage`. Reachable RAGE verdict is partial.
+- `reachable_unimplemented` `move:razorWind`. Reachable RAZOR WIND verdict is unimplemented.
+- `reachable_unimplemented` `move:rest`. Reachable REST verdict is partial.
+- `reachable_unimplemented` `move:skullBash`. Reachable SKULL BASH verdict is partial.
+- `reachable_unimplemented` `move:skyAttack`. Reachable SKY ATTACK verdict is unimplemented.
+- `reachable_unimplemented` `move:solarBeam`. Reachable SOLAR BEAM verdict is partial.
+- `reachable_unimplemented` `move:splash`. Reachable SPLASH verdict is unimplemented.
+- `reachable_unimplemented` `move:substitute`. Reachable SUBSTITUTE verdict is partial.
+- `reachable_unimplemented` `move:superFang`. Reachable SUPER FANG verdict is unimplemented.
+- `reachable_unimplemented` `move:teleport`. Reachable TELEPORT verdict is unimplemented.
+- `reachable_unimplemented` `move:thrash`. Reachable THRASH verdict is partial.
+- `reachable_unimplemented` `move:thunder`. Reachable THUNDER verdict is partial.
+- `reachable_unimplemented` `move:transform`. Reachable TRANSFORM verdict is unimplemented.
+- `reachable_unimplemented` `move:triAttack`. Reachable TRI ATTACK verdict is partial.
+- `reachable_unimplemented` `move:wrap`. Reachable WRAP verdict is partial.
+
+## M1-ABILITY
+
+- `missing_acceptance` `ability:1 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:101 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:108 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:11 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:12 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:14 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:15 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:17 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:18 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:19 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:20 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:22 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:26 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:27 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:28 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:29 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:30 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:33 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:35 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:38 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:39 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:41 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:43 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:5 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:50 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:51 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:56 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:61 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:62 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:64 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:65 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:66 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:67 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:68 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:69 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:71 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:72 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:75 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:77 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:79 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:8 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:83 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:87 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:9 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:92 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:97 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:98 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:99 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `reachable_unimplemented` `ability:1`. Reachable Stench verdict is unimplemented.
+- `reachable_unimplemented` `ability:10`. Reachable Volt Absorb verdict is unimplemented.
+- `reachable_unimplemented` `ability:101`. Reachable Technician verdict is partial.
+- `reachable_unimplemented` `ability:102`. Reachable Leaf Guard verdict is unimplemented.
+- `reachable_unimplemented` `ability:104`. Reachable Mold Breaker verdict is partial.
+- `reachable_unimplemented` `ability:108`. Reachable Forewarn verdict is partial.
+- `reachable_unimplemented` `ability:11`. Reachable Water Absorb verdict is partial.
+- `reachable_unimplemented` `ability:110`. Reachable Tinted Lens verdict is unimplemented.
+- `reachable_unimplemented` `ability:111`. Reachable Filter verdict is unimplemented.
+- `reachable_unimplemented` `ability:113`. Reachable Scrappy verdict is unimplemented.
+- `reachable_unimplemented` `ability:12`. Reachable Oblivious verdict is unimplemented.
+- `reachable_unimplemented` `ability:120`. Reachable Reckless verdict is partial.
+- `reachable_unimplemented` `ability:13`. Reachable Cloud Nine verdict is unimplemented.
+- `reachable_unimplemented` `ability:14`. Reachable Compound Eyes verdict is unimplemented.
+- `reachable_unimplemented` `ability:15`. Reachable Insomnia verdict is unimplemented.
+- `reachable_unimplemented` `ability:18`. Reachable Flash Fire verdict is partial.
+- `reachable_unimplemented` `ability:19`. Reachable Shield Dust verdict is unimplemented.
+- `reachable_unimplemented` `ability:20`. Reachable Own Tempo verdict is unimplemented.
+- `reachable_unimplemented` `ability:22`. Reachable Intimidate verdict is unimplemented.
+- `reachable_unimplemented` `ability:26`. Reachable Levitate verdict is partial.
+- `reachable_unimplemented` `ability:27`. Reachable Effect Spore verdict is partial.
+- `reachable_unimplemented` `ability:28`. Reachable Synchronize verdict is unimplemented.
+- `reachable_unimplemented` `ability:29`. Reachable Clear Body verdict is partial.
+- `reachable_unimplemented` `ability:30`. Reachable Natural Cure verdict is unimplemented.
+- `reachable_unimplemented` `ability:31`. Reachable Lightning Rod verdict is partial.
+- `reachable_unimplemented` `ability:32`. Reachable Serene Grace verdict is unimplemented.
+- `reachable_unimplemented` `ability:33`. Reachable Swift Swim verdict is partial.
+- `reachable_unimplemented` `ability:34`. Reachable Chlorophyll verdict is partial.
+- `reachable_unimplemented` `ability:36`. Reachable Trace verdict is unimplemented.
+- `reachable_unimplemented` `ability:38`. Reachable Poison Point verdict is unimplemented.
+- `reachable_unimplemented` `ability:39`. Reachable Inner Focus verdict is unimplemented.
+- `reachable_unimplemented` `ability:41`. Reachable Water Veil verdict is partial.
+- `reachable_unimplemented` `ability:42`. Reachable Magnet Pull verdict is unimplemented.
+- `reachable_unimplemented` `ability:43`. Reachable Soundproof verdict is partial.
+- `reachable_unimplemented` `ability:46`. Reachable Pressure verdict is partial.
+- `reachable_unimplemented` `ability:47`. Reachable Thick Fat verdict is partial.
+- `reachable_unimplemented` `ability:49`. Reachable Flame Body verdict is unimplemented.
+- `reachable_unimplemented` `ability:5`. Reachable Sturdy verdict is unimplemented.
+- `reachable_unimplemented` `ability:51`. Reachable Keen Eye verdict is partial.
+- `reachable_unimplemented` `ability:52`. Reachable Hyper Cutter verdict is unimplemented.
+- `reachable_unimplemented` `ability:53`. Reachable Pickup verdict is unimplemented.
+- `reachable_unimplemented` `ability:56`. Reachable Cute Charm verdict is partial.
+- `reachable_unimplemented` `ability:6`. Reachable Damp verdict is partial.
+- `reachable_unimplemented` `ability:60`. Reachable Sticky Hold verdict is unimplemented.
+- `reachable_unimplemented` `ability:61`. Reachable Shed Skin verdict is unimplemented.
+- `reachable_unimplemented` `ability:62`. Reachable Guts verdict is unimplemented.
+- `reachable_unimplemented` `ability:64`. Reachable Liquid Ooze verdict is unimplemented.
+- `reachable_unimplemented` `ability:65`. Reachable Overgrow verdict is unimplemented.
+- `reachable_unimplemented` `ability:66`. Reachable Blaze verdict is unimplemented.
+- `reachable_unimplemented` `ability:67`. Reachable Torrent verdict is unimplemented.
+- `reachable_unimplemented` `ability:68`. Reachable Swarm verdict is unimplemented.
+- `reachable_unimplemented` `ability:69`. Reachable Rock Head verdict is unimplemented.
+- `reachable_unimplemented` `ability:7`. Reachable Limber verdict is partial.
+- `reachable_unimplemented` `ability:71`. Reachable Arena Trap verdict is unimplemented.
+- `reachable_unimplemented` `ability:72`. Reachable Vital Spirit verdict is partial.
+- `reachable_unimplemented` `ability:75`. Reachable Shell Armor verdict is partial.
+- `reachable_unimplemented` `ability:77`. Reachable Tangled Feet verdict is unimplemented.
+- `reachable_unimplemented` `ability:79`. Reachable Rivalry verdict is unimplemented.
+- `reachable_unimplemented` `ability:8`. Reachable Sand Veil verdict is unimplemented.
+- `reachable_unimplemented` `ability:83`. Reachable Anger Point verdict is unimplemented.
+- `reachable_unimplemented` `ability:87`. Reachable Dry Skin verdict is partial.
+- `reachable_unimplemented` `ability:88`. Reachable Download verdict is unimplemented.
+- `reachable_unimplemented` `ability:89`. Reachable Iron Fist verdict is partial.
+- `reachable_unimplemented` `ability:9`. Reachable Static verdict is unimplemented.
+- `reachable_unimplemented` `ability:91`. Reachable Adaptability verdict is unimplemented.
+- `reachable_unimplemented` `ability:92`. Reachable Skill Link verdict is partial.
+- `reachable_unimplemented` `ability:93`. Reachable Hydration verdict is unimplemented.
+- `reachable_unimplemented` `ability:97`. Reachable Sniper verdict is partial.
+- `reachable_unimplemented` `ability:98`. Reachable Magic Guard verdict is unimplemented.
+- `reachable_unimplemented` `ability:99`. Reachable No Guard verdict is partial.
+
+## M1-BATUI
+
+- `open_defect` `route8-shift-cancel`. Cancel during a forced shift clears shiftSeen and calls updateShiftMenu. Evidence is Source/battle/battleScene.lua:199.
+
+## M1-PARTY-A
+
+- `missing_acceptance` `system:party-domain campaign_path`. campaign_path verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `system:party-domain full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `system:party-domain regional_fidelity`. regional_fidelity verification is sdk_scoped on partial implementation.
+
+## M1-PC-DEX
+
+- `missing_acceptance` `species:abra full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:abra regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:aerodactyl full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:aerodactyl regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:alakazam full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:alakazam regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:arbok full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:arbok regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:arcanine full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:arcanine regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:articuno full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:articuno regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:beedrill full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:beedrill regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:bellsprout full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:bellsprout regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:blastoise full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:blastoise regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:bulbasaur full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:bulbasaur regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:butterfree full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:butterfree regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:caterpie full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:caterpie regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:chansey full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:chansey regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:charizard full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:charizard regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:charmander full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:charmander regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:charmeleon full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:charmeleon regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:clefable full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:clefable regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:clefairy full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:clefairy regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:cloyster full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:cloyster regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:cubone full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:cubone regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:dewgong full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:dewgong regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:diglett full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:diglett regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:ditto full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:ditto regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:dodrio full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:dodrio regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:doduo full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:doduo regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:dragonair full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:dragonair regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:dragonite full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:dragonite regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:dratini full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:dratini regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:drowzee full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:drowzee regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:dugtrio full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:dugtrio regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:eevee full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:eevee regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:ekans full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:ekans regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:electabuzz full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:electabuzz regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:electrode full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:electrode regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:exeggcute full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:exeggcute regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:exeggutor full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:exeggutor regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:farfetchd full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:farfetchd regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:fearow full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:fearow regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:flareon full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:flareon regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:gastly full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:gastly regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:gengar full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:gengar regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:geodude full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:geodude regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:gloom full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:gloom regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:golbat full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:golbat regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:goldeen full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:goldeen regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:golduck full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:golduck regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:golem full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:golem regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:graveler full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:graveler regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:grimer full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:grimer regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:growlithe full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:growlithe regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:gyarados full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:gyarados regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:haunter full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:haunter regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:hitmonchan full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:hitmonchan regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:hitmonlee full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:hitmonlee regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:horsea full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:horsea regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:hypno full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:hypno regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:ivysaur full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:ivysaur regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:jigglypuff full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:jigglypuff regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:jolteon full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:jolteon regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:jynx full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:jynx regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:kabuto full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:kabuto regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:kabutops full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:kabutops regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:kadabra full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:kadabra regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:kakuna full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:kakuna regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:kangaskhan full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:kangaskhan regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:kingler full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:kingler regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:koffing full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:koffing regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:krabby full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:krabby regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:lapras full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:lapras regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:lickitung full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:lickitung regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:machamp full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:machamp regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:machoke full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:machoke regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:machop full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:machop regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:magikarp full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:magikarp regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:magmar full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:magmar regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:magnemite full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:magnemite regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:magneton full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:magneton regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:mankey full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:mankey regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:marowak full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:marowak regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:meowth full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:meowth regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:metapod full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:metapod regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:mew full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:mew regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:mewtwo full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:mewtwo regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:moltres full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:moltres regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:mr full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:mr regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:muk full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:muk regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:nidoking full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:nidoking regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:nidoqueen full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:nidoqueen regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:nidoranF full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:nidoranF regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:nidoranM full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:nidoranM regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:nidorina full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:nidorina regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:nidorino full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:nidorino regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:ninetales full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:ninetales regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:oddish full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:oddish regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:omanyte full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:omanyte regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:omastar full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:omastar regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:onix full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:onix regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:paras full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:paras regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:parasect full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:parasect regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:persian full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:persian regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:pidgeot full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:pidgeot regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:pidgeotto full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:pidgeotto regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:pidgey full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:pidgey regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:pikachu full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:pikachu regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:pinsir full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:pinsir regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:poliwag full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:poliwag regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:poliwhirl full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:poliwhirl regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:poliwrath full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:poliwrath regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:ponyta full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:ponyta regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:porygon full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:porygon regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:primeape full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:primeape regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:psyduck full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:psyduck regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:raichu full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:raichu regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:rapidash full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:rapidash regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:raticate full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:raticate regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:rattata full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:rattata regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:rhydon full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:rhydon regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:rhyhorn full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:rhyhorn regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:sandshrew full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:sandshrew regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:sandslash full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:sandslash regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:scyther full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:scyther regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:seadra full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:seadra regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:seaking full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:seaking regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:seel full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:seel regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:shellder full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:shellder regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:slowbro full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:slowbro regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:slowpoke full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:slowpoke regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:snorlax full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:snorlax regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:spearow full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:spearow regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:squirtle full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:squirtle regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:starmie full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:starmie regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:staryu full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:staryu regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:tangela full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:tangela regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:tauros full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:tauros regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:tentacool full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:tentacool regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:tentacruel full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:tentacruel regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:vaporeon full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:vaporeon regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:venomoth full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:venomoth regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:venonat full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:venonat regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:venusaur full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:venusaur regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:victreebel full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:victreebel regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:vileplume full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:vileplume regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:voltorb full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:voltorb regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:vulpix full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:vulpix regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:wartortle full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:wartortle regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:weedle full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:weedle regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:weepinbell full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:weepinbell regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:weezing full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:weezing regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:wigglytuff full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:wigglytuff regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:zapdos full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:zapdos regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `species:zubat full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `species:zubat regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:pokedex-availability campaign_path`. campaign_path verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `system:pokedex-availability full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `system:pokedex-availability regional_fidelity`. regional_fidelity verification is sdk_scoped on partial implementation.
+- `open_defect` `oak-pc`. PROF.OAK'S PC still reports that the service is not available. Evidence is Source/game/pcState.lua:59.
+
+## M1-FRONT
+
+- `open_defect` `name-rater-rename`. Name Rater asks how about it and then renames without the answer step, so the nickname is not written. Evidence is Source/game/namingState.lua:347.
+
+## M1-LEAGUE
+
+- `missing_inventory` `pokered:AGATHAS_ROOM:objects:1`. trainer map_trainer on AGATHAS_ROOM has no coverage row.
+- `missing_inventory` `pokered:AGATHAS_ROOM:warps:1`. exit warp on AGATHAS_ROOM has no coverage row.
+- `missing_inventory` `pokered:AGATHAS_ROOM:warps:2`. exit warp on AGATHAS_ROOM has no coverage row.
+- `missing_inventory` `pokered:AGATHAS_ROOM:warps:3`. exit warp on AGATHAS_ROOM has no coverage row.
+- `missing_inventory` `pokered:AGATHAS_ROOM:warps:4`. exit warp on AGATHAS_ROOM has no coverage row.
+- `missing_inventory` `pokered:BRUNOS_ROOM:objects:1`. trainer map_trainer on BRUNOS_ROOM has no coverage row.
+- `missing_inventory` `pokered:BRUNOS_ROOM:warps:1`. exit warp on BRUNOS_ROOM has no coverage row.
+- `missing_inventory` `pokered:BRUNOS_ROOM:warps:2`. exit warp on BRUNOS_ROOM has no coverage row.
+- `missing_inventory` `pokered:BRUNOS_ROOM:warps:3`. exit warp on BRUNOS_ROOM has no coverage row.
+- `missing_inventory` `pokered:BRUNOS_ROOM:warps:4`. exit warp on BRUNOS_ROOM has no coverage row.
+- `missing_inventory` `pokered:CHAMPIONS_ROOM:objects:1`. trainer scripted on CHAMPIONS_ROOM has no coverage row.
+- `missing_inventory` `pokered:CHAMPIONS_ROOM:objects:2`. optional_interaction dialog on CHAMPIONS_ROOM has no coverage row.
+- `missing_inventory` `pokered:CHAMPIONS_ROOM:warps:1`. exit warp on CHAMPIONS_ROOM has no coverage row.
+- `missing_inventory` `pokered:CHAMPIONS_ROOM:warps:2`. exit warp on CHAMPIONS_ROOM has no coverage row.
+- `missing_inventory` `pokered:CHAMPIONS_ROOM:warps:3`. exit warp on CHAMPIONS_ROOM has no coverage row.
+- `missing_inventory` `pokered:CHAMPIONS_ROOM:warps:4`. exit warp on CHAMPIONS_ROOM has no coverage row.
+- `missing_inventory` `pokered:HALL_OF_FAME:objects:1`. optional_interaction dialog on HALL_OF_FAME has no coverage row.
+- `missing_inventory` `pokered:HALL_OF_FAME:warps:1`. exit warp on HALL_OF_FAME has no coverage row.
+- `missing_inventory` `pokered:HALL_OF_FAME:warps:2`. exit warp on HALL_OF_FAME has no coverage row.
+- `missing_inventory` `pokered:INDIGO_PLATEAU:connection:south`. exit connection on INDIGO_PLATEAU has no coverage row.
+- `missing_inventory` `pokered:INDIGO_PLATEAU:hidden:1`. sign plaque on INDIGO_PLATEAU has no coverage row.
+- `missing_inventory` `pokered:INDIGO_PLATEAU:hidden:2`. sign plaque on INDIGO_PLATEAU has no coverage row.
+- `missing_inventory` `pokered:INDIGO_PLATEAU:transport:fly`. transport_state fly on INDIGO_PLATEAU has no coverage row.
+- `missing_inventory` `pokered:INDIGO_PLATEAU:warps:1`. exit warp on INDIGO_PLATEAU has no coverage row.
+- `missing_inventory` `pokered:INDIGO_PLATEAU:warps:2`. exit warp on INDIGO_PLATEAU has no coverage row.
+- `missing_inventory` `pokered:INDIGO_PLATEAU_LOBBY:hidden:1`. optional_interaction pc on INDIGO_PLATEAU_LOBBY has no coverage row.
+- `missing_inventory` `pokered:INDIGO_PLATEAU_LOBBY:objects:1`. optional_interaction pokemon_center on INDIGO_PLATEAU_LOBBY has no coverage row.
+- `missing_inventory` `pokered:INDIGO_PLATEAU_LOBBY:objects:2`. optional_interaction dialog on INDIGO_PLATEAU_LOBBY has no coverage row.
+- `missing_inventory` `pokered:INDIGO_PLATEAU_LOBBY:objects:3`. optional_interaction dialog on INDIGO_PLATEAU_LOBBY has no coverage row.
+- `missing_inventory` `pokered:INDIGO_PLATEAU_LOBBY:objects:4`. optional_interaction mart on INDIGO_PLATEAU_LOBBY has no coverage row.
+- `missing_inventory` `pokered:INDIGO_PLATEAU_LOBBY:warps:1`. exit warp on INDIGO_PLATEAU_LOBBY has no coverage row.
+- `missing_inventory` `pokered:INDIGO_PLATEAU_LOBBY:warps:2`. exit warp on INDIGO_PLATEAU_LOBBY has no coverage row.
+- `missing_inventory` `pokered:INDIGO_PLATEAU_LOBBY:warps:3`. exit warp on INDIGO_PLATEAU_LOBBY has no coverage row.
+- `missing_inventory` `pokered:LANCES_ROOM:objects:1`. trainer map_trainer on LANCES_ROOM has no coverage row.
+- `missing_inventory` `pokered:LANCES_ROOM:warps:1`. exit warp on LANCES_ROOM has no coverage row.
+- `missing_inventory` `pokered:LANCES_ROOM:warps:2`. exit warp on LANCES_ROOM has no coverage row.
+- `missing_inventory` `pokered:LANCES_ROOM:warps:3`. exit warp on LANCES_ROOM has no coverage row.
+- `missing_inventory` `pokered:LORELEIS_ROOM:objects:1`. trainer map_trainer on LORELEIS_ROOM has no coverage row.
+- `missing_inventory` `pokered:LORELEIS_ROOM:warps:1`. exit warp on LORELEIS_ROOM has no coverage row.
+- `missing_inventory` `pokered:LORELEIS_ROOM:warps:2`. exit warp on LORELEIS_ROOM has no coverage row.
+- `missing_inventory` `pokered:LORELEIS_ROOM:warps:3`. exit warp on LORELEIS_ROOM has no coverage row.
+- `missing_inventory` `pokered:LORELEIS_ROOM:warps:4`. exit warp on LORELEIS_ROOM has no coverage row.
+- `reachable_unimplemented` `map:AGATHAS_ROOM`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:BRUNOS_ROOM`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:CHAMPIONS_ROOM`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:HALL_OF_FAME`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:INDIGO_PLATEAU`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:INDIGO_PLATEAU_LOBBY`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:LANCES_ROOM`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:LORELEIS_ROOM`. Playable map campaign implementation is indexed.
+
+## M1-HALL
+
+- `open_defect` `credits-hishida`. TATSUYA HISHIDA renders in column 9, past the screen. Evidence is Source/game/creditsDraw.lua:371.
+- `open_defect` `hall-slide`. The Hall slide subtracts 256 when a 56px sprite straddles the screen edge. Evidence is Source/game/endgameStory.lua:337.
+
+## M1-RESIDENCY
+
+- `missing_acceptance` `system:world-authority campaign_path`. campaign_path verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `system:world-authority full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `system:world-authority regional_fidelity`. regional_fidelity verification is sdk_scoped on partial implementation.
+- `open_defect` `cerulean-door-inflate`. The Cerulean City door into CERULEAN_CAVE_1F failed inflate because memory ran out. Evidence is pokered:CERULEAN_CITY:warps:7.
+
+## M1-HARNESS
+
+- `missing_acceptance` `system:harness campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `system:harness full_mechanics`. full_mechanics verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:harness regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `open_defect` `catalog-memory-247d60a9`. The contracts command died after battle-rewards-v1 on commit 247d60a9. Evidence is docs/validation/lane-k-inherited-reds.md:7.
+
+## M2-A
+
+- `missing_acceptance` `map:BIKE_SHOP campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:BILLS_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:BLUES_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:BLUES_HOUSE full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:BLUES_HOUSE regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `map:CELADON_CHIEF_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_CITY campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_GYM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CERULEAN_CITY campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CERULEAN_GYM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CERULEAN_MART campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CERULEAN_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CERULEAN_TRASHED_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:DIGLETTS_CAVE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:DIGLETTS_CAVE_ROUTE_11 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:DIGLETTS_CAVE_ROUTE_2 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:LAVENDER_CUBONE_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:LAVENDER_MART campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:LAVENDER_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:LAVENDER_TOWN campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:MR_FUJIS_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:MT_MOON_1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:MT_MOON_1F full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:MT_MOON_B1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:MT_MOON_B1F full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:MT_MOON_B2F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:MT_MOON_B2F full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:MT_MOON_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:MUSEUM_1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:MUSEUM_2F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:OAKS_LAB campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:OAKS_LAB full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:OAKS_LAB regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `map:PALLET_TOWN campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:PALLET_TOWN full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:PALLET_TOWN regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `map:PEWTER_CITY campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:PEWTER_CITY full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:PEWTER_CITY regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `map:PEWTER_GYM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:PEWTER_GYM full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:PEWTER_GYM regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `map:PEWTER_MART campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:PEWTER_MART full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:PEWTER_MART regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `map:PEWTER_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:PEWTER_POKECENTER full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:PEWTER_POKECENTER regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `map:POKEMON_FAN_CLUB campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:REDS_HOUSE_1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:REDS_HOUSE_1F full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:REDS_HOUSE_1F regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `map:REDS_HOUSE_2F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:REDS_HOUSE_2F full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:REDS_HOUSE_2F regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `map:ROCKET_HIDEOUT_B1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROCKET_HIDEOUT_B2F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROCKET_HIDEOUT_B3F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROCKET_HIDEOUT_B4F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROCKET_HIDEOUT_ELEVATOR campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROCK_TUNNEL_1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROCK_TUNNEL_B1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROCK_TUNNEL_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_1 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_1 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:ROUTE_1 regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `map:ROUTE_10 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_11 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_11_GATE_1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_11_GATE_2F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_2 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_2 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:ROUTE_2 regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `map:ROUTE_24 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_25 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_2_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_2_TRADE_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_3 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_4 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_5 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_5_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_6 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_6_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_7 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_7_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_8 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_8_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_9 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_1F_ROOMS campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_2F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_2F_ROOMS campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_3F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_B1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_B1F_ROOMS campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_BOW campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_CAPTAINS_ROOM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_KITCHEN campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:UNDERGROUND_PATH_NORTH_SOUTH campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:UNDERGROUND_PATH_ROUTE_5 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:UNDERGROUND_PATH_ROUTE_6 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:UNDERGROUND_PATH_ROUTE_7 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:UNDERGROUND_PATH_ROUTE_8 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:UNDERGROUND_PATH_WEST_EAST campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VERMILION_CITY campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VERMILION_DOCK campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VERMILION_GYM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VERMILION_MART campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VERMILION_OLD_ROD_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VERMILION_PIDGEY_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VERMILION_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VERMILION_TRADE_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VIRIDIAN_CITY campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VIRIDIAN_CITY full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:VIRIDIAN_CITY regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `map:VIRIDIAN_FOREST campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VIRIDIAN_FOREST full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:VIRIDIAN_FOREST regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `map:VIRIDIAN_FOREST_NORTH_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VIRIDIAN_FOREST_NORTH_GATE full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:VIRIDIAN_FOREST_NORTH_GATE regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `map:VIRIDIAN_FOREST_SOUTH_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VIRIDIAN_FOREST_SOUTH_GATE full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:VIRIDIAN_FOREST_SOUTH_GATE regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `map:VIRIDIAN_MART campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VIRIDIAN_MART full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:VIRIDIAN_MART regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `map:VIRIDIAN_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VIRIDIAN_POKECENTER full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `map:VIRIDIAN_POKECENTER regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:gyms-obedience campaign_path`. campaign_path verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `system:gyms-obedience full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `system:gyms-obedience regional_fidelity`. regional_fidelity verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `system:hm-cut campaign_path`. campaign_path verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:hm-flash campaign_path`. campaign_path verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:original-progression campaign_path`. campaign_path verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:original-progression full_mechanics`. full_mechanics verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:original-progression regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_inventory` `pokered:BIKE_SHOP:hidden:1`. sign display on BIKE_SHOP has no coverage row.
+- `missing_inventory` `pokered:BIKE_SHOP:hidden:2`. sign display on BIKE_SHOP has no coverage row.
+- `missing_inventory` `pokered:BIKE_SHOP:hidden:3`. sign display on BIKE_SHOP has no coverage row.
+- `missing_inventory` `pokered:BIKE_SHOP:hidden:4`. sign display on BIKE_SHOP has no coverage row.
+- `missing_inventory` `pokered:BIKE_SHOP:hidden:5`. sign display on BIKE_SHOP has no coverage row.
+- `missing_inventory` `pokered:BIKE_SHOP:hidden:6`. sign display on BIKE_SHOP has no coverage row.
+- `missing_inventory` `pokered:BIKE_SHOP:objects:2`. optional_interaction dialog on BIKE_SHOP has no coverage row.
+- `missing_inventory` `pokered:BIKE_SHOP:objects:3`. optional_interaction dialog on BIKE_SHOP has no coverage row.
+- `missing_inventory` `pokered:BIKE_SHOP:warps:1`. exit warp on BIKE_SHOP has no coverage row.
+- `missing_inventory` `pokered:BIKE_SHOP:warps:2`. exit warp on BIKE_SHOP has no coverage row.
+- `missing_inventory` `pokered:BILLS_HOUSE:hidden:1`. optional_interaction pc on BILLS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:BILLS_HOUSE:objects:1`. optional_interaction dialog on BILLS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:BILLS_HOUSE:objects:3`. optional_interaction dialog on BILLS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:BILLS_HOUSE:warps:1`. exit warp on BILLS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:BILLS_HOUSE:warps:2`. exit warp on BILLS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:BLUES_HOUSE:hidden:1`. sign bookcase on BLUES_HOUSE has no coverage row.
+- `missing_inventory` `pokered:BLUES_HOUSE:hidden:2`. sign bookcase on BLUES_HOUSE has no coverage row.
+- `missing_inventory` `pokered:BLUES_HOUSE:hidden:3`. sign bookcase on BLUES_HOUSE has no coverage row.
+- `missing_inventory` `pokered:BLUES_HOUSE:objects:2`. one_shot_reward ground_item on BLUES_HOUSE has no coverage row.
+- `missing_inventory` `pokered:BLUES_HOUSE:objects:3`. one_shot_reward ground_item on BLUES_HOUSE has no coverage row.
+- `missing_inventory` `pokered:BLUES_HOUSE:warps:1`. exit warp on BLUES_HOUSE has no coverage row.
+- `missing_inventory` `pokered:BLUES_HOUSE:warps:2`. exit warp on BLUES_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CELADON_CHIEF_HOUSE:objects:1`. optional_interaction dialog on CELADON_CHIEF_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CELADON_CHIEF_HOUSE:objects:2`. optional_interaction dialog on CELADON_CHIEF_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CELADON_CHIEF_HOUSE:objects:3`. optional_interaction dialog on CELADON_CHIEF_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CELADON_CHIEF_HOUSE:warps:1`. exit warp on CELADON_CHIEF_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CELADON_CHIEF_HOUSE:warps:2`. exit warp on CELADON_CHIEF_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:background_events:1`. sign bg_event on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:background_events:2`. sign bg_event on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:background_events:3`. sign bg_event on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:background_events:4`. sign bg_event on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:background_events:5`. sign bg_event on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:background_events:6`. sign bg_event on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:background_events:7`. sign bg_event on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:background_events:8`. sign bg_event on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:background_events:9`. sign bg_event on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:connection:east`. exit connection on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:connection:west`. exit connection on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:hidden:1`. hidden_item item on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:objects:1`. optional_interaction dialog on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:objects:2`. optional_interaction dialog on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:objects:3`. optional_interaction dialog on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:objects:4`. optional_interaction dialog on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:objects:6`. optional_interaction dialog on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:objects:7`. optional_interaction dialog on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:objects:8`. optional_interaction dialog on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:objects:9`. optional_interaction dialog on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:transport:fly`. transport_state fly on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:warps:1`. exit warp on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:warps:10`. exit warp on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:warps:11`. exit warp on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:warps:12`. exit warp on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:warps:13`. exit warp on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:warps:2`. exit warp on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:warps:3`. exit warp on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:warps:4`. exit warp on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:warps:5`. exit warp on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:warps:6`. exit warp on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:warps:7`. exit warp on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:warps:8`. exit warp on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:warps:9`. exit warp on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_GYM:hidden:1`. sign gym_statue on CELADON_GYM has no coverage row.
+- `missing_inventory` `pokered:CELADON_GYM:hidden:2`. sign gym_statue on CELADON_GYM has no coverage row.
+- `missing_inventory` `pokered:CELADON_GYM:objects:1`. trainer leader on CELADON_GYM has no coverage row.
+- `missing_inventory` `pokered:CELADON_GYM:objects:2`. trainer map_trainer on CELADON_GYM has no coverage row.
+- `missing_inventory` `pokered:CELADON_GYM:objects:3`. trainer map_trainer on CELADON_GYM has no coverage row.
+- `missing_inventory` `pokered:CELADON_GYM:objects:4`. trainer map_trainer on CELADON_GYM has no coverage row.
+- `missing_inventory` `pokered:CELADON_GYM:objects:5`. trainer map_trainer on CELADON_GYM has no coverage row.
+- `missing_inventory` `pokered:CELADON_GYM:objects:6`. trainer map_trainer on CELADON_GYM has no coverage row.
+- `missing_inventory` `pokered:CELADON_GYM:objects:7`. trainer map_trainer on CELADON_GYM has no coverage row.
+- `missing_inventory` `pokered:CELADON_GYM:objects:8`. trainer map_trainer on CELADON_GYM has no coverage row.
+- `missing_inventory` `pokered:CELADON_GYM:script:52:TM_MEGA_DRAIN`. one_shot_reward battle_reward on CELADON_GYM has no coverage row.
+- `missing_inventory` `pokered:CELADON_GYM:warps:1`. exit warp on CELADON_GYM has no coverage row.
+- `missing_inventory` `pokered:CELADON_GYM:warps:2`. exit warp on CELADON_GYM has no coverage row.
+- `missing_inventory` `pokered:CELADON_POKECENTER:hidden:1`. optional_interaction bench on CELADON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CELADON_POKECENTER:hidden:2`. optional_interaction pc on CELADON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CELADON_POKECENTER:objects:1`. optional_interaction pokemon_center on CELADON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CELADON_POKECENTER:objects:2`. optional_interaction dialog on CELADON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CELADON_POKECENTER:objects:3`. optional_interaction dialog on CELADON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CELADON_POKECENTER:warps:1`. exit warp on CELADON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CELADON_POKECENTER:warps:2`. exit warp on CELADON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_BADGE_HOUSE:objects:1`. optional_interaction dialog on CERULEAN_BADGE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_BADGE_HOUSE:warps:1`. exit warp on CERULEAN_BADGE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_BADGE_HOUSE:warps:2`. exit warp on CERULEAN_BADGE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_BADGE_HOUSE:warps:3`. exit warp on CERULEAN_BADGE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:background_events:1`. sign bg_event on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:background_events:2`. sign bg_event on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:background_events:3`. sign bg_event on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:background_events:4`. sign bg_event on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:background_events:5`. sign bg_event on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:background_events:6`. sign bg_event on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:connection:east`. exit connection on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:connection:north`. exit connection on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:connection:south`. exit connection on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:connection:west`. exit connection on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:hidden:1`. hidden_item item on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:objects:1`. trainer scripted on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:objects:10`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:objects:11`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:objects:2`. trainer map_trainer on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:objects:3`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:objects:4`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:objects:5`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:objects:6`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:objects:7`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:objects:8`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:objects:9`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:script:305:TM_DIG`. one_shot_reward battle_reward on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:transport:fly`. transport_state fly on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:warps:1`. exit warp on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:warps:10`. exit warp on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:warps:2`. exit warp on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:warps:3`. exit warp on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:warps:4`. exit warp on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:warps:5`. exit warp on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:warps:6`. exit warp on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:warps:7`. exit warp on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:warps:8`. exit warp on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CITY:warps:9`. exit warp on CERULEAN_CITY has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_GYM:hidden:1`. sign gym_statue on CERULEAN_GYM has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_GYM:hidden:2`. sign gym_statue on CERULEAN_GYM has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_GYM:objects:1`. trainer leader on CERULEAN_GYM has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_GYM:objects:2`. trainer map_trainer on CERULEAN_GYM has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_GYM:objects:3`. trainer map_trainer on CERULEAN_GYM has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_GYM:objects:4`. optional_interaction dialog on CERULEAN_GYM has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_GYM:script:52:TM_BUBBLEBEAM`. one_shot_reward battle_reward on CERULEAN_GYM has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_GYM:warps:1`. exit warp on CERULEAN_GYM has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_GYM:warps:2`. exit warp on CERULEAN_GYM has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_MART:objects:1`. optional_interaction mart on CERULEAN_MART has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_MART:objects:2`. optional_interaction dialog on CERULEAN_MART has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_MART:objects:3`. optional_interaction dialog on CERULEAN_MART has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_MART:warps:1`. exit warp on CERULEAN_MART has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_MART:warps:2`. exit warp on CERULEAN_MART has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_POKECENTER:hidden:1`. optional_interaction bench on CERULEAN_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_POKECENTER:hidden:2`. optional_interaction pc on CERULEAN_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_POKECENTER:objects:1`. optional_interaction pokemon_center on CERULEAN_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_POKECENTER:objects:2`. optional_interaction dialog on CERULEAN_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_POKECENTER:objects:3`. optional_interaction dialog on CERULEAN_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_POKECENTER:warps:1`. exit warp on CERULEAN_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_POKECENTER:warps:2`. exit warp on CERULEAN_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_TRADE_HOUSE:objects:1`. optional_interaction dialog on CERULEAN_TRADE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_TRADE_HOUSE:warps:1`. exit warp on CERULEAN_TRADE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_TRADE_HOUSE:warps:2`. exit warp on CERULEAN_TRADE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_TRASHED_HOUSE:background_events:1`. sign bg_event on CERULEAN_TRASHED_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_TRASHED_HOUSE:objects:1`. optional_interaction fishing on CERULEAN_TRASHED_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_TRASHED_HOUSE:objects:2`. optional_interaction dialog on CERULEAN_TRASHED_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_TRASHED_HOUSE:warps:1`. exit warp on CERULEAN_TRASHED_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_TRASHED_HOUSE:warps:2`. exit warp on CERULEAN_TRASHED_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_TRASHED_HOUSE:warps:3`. exit warp on CERULEAN_TRASHED_HOUSE has no coverage row.
+- `missing_inventory` `pokered:DIGLETTS_CAVE:warps:1`. exit warp on DIGLETTS_CAVE has no coverage row.
+- `missing_inventory` `pokered:DIGLETTS_CAVE:warps:2`. exit warp on DIGLETTS_CAVE has no coverage row.
+- `missing_inventory` `pokered:DIGLETTS_CAVE_ROUTE_11:objects:1`. optional_interaction dialog on DIGLETTS_CAVE_ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:DIGLETTS_CAVE_ROUTE_11:warps:1`. exit warp on DIGLETTS_CAVE_ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:DIGLETTS_CAVE_ROUTE_11:warps:2`. exit warp on DIGLETTS_CAVE_ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:DIGLETTS_CAVE_ROUTE_11:warps:3`. exit warp on DIGLETTS_CAVE_ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:DIGLETTS_CAVE_ROUTE_2:objects:1`. optional_interaction fishing on DIGLETTS_CAVE_ROUTE_2 has no coverage row.
+- `missing_inventory` `pokered:DIGLETTS_CAVE_ROUTE_2:warps:1`. exit warp on DIGLETTS_CAVE_ROUTE_2 has no coverage row.
+- `missing_inventory` `pokered:DIGLETTS_CAVE_ROUTE_2:warps:2`. exit warp on DIGLETTS_CAVE_ROUTE_2 has no coverage row.
+- `missing_inventory` `pokered:DIGLETTS_CAVE_ROUTE_2:warps:3`. exit warp on DIGLETTS_CAVE_ROUTE_2 has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:1`. optional_interaction dialog on FUCHSIA_BILLS_GRANDPAS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:2`. optional_interaction dialog on FUCHSIA_BILLS_GRANDPAS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:3`. optional_interaction dialog on FUCHSIA_BILLS_GRANDPAS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:warps:1`. exit warp on FUCHSIA_BILLS_GRANDPAS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:warps:2`. exit warp on FUCHSIA_BILLS_GRANDPAS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:1`. sign bg_event on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:10`. sign bg_event on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:11`. sign bg_event on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:12`. sign bg_event on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:13`. sign bg_event on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:14`. sign bg_event on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:2`. sign bg_event on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:3`. sign bg_event on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:4`. sign bg_event on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:5`. sign bg_event on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:6`. sign bg_event on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:7`. sign bg_event on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:8`. sign bg_event on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:9`. sign bg_event on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:connection:east`. exit connection on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:connection:south`. exit connection on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:connection:west`. exit connection on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:objects:1`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:objects:10`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:objects:2`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:objects:3`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:objects:4`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:objects:5`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:objects:6`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:objects:7`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:objects:8`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:objects:9`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:transport:fly`. transport_state fly on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:warps:1`. exit warp on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:warps:2`. exit warp on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:warps:3`. exit warp on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:warps:4`. exit warp on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:warps:5`. exit warp on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:warps:6`. exit warp on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:warps:7`. exit warp on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:warps:8`. exit warp on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_CITY:warps:9`. exit warp on FUCHSIA_CITY has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:1`. exit warp on FUCHSIA_GOOD_ROD_HOUSE has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:2`. exit warp on FUCHSIA_GOOD_ROD_HOUSE has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:3`. exit warp on FUCHSIA_GOOD_ROD_HOUSE has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GYM:hidden:1`. sign gym_statue on FUCHSIA_GYM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GYM:hidden:2`. sign gym_statue on FUCHSIA_GYM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GYM:objects:1`. trainer leader on FUCHSIA_GYM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GYM:objects:2`. trainer map_trainer on FUCHSIA_GYM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GYM:objects:3`. trainer map_trainer on FUCHSIA_GYM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GYM:objects:4`. trainer map_trainer on FUCHSIA_GYM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GYM:objects:5`. trainer map_trainer on FUCHSIA_GYM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GYM:objects:6`. trainer map_trainer on FUCHSIA_GYM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GYM:objects:7`. trainer map_trainer on FUCHSIA_GYM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GYM:objects:8`. optional_interaction dialog on FUCHSIA_GYM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GYM:script:54:TM_TOXIC`. one_shot_reward battle_reward on FUCHSIA_GYM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GYM:warps:1`. exit warp on FUCHSIA_GYM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GYM:warps:2`. exit warp on FUCHSIA_GYM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_MART:objects:1`. optional_interaction mart on FUCHSIA_MART has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_MART:objects:2`. optional_interaction dialog on FUCHSIA_MART has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_MART:objects:3`. optional_interaction dialog on FUCHSIA_MART has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_MART:warps:1`. exit warp on FUCHSIA_MART has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_MART:warps:2`. exit warp on FUCHSIA_MART has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_MEETING_ROOM:objects:1`. optional_interaction safari on FUCHSIA_MEETING_ROOM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_MEETING_ROOM:objects:2`. optional_interaction safari on FUCHSIA_MEETING_ROOM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_MEETING_ROOM:objects:3`. optional_interaction safari on FUCHSIA_MEETING_ROOM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_MEETING_ROOM:warps:1`. exit warp on FUCHSIA_MEETING_ROOM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_MEETING_ROOM:warps:2`. exit warp on FUCHSIA_MEETING_ROOM has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_POKECENTER:hidden:1`. optional_interaction pc on FUCHSIA_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_POKECENTER:hidden:2`. optional_interaction bench on FUCHSIA_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_POKECENTER:objects:1`. optional_interaction pokemon_center on FUCHSIA_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_POKECENTER:objects:2`. optional_interaction dialog on FUCHSIA_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_POKECENTER:objects:3`. optional_interaction dialog on FUCHSIA_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_POKECENTER:warps:1`. exit warp on FUCHSIA_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_POKECENTER:warps:2`. exit warp on FUCHSIA_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_CUBONE_HOUSE:objects:1`. optional_interaction dialog on LAVENDER_CUBONE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_CUBONE_HOUSE:objects:2`. optional_interaction dialog on LAVENDER_CUBONE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_CUBONE_HOUSE:warps:1`. exit warp on LAVENDER_CUBONE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_CUBONE_HOUSE:warps:2`. exit warp on LAVENDER_CUBONE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_MART:objects:1`. optional_interaction mart on LAVENDER_MART has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_MART:objects:2`. optional_interaction dialog on LAVENDER_MART has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_MART:objects:3`. optional_interaction dialog on LAVENDER_MART has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_MART:warps:1`. exit warp on LAVENDER_MART has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_MART:warps:2`. exit warp on LAVENDER_MART has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_POKECENTER:hidden:1`. optional_interaction bench on LAVENDER_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_POKECENTER:hidden:2`. optional_interaction pc on LAVENDER_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_POKECENTER:objects:1`. optional_interaction pokemon_center on LAVENDER_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_POKECENTER:objects:2`. optional_interaction dialog on LAVENDER_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_POKECENTER:objects:3`. optional_interaction dialog on LAVENDER_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_POKECENTER:warps:1`. exit warp on LAVENDER_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_POKECENTER:warps:2`. exit warp on LAVENDER_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:background_events:1`. sign bg_event on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:background_events:2`. sign bg_event on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:background_events:3`. sign bg_event on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:background_events:4`. sign bg_event on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:background_events:5`. sign bg_event on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:background_events:6`. sign bg_event on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:connection:north`. exit connection on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:connection:south`. exit connection on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:connection:west`. exit connection on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:objects:1`. optional_interaction dialog on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:objects:2`. optional_interaction dialog on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:objects:3`. optional_interaction dialog on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:transport:fly`. transport_state fly on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:warps:1`. exit warp on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:warps:2`. exit warp on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:warps:3`. exit warp on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:warps:4`. exit warp on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:warps:5`. exit warp on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:LAVENDER_TOWN:warps:6`. exit warp on LAVENDER_TOWN has no coverage row.
+- `missing_inventory` `pokered:MR_FUJIS_HOUSE:hidden:1`. sign magazine on MR_FUJIS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:MR_FUJIS_HOUSE:hidden:2`. sign magazine on MR_FUJIS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:MR_FUJIS_HOUSE:hidden:3`. sign magazine on MR_FUJIS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:MR_FUJIS_HOUSE:objects:1`. optional_interaction dialog on MR_FUJIS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:MR_FUJIS_HOUSE:objects:2`. optional_interaction dialog on MR_FUJIS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:MR_FUJIS_HOUSE:objects:3`. optional_interaction dialog on MR_FUJIS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:MR_FUJIS_HOUSE:objects:4`. optional_interaction dialog on MR_FUJIS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:MR_FUJIS_HOUSE:objects:6`. sign object on MR_FUJIS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:MR_FUJIS_HOUSE:warps:1`. exit warp on MR_FUJIS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:MR_FUJIS_HOUSE:warps:2`. exit warp on MR_FUJIS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:background_events:1`. sign bg_event on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:objects:1`. trainer map_trainer on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:objects:10`. one_shot_reward ground_item on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:objects:11`. one_shot_reward ground_item on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:objects:12`. one_shot_reward ground_item on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:objects:13`. one_shot_reward ground_item on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:objects:2`. trainer map_trainer on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:objects:3`. trainer map_trainer on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:objects:4`. trainer map_trainer on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:objects:5`. trainer map_trainer on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:objects:6`. trainer map_trainer on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:objects:7`. trainer map_trainer on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:objects:8`. one_shot_reward ground_item on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:objects:9`. one_shot_reward ground_item on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:warps:1`. exit warp on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:warps:2`. exit warp on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:warps:3`. exit warp on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:warps:4`. exit warp on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_1F:warps:5`. exit warp on MT_MOON_1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B1F:warps:1`. exit warp on MT_MOON_B1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B1F:warps:2`. exit warp on MT_MOON_B1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B1F:warps:3`. exit warp on MT_MOON_B1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B1F:warps:4`. exit warp on MT_MOON_B1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B1F:warps:5`. exit warp on MT_MOON_B1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B1F:warps:6`. exit warp on MT_MOON_B1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B1F:warps:7`. exit warp on MT_MOON_B1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B1F:warps:8`. exit warp on MT_MOON_B1F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B2F:hidden:1`. hidden_item item on MT_MOON_B2F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B2F:hidden:2`. hidden_item item on MT_MOON_B2F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B2F:objects:1`. trainer map_trainer on MT_MOON_B2F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B2F:objects:2`. trainer map_trainer on MT_MOON_B2F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B2F:objects:3`. trainer map_trainer on MT_MOON_B2F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B2F:objects:4`. trainer map_trainer on MT_MOON_B2F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B2F:objects:5`. trainer map_trainer on MT_MOON_B2F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B2F:objects:6`. one_shot_reward pickup on MT_MOON_B2F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B2F:objects:7`. one_shot_reward pickup on MT_MOON_B2F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B2F:objects:8`. one_shot_reward ground_item on MT_MOON_B2F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B2F:objects:9`. one_shot_reward ground_item on MT_MOON_B2F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B2F:warps:1`. exit warp on MT_MOON_B2F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B2F:warps:2`. exit warp on MT_MOON_B2F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B2F:warps:3`. exit warp on MT_MOON_B2F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_B2F:warps:4`. exit warp on MT_MOON_B2F has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_POKECENTER:hidden:1`. optional_interaction bench on MT_MOON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_POKECENTER:hidden:2`. optional_interaction pc on MT_MOON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_POKECENTER:objects:1`. optional_interaction pokemon_center on MT_MOON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_POKECENTER:objects:2`. optional_interaction dialog on MT_MOON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_POKECENTER:objects:3`. optional_interaction dialog on MT_MOON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_POKECENTER:objects:5`. sign object on MT_MOON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_POKECENTER:warps:1`. exit warp on MT_MOON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_POKECENTER:warps:2`. exit warp on MT_MOON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_1F:hidden:1`. sign exhibit on MUSEUM_1F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_1F:hidden:2`. sign exhibit on MUSEUM_1F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_1F:objects:1`. optional_interaction dialog on MUSEUM_1F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_1F:objects:2`. optional_interaction dialog on MUSEUM_1F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_1F:objects:4`. optional_interaction dialog on MUSEUM_1F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_1F:objects:5`. optional_interaction dialog on MUSEUM_1F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_1F:warps:1`. exit warp on MUSEUM_1F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_1F:warps:2`. exit warp on MUSEUM_1F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_1F:warps:3`. exit warp on MUSEUM_1F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_1F:warps:4`. exit warp on MUSEUM_1F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_1F:warps:5`. exit warp on MUSEUM_1F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_2F:background_events:1`. sign bg_event on MUSEUM_2F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_2F:background_events:2`. sign bg_event on MUSEUM_2F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_2F:objects:1`. optional_interaction dialog on MUSEUM_2F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_2F:objects:2`. optional_interaction dialog on MUSEUM_2F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_2F:objects:3`. optional_interaction dialog on MUSEUM_2F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_2F:objects:4`. optional_interaction dialog on MUSEUM_2F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_2F:objects:5`. optional_interaction dialog on MUSEUM_2F has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_2F:warps:1`. exit warp on MUSEUM_2F has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:hidden:1`. sign poster on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:hidden:2`. sign poster on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:hidden:3`. sign computer on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:hidden:4`. sign computer on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:objects:1`. trainer map_trainer on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:objects:10`. optional_interaction dialog on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:objects:11`. optional_interaction dialog on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:objects:6`. sign object on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:objects:7`. sign object on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:objects:8`. optional_interaction dialog on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:objects:9`. optional_interaction dialog on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:warps:1`. exit warp on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:warps:2`. exit warp on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:PALLET_TOWN:background_events:1`. sign bg_event on PALLET_TOWN has no coverage row.
+- `missing_inventory` `pokered:PALLET_TOWN:background_events:2`. sign bg_event on PALLET_TOWN has no coverage row.
+- `missing_inventory` `pokered:PALLET_TOWN:background_events:3`. sign bg_event on PALLET_TOWN has no coverage row.
+- `missing_inventory` `pokered:PALLET_TOWN:background_events:4`. sign bg_event on PALLET_TOWN has no coverage row.
+- `missing_inventory` `pokered:PALLET_TOWN:connection:north`. exit connection on PALLET_TOWN has no coverage row.
+- `missing_inventory` `pokered:PALLET_TOWN:connection:south`. exit connection on PALLET_TOWN has no coverage row.
+- `missing_inventory` `pokered:PALLET_TOWN:objects:1`. optional_interaction dialog on PALLET_TOWN has no coverage row.
+- `missing_inventory` `pokered:PALLET_TOWN:objects:2`. optional_interaction dialog on PALLET_TOWN has no coverage row.
+- `missing_inventory` `pokered:PALLET_TOWN:objects:3`. optional_interaction dialog on PALLET_TOWN has no coverage row.
+- `missing_inventory` `pokered:PALLET_TOWN:transport:fly`. transport_state fly on PALLET_TOWN has no coverage row.
+- `missing_inventory` `pokered:PALLET_TOWN:warps:1`. exit warp on PALLET_TOWN has no coverage row.
+- `missing_inventory` `pokered:PALLET_TOWN:warps:2`. exit warp on PALLET_TOWN has no coverage row.
+- `missing_inventory` `pokered:PALLET_TOWN:warps:3`. exit warp on PALLET_TOWN has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:background_events:1`. sign bg_event on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:background_events:2`. sign bg_event on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:background_events:3`. sign bg_event on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:background_events:4`. sign bg_event on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:background_events:5`. sign bg_event on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:background_events:6`. sign bg_event on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:background_events:7`. sign bg_event on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:connection:east`. exit connection on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:connection:south`. exit connection on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:objects:1`. optional_interaction dialog on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:objects:2`. optional_interaction dialog on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:objects:3`. optional_interaction dialog on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:objects:4`. optional_interaction dialog on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:objects:5`. optional_interaction dialog on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:transport:fly`. transport_state fly on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:warps:1`. exit warp on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:warps:2`. exit warp on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:warps:3`. exit warp on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:warps:4`. exit warp on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:warps:5`. exit warp on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:warps:6`. exit warp on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_CITY:warps:7`. exit warp on PEWTER_CITY has no coverage row.
+- `missing_inventory` `pokered:PEWTER_GYM:hidden:1`. sign gym_statue on PEWTER_GYM has no coverage row.
+- `missing_inventory` `pokered:PEWTER_GYM:hidden:2`. sign gym_statue on PEWTER_GYM has no coverage row.
+- `missing_inventory` `pokered:PEWTER_GYM:objects:1`. trainer leader on PEWTER_GYM has no coverage row.
+- `missing_inventory` `pokered:PEWTER_GYM:objects:2`. trainer map_trainer on PEWTER_GYM has no coverage row.
+- `missing_inventory` `pokered:PEWTER_GYM:objects:3`. optional_interaction dialog on PEWTER_GYM has no coverage row.
+- `missing_inventory` `pokered:PEWTER_GYM:script:52:TM_BIDE`. one_shot_reward battle_reward on PEWTER_GYM has no coverage row.
+- `missing_inventory` `pokered:PEWTER_GYM:warps:1`. exit warp on PEWTER_GYM has no coverage row.
+- `missing_inventory` `pokered:PEWTER_GYM:warps:2`. exit warp on PEWTER_GYM has no coverage row.
+- `missing_inventory` `pokered:PEWTER_MART:objects:1`. optional_interaction mart on PEWTER_MART has no coverage row.
+- `missing_inventory` `pokered:PEWTER_MART:objects:2`. optional_interaction dialog on PEWTER_MART has no coverage row.
+- `missing_inventory` `pokered:PEWTER_MART:objects:3`. optional_interaction dialog on PEWTER_MART has no coverage row.
+- `missing_inventory` `pokered:PEWTER_MART:warps:1`. exit warp on PEWTER_MART has no coverage row.
+- `missing_inventory` `pokered:PEWTER_MART:warps:2`. exit warp on PEWTER_MART has no coverage row.
+- `missing_inventory` `pokered:PEWTER_NIDORAN_HOUSE:objects:1`. optional_interaction dialog on PEWTER_NIDORAN_HOUSE has no coverage row.
+- `missing_inventory` `pokered:PEWTER_NIDORAN_HOUSE:objects:2`. optional_interaction dialog on PEWTER_NIDORAN_HOUSE has no coverage row.
+- `missing_inventory` `pokered:PEWTER_NIDORAN_HOUSE:objects:3`. optional_interaction dialog on PEWTER_NIDORAN_HOUSE has no coverage row.
+- `missing_inventory` `pokered:PEWTER_NIDORAN_HOUSE:warps:1`. exit warp on PEWTER_NIDORAN_HOUSE has no coverage row.
+- `missing_inventory` `pokered:PEWTER_NIDORAN_HOUSE:warps:2`. exit warp on PEWTER_NIDORAN_HOUSE has no coverage row.
+- `missing_inventory` `pokered:PEWTER_POKECENTER:hidden:1`. optional_interaction bench on PEWTER_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:PEWTER_POKECENTER:hidden:2`. optional_interaction pc on PEWTER_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:PEWTER_POKECENTER:objects:1`. optional_interaction pokemon_center on PEWTER_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:PEWTER_POKECENTER:objects:2`. optional_interaction dialog on PEWTER_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:PEWTER_POKECENTER:objects:3`. optional_interaction dialog on PEWTER_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:PEWTER_POKECENTER:warps:1`. exit warp on PEWTER_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:PEWTER_POKECENTER:warps:2`. exit warp on PEWTER_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:PEWTER_SPEECH_HOUSE:objects:1`. optional_interaction dialog on PEWTER_SPEECH_HOUSE has no coverage row.
+- `missing_inventory` `pokered:PEWTER_SPEECH_HOUSE:objects:2`. optional_interaction dialog on PEWTER_SPEECH_HOUSE has no coverage row.
+- `missing_inventory` `pokered:PEWTER_SPEECH_HOUSE:warps:1`. exit warp on PEWTER_SPEECH_HOUSE has no coverage row.
+- `missing_inventory` `pokered:PEWTER_SPEECH_HOUSE:warps:2`. exit warp on PEWTER_SPEECH_HOUSE has no coverage row.
+- `missing_inventory` `pokered:POKEMON_FAN_CLUB:background_events:1`. sign bg_event on POKEMON_FAN_CLUB has no coverage row.
+- `missing_inventory` `pokered:POKEMON_FAN_CLUB:background_events:2`. sign bg_event on POKEMON_FAN_CLUB has no coverage row.
+- `missing_inventory` `pokered:POKEMON_FAN_CLUB:objects:1`. optional_interaction dialog on POKEMON_FAN_CLUB has no coverage row.
+- `missing_inventory` `pokered:POKEMON_FAN_CLUB:objects:2`. optional_interaction dialog on POKEMON_FAN_CLUB has no coverage row.
+- `missing_inventory` `pokered:POKEMON_FAN_CLUB:objects:3`. optional_interaction dialog on POKEMON_FAN_CLUB has no coverage row.
+- `missing_inventory` `pokered:POKEMON_FAN_CLUB:objects:4`. optional_interaction dialog on POKEMON_FAN_CLUB has no coverage row.
+- `missing_inventory` `pokered:POKEMON_FAN_CLUB:warps:1`. exit warp on POKEMON_FAN_CLUB has no coverage row.
+- `missing_inventory` `pokered:POKEMON_FAN_CLUB:warps:2`. exit warp on POKEMON_FAN_CLUB has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_1F:objects:2`. optional_interaction dialog on POKEMON_TOWER_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_1F:objects:3`. optional_interaction dialog on POKEMON_TOWER_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_1F:objects:4`. optional_interaction dialog on POKEMON_TOWER_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_1F:objects:5`. optional_interaction dialog on POKEMON_TOWER_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_1F:warps:1`. exit warp on POKEMON_TOWER_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_1F:warps:2`. exit warp on POKEMON_TOWER_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_1F:warps:3`. exit warp on POKEMON_TOWER_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_2F:objects:1`. trainer scripted on POKEMON_TOWER_2F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_2F:objects:2`. optional_interaction dialog on POKEMON_TOWER_2F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_2F:warps:1`. exit warp on POKEMON_TOWER_2F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_2F:warps:2`. exit warp on POKEMON_TOWER_2F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_3F:objects:1`. trainer map_trainer on POKEMON_TOWER_3F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_3F:objects:2`. trainer map_trainer on POKEMON_TOWER_3F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_3F:objects:3`. trainer map_trainer on POKEMON_TOWER_3F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_3F:objects:4`. one_shot_reward ground_item on POKEMON_TOWER_3F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_3F:warps:1`. exit warp on POKEMON_TOWER_3F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_3F:warps:2`. exit warp on POKEMON_TOWER_3F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_4F:objects:1`. trainer map_trainer on POKEMON_TOWER_4F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_4F:objects:2`. trainer map_trainer on POKEMON_TOWER_4F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_4F:objects:3`. trainer map_trainer on POKEMON_TOWER_4F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_4F:objects:4`. one_shot_reward ground_item on POKEMON_TOWER_4F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_4F:objects:5`. one_shot_reward ground_item on POKEMON_TOWER_4F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_4F:objects:6`. one_shot_reward ground_item on POKEMON_TOWER_4F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_4F:warps:1`. exit warp on POKEMON_TOWER_4F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_4F:warps:2`. exit warp on POKEMON_TOWER_4F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_5F:hidden:1`. hidden_item item on POKEMON_TOWER_5F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_5F:objects:1`. optional_interaction dialog on POKEMON_TOWER_5F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_5F:objects:2`. trainer map_trainer on POKEMON_TOWER_5F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_5F:objects:3`. trainer map_trainer on POKEMON_TOWER_5F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_5F:objects:4`. trainer map_trainer on POKEMON_TOWER_5F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_5F:objects:5`. trainer map_trainer on POKEMON_TOWER_5F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_5F:objects:6`. one_shot_reward ground_item on POKEMON_TOWER_5F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_5F:warps:1`. exit warp on POKEMON_TOWER_5F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_5F:warps:2`. exit warp on POKEMON_TOWER_5F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_6F:objects:1`. trainer map_trainer on POKEMON_TOWER_6F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_6F:objects:2`. trainer map_trainer on POKEMON_TOWER_6F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_6F:objects:3`. trainer map_trainer on POKEMON_TOWER_6F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_6F:objects:4`. one_shot_reward ground_item on POKEMON_TOWER_6F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_6F:objects:5`. one_shot_reward ground_item on POKEMON_TOWER_6F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_6F:script:battle:PokemonTower6FDefaultScript`. trainer scripted on POKEMON_TOWER_6F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_6F:warps:1`. exit warp on POKEMON_TOWER_6F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_6F:warps:2`. exit warp on POKEMON_TOWER_6F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_7F:objects:1`. trainer map_trainer on POKEMON_TOWER_7F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_7F:objects:2`. trainer map_trainer on POKEMON_TOWER_7F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_7F:objects:3`. trainer map_trainer on POKEMON_TOWER_7F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_7F:objects:4`. optional_interaction dialog on POKEMON_TOWER_7F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_TOWER_7F:warps:1`. exit warp on POKEMON_TOWER_7F has no coverage row.
+- `missing_inventory` `pokered:REDS_HOUSE_1F:background_events:1`. sign bg_event on REDS_HOUSE_1F has no coverage row.
+- `missing_inventory` `pokered:REDS_HOUSE_1F:objects:1`. optional_interaction dialog on REDS_HOUSE_1F has no coverage row.
+- `missing_inventory` `pokered:REDS_HOUSE_1F:warps:1`. exit warp on REDS_HOUSE_1F has no coverage row.
+- `missing_inventory` `pokered:REDS_HOUSE_1F:warps:2`. exit warp on REDS_HOUSE_1F has no coverage row.
+- `missing_inventory` `pokered:REDS_HOUSE_1F:warps:3`. exit warp on REDS_HOUSE_1F has no coverage row.
+- `missing_inventory` `pokered:REDS_HOUSE_2F:hidden:1`. optional_interaction pc on REDS_HOUSE_2F has no coverage row.
+- `missing_inventory` `pokered:REDS_HOUSE_2F:hidden:2`. sign console on REDS_HOUSE_2F has no coverage row.
+- `missing_inventory` `pokered:REDS_HOUSE_2F:warps:1`. exit warp on REDS_HOUSE_2F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:hidden:1`. hidden_item item on ROCKET_HIDEOUT_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:objects:1`. trainer map_trainer on ROCKET_HIDEOUT_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:objects:2`. trainer map_trainer on ROCKET_HIDEOUT_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:objects:3`. trainer map_trainer on ROCKET_HIDEOUT_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:objects:4`. trainer map_trainer on ROCKET_HIDEOUT_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:objects:5`. trainer map_trainer on ROCKET_HIDEOUT_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:objects:6`. one_shot_reward ground_item on ROCKET_HIDEOUT_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:objects:7`. one_shot_reward ground_item on ROCKET_HIDEOUT_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:warps:1`. exit warp on ROCKET_HIDEOUT_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:warps:2`. exit warp on ROCKET_HIDEOUT_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:warps:3`. exit warp on ROCKET_HIDEOUT_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:warps:4`. exit warp on ROCKET_HIDEOUT_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:warps:5`. exit warp on ROCKET_HIDEOUT_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:objects:1`. trainer map_trainer on ROCKET_HIDEOUT_B2F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:objects:2`. one_shot_reward ground_item on ROCKET_HIDEOUT_B2F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:objects:3`. one_shot_reward ground_item on ROCKET_HIDEOUT_B2F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:objects:4`. one_shot_reward ground_item on ROCKET_HIDEOUT_B2F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:objects:5`. one_shot_reward ground_item on ROCKET_HIDEOUT_B2F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:puzzle:arrow_tiles`. puzzle_state arrow_tiles on ROCKET_HIDEOUT_B2F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:warps:1`. exit warp on ROCKET_HIDEOUT_B2F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:warps:2`. exit warp on ROCKET_HIDEOUT_B2F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:warps:3`. exit warp on ROCKET_HIDEOUT_B2F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:warps:4`. exit warp on ROCKET_HIDEOUT_B2F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:warps:5`. exit warp on ROCKET_HIDEOUT_B2F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B3F:hidden:1`. hidden_item item on ROCKET_HIDEOUT_B3F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B3F:objects:1`. trainer map_trainer on ROCKET_HIDEOUT_B3F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B3F:objects:2`. trainer map_trainer on ROCKET_HIDEOUT_B3F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B3F:objects:3`. one_shot_reward ground_item on ROCKET_HIDEOUT_B3F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B3F:objects:4`. one_shot_reward ground_item on ROCKET_HIDEOUT_B3F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B3F:puzzle:arrow_tiles`. puzzle_state arrow_tiles on ROCKET_HIDEOUT_B3F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B3F:warps:1`. exit warp on ROCKET_HIDEOUT_B3F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B3F:warps:2`. exit warp on ROCKET_HIDEOUT_B3F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:hidden:1`. hidden_item item on ROCKET_HIDEOUT_B4F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:1`. trainer leader on ROCKET_HIDEOUT_B4F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:2`. trainer map_trainer on ROCKET_HIDEOUT_B4F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:3`. trainer map_trainer on ROCKET_HIDEOUT_B4F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:4`. trainer map_trainer on ROCKET_HIDEOUT_B4F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:5`. one_shot_reward ground_item on ROCKET_HIDEOUT_B4F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:6`. one_shot_reward ground_item on ROCKET_HIDEOUT_B4F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:7`. one_shot_reward ground_item on ROCKET_HIDEOUT_B4F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:8`. one_shot_reward ground_item on ROCKET_HIDEOUT_B4F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:9`. one_shot_reward ground_item on ROCKET_HIDEOUT_B4F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:warps:1`. exit warp on ROCKET_HIDEOUT_B4F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:warps:2`. exit warp on ROCKET_HIDEOUT_B4F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:warps:3`. exit warp on ROCKET_HIDEOUT_B4F has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_ELEVATOR:background_events:1`. sign bg_event on ROCKET_HIDEOUT_ELEVATOR has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_ELEVATOR:transport:LIFT_KEY`. transport_state key_gate on ROCKET_HIDEOUT_ELEVATOR has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_ELEVATOR:transport:elevator`. transport_state elevator on ROCKET_HIDEOUT_ELEVATOR has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_ELEVATOR:warps:1`. exit warp on ROCKET_HIDEOUT_ELEVATOR has no coverage row.
+- `missing_inventory` `pokered:ROCKET_HIDEOUT_ELEVATOR:warps:2`. exit warp on ROCKET_HIDEOUT_ELEVATOR has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_1F:background_events:1`. sign bg_event on ROCK_TUNNEL_1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_1F:objects:1`. trainer map_trainer on ROCK_TUNNEL_1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_1F:objects:2`. trainer map_trainer on ROCK_TUNNEL_1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_1F:objects:3`. trainer map_trainer on ROCK_TUNNEL_1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_1F:objects:4`. trainer map_trainer on ROCK_TUNNEL_1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_1F:objects:5`. trainer map_trainer on ROCK_TUNNEL_1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_1F:objects:6`. trainer map_trainer on ROCK_TUNNEL_1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_1F:objects:7`. trainer map_trainer on ROCK_TUNNEL_1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_1F:warps:1`. exit warp on ROCK_TUNNEL_1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_1F:warps:2`. exit warp on ROCK_TUNNEL_1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_1F:warps:3`. exit warp on ROCK_TUNNEL_1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_1F:warps:4`. exit warp on ROCK_TUNNEL_1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_1F:warps:5`. exit warp on ROCK_TUNNEL_1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_1F:warps:6`. exit warp on ROCK_TUNNEL_1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_1F:warps:7`. exit warp on ROCK_TUNNEL_1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_1F:warps:8`. exit warp on ROCK_TUNNEL_1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:objects:1`. trainer map_trainer on ROCK_TUNNEL_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:objects:2`. trainer map_trainer on ROCK_TUNNEL_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:objects:3`. trainer map_trainer on ROCK_TUNNEL_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:objects:4`. trainer map_trainer on ROCK_TUNNEL_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:objects:5`. trainer map_trainer on ROCK_TUNNEL_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:objects:6`. trainer map_trainer on ROCK_TUNNEL_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:objects:7`. trainer map_trainer on ROCK_TUNNEL_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:objects:8`. trainer map_trainer on ROCK_TUNNEL_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:warps:1`. exit warp on ROCK_TUNNEL_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:warps:2`. exit warp on ROCK_TUNNEL_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:warps:3`. exit warp on ROCK_TUNNEL_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:warps:4`. exit warp on ROCK_TUNNEL_B1F has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_POKECENTER:hidden:1`. optional_interaction bench on ROCK_TUNNEL_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_POKECENTER:hidden:2`. optional_interaction pc on ROCK_TUNNEL_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_POKECENTER:objects:1`. optional_interaction pokemon_center on ROCK_TUNNEL_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_POKECENTER:objects:2`. optional_interaction dialog on ROCK_TUNNEL_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_POKECENTER:objects:3`. optional_interaction dialog on ROCK_TUNNEL_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_POKECENTER:warps:1`. exit warp on ROCK_TUNNEL_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:ROCK_TUNNEL_POKECENTER:warps:2`. exit warp on ROCK_TUNNEL_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:background_events:1`. sign bg_event on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:background_events:2`. sign bg_event on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:background_events:3`. sign bg_event on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:background_events:4`. sign bg_event on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:connection:south`. exit connection on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:connection:west`. exit connection on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:hidden:1`. hidden_item item on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:hidden:2`. hidden_item item on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:objects:1`. trainer map_trainer on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:objects:2`. trainer map_trainer on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:objects:3`. trainer map_trainer on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:objects:4`. trainer map_trainer on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:objects:5`. trainer map_trainer on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:objects:6`. trainer map_trainer on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:warps:1`. exit warp on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:warps:2`. exit warp on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:warps:3`. exit warp on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_10:warps:4`. exit warp on ROUTE_10 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:background_events:1`. sign bg_event on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:connection:east`. exit connection on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:connection:west`. exit connection on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:hidden:1`. hidden_item item on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:objects:1`. trainer map_trainer on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:objects:10`. trainer map_trainer on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:objects:2`. trainer map_trainer on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:objects:3`. trainer map_trainer on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:objects:4`. trainer map_trainer on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:objects:5`. trainer map_trainer on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:objects:6`. trainer map_trainer on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:objects:7`. trainer map_trainer on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:objects:8`. trainer map_trainer on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:objects:9`. trainer map_trainer on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:warps:1`. exit warp on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:warps:2`. exit warp on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:warps:3`. exit warp on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:warps:4`. exit warp on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11:warps:5`. exit warp on ROUTE_11 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11_GATE_1F:objects:1`. optional_interaction dialog on ROUTE_11_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11_GATE_1F:warps:1`. exit warp on ROUTE_11_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11_GATE_1F:warps:2`. exit warp on ROUTE_11_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11_GATE_1F:warps:3`. exit warp on ROUTE_11_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11_GATE_1F:warps:4`. exit warp on ROUTE_11_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11_GATE_1F:warps:5`. exit warp on ROUTE_11_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11_GATE_2F:background_events:1`. sign bg_event on ROUTE_11_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11_GATE_2F:background_events:2`. sign bg_event on ROUTE_11_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11_GATE_2F:warps:1`. exit warp on ROUTE_11_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:background_events:1`. sign bg_event on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:background_events:2`. sign bg_event on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:connection:north`. exit connection on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:connection:south`. exit connection on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:connection:west`. exit connection on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:hidden:1`. hidden_item item on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:objects:1`. trainer static_pokemon on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:objects:10`. one_shot_reward ground_item on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:objects:2`. trainer map_trainer on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:objects:3`. trainer map_trainer on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:objects:4`. trainer map_trainer on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:objects:5`. trainer map_trainer on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:objects:6`. trainer map_trainer on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:objects:7`. trainer map_trainer on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:objects:8`. trainer map_trainer on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:objects:9`. one_shot_reward ground_item on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:warps:1`. exit warp on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:warps:2`. exit warp on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:warps:3`. exit warp on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12:warps:4`. exit warp on ROUTE_12 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12_GATE_1F:objects:1`. optional_interaction dialog on ROUTE_12_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12_GATE_1F:warps:1`. exit warp on ROUTE_12_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12_GATE_1F:warps:2`. exit warp on ROUTE_12_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12_GATE_1F:warps:3`. exit warp on ROUTE_12_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12_GATE_1F:warps:4`. exit warp on ROUTE_12_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12_GATE_1F:warps:5`. exit warp on ROUTE_12_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12_GATE_2F:background_events:1`. sign bg_event on ROUTE_12_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12_GATE_2F:background_events:2`. sign bg_event on ROUTE_12_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12_GATE_2F:warps:1`. exit warp on ROUTE_12_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12_SUPER_ROD_HOUSE:warps:1`. exit warp on ROUTE_12_SUPER_ROD_HOUSE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12_SUPER_ROD_HOUSE:warps:2`. exit warp on ROUTE_12_SUPER_ROD_HOUSE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:background_events:1`. sign bg_event on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:background_events:2`. sign bg_event on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:background_events:3`. sign bg_event on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:connection:north`. exit connection on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:connection:west`. exit connection on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:hidden:1`. hidden_item item on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:hidden:2`. hidden_item item on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:objects:1`. trainer map_trainer on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:objects:10`. trainer map_trainer on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:objects:2`. trainer map_trainer on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:objects:3`. trainer map_trainer on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:objects:4`. trainer map_trainer on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:objects:5`. trainer map_trainer on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:objects:6`. trainer map_trainer on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:objects:7`. trainer map_trainer on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:objects:8`. trainer map_trainer on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_13:objects:9`. trainer map_trainer on ROUTE_13 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_14:background_events:1`. sign bg_event on ROUTE_14 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_14:connection:east`. exit connection on ROUTE_14 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_14:connection:west`. exit connection on ROUTE_14 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_14:objects:1`. trainer map_trainer on ROUTE_14 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_14:objects:10`. trainer map_trainer on ROUTE_14 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_14:objects:2`. trainer map_trainer on ROUTE_14 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_14:objects:3`. trainer map_trainer on ROUTE_14 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_14:objects:4`. trainer map_trainer on ROUTE_14 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_14:objects:5`. trainer map_trainer on ROUTE_14 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_14:objects:6`. trainer map_trainer on ROUTE_14 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_14:objects:7`. trainer map_trainer on ROUTE_14 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_14:objects:8`. trainer map_trainer on ROUTE_14 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_14:objects:9`. trainer map_trainer on ROUTE_14 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:background_events:1`. sign bg_event on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:connection:east`. exit connection on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:connection:west`. exit connection on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:objects:1`. trainer map_trainer on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:objects:10`. trainer map_trainer on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:objects:11`. one_shot_reward ground_item on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:objects:2`. trainer map_trainer on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:objects:3`. trainer map_trainer on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:objects:4`. trainer map_trainer on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:objects:5`. trainer map_trainer on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:objects:6`. trainer map_trainer on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:objects:7`. trainer map_trainer on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:objects:8`. trainer map_trainer on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:objects:9`. trainer map_trainer on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:warps:1`. exit warp on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:warps:2`. exit warp on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:warps:3`. exit warp on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15:warps:4`. exit warp on ROUTE_15 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15_GATE_1F:objects:1`. optional_interaction dialog on ROUTE_15_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15_GATE_1F:warps:1`. exit warp on ROUTE_15_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15_GATE_1F:warps:2`. exit warp on ROUTE_15_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15_GATE_1F:warps:3`. exit warp on ROUTE_15_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15_GATE_1F:warps:4`. exit warp on ROUTE_15_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15_GATE_1F:warps:5`. exit warp on ROUTE_15_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15_GATE_2F:background_events:1`. sign bg_event on ROUTE_15_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15_GATE_2F:hidden:1`. sign binoculars on ROUTE_15_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15_GATE_2F:warps:1`. exit warp on ROUTE_15_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:background_events:1`. sign bg_event on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:background_events:2`. sign bg_event on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:connection:east`. exit connection on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:connection:south`. exit connection on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:objects:1`. trainer map_trainer on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:objects:2`. trainer map_trainer on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:objects:3`. trainer map_trainer on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:objects:4`. trainer map_trainer on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:objects:5`. trainer map_trainer on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:objects:6`. trainer map_trainer on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:objects:7`. trainer static_pokemon on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:warps:1`. exit warp on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:warps:2`. exit warp on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:warps:3`. exit warp on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:warps:4`. exit warp on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:warps:5`. exit warp on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:warps:6`. exit warp on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:warps:7`. exit warp on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:warps:8`. exit warp on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16:warps:9`. exit warp on ROUTE_16 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_GATE_1F:objects:1`. optional_interaction dialog on ROUTE_16_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_GATE_1F:objects:2`. optional_interaction dialog on ROUTE_16_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:1`. exit warp on ROUTE_16_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:2`. exit warp on ROUTE_16_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:3`. exit warp on ROUTE_16_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:4`. exit warp on ROUTE_16_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:5`. exit warp on ROUTE_16_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:6`. exit warp on ROUTE_16_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:7`. exit warp on ROUTE_16_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:8`. exit warp on ROUTE_16_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:9`. exit warp on ROUTE_16_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_GATE_2F:background_events:1`. sign bg_event on ROUTE_16_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_GATE_2F:background_events:2`. sign bg_event on ROUTE_16_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_GATE_2F:objects:1`. optional_interaction dialog on ROUTE_16_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_GATE_2F:objects:2`. optional_interaction dialog on ROUTE_16_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_GATE_2F:warps:1`. exit warp on ROUTE_16_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:background_events:1`. sign bg_event on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:background_events:2`. sign bg_event on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:background_events:3`. sign bg_event on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:background_events:4`. sign bg_event on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:background_events:5`. sign bg_event on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:background_events:6`. sign bg_event on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:connection:north`. exit connection on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:connection:south`. exit connection on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:hidden:1`. hidden_item item on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:hidden:2`. hidden_item item on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:hidden:3`. hidden_item item on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:hidden:4`. hidden_item item on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:hidden:5`. hidden_item item on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:objects:1`. trainer map_trainer on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:objects:10`. trainer map_trainer on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:objects:2`. trainer map_trainer on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:objects:3`. trainer map_trainer on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:objects:4`. trainer map_trainer on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:objects:5`. trainer map_trainer on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:objects:6`. trainer map_trainer on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:objects:7`. trainer map_trainer on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:objects:8`. trainer map_trainer on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_17:objects:9`. trainer map_trainer on ROUTE_17 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18:background_events:1`. sign bg_event on ROUTE_18 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18:background_events:2`. sign bg_event on ROUTE_18 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18:connection:east`. exit connection on ROUTE_18 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18:connection:north`. exit connection on ROUTE_18 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18:objects:1`. trainer map_trainer on ROUTE_18 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18:objects:2`. trainer map_trainer on ROUTE_18 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18:objects:3`. trainer map_trainer on ROUTE_18 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18:warps:1`. exit warp on ROUTE_18 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18:warps:2`. exit warp on ROUTE_18 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18:warps:3`. exit warp on ROUTE_18 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18:warps:4`. exit warp on ROUTE_18 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18_GATE_1F:objects:1`. optional_interaction dialog on ROUTE_18_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18_GATE_1F:warps:1`. exit warp on ROUTE_18_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18_GATE_1F:warps:2`. exit warp on ROUTE_18_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18_GATE_1F:warps:3`. exit warp on ROUTE_18_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18_GATE_1F:warps:4`. exit warp on ROUTE_18_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18_GATE_1F:warps:5`. exit warp on ROUTE_18_GATE_1F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18_GATE_2F:background_events:1`. sign bg_event on ROUTE_18_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18_GATE_2F:background_events:2`. sign bg_event on ROUTE_18_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18_GATE_2F:warps:1`. exit warp on ROUTE_18_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_1:background_events:1`. sign bg_event on ROUTE_1 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_1:connection:north`. exit connection on ROUTE_1 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_1:connection:south`. exit connection on ROUTE_1 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_1:objects:2`. optional_interaction dialog on ROUTE_1 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_24:connection:east`. exit connection on ROUTE_24 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_24:connection:south`. exit connection on ROUTE_24 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_24:objects:1`. trainer map_trainer on ROUTE_24 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_24:objects:2`. trainer map_trainer on ROUTE_24 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_24:objects:3`. trainer map_trainer on ROUTE_24 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_24:objects:4`. trainer map_trainer on ROUTE_24 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_24:objects:5`. trainer map_trainer on ROUTE_24 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_24:objects:6`. trainer map_trainer on ROUTE_24 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_24:objects:7`. trainer map_trainer on ROUTE_24 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_24:objects:8`. one_shot_reward ground_item on ROUTE_24 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_24:script:115:NUGGET`. one_shot_reward battle_reward on ROUTE_24 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_25:background_events:1`. sign bg_event on ROUTE_25 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_25:connection:west`. exit connection on ROUTE_25 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_25:hidden:1`. hidden_item item on ROUTE_25 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_25:hidden:2`. hidden_item item on ROUTE_25 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_25:objects:1`. trainer map_trainer on ROUTE_25 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_25:objects:10`. one_shot_reward ground_item on ROUTE_25 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_25:objects:2`. trainer map_trainer on ROUTE_25 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_25:objects:3`. trainer map_trainer on ROUTE_25 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_25:objects:4`. trainer map_trainer on ROUTE_25 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_25:objects:5`. trainer map_trainer on ROUTE_25 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_25:objects:6`. trainer map_trainer on ROUTE_25 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_25:objects:7`. trainer map_trainer on ROUTE_25 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_25:objects:8`. trainer map_trainer on ROUTE_25 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_25:objects:9`. trainer map_trainer on ROUTE_25 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_25:warps:1`. exit warp on ROUTE_25 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2:background_events:1`. sign bg_event on ROUTE_2 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2:background_events:2`. sign bg_event on ROUTE_2 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2:connection:north`. exit connection on ROUTE_2 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2:connection:south`. exit connection on ROUTE_2 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2:objects:1`. one_shot_reward ground_item on ROUTE_2 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2:objects:2`. one_shot_reward ground_item on ROUTE_2 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2:warps:1`. exit warp on ROUTE_2 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2:warps:2`. exit warp on ROUTE_2 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2:warps:3`. exit warp on ROUTE_2 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2:warps:4`. exit warp on ROUTE_2 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2:warps:5`. exit warp on ROUTE_2 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2:warps:6`. exit warp on ROUTE_2 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2_GATE:objects:2`. optional_interaction dialog on ROUTE_2_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2_GATE:warps:1`. exit warp on ROUTE_2_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2_GATE:warps:2`. exit warp on ROUTE_2_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2_GATE:warps:3`. exit warp on ROUTE_2_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2_GATE:warps:4`. exit warp on ROUTE_2_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2_TRADE_HOUSE:objects:1`. optional_interaction dialog on ROUTE_2_TRADE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2_TRADE_HOUSE:warps:1`. exit warp on ROUTE_2_TRADE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2_TRADE_HOUSE:warps:2`. exit warp on ROUTE_2_TRADE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_3:background_events:1`. sign bg_event on ROUTE_3 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_3:connection:north`. exit connection on ROUTE_3 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_3:connection:west`. exit connection on ROUTE_3 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_3:objects:1`. optional_interaction dialog on ROUTE_3 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_3:objects:2`. trainer map_trainer on ROUTE_3 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_3:objects:3`. trainer map_trainer on ROUTE_3 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_3:objects:4`. trainer map_trainer on ROUTE_3 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_3:objects:5`. trainer map_trainer on ROUTE_3 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_3:objects:6`. trainer map_trainer on ROUTE_3 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_3:objects:7`. trainer map_trainer on ROUTE_3 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_3:objects:8`. trainer map_trainer on ROUTE_3 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_3:objects:9`. trainer map_trainer on ROUTE_3 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_4:background_events:1`. sign bg_event on ROUTE_4 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_4:background_events:2`. sign bg_event on ROUTE_4 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_4:background_events:3`. sign bg_event on ROUTE_4 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_4:connection:east`. exit connection on ROUTE_4 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_4:connection:south`. exit connection on ROUTE_4 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_4:hidden:1`. hidden_item item on ROUTE_4 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_4:objects:1`. optional_interaction dialog on ROUTE_4 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_4:objects:2`. trainer map_trainer on ROUTE_4 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_4:objects:3`. one_shot_reward ground_item on ROUTE_4 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_4:warps:1`. exit warp on ROUTE_4 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_4:warps:2`. exit warp on ROUTE_4 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_4:warps:3`. exit warp on ROUTE_4 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_5:background_events:1`. sign bg_event on ROUTE_5 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_5:connection:north`. exit connection on ROUTE_5 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_5:connection:south`. exit connection on ROUTE_5 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_5:warps:1`. exit warp on ROUTE_5 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_5:warps:2`. exit warp on ROUTE_5 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_5:warps:3`. exit warp on ROUTE_5 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_5:warps:4`. exit warp on ROUTE_5 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_5:warps:5`. exit warp on ROUTE_5 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_5_GATE:objects:1`. optional_interaction dialog on ROUTE_5_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_5_GATE:transport:saffron_drink`. transport_state drink_gate on ROUTE_5_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_5_GATE:warps:1`. exit warp on ROUTE_5_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_5_GATE:warps:2`. exit warp on ROUTE_5_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_5_GATE:warps:3`. exit warp on ROUTE_5_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_5_GATE:warps:4`. exit warp on ROUTE_5_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6:background_events:1`. sign bg_event on ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6:connection:north`. exit connection on ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6:connection:south`. exit connection on ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6:objects:1`. trainer map_trainer on ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6:objects:2`. trainer map_trainer on ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6:objects:3`. trainer map_trainer on ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6:objects:4`. trainer map_trainer on ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6:objects:5`. trainer map_trainer on ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6:objects:6`. trainer map_trainer on ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6:warps:1`. exit warp on ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6:warps:2`. exit warp on ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6:warps:3`. exit warp on ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6:warps:4`. exit warp on ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6_GATE:objects:1`. optional_interaction dialog on ROUTE_6_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6_GATE:transport:saffron_drink`. transport_state drink_gate on ROUTE_6_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6_GATE:warps:1`. exit warp on ROUTE_6_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6_GATE:warps:2`. exit warp on ROUTE_6_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6_GATE:warps:3`. exit warp on ROUTE_6_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_6_GATE:warps:4`. exit warp on ROUTE_6_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_7:background_events:1`. sign bg_event on ROUTE_7 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_7:connection:east`. exit connection on ROUTE_7 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_7:connection:west`. exit connection on ROUTE_7 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_7:warps:1`. exit warp on ROUTE_7 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_7:warps:2`. exit warp on ROUTE_7 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_7:warps:3`. exit warp on ROUTE_7 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_7:warps:4`. exit warp on ROUTE_7 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_7:warps:5`. exit warp on ROUTE_7 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_7_GATE:objects:1`. optional_interaction dialog on ROUTE_7_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_7_GATE:transport:saffron_drink`. transport_state drink_gate on ROUTE_7_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_7_GATE:warps:1`. exit warp on ROUTE_7_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_7_GATE:warps:2`. exit warp on ROUTE_7_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_7_GATE:warps:3`. exit warp on ROUTE_7_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_7_GATE:warps:4`. exit warp on ROUTE_7_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:background_events:1`. sign bg_event on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:connection:east`. exit connection on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:connection:west`. exit connection on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:objects:1`. trainer map_trainer on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:objects:2`. trainer map_trainer on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:objects:3`. trainer map_trainer on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:objects:4`. trainer map_trainer on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:objects:5`. trainer map_trainer on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:objects:6`. trainer map_trainer on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:objects:7`. trainer map_trainer on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:objects:8`. trainer map_trainer on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:objects:9`. trainer map_trainer on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:warps:1`. exit warp on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:warps:2`. exit warp on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:warps:3`. exit warp on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:warps:4`. exit warp on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8:warps:5`. exit warp on ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8_GATE:objects:1`. optional_interaction dialog on ROUTE_8_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8_GATE:transport:saffron_drink`. transport_state drink_gate on ROUTE_8_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8_GATE:warps:1`. exit warp on ROUTE_8_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8_GATE:warps:2`. exit warp on ROUTE_8_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8_GATE:warps:3`. exit warp on ROUTE_8_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_8_GATE:warps:4`. exit warp on ROUTE_8_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_9:background_events:1`. sign bg_event on ROUTE_9 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_9:connection:east`. exit connection on ROUTE_9 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_9:connection:west`. exit connection on ROUTE_9 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_9:hidden:1`. hidden_item item on ROUTE_9 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_9:objects:1`. trainer map_trainer on ROUTE_9 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_9:objects:10`. one_shot_reward ground_item on ROUTE_9 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_9:objects:2`. trainer map_trainer on ROUTE_9 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_9:objects:3`. trainer map_trainer on ROUTE_9 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_9:objects:4`. trainer map_trainer on ROUTE_9 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_9:objects:5`. trainer map_trainer on ROUTE_9 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_9:objects:6`. trainer map_trainer on ROUTE_9 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_9:objects:7`. trainer map_trainer on ROUTE_9 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_9:objects:8`. trainer map_trainer on ROUTE_9 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_9:objects:9`. trainer map_trainer on ROUTE_9 has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:background_events:1`. sign bg_event on SAFARI_ZONE_CENTER has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:background_events:2`. sign bg_event on SAFARI_ZONE_CENTER has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:objects:1`. one_shot_reward ground_item on SAFARI_ZONE_CENTER has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:1`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:2`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:3`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:4`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:5`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:6`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:7`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:8`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:9`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_CENTER_REST_HOUSE:objects:1`. optional_interaction dialog on SAFARI_ZONE_CENTER_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_CENTER_REST_HOUSE:objects:2`. optional_interaction dialog on SAFARI_ZONE_CENTER_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_CENTER_REST_HOUSE:warps:1`. exit warp on SAFARI_ZONE_CENTER_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_CENTER_REST_HOUSE:warps:2`. exit warp on SAFARI_ZONE_CENTER_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST:background_events:1`. sign bg_event on SAFARI_ZONE_EAST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST:background_events:2`. sign bg_event on SAFARI_ZONE_EAST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST:background_events:3`. sign bg_event on SAFARI_ZONE_EAST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST:objects:1`. one_shot_reward ground_item on SAFARI_ZONE_EAST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST:objects:2`. one_shot_reward ground_item on SAFARI_ZONE_EAST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST:objects:3`. one_shot_reward ground_item on SAFARI_ZONE_EAST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST:objects:4`. one_shot_reward ground_item on SAFARI_ZONE_EAST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST:warps:1`. exit warp on SAFARI_ZONE_EAST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST:warps:2`. exit warp on SAFARI_ZONE_EAST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST:warps:3`. exit warp on SAFARI_ZONE_EAST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST:warps:4`. exit warp on SAFARI_ZONE_EAST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST:warps:5`. exit warp on SAFARI_ZONE_EAST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:hidden:1`. optional_interaction bench on SAFARI_ZONE_EAST_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:hidden:2`. optional_interaction pc on SAFARI_ZONE_EAST_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:objects:1`. optional_interaction dialog on SAFARI_ZONE_EAST_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:objects:2`. optional_interaction dialog on SAFARI_ZONE_EAST_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:objects:3`. optional_interaction dialog on SAFARI_ZONE_EAST_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:warps:1`. exit warp on SAFARI_ZONE_EAST_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:warps:2`. exit warp on SAFARI_ZONE_EAST_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_GATE:hidden:1`. hidden_item item on SAFARI_ZONE_GATE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_GATE:objects:1`. optional_interaction safari on SAFARI_ZONE_GATE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_GATE:objects:2`. optional_interaction safari on SAFARI_ZONE_GATE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_GATE:transport:safari_steps`. transport_state safari on SAFARI_ZONE_GATE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_GATE:warps:1`. exit warp on SAFARI_ZONE_GATE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_GATE:warps:2`. exit warp on SAFARI_ZONE_GATE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_GATE:warps:3`. exit warp on SAFARI_ZONE_GATE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_GATE:warps:4`. exit warp on SAFARI_ZONE_GATE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:background_events:1`. sign bg_event on SAFARI_ZONE_NORTH has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:background_events:2`. sign bg_event on SAFARI_ZONE_NORTH has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:background_events:3`. sign bg_event on SAFARI_ZONE_NORTH has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:background_events:4`. sign bg_event on SAFARI_ZONE_NORTH has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:background_events:5`. sign bg_event on SAFARI_ZONE_NORTH has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:objects:1`. one_shot_reward ground_item on SAFARI_ZONE_NORTH has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:objects:2`. one_shot_reward ground_item on SAFARI_ZONE_NORTH has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:1`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:2`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:3`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:4`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:5`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:6`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:7`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:8`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:9`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:hidden:1`. optional_interaction bench on SAFARI_ZONE_NORTH_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:hidden:2`. optional_interaction pc on SAFARI_ZONE_NORTH_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:objects:1`. optional_interaction dialog on SAFARI_ZONE_NORTH_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:objects:2`. optional_interaction safari on SAFARI_ZONE_NORTH_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:objects:3`. optional_interaction dialog on SAFARI_ZONE_NORTH_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:warps:1`. exit warp on SAFARI_ZONE_NORTH_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:warps:2`. exit warp on SAFARI_ZONE_NORTH_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_SECRET_HOUSE:warps:1`. exit warp on SAFARI_ZONE_SECRET_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_SECRET_HOUSE:warps:2`. exit warp on SAFARI_ZONE_SECRET_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:background_events:1`. sign bg_event on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:background_events:2`. sign bg_event on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:background_events:3`. sign bg_event on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:background_events:4`. sign bg_event on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:hidden:1`. hidden_item item on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:objects:1`. one_shot_reward ground_item on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:objects:2`. one_shot_reward ground_item on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:objects:3`. one_shot_reward ground_item on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:objects:4`. one_shot_reward ground_item on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:warps:1`. exit warp on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:warps:2`. exit warp on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:warps:3`. exit warp on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:warps:4`. exit warp on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:warps:5`. exit warp on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:warps:6`. exit warp on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:warps:7`. exit warp on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST:warps:8`. exit warp on SAFARI_ZONE_WEST has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:hidden:1`. optional_interaction bench on SAFARI_ZONE_WEST_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:hidden:2`. optional_interaction pc on SAFARI_ZONE_WEST_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:objects:1`. optional_interaction dialog on SAFARI_ZONE_WEST_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:objects:2`. optional_interaction dialog on SAFARI_ZONE_WEST_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:objects:3`. optional_interaction dialog on SAFARI_ZONE_WEST_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:warps:1`. exit warp on SAFARI_ZONE_WEST_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:warps:2`. exit warp on SAFARI_ZONE_WEST_REST_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F:objects:1`. optional_interaction dialog on SS_ANNE_1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F:objects:2`. optional_interaction dialog on SS_ANNE_1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F:warps:1`. exit warp on SS_ANNE_1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F:warps:10`. exit warp on SS_ANNE_1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F:warps:11`. exit warp on SS_ANNE_1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F:warps:2`. exit warp on SS_ANNE_1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F:warps:3`. exit warp on SS_ANNE_1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F:warps:4`. exit warp on SS_ANNE_1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F:warps:5`. exit warp on SS_ANNE_1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F:warps:6`. exit warp on SS_ANNE_1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F:warps:7`. exit warp on SS_ANNE_1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F:warps:8`. exit warp on SS_ANNE_1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F:warps:9`. exit warp on SS_ANNE_1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:1`. trainer map_trainer on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:10`. one_shot_reward ground_item on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:11`. optional_interaction dialog on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:2`. trainer map_trainer on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:3`. trainer map_trainer on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:4`. trainer map_trainer on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:5`. optional_interaction dialog on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:6`. optional_interaction dialog on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:7`. optional_interaction dialog on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:8`. optional_interaction dialog on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:9`. optional_interaction dialog on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:warps:1`. exit warp on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:warps:2`. exit warp on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:warps:3`. exit warp on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:warps:4`. exit warp on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:warps:5`. exit warp on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:warps:6`. exit warp on SS_ANNE_1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F:objects:1`. optional_interaction dialog on SS_ANNE_2F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F:objects:2`. trainer scripted on SS_ANNE_2F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F:warps:1`. exit warp on SS_ANNE_2F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F:warps:2`. exit warp on SS_ANNE_2F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F:warps:3`. exit warp on SS_ANNE_2F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F:warps:4`. exit warp on SS_ANNE_2F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F:warps:5`. exit warp on SS_ANNE_2F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F:warps:6`. exit warp on SS_ANNE_2F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F:warps:7`. exit warp on SS_ANNE_2F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F:warps:8`. exit warp on SS_ANNE_2F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F:warps:9`. exit warp on SS_ANNE_2F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:1`. trainer map_trainer on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:10`. optional_interaction dialog on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:11`. optional_interaction dialog on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:12`. optional_interaction dialog on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:13`. optional_interaction dialog on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:2`. trainer map_trainer on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:3`. trainer map_trainer on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:4`. trainer map_trainer on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:5`. optional_interaction dialog on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:6`. one_shot_reward ground_item on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:7`. optional_interaction dialog on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:8`. optional_interaction dialog on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:9`. one_shot_reward ground_item on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:1`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:10`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:11`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:12`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:2`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:3`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:4`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:5`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:6`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:7`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:8`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:9`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_3F:objects:1`. optional_interaction dialog on SS_ANNE_3F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_3F:warps:1`. exit warp on SS_ANNE_3F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_3F:warps:2`. exit warp on SS_ANNE_3F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F:warps:1`. exit warp on SS_ANNE_B1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F:warps:2`. exit warp on SS_ANNE_B1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F:warps:3`. exit warp on SS_ANNE_B1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F:warps:4`. exit warp on SS_ANNE_B1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F:warps:5`. exit warp on SS_ANNE_B1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F:warps:6`. exit warp on SS_ANNE_B1F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:hidden:1`. hidden_item item on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:1`. trainer map_trainer on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:10`. one_shot_reward ground_item on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:11`. one_shot_reward ground_item on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:2`. trainer map_trainer on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:3`. trainer map_trainer on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:4`. trainer map_trainer on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:5`. trainer map_trainer on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:6`. trainer map_trainer on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:7`. optional_interaction dialog on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:8`. optional_interaction dialog on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:9`. one_shot_reward ground_item on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:1`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:10`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:2`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:3`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:4`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:5`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:6`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:7`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:8`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:9`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_BOW:objects:1`. optional_interaction dialog on SS_ANNE_BOW has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_BOW:objects:2`. optional_interaction dialog on SS_ANNE_BOW has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_BOW:objects:3`. optional_interaction dialog on SS_ANNE_BOW has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_BOW:objects:4`. trainer map_trainer on SS_ANNE_BOW has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_BOW:objects:5`. trainer map_trainer on SS_ANNE_BOW has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_BOW:warps:1`. exit warp on SS_ANNE_BOW has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_BOW:warps:2`. exit warp on SS_ANNE_BOW has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_CAPTAINS_ROOM:background_events:1`. sign bg_event on SS_ANNE_CAPTAINS_ROOM has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_CAPTAINS_ROOM:background_events:2`. sign bg_event on SS_ANNE_CAPTAINS_ROOM has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_CAPTAINS_ROOM:warps:1`. exit warp on SS_ANNE_CAPTAINS_ROOM has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_KITCHEN:hidden:1`. sign trash on SS_ANNE_KITCHEN has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_KITCHEN:hidden:2`. sign trash on SS_ANNE_KITCHEN has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_KITCHEN:hidden:3`. hidden_item item on SS_ANNE_KITCHEN has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_KITCHEN:objects:1`. optional_interaction dialog on SS_ANNE_KITCHEN has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_KITCHEN:objects:2`. optional_interaction dialog on SS_ANNE_KITCHEN has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_KITCHEN:objects:3`. optional_interaction dialog on SS_ANNE_KITCHEN has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_KITCHEN:objects:4`. optional_interaction dialog on SS_ANNE_KITCHEN has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_KITCHEN:objects:5`. optional_interaction dialog on SS_ANNE_KITCHEN has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_KITCHEN:objects:6`. optional_interaction dialog on SS_ANNE_KITCHEN has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_KITCHEN:objects:7`. optional_interaction dialog on SS_ANNE_KITCHEN has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_KITCHEN:warps:1`. exit warp on SS_ANNE_KITCHEN has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:hidden:1`. hidden_item item on UNDERGROUND_PATH_NORTH_SOUTH has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:hidden:2`. hidden_item item on UNDERGROUND_PATH_NORTH_SOUTH has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:warps:1`. exit warp on UNDERGROUND_PATH_NORTH_SOUTH has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:warps:2`. exit warp on UNDERGROUND_PATH_NORTH_SOUTH has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_5:warps:1`. exit warp on UNDERGROUND_PATH_ROUTE_5 has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_5:warps:2`. exit warp on UNDERGROUND_PATH_ROUTE_5 has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_5:warps:3`. exit warp on UNDERGROUND_PATH_ROUTE_5 has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_6:objects:1`. optional_interaction dialog on UNDERGROUND_PATH_ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_6:warps:1`. exit warp on UNDERGROUND_PATH_ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_6:warps:2`. exit warp on UNDERGROUND_PATH_ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_6:warps:3`. exit warp on UNDERGROUND_PATH_ROUTE_6 has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_7:objects:1`. optional_interaction dialog on UNDERGROUND_PATH_ROUTE_7 has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_7:warps:1`. exit warp on UNDERGROUND_PATH_ROUTE_7 has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_7:warps:2`. exit warp on UNDERGROUND_PATH_ROUTE_7 has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_7:warps:3`. exit warp on UNDERGROUND_PATH_ROUTE_7 has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_8:objects:1`. optional_interaction dialog on UNDERGROUND_PATH_ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_8:warps:1`. exit warp on UNDERGROUND_PATH_ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_8:warps:2`. exit warp on UNDERGROUND_PATH_ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_8:warps:3`. exit warp on UNDERGROUND_PATH_ROUTE_8 has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_WEST_EAST:hidden:1`. hidden_item item on UNDERGROUND_PATH_WEST_EAST has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_WEST_EAST:hidden:2`. hidden_item item on UNDERGROUND_PATH_WEST_EAST has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_WEST_EAST:warps:1`. exit warp on UNDERGROUND_PATH_WEST_EAST has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_WEST_EAST:warps:2`. exit warp on UNDERGROUND_PATH_WEST_EAST has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:background_events:1`. sign bg_event on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:background_events:2`. sign bg_event on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:background_events:3`. sign bg_event on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:background_events:4`. sign bg_event on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:background_events:5`. sign bg_event on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:background_events:6`. sign bg_event on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:background_events:7`. sign bg_event on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:connection:east`. exit connection on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:connection:north`. exit connection on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:hidden:1`. hidden_item item on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:objects:1`. optional_interaction dialog on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:objects:2`. optional_interaction dialog on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:objects:3`. transport_state key_gate on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:objects:4`. optional_interaction dialog on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:objects:5`. optional_interaction dialog on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:objects:6`. optional_interaction dialog on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:transport:fly`. transport_state fly on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:warps:1`. exit warp on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:warps:2`. exit warp on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:warps:3`. exit warp on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:warps:4`. exit warp on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:warps:5`. exit warp on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:warps:6`. exit warp on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:warps:7`. exit warp on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:warps:8`. exit warp on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_CITY:warps:9`. exit warp on VERMILION_CITY has no coverage row.
+- `missing_inventory` `pokered:VERMILION_DOCK:transport:ss_anne_left`. transport_state ship on VERMILION_DOCK has no coverage row.
+- `missing_inventory` `pokered:VERMILION_DOCK:warps:1`. exit warp on VERMILION_DOCK has no coverage row.
+- `missing_inventory` `pokered:VERMILION_DOCK:warps:2`. exit warp on VERMILION_DOCK has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:1`. sign gym_statue on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:10`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:11`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:12`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:13`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:14`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:15`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:16`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:17`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:18`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:2`. sign gym_statue on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:3`. sign trash on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:4`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:5`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:6`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:7`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:8`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:hidden:9`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:objects:1`. trainer leader on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:objects:2`. trainer map_trainer on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:objects:3`. trainer map_trainer on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:objects:4`. trainer map_trainer on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:objects:5`. optional_interaction dialog on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:script:71:TM_THUNDERBOLT`. one_shot_reward battle_reward on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:warps:1`. exit warp on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_GYM:warps:2`. exit warp on VERMILION_GYM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_MART:objects:1`. optional_interaction mart on VERMILION_MART has no coverage row.
+- `missing_inventory` `pokered:VERMILION_MART:objects:2`. optional_interaction dialog on VERMILION_MART has no coverage row.
+- `missing_inventory` `pokered:VERMILION_MART:objects:3`. optional_interaction dialog on VERMILION_MART has no coverage row.
+- `missing_inventory` `pokered:VERMILION_MART:warps:1`. exit warp on VERMILION_MART has no coverage row.
+- `missing_inventory` `pokered:VERMILION_MART:warps:2`. exit warp on VERMILION_MART has no coverage row.
+- `missing_inventory` `pokered:VERMILION_OLD_ROD_HOUSE:warps:1`. exit warp on VERMILION_OLD_ROD_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VERMILION_OLD_ROD_HOUSE:warps:2`. exit warp on VERMILION_OLD_ROD_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VERMILION_PIDGEY_HOUSE:objects:1`. optional_interaction dialog on VERMILION_PIDGEY_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VERMILION_PIDGEY_HOUSE:objects:2`. optional_interaction dialog on VERMILION_PIDGEY_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VERMILION_PIDGEY_HOUSE:objects:3`. sign object on VERMILION_PIDGEY_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VERMILION_PIDGEY_HOUSE:warps:1`. exit warp on VERMILION_PIDGEY_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VERMILION_PIDGEY_HOUSE:warps:2`. exit warp on VERMILION_PIDGEY_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VERMILION_POKECENTER:hidden:1`. optional_interaction pc on VERMILION_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:VERMILION_POKECENTER:hidden:2`. optional_interaction bench on VERMILION_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:VERMILION_POKECENTER:objects:1`. optional_interaction pokemon_center on VERMILION_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:VERMILION_POKECENTER:objects:2`. optional_interaction fishing on VERMILION_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:VERMILION_POKECENTER:objects:3`. optional_interaction dialog on VERMILION_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:VERMILION_POKECENTER:warps:1`. exit warp on VERMILION_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:VERMILION_POKECENTER:warps:2`. exit warp on VERMILION_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:VERMILION_TRADE_HOUSE:warps:1`. exit warp on VERMILION_TRADE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VERMILION_TRADE_HOUSE:warps:2`. exit warp on VERMILION_TRADE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:background_events:1`. sign bg_event on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:background_events:2`. sign bg_event on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:background_events:3`. sign bg_event on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:background_events:4`. sign bg_event on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:background_events:5`. sign bg_event on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:background_events:6`. sign bg_event on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:connection:north`. exit connection on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:connection:south`. exit connection on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:connection:west`. exit connection on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:hidden:1`. hidden_item item on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:objects:1`. optional_interaction dialog on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:objects:2`. optional_interaction dialog on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:objects:3`. optional_interaction dialog on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:objects:4`. optional_interaction dialog on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:objects:5`. optional_interaction dialog on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:objects:7`. optional_interaction dialog on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:script:battle:ViridianCityOldManStartCatchTrainingScript`. trainer scripted on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:transport:fly`. transport_state fly on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:warps:1`. exit warp on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:warps:2`. exit warp on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:warps:3`. exit warp on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:warps:4`. exit warp on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:warps:5`. exit warp on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:background_events:1`. sign bg_event on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:background_events:2`. sign bg_event on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:background_events:3`. sign bg_event on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:background_events:4`. sign bg_event on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:background_events:5`. sign bg_event on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:background_events:6`. sign bg_event on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:hidden:1`. hidden_item item on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:hidden:2`. hidden_item item on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:objects:1`. optional_interaction dialog on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:objects:2`. trainer map_trainer on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:objects:3`. trainer map_trainer on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:objects:4`. trainer map_trainer on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:objects:5`. one_shot_reward ground_item on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:objects:6`. one_shot_reward ground_item on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:objects:7`. one_shot_reward ground_item on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:objects:8`. optional_interaction dialog on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:warps:1`. exit warp on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:warps:2`. exit warp on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:warps:3`. exit warp on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:warps:4`. exit warp on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:warps:5`. exit warp on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST:warps:6`. exit warp on VIRIDIAN_FOREST has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST_NORTH_GATE:objects:1`. optional_interaction dialog on VIRIDIAN_FOREST_NORTH_GATE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST_NORTH_GATE:objects:2`. optional_interaction dialog on VIRIDIAN_FOREST_NORTH_GATE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:1`. exit warp on VIRIDIAN_FOREST_NORTH_GATE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:2`. exit warp on VIRIDIAN_FOREST_NORTH_GATE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:3`. exit warp on VIRIDIAN_FOREST_NORTH_GATE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:4`. exit warp on VIRIDIAN_FOREST_NORTH_GATE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:objects:1`. optional_interaction dialog on VIRIDIAN_FOREST_SOUTH_GATE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:objects:2`. optional_interaction dialog on VIRIDIAN_FOREST_SOUTH_GATE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:1`. exit warp on VIRIDIAN_FOREST_SOUTH_GATE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:2`. exit warp on VIRIDIAN_FOREST_SOUTH_GATE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:3`. exit warp on VIRIDIAN_FOREST_SOUTH_GATE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:4`. exit warp on VIRIDIAN_FOREST_SOUTH_GATE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_MART:objects:1`. optional_interaction mart on VIRIDIAN_MART has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_MART:objects:2`. optional_interaction dialog on VIRIDIAN_MART has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_MART:objects:3`. optional_interaction dialog on VIRIDIAN_MART has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_MART:warps:1`. exit warp on VIRIDIAN_MART has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_MART:warps:2`. exit warp on VIRIDIAN_MART has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:1`. optional_interaction dialog on VIRIDIAN_NICKNAME_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:2`. optional_interaction dialog on VIRIDIAN_NICKNAME_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:3`. optional_interaction dialog on VIRIDIAN_NICKNAME_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:4`. sign object on VIRIDIAN_NICKNAME_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_NICKNAME_HOUSE:warps:1`. exit warp on VIRIDIAN_NICKNAME_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_NICKNAME_HOUSE:warps:2`. exit warp on VIRIDIAN_NICKNAME_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_POKECENTER:hidden:1`. optional_interaction bench on VIRIDIAN_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_POKECENTER:hidden:2`. optional_interaction pc on VIRIDIAN_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_POKECENTER:objects:1`. optional_interaction pokemon_center on VIRIDIAN_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_POKECENTER:objects:2`. optional_interaction dialog on VIRIDIAN_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_POKECENTER:objects:3`. optional_interaction dialog on VIRIDIAN_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_POKECENTER:warps:1`. exit warp on VIRIDIAN_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_POKECENTER:warps:2`. exit warp on VIRIDIAN_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_SCHOOL_HOUSE:hidden:1`. sign notebook on VIRIDIAN_SCHOOL_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_SCHOOL_HOUSE:hidden:2`. sign blackboard on VIRIDIAN_SCHOOL_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_SCHOOL_HOUSE:objects:1`. optional_interaction dialog on VIRIDIAN_SCHOOL_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_SCHOOL_HOUSE:objects:2`. optional_interaction dialog on VIRIDIAN_SCHOOL_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_SCHOOL_HOUSE:warps:1`. exit warp on VIRIDIAN_SCHOOL_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_SCHOOL_HOUSE:warps:2`. exit warp on VIRIDIAN_SCHOOL_HOUSE has no coverage row.
+- `missing_inventory` `pokered:WARDENS_HOUSE:background_events:1`. sign bg_event on WARDENS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:WARDENS_HOUSE:background_events:2`. sign bg_event on WARDENS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:WARDENS_HOUSE:objects:2`. one_shot_reward ground_item on WARDENS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:WARDENS_HOUSE:objects:3`. puzzle_state boulder on WARDENS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:WARDENS_HOUSE:warps:1`. exit warp on WARDENS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:WARDENS_HOUSE:warps:2`. exit warp on WARDENS_HOUSE has no coverage row.
+- `reachable_unimplemented` `map:CERULEAN_BADGE_HOUSE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:CERULEAN_TRADE_HOUSE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:FUCHSIA_BILLS_GRANDPAS_HOUSE`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:FUCHSIA_CITY`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:FUCHSIA_GOOD_ROD_HOUSE`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:FUCHSIA_GYM`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:FUCHSIA_MART`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:FUCHSIA_MEETING_ROOM`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:FUCHSIA_POKECENTER`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:PEWTER_NIDORAN_HOUSE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:PEWTER_SPEECH_HOUSE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:POKEMON_TOWER_1F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:POKEMON_TOWER_2F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:POKEMON_TOWER_3F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:POKEMON_TOWER_4F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:POKEMON_TOWER_5F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:POKEMON_TOWER_6F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:POKEMON_TOWER_7F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:ROUTE_12`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:ROUTE_12_GATE_1F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:ROUTE_12_GATE_2F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:ROUTE_12_SUPER_ROD_HOUSE`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:ROUTE_13`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:ROUTE_14`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:ROUTE_15`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:ROUTE_15_GATE_1F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:ROUTE_15_GATE_2F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:ROUTE_16`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:ROUTE_16_GATE_1F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:ROUTE_16_GATE_2F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:ROUTE_17`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:ROUTE_18`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:ROUTE_18_GATE_1F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:ROUTE_18_GATE_2F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:SAFARI_ZONE_CENTER`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:SAFARI_ZONE_CENTER_REST_HOUSE`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:SAFARI_ZONE_EAST`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:SAFARI_ZONE_EAST_REST_HOUSE`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:SAFARI_ZONE_GATE`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:SAFARI_ZONE_NORTH`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:SAFARI_ZONE_NORTH_REST_HOUSE`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:SAFARI_ZONE_SECRET_HOUSE`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:SAFARI_ZONE_WEST`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:SAFARI_ZONE_WEST_REST_HOUSE`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:VIRIDIAN_NICKNAME_HOUSE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:VIRIDIAN_SCHOOL_HOUSE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:WARDENS_HOUSE`. Playable map campaign implementation is partial.
+- `unexplained_exclusion` `map:CERULEAN_TRASHED_HOUSE_COPY`. Copy slot has campaign implementation indexed without an exclusion note.
+- `unexplained_exclusion` `map:UNDERGROUND_PATH_ROUTE_6_COPY`. Copy slot has campaign implementation indexed without an exclusion note.
+- `unexplained_exclusion` `map:UNDERGROUND_PATH_ROUTE_7_COPY`. Copy slot has campaign implementation indexed without an exclusion note.
+
+## M2-B
+
+- `missing_inventory` `pokered:COPYCATS_HOUSE_1F:objects:1`. optional_interaction dialog on COPYCATS_HOUSE_1F has no coverage row.
+- `missing_inventory` `pokered:COPYCATS_HOUSE_1F:objects:2`. optional_interaction dialog on COPYCATS_HOUSE_1F has no coverage row.
+- `missing_inventory` `pokered:COPYCATS_HOUSE_1F:objects:3`. optional_interaction dialog on COPYCATS_HOUSE_1F has no coverage row.
+- `missing_inventory` `pokered:COPYCATS_HOUSE_1F:warps:1`. exit warp on COPYCATS_HOUSE_1F has no coverage row.
+- `missing_inventory` `pokered:COPYCATS_HOUSE_1F:warps:2`. exit warp on COPYCATS_HOUSE_1F has no coverage row.
+- `missing_inventory` `pokered:COPYCATS_HOUSE_1F:warps:3`. exit warp on COPYCATS_HOUSE_1F has no coverage row.
+- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:background_events:1`. sign bg_event on COPYCATS_HOUSE_2F has no coverage row.
+- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:background_events:2`. sign bg_event on COPYCATS_HOUSE_2F has no coverage row.
+- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:hidden:1`. hidden_item item on COPYCATS_HOUSE_2F has no coverage row.
+- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:objects:2`. optional_interaction dialog on COPYCATS_HOUSE_2F has no coverage row.
+- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:objects:3`. optional_interaction dialog on COPYCATS_HOUSE_2F has no coverage row.
+- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:objects:4`. optional_interaction dialog on COPYCATS_HOUSE_2F has no coverage row.
+- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:objects:5`. optional_interaction dialog on COPYCATS_HOUSE_2F has no coverage row.
+- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:warps:1`. exit warp on COPYCATS_HOUSE_2F has no coverage row.
+- `missing_inventory` `pokered:FIGHTING_DOJO:hidden:1`. sign scroll on FIGHTING_DOJO has no coverage row.
+- `missing_inventory` `pokered:FIGHTING_DOJO:hidden:2`. sign scroll on FIGHTING_DOJO has no coverage row.
+- `missing_inventory` `pokered:FIGHTING_DOJO:hidden:3`. sign scroll on FIGHTING_DOJO has no coverage row.
+- `missing_inventory` `pokered:FIGHTING_DOJO:hidden:4`. sign scroll on FIGHTING_DOJO has no coverage row.
+- `missing_inventory` `pokered:FIGHTING_DOJO:objects:1`. trainer map_trainer on FIGHTING_DOJO has no coverage row.
+- `missing_inventory` `pokered:FIGHTING_DOJO:objects:2`. trainer map_trainer on FIGHTING_DOJO has no coverage row.
+- `missing_inventory` `pokered:FIGHTING_DOJO:objects:3`. trainer map_trainer on FIGHTING_DOJO has no coverage row.
+- `missing_inventory` `pokered:FIGHTING_DOJO:objects:4`. trainer map_trainer on FIGHTING_DOJO has no coverage row.
+- `missing_inventory` `pokered:FIGHTING_DOJO:objects:5`. trainer map_trainer on FIGHTING_DOJO has no coverage row.
+- `missing_inventory` `pokered:FIGHTING_DOJO:warps:1`. exit warp on FIGHTING_DOJO has no coverage row.
+- `missing_inventory` `pokered:FIGHTING_DOJO:warps:2`. exit warp on FIGHTING_DOJO has no coverage row.
+- `missing_inventory` `pokered:MR_PSYCHICS_HOUSE:warps:1`. exit warp on MR_PSYCHICS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:MR_PSYCHICS_HOUSE:warps:2`. exit warp on MR_PSYCHICS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_FLY_HOUSE:objects:2`. optional_interaction dialog on ROUTE_16_FLY_HOUSE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_FLY_HOUSE:warps:1`. exit warp on ROUTE_16_FLY_HOUSE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_FLY_HOUSE:warps:2`. exit warp on ROUTE_16_FLY_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:background_events:1`. sign bg_event on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:background_events:10`. sign bg_event on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:background_events:2`. sign bg_event on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:background_events:3`. sign bg_event on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:background_events:4`. sign bg_event on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:background_events:5`. sign bg_event on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:background_events:6`. sign bg_event on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:background_events:7`. sign bg_event on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:background_events:8`. sign bg_event on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:background_events:9`. sign bg_event on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:connection:east`. exit connection on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:connection:north`. exit connection on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:connection:south`. exit connection on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:connection:west`. exit connection on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:objects:1`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:objects:10`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:objects:11`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:objects:12`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:objects:13`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:objects:14`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:objects:15`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:objects:2`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:objects:3`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:objects:4`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:objects:5`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:objects:6`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:objects:7`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:objects:8`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:objects:9`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:transport:fly`. transport_state fly on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:warps:1`. exit warp on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:warps:2`. exit warp on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:warps:3`. exit warp on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:warps:4`. exit warp on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:warps:5`. exit warp on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:warps:6`. exit warp on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:warps:7`. exit warp on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_CITY:warps:8`. exit warp on SAFFRON_CITY has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:hidden:1`. sign gym_statue on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:objects:1`. trainer leader on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:objects:2`. trainer map_trainer on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:objects:3`. trainer map_trainer on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:objects:4`. trainer map_trainer on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:objects:5`. trainer map_trainer on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:objects:6`. trainer map_trainer on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:objects:7`. trainer map_trainer on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:objects:8`. trainer map_trainer on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:objects:9`. optional_interaction dialog on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:puzzle:same_map_warps`. puzzle_state warp_pads on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:script:52:TM_PSYWAVE`. one_shot_reward battle_reward on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:1`. exit warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:10`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:11`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:12`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:13`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:14`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:15`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:16`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:17`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:18`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:19`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:2`. exit warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:20`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:21`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:22`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:23`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:24`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:25`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:26`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:27`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:28`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:29`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:3`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:30`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:31`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:32`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:4`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:5`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:6`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:7`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:8`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_GYM:warps:9`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_MART:objects:1`. optional_interaction mart on SAFFRON_MART has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_MART:objects:2`. optional_interaction dialog on SAFFRON_MART has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_MART:objects:3`. optional_interaction dialog on SAFFRON_MART has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_MART:warps:1`. exit warp on SAFFRON_MART has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_MART:warps:2`. exit warp on SAFFRON_MART has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_PIDGEY_HOUSE:objects:1`. optional_interaction dialog on SAFFRON_PIDGEY_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_PIDGEY_HOUSE:objects:2`. optional_interaction dialog on SAFFRON_PIDGEY_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_PIDGEY_HOUSE:objects:3`. optional_interaction dialog on SAFFRON_PIDGEY_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_PIDGEY_HOUSE:objects:4`. sign object on SAFFRON_PIDGEY_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_PIDGEY_HOUSE:warps:1`. exit warp on SAFFRON_PIDGEY_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_PIDGEY_HOUSE:warps:2`. exit warp on SAFFRON_PIDGEY_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_POKECENTER:hidden:1`. optional_interaction bench on SAFFRON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_POKECENTER:hidden:2`. optional_interaction pc on SAFFRON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_POKECENTER:objects:1`. optional_interaction pokemon_center on SAFFRON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_POKECENTER:objects:2`. optional_interaction dialog on SAFFRON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_POKECENTER:objects:3`. optional_interaction dialog on SAFFRON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_POKECENTER:warps:1`. exit warp on SAFFRON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:SAFFRON_POKECENTER:warps:2`. exit warp on SAFFRON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_10F:objects:1`. trainer map_trainer on SILPH_CO_10F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_10F:objects:2`. trainer map_trainer on SILPH_CO_10F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_10F:objects:3`. optional_interaction dialog on SILPH_CO_10F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_10F:objects:4`. one_shot_reward ground_item on SILPH_CO_10F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_10F:objects:5`. one_shot_reward ground_item on SILPH_CO_10F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_10F:objects:6`. one_shot_reward ground_item on SILPH_CO_10F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_10F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_10F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_10F:warps:1`. exit warp on SILPH_CO_10F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_10F:warps:2`. exit warp on SILPH_CO_10F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_10F:warps:3`. exit warp on SILPH_CO_10F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_10F:warps:4`. exit warp on SILPH_CO_10F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_10F:warps:5`. exit warp on SILPH_CO_10F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_10F:warps:6`. exit warp on SILPH_CO_10F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_11F:hidden:1`. optional_interaction pc on SILPH_CO_11F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_11F:objects:2`. optional_interaction dialog on SILPH_CO_11F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_11F:objects:3`. trainer map_trainer on SILPH_CO_11F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_11F:objects:4`. trainer map_trainer on SILPH_CO_11F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_11F:objects:5`. trainer map_trainer on SILPH_CO_11F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_11F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_11F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_11F:warps:1`. exit warp on SILPH_CO_11F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_11F:warps:2`. exit warp on SILPH_CO_11F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_11F:warps:3`. exit warp on SILPH_CO_11F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_11F:warps:4`. exit warp on SILPH_CO_11F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_1F:warps:1`. exit warp on SILPH_CO_1F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_1F:warps:2`. exit warp on SILPH_CO_1F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_1F:warps:3`. exit warp on SILPH_CO_1F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_1F:warps:4`. exit warp on SILPH_CO_1F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_1F:warps:5`. exit warp on SILPH_CO_1F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_2F:objects:2`. trainer map_trainer on SILPH_CO_2F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_2F:objects:3`. trainer map_trainer on SILPH_CO_2F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_2F:objects:4`. trainer map_trainer on SILPH_CO_2F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_2F:objects:5`. trainer map_trainer on SILPH_CO_2F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_2F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_2F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_2F:transport:card_door:2`. transport_state card_key_door on SILPH_CO_2F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_2F:warps:1`. exit warp on SILPH_CO_2F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_2F:warps:2`. exit warp on SILPH_CO_2F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_2F:warps:3`. exit warp on SILPH_CO_2F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_2F:warps:4`. exit warp on SILPH_CO_2F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_2F:warps:5`. exit warp on SILPH_CO_2F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_2F:warps:6`. exit warp on SILPH_CO_2F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_2F:warps:7`. exit warp on SILPH_CO_2F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:objects:1`. optional_interaction dialog on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:objects:2`. trainer map_trainer on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:objects:3`. trainer map_trainer on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:objects:4`. one_shot_reward ground_item on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:puzzle:same_map_warps`. puzzle_state warp_pads on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:transport:card_door:2`. transport_state card_key_door on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:warps:1`. exit warp on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:warps:10`. exit puzzle_warp on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:warps:2`. exit warp on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:warps:3`. exit warp on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:warps:4`. exit puzzle_warp on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:warps:5`. exit warp on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:warps:6`. exit warp on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:warps:7`. exit warp on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:warps:8`. exit warp on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_3F:warps:9`. exit warp on SILPH_CO_3F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_4F:objects:1`. optional_interaction dialog on SILPH_CO_4F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_4F:objects:2`. trainer map_trainer on SILPH_CO_4F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_4F:objects:3`. trainer map_trainer on SILPH_CO_4F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_4F:objects:4`. trainer map_trainer on SILPH_CO_4F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_4F:objects:5`. one_shot_reward ground_item on SILPH_CO_4F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_4F:objects:6`. one_shot_reward ground_item on SILPH_CO_4F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_4F:objects:7`. one_shot_reward ground_item on SILPH_CO_4F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_4F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_4F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_4F:transport:card_door:2`. transport_state card_key_door on SILPH_CO_4F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_4F:warps:1`. exit warp on SILPH_CO_4F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_4F:warps:2`. exit warp on SILPH_CO_4F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_4F:warps:3`. exit warp on SILPH_CO_4F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_4F:warps:4`. exit warp on SILPH_CO_4F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_4F:warps:5`. exit warp on SILPH_CO_4F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_4F:warps:6`. exit warp on SILPH_CO_4F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_4F:warps:7`. exit warp on SILPH_CO_4F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:hidden:1`. hidden_item item on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:objects:1`. optional_interaction dialog on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:objects:10`. sign object on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:objects:11`. sign object on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:objects:2`. trainer map_trainer on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:objects:3`. trainer map_trainer on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:objects:4`. trainer map_trainer on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:objects:5`. trainer map_trainer on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:objects:6`. one_shot_reward ground_item on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:objects:7`. one_shot_reward ground_item on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:objects:8`. one_shot_reward ground_item on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:objects:9`. sign object on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:transport:card_door:2`. transport_state card_key_door on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:transport:card_door:3`. transport_state card_key_door on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:warps:1`. exit warp on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:warps:2`. exit warp on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:warps:3`. exit warp on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:warps:4`. exit warp on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:warps:5`. exit warp on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:warps:6`. exit warp on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_5F:warps:7`. exit warp on SILPH_CO_5F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_6F:objects:1`. optional_interaction dialog on SILPH_CO_6F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_6F:objects:10`. one_shot_reward ground_item on SILPH_CO_6F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_6F:objects:2`. optional_interaction dialog on SILPH_CO_6F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_6F:objects:3`. optional_interaction dialog on SILPH_CO_6F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_6F:objects:4`. optional_interaction dialog on SILPH_CO_6F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_6F:objects:5`. optional_interaction dialog on SILPH_CO_6F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_6F:objects:6`. trainer map_trainer on SILPH_CO_6F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_6F:objects:7`. trainer map_trainer on SILPH_CO_6F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_6F:objects:8`. trainer map_trainer on SILPH_CO_6F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_6F:objects:9`. one_shot_reward ground_item on SILPH_CO_6F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_6F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_6F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_6F:warps:1`. exit warp on SILPH_CO_6F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_6F:warps:2`. exit warp on SILPH_CO_6F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_6F:warps:3`. exit warp on SILPH_CO_6F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_6F:warps:4`. exit warp on SILPH_CO_6F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_6F:warps:5`. exit warp on SILPH_CO_6F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:objects:10`. one_shot_reward ground_item on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:objects:11`. one_shot_reward ground_item on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:objects:2`. optional_interaction dialog on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:objects:3`. optional_interaction dialog on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:objects:4`. optional_interaction dialog on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:objects:5`. trainer map_trainer on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:objects:6`. trainer map_trainer on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:objects:7`. trainer map_trainer on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:objects:8`. trainer map_trainer on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:objects:9`. trainer scripted on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:transport:card_door:2`. transport_state card_key_door on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:transport:card_door:3`. transport_state card_key_door on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:warps:1`. exit warp on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:warps:2`. exit warp on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:warps:3`. exit warp on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:warps:4`. exit warp on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:warps:5`. exit warp on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:warps:6`. exit warp on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_8F:objects:1`. optional_interaction dialog on SILPH_CO_8F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_8F:objects:2`. trainer map_trainer on SILPH_CO_8F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_8F:objects:3`. trainer map_trainer on SILPH_CO_8F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_8F:objects:4`. trainer map_trainer on SILPH_CO_8F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_8F:puzzle:same_map_warps`. puzzle_state warp_pads on SILPH_CO_8F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_8F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_8F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_8F:warps:1`. exit warp on SILPH_CO_8F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_8F:warps:2`. exit warp on SILPH_CO_8F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_8F:warps:3`. exit warp on SILPH_CO_8F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_8F:warps:4`. exit puzzle_warp on SILPH_CO_8F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_8F:warps:5`. exit warp on SILPH_CO_8F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_8F:warps:6`. exit warp on SILPH_CO_8F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_8F:warps:7`. exit puzzle_warp on SILPH_CO_8F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_9F:hidden:1`. hidden_item item on SILPH_CO_9F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_9F:objects:1`. optional_interaction pokemon_center on SILPH_CO_9F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_9F:objects:2`. trainer map_trainer on SILPH_CO_9F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_9F:objects:3`. trainer map_trainer on SILPH_CO_9F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_9F:objects:4`. trainer map_trainer on SILPH_CO_9F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_9F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_9F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_9F:transport:card_door:2`. transport_state card_key_door on SILPH_CO_9F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_9F:transport:card_door:3`. transport_state card_key_door on SILPH_CO_9F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_9F:transport:card_door:4`. transport_state card_key_door on SILPH_CO_9F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_9F:warps:1`. exit warp on SILPH_CO_9F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_9F:warps:2`. exit warp on SILPH_CO_9F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_9F:warps:3`. exit warp on SILPH_CO_9F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_9F:warps:4`. exit warp on SILPH_CO_9F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_9F:warps:5`. exit warp on SILPH_CO_9F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_ELEVATOR:background_events:1`. sign bg_event on SILPH_CO_ELEVATOR has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_ELEVATOR:transport:elevator`. transport_state elevator on SILPH_CO_ELEVATOR has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_ELEVATOR:warps:1`. exit warp on SILPH_CO_ELEVATOR has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_ELEVATOR:warps:2`. exit warp on SILPH_CO_ELEVATOR has no coverage row.
+- `reachable_unimplemented` `map:COPYCATS_HOUSE_1F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:COPYCATS_HOUSE_2F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:FIGHTING_DOJO`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:MR_PSYCHICS_HOUSE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:ROUTE_16_FLY_HOUSE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SAFFRON_CITY`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SAFFRON_GYM`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SAFFRON_MART`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SAFFRON_PIDGEY_HOUSE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SAFFRON_POKECENTER`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SILPH_CO_10F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SILPH_CO_11F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SILPH_CO_1F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SILPH_CO_2F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SILPH_CO_3F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SILPH_CO_4F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SILPH_CO_5F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SILPH_CO_6F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SILPH_CO_7F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SILPH_CO_8F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SILPH_CO_9F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SILPH_CO_ELEVATOR`. Playable map campaign implementation is indexed.
+
+## M2-C1
+
+- `missing_inventory` `pokered:ROUTE_19:background_events:1`. sign bg_event on ROUTE_19 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_19:connection:north`. exit connection on ROUTE_19 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_19:connection:west`. exit connection on ROUTE_19 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_19:objects:1`. trainer map_trainer on ROUTE_19 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_19:objects:10`. trainer map_trainer on ROUTE_19 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_19:objects:2`. trainer map_trainer on ROUTE_19 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_19:objects:3`. trainer map_trainer on ROUTE_19 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_19:objects:4`. trainer map_trainer on ROUTE_19 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_19:objects:5`. trainer map_trainer on ROUTE_19 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_19:objects:6`. trainer map_trainer on ROUTE_19 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_19:objects:7`. trainer map_trainer on ROUTE_19 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_19:objects:8`. trainer map_trainer on ROUTE_19 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_19:objects:9`. trainer map_trainer on ROUTE_19 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_20:background_events:1`. sign bg_event on ROUTE_20 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_20:background_events:2`. sign bg_event on ROUTE_20 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_20:connection:east`. exit connection on ROUTE_20 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_20:connection:west`. exit connection on ROUTE_20 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_20:objects:1`. trainer map_trainer on ROUTE_20 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_20:objects:10`. trainer map_trainer on ROUTE_20 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_20:objects:2`. trainer map_trainer on ROUTE_20 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_20:objects:3`. trainer map_trainer on ROUTE_20 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_20:objects:4`. trainer map_trainer on ROUTE_20 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_20:objects:5`. trainer map_trainer on ROUTE_20 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_20:objects:6`. trainer map_trainer on ROUTE_20 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_20:objects:7`. trainer map_trainer on ROUTE_20 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_20:objects:8`. trainer map_trainer on ROUTE_20 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_20:objects:9`. trainer map_trainer on ROUTE_20 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_20:warps:1`. exit warp on ROUTE_20 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_20:warps:2`. exit warp on ROUTE_20 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_21:connection:north`. exit connection on ROUTE_21 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_21:connection:south`. exit connection on ROUTE_21 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_21:objects:1`. trainer map_trainer on ROUTE_21 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_21:objects:2`. trainer map_trainer on ROUTE_21 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_21:objects:3`. trainer map_trainer on ROUTE_21 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_21:objects:4`. trainer map_trainer on ROUTE_21 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_21:objects:5`. trainer map_trainer on ROUTE_21 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_21:objects:6`. trainer map_trainer on ROUTE_21 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_21:objects:7`. trainer map_trainer on ROUTE_21 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_21:objects:8`. trainer map_trainer on ROUTE_21 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_21:objects:9`. trainer map_trainer on ROUTE_21 has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:objects:1`. puzzle_state boulder on SEAFOAM_ISLANDS_1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:objects:2`. puzzle_state boulder on SEAFOAM_ISLANDS_1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:warps:1`. exit warp on SEAFOAM_ISLANDS_1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:warps:2`. exit warp on SEAFOAM_ISLANDS_1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:warps:3`. exit warp on SEAFOAM_ISLANDS_1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:warps:4`. exit warp on SEAFOAM_ISLANDS_1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:warps:5`. exit warp on SEAFOAM_ISLANDS_1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:warps:6`. exit warp on SEAFOAM_ISLANDS_1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:warps:7`. exit warp on SEAFOAM_ISLANDS_1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:objects:1`. puzzle_state boulder on SEAFOAM_ISLANDS_B1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:objects:2`. puzzle_state boulder on SEAFOAM_ISLANDS_B1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:warps:1`. exit warp on SEAFOAM_ISLANDS_B1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:warps:2`. exit warp on SEAFOAM_ISLANDS_B1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:warps:3`. exit warp on SEAFOAM_ISLANDS_B1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:warps:4`. exit warp on SEAFOAM_ISLANDS_B1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:warps:5`. exit warp on SEAFOAM_ISLANDS_B1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:warps:6`. exit warp on SEAFOAM_ISLANDS_B1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:warps:7`. exit warp on SEAFOAM_ISLANDS_B1F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:hidden:1`. hidden_item item on SEAFOAM_ISLANDS_B2F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:objects:1`. puzzle_state boulder on SEAFOAM_ISLANDS_B2F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:objects:2`. puzzle_state boulder on SEAFOAM_ISLANDS_B2F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:warps:1`. exit warp on SEAFOAM_ISLANDS_B2F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:warps:2`. exit warp on SEAFOAM_ISLANDS_B2F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:warps:3`. exit warp on SEAFOAM_ISLANDS_B2F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:warps:4`. exit warp on SEAFOAM_ISLANDS_B2F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:warps:5`. exit warp on SEAFOAM_ISLANDS_B2F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:warps:6`. exit warp on SEAFOAM_ISLANDS_B2F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:warps:7`. exit warp on SEAFOAM_ISLANDS_B2F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:hidden:1`. hidden_item item on SEAFOAM_ISLANDS_B3F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:objects:1`. puzzle_state boulder on SEAFOAM_ISLANDS_B3F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:objects:2`. puzzle_state boulder on SEAFOAM_ISLANDS_B3F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:objects:3`. puzzle_state boulder on SEAFOAM_ISLANDS_B3F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:objects:4`. puzzle_state boulder on SEAFOAM_ISLANDS_B3F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:objects:5`. puzzle_state boulder on SEAFOAM_ISLANDS_B3F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:objects:6`. puzzle_state boulder on SEAFOAM_ISLANDS_B3F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:warps:1`. exit warp on SEAFOAM_ISLANDS_B3F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:warps:2`. exit warp on SEAFOAM_ISLANDS_B3F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:warps:3`. exit warp on SEAFOAM_ISLANDS_B3F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:warps:4`. exit warp on SEAFOAM_ISLANDS_B3F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:warps:5`. exit warp on SEAFOAM_ISLANDS_B3F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:warps:6`. exit warp on SEAFOAM_ISLANDS_B3F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:warps:7`. exit warp on SEAFOAM_ISLANDS_B3F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:background_events:1`. sign bg_event on SEAFOAM_ISLANDS_B4F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:background_events:2`. sign bg_event on SEAFOAM_ISLANDS_B4F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:hidden:1`. hidden_item item on SEAFOAM_ISLANDS_B4F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:objects:1`. puzzle_state boulder on SEAFOAM_ISLANDS_B4F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:objects:2`. puzzle_state boulder on SEAFOAM_ISLANDS_B4F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:objects:3`. trainer static_pokemon on SEAFOAM_ISLANDS_B4F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:warps:1`. exit warp on SEAFOAM_ISLANDS_B4F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:warps:2`. exit warp on SEAFOAM_ISLANDS_B4F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:warps:3`. exit warp on SEAFOAM_ISLANDS_B4F has no coverage row.
+- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:warps:4`. exit warp on SEAFOAM_ISLANDS_B4F has no coverage row.
+- `reachable_unimplemented` `map:ROUTE_19`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:ROUTE_20`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:ROUTE_21`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SEAFOAM_ISLANDS_1F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SEAFOAM_ISLANDS_B1F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SEAFOAM_ISLANDS_B2F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SEAFOAM_ISLANDS_B3F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SEAFOAM_ISLANDS_B4F`. Playable map campaign implementation is indexed.
+
+## M2-C2
+
+- `missing_inventory` `pokered:CINNABAR_GYM:hidden:1`. sign gym_statue on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:hidden:2`. puzzle_state cinnabar_quiz on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:hidden:3`. puzzle_state cinnabar_quiz on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:hidden:4`. puzzle_state cinnabar_quiz on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:hidden:5`. puzzle_state cinnabar_quiz on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:hidden:6`. puzzle_state cinnabar_quiz on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:hidden:7`. puzzle_state cinnabar_quiz on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:objects:1`. trainer leader on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:objects:2`. trainer map_trainer on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:objects:3`. trainer map_trainer on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:objects:4`. trainer map_trainer on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:objects:5`. trainer map_trainer on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:objects:6`. trainer map_trainer on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:objects:7`. trainer map_trainer on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:objects:8`. trainer map_trainer on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:objects:9`. optional_interaction dialog on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:script:152:TM_FIRE_BLAST`. one_shot_reward battle_reward on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:warps:1`. exit warp on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_GYM:warps:2`. exit warp on CINNABAR_GYM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_ISLAND:background_events:1`. sign bg_event on CINNABAR_ISLAND has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_ISLAND:background_events:2`. sign bg_event on CINNABAR_ISLAND has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_ISLAND:background_events:3`. sign bg_event on CINNABAR_ISLAND has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_ISLAND:background_events:4`. sign bg_event on CINNABAR_ISLAND has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_ISLAND:background_events:5`. sign bg_event on CINNABAR_ISLAND has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_ISLAND:connection:east`. exit connection on CINNABAR_ISLAND has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_ISLAND:connection:north`. exit connection on CINNABAR_ISLAND has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_ISLAND:objects:1`. optional_interaction dialog on CINNABAR_ISLAND has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_ISLAND:objects:2`. optional_interaction dialog on CINNABAR_ISLAND has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_ISLAND:transport:SECRET_KEY`. transport_state key_gate on CINNABAR_ISLAND has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_ISLAND:transport:fly`. transport_state fly on CINNABAR_ISLAND has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_ISLAND:warps:1`. exit warp on CINNABAR_ISLAND has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_ISLAND:warps:2`. exit warp on CINNABAR_ISLAND has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_ISLAND:warps:3`. exit warp on CINNABAR_ISLAND has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_ISLAND:warps:4`. exit warp on CINNABAR_ISLAND has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_ISLAND:warps:5`. exit warp on CINNABAR_ISLAND has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB:background_events:1`. sign bg_event on CINNABAR_LAB has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB:background_events:2`. sign bg_event on CINNABAR_LAB has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB:background_events:3`. sign bg_event on CINNABAR_LAB has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB:background_events:4`. sign bg_event on CINNABAR_LAB has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB:objects:1`. optional_interaction fishing on CINNABAR_LAB has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB:warps:1`. exit warp on CINNABAR_LAB has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB:warps:2`. exit warp on CINNABAR_LAB has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB:warps:3`. exit warp on CINNABAR_LAB has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB:warps:4`. exit warp on CINNABAR_LAB has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB:warps:5`. exit warp on CINNABAR_LAB has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_FOSSIL_ROOM:hidden:1`. optional_interaction pc on CINNABAR_LAB_FOSSIL_ROOM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_FOSSIL_ROOM:hidden:2`. optional_interaction pc on CINNABAR_LAB_FOSSIL_ROOM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_FOSSIL_ROOM:warps:1`. exit warp on CINNABAR_LAB_FOSSIL_ROOM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_FOSSIL_ROOM:warps:2`. exit warp on CINNABAR_LAB_FOSSIL_ROOM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_METRONOME_ROOM:background_events:1`. sign bg_event on CINNABAR_LAB_METRONOME_ROOM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_METRONOME_ROOM:background_events:2`. sign bg_event on CINNABAR_LAB_METRONOME_ROOM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_METRONOME_ROOM:background_events:3`. sign bg_event on CINNABAR_LAB_METRONOME_ROOM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_METRONOME_ROOM:objects:2`. optional_interaction dialog on CINNABAR_LAB_METRONOME_ROOM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_METRONOME_ROOM:warps:1`. exit warp on CINNABAR_LAB_METRONOME_ROOM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_METRONOME_ROOM:warps:2`. exit warp on CINNABAR_LAB_METRONOME_ROOM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_TRADE_ROOM:objects:1`. optional_interaction dialog on CINNABAR_LAB_TRADE_ROOM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_TRADE_ROOM:warps:1`. exit warp on CINNABAR_LAB_TRADE_ROOM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_TRADE_ROOM:warps:2`. exit warp on CINNABAR_LAB_TRADE_ROOM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_MART:objects:1`. optional_interaction mart on CINNABAR_MART has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_MART:objects:2`. optional_interaction dialog on CINNABAR_MART has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_MART:objects:3`. optional_interaction dialog on CINNABAR_MART has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_MART:warps:1`. exit warp on CINNABAR_MART has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_MART:warps:2`. exit warp on CINNABAR_MART has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_POKECENTER:hidden:1`. optional_interaction bench on CINNABAR_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_POKECENTER:hidden:2`. optional_interaction pc on CINNABAR_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_POKECENTER:objects:1`. optional_interaction pokemon_center on CINNABAR_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_POKECENTER:objects:2`. optional_interaction dialog on CINNABAR_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_POKECENTER:objects:3`. optional_interaction dialog on CINNABAR_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_POKECENTER:warps:1`. exit warp on CINNABAR_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_POKECENTER:warps:2`. exit warp on CINNABAR_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_1F:hidden:1`. hidden_item item on POKEMON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_1F:hidden:2`. puzzle_state mansion_switch on POKEMON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_1F:objects:1`. trainer map_trainer on POKEMON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_1F:objects:2`. one_shot_reward ground_item on POKEMON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_1F:objects:3`. one_shot_reward ground_item on POKEMON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_1F:warps:1`. exit warp on POKEMON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_1F:warps:2`. exit warp on POKEMON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_1F:warps:3`. exit warp on POKEMON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_1F:warps:4`. exit warp on POKEMON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_1F:warps:5`. exit warp on POKEMON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_1F:warps:6`. exit warp on POKEMON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_1F:warps:7`. exit warp on POKEMON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_1F:warps:8`. exit warp on POKEMON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_2F:hidden:1`. puzzle_state mansion_switch on POKEMON_MANSION_2F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_2F:objects:1`. trainer map_trainer on POKEMON_MANSION_2F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_2F:objects:2`. one_shot_reward ground_item on POKEMON_MANSION_2F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_2F:objects:3`. sign object on POKEMON_MANSION_2F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_2F:objects:4`. sign object on POKEMON_MANSION_2F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_2F:warps:1`. exit warp on POKEMON_MANSION_2F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_2F:warps:2`. exit warp on POKEMON_MANSION_2F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_2F:warps:3`. exit warp on POKEMON_MANSION_2F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_2F:warps:4`. exit warp on POKEMON_MANSION_2F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_3F:hidden:1`. hidden_item item on POKEMON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_3F:hidden:2`. puzzle_state mansion_switch on POKEMON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_3F:objects:1`. trainer map_trainer on POKEMON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_3F:objects:2`. trainer map_trainer on POKEMON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_3F:objects:3`. one_shot_reward ground_item on POKEMON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_3F:objects:4`. one_shot_reward ground_item on POKEMON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_3F:objects:5`. sign object on POKEMON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_3F:warps:1`. exit warp on POKEMON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_3F:warps:2`. exit warp on POKEMON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_3F:warps:3`. exit warp on POKEMON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_B1F:hidden:1`. hidden_item item on POKEMON_MANSION_B1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_B1F:hidden:2`. puzzle_state mansion_switch on POKEMON_MANSION_B1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_B1F:hidden:3`. puzzle_state mansion_switch on POKEMON_MANSION_B1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_B1F:objects:1`. trainer map_trainer on POKEMON_MANSION_B1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_B1F:objects:2`. trainer map_trainer on POKEMON_MANSION_B1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_B1F:objects:3`. one_shot_reward ground_item on POKEMON_MANSION_B1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_B1F:objects:4`. one_shot_reward ground_item on POKEMON_MANSION_B1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_B1F:objects:5`. one_shot_reward ground_item on POKEMON_MANSION_B1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_B1F:objects:6`. one_shot_reward ground_item on POKEMON_MANSION_B1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_B1F:objects:7`. sign object on POKEMON_MANSION_B1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_B1F:objects:8`. one_shot_reward ground_item on POKEMON_MANSION_B1F has no coverage row.
+- `missing_inventory` `pokered:POKEMON_MANSION_B1F:warps:1`. exit warp on POKEMON_MANSION_B1F has no coverage row.
+- `reachable_unimplemented` `map:CINNABAR_GYM`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:CINNABAR_ISLAND`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:CINNABAR_LAB`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:CINNABAR_LAB_FOSSIL_ROOM`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:CINNABAR_LAB_METRONOME_ROOM`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:CINNABAR_LAB_TRADE_ROOM`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:CINNABAR_MART`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:CINNABAR_POKECENTER`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:POKEMON_MANSION_1F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:POKEMON_MANSION_2F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:POKEMON_MANSION_3F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:POKEMON_MANSION_B1F`. Playable map campaign implementation is indexed.
+- `unexplained_exclusion` `map:CINNABAR_MART_COPY`. Copy slot has campaign implementation indexed without an exclusion note.
+
+## M2-C3
+
+- `missing_inventory` `pokered:POWER_PLANT:hidden:1`. hidden_item item on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:hidden:2`. hidden_item item on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:objects:1`. trainer static_pokemon on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:objects:10`. one_shot_reward ground_item on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:objects:11`. one_shot_reward ground_item on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:objects:12`. one_shot_reward ground_item on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:objects:13`. one_shot_reward ground_item on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:objects:14`. one_shot_reward ground_item on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:objects:2`. trainer static_pokemon on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:objects:3`. trainer static_pokemon on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:objects:4`. trainer static_pokemon on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:objects:5`. trainer static_pokemon on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:objects:6`. trainer static_pokemon on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:objects:7`. trainer static_pokemon on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:objects:8`. trainer static_pokemon on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:objects:9`. trainer static_pokemon on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:warps:1`. exit warp on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:warps:2`. exit warp on POWER_PLANT has no coverage row.
+- `missing_inventory` `pokered:POWER_PLANT:warps:3`. exit warp on POWER_PLANT has no coverage row.
+- `reachable_unimplemented` `map:POWER_PLANT`. Playable map campaign implementation is indexed.
+
+## M2-D1
+
+- `missing_acceptance` `map:ROUTE_22 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_inventory` `pokered:ROUTE_22:background_events:1`. sign bg_event on ROUTE_22 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_22:connection:east`. exit connection on ROUTE_22 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_22:connection:north`. exit connection on ROUTE_22 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_22:objects:1`. trainer scripted on ROUTE_22 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_22:objects:2`. trainer scripted on ROUTE_22 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_22:warps:1`. exit warp on ROUTE_22 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_22_GATE:objects:1`. transport_state badge_gate on ROUTE_22_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_22_GATE:warps:1`. exit warp on ROUTE_22_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_22_GATE:warps:2`. exit warp on ROUTE_22_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_22_GATE:warps:3`. exit warp on ROUTE_22_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_22_GATE:warps:4`. exit warp on ROUTE_22_GATE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:background_events:1`. sign bg_event on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:connection:north`. exit connection on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:connection:south`. exit connection on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:hidden:1`. hidden_item item on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:hidden:2`. hidden_item item on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:hidden:3`. hidden_item item on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:objects:1`. transport_state badge_gate on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:objects:2`. transport_state badge_gate on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:objects:3`. transport_state badge_gate on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:objects:4`. transport_state badge_gate on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:objects:5`. transport_state badge_gate on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:objects:6`. transport_state badge_gate on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:objects:7`. transport_state badge_gate on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:warps:1`. exit warp on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:warps:2`. exit warp on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:warps:3`. exit warp on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_23:warps:4`. exit warp on ROUTE_23 has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_1F:objects:1`. trainer map_trainer on VICTORY_ROAD_1F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_1F:objects:2`. trainer map_trainer on VICTORY_ROAD_1F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_1F:objects:3`. one_shot_reward ground_item on VICTORY_ROAD_1F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_1F:objects:4`. one_shot_reward ground_item on VICTORY_ROAD_1F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_1F:objects:5`. puzzle_state boulder on VICTORY_ROAD_1F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_1F:objects:6`. puzzle_state boulder on VICTORY_ROAD_1F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_1F:objects:7`. puzzle_state boulder on VICTORY_ROAD_1F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_1F:warps:1`. exit warp on VICTORY_ROAD_1F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_1F:warps:2`. exit warp on VICTORY_ROAD_1F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_1F:warps:3`. exit warp on VICTORY_ROAD_1F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:hidden:1`. hidden_item item on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:hidden:2`. hidden_item item on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:1`. trainer map_trainer on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:10`. one_shot_reward ground_item on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:11`. puzzle_state boulder on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:12`. puzzle_state boulder on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:13`. puzzle_state boulder on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:2`. trainer map_trainer on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:3`. trainer map_trainer on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:4`. trainer map_trainer on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:5`. trainer map_trainer on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:6`. trainer static_pokemon on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:7`. one_shot_reward ground_item on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:8`. one_shot_reward ground_item on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:9`. one_shot_reward ground_item on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:warps:1`. exit warp on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:warps:2`. exit warp on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:warps:3`. exit warp on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:warps:4`. exit warp on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:warps:5`. exit warp on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:warps:6`. exit warp on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_2F:warps:7`. exit warp on VICTORY_ROAD_2F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:1`. trainer map_trainer on VICTORY_ROAD_3F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:10`. puzzle_state boulder on VICTORY_ROAD_3F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:2`. trainer map_trainer on VICTORY_ROAD_3F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:3`. trainer map_trainer on VICTORY_ROAD_3F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:4`. trainer map_trainer on VICTORY_ROAD_3F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:5`. one_shot_reward ground_item on VICTORY_ROAD_3F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:6`. one_shot_reward ground_item on VICTORY_ROAD_3F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:7`. puzzle_state boulder on VICTORY_ROAD_3F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:8`. puzzle_state boulder on VICTORY_ROAD_3F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:9`. puzzle_state boulder on VICTORY_ROAD_3F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_3F:warps:1`. exit warp on VICTORY_ROAD_3F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_3F:warps:2`. exit warp on VICTORY_ROAD_3F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_3F:warps:3`. exit warp on VICTORY_ROAD_3F has no coverage row.
+- `missing_inventory` `pokered:VICTORY_ROAD_3F:warps:4`. exit warp on VICTORY_ROAD_3F has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:hidden:1`. sign gym_statue on VIRIDIAN_GYM has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:hidden:2`. sign gym_statue on VIRIDIAN_GYM has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:1`. trainer leader on VIRIDIAN_GYM has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:10`. optional_interaction dialog on VIRIDIAN_GYM has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:11`. one_shot_reward ground_item on VIRIDIAN_GYM has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:2`. trainer map_trainer on VIRIDIAN_GYM has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:3`. trainer map_trainer on VIRIDIAN_GYM has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:4`. trainer map_trainer on VIRIDIAN_GYM has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:5`. trainer map_trainer on VIRIDIAN_GYM has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:6`. trainer map_trainer on VIRIDIAN_GYM has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:7`. trainer map_trainer on VIRIDIAN_GYM has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:8`. trainer map_trainer on VIRIDIAN_GYM has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:9`. trainer map_trainer on VIRIDIAN_GYM has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:puzzle:arrow_tiles`. puzzle_state arrow_tiles on VIRIDIAN_GYM has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:script:144:TM_FISSURE`. one_shot_reward battle_reward on VIRIDIAN_GYM has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:warps:1`. exit warp on VIRIDIAN_GYM has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_GYM:warps:2`. exit warp on VIRIDIAN_GYM has no coverage row.
+- `reachable_unimplemented` `map:ROUTE_22_GATE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:ROUTE_23`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:VICTORY_ROAD_1F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:VICTORY_ROAD_2F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:VICTORY_ROAD_3F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:VIRIDIAN_GYM`. Playable map campaign implementation is indexed.
+
+## M2-E
+
+- `missing_acceptance` `map:NAME_RATERS_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_inventory` `pokered:CERULEAN_CAVE_1F:hidden:1`. hidden_item item on CERULEAN_CAVE_1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_1F:objects:1`. one_shot_reward ground_item on CERULEAN_CAVE_1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_1F:objects:2`. one_shot_reward ground_item on CERULEAN_CAVE_1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_1F:objects:3`. one_shot_reward ground_item on CERULEAN_CAVE_1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:1`. exit warp on CERULEAN_CAVE_1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:2`. exit warp on CERULEAN_CAVE_1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:3`. exit warp on CERULEAN_CAVE_1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:4`. exit warp on CERULEAN_CAVE_1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:5`. exit warp on CERULEAN_CAVE_1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:6`. exit warp on CERULEAN_CAVE_1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:7`. exit warp on CERULEAN_CAVE_1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:8`. exit warp on CERULEAN_CAVE_1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:9`. exit warp on CERULEAN_CAVE_1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_2F:objects:1`. one_shot_reward ground_item on CERULEAN_CAVE_2F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_2F:objects:2`. one_shot_reward ground_item on CERULEAN_CAVE_2F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_2F:objects:3`. one_shot_reward ground_item on CERULEAN_CAVE_2F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_2F:warps:1`. exit warp on CERULEAN_CAVE_2F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_2F:warps:2`. exit warp on CERULEAN_CAVE_2F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_2F:warps:3`. exit warp on CERULEAN_CAVE_2F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_2F:warps:4`. exit warp on CERULEAN_CAVE_2F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_2F:warps:5`. exit warp on CERULEAN_CAVE_2F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_2F:warps:6`. exit warp on CERULEAN_CAVE_2F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_B1F:hidden:1`. hidden_item item on CERULEAN_CAVE_B1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_B1F:objects:1`. trainer static_pokemon on CERULEAN_CAVE_B1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_B1F:objects:2`. one_shot_reward ground_item on CERULEAN_CAVE_B1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_B1F:objects:3`. one_shot_reward ground_item on CERULEAN_CAVE_B1F has no coverage row.
+- `missing_inventory` `pokered:CERULEAN_CAVE_B1F:warps:1`. exit warp on CERULEAN_CAVE_B1F has no coverage row.
+- `missing_inventory` `pokered:NAME_RATERS_HOUSE:objects:1`. optional_interaction dialog on NAME_RATERS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:NAME_RATERS_HOUSE:warps:1`. exit warp on NAME_RATERS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:NAME_RATERS_HOUSE:warps:2`. exit warp on NAME_RATERS_HOUSE has no coverage row.
+- `open_defect` `mewtwo-catch-diagnostic`. A Master Ball catch did not reach a save because the ended-phase kind did not match. Evidence is commit a968d48f.
+- `reachable_unimplemented` `map:CERULEAN_CAVE_1F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:CERULEAN_CAVE_2F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:CERULEAN_CAVE_B1F`. Playable map campaign implementation is indexed.
+
+## M2-F1
+
+- `missing_acceptance` `map:DAYCARE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_inventory` `pokered:CERULEAN_TRADE_HOUSE:objects:2`. gift npc_trade on CERULEAN_TRADE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_FOSSIL_ROOM:objects:2`. gift npc_trade on CINNABAR_LAB_FOSSIL_ROOM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_TRADE_ROOM:objects:2`. gift npc_trade on CINNABAR_LAB_TRADE_ROOM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_TRADE_ROOM:objects:3`. gift npc_trade on CINNABAR_LAB_TRADE_ROOM has no coverage row.
+- `missing_inventory` `pokered:DAYCARE:objects:1`. optional_interaction dialog on DAYCARE has no coverage row.
+- `missing_inventory` `pokered:DAYCARE:warps:1`. exit warp on DAYCARE has no coverage row.
+- `missing_inventory` `pokered:DAYCARE:warps:2`. exit warp on DAYCARE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11_GATE_2F:objects:1`. gift npc_trade on ROUTE_11_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_18_GATE_2F:objects:1`. gift npc_trade on ROUTE_18_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2_TRADE_HOUSE:objects:2`. gift npc_trade on ROUTE_2_TRADE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_5:objects:1`. gift npc_trade on UNDERGROUND_PATH_ROUTE_5 has no coverage row.
+- `missing_inventory` `pokered:VERMILION_TRADE_HOUSE:objects:1`. gift npc_trade on VERMILION_TRADE_HOUSE has no coverage row.
+- `missing_inventory` `pokered:trade:3`. gift npc_trade on None has no coverage row.
+
+## M2-F2
+
+- `missing_acceptance` `map:CELADON_DINER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_HOTEL campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_MANSION_1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_MANSION_2F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_MANSION_3F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_MANSION_ROOF campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_MANSION_ROOF_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_MART_1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_MART_2F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_MART_3F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_MART_4F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_MART_5F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_MART_ELEVATOR campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_MART_ROOF campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:GAME_CORNER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:GAME_CORNER_PRIZE_ROOM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_inventory` `pokered:CELADON_DINER:objects:1`. optional_interaction dialog on CELADON_DINER has no coverage row.
+- `missing_inventory` `pokered:CELADON_DINER:objects:2`. optional_interaction dialog on CELADON_DINER has no coverage row.
+- `missing_inventory` `pokered:CELADON_DINER:objects:3`. optional_interaction dialog on CELADON_DINER has no coverage row.
+- `missing_inventory` `pokered:CELADON_DINER:objects:4`. optional_interaction dialog on CELADON_DINER has no coverage row.
+- `missing_inventory` `pokered:CELADON_DINER:warps:1`. exit warp on CELADON_DINER has no coverage row.
+- `missing_inventory` `pokered:CELADON_DINER:warps:2`. exit warp on CELADON_DINER has no coverage row.
+- `missing_inventory` `pokered:CELADON_HOTEL:hidden:1`. optional_interaction pc on CELADON_HOTEL has no coverage row.
+- `missing_inventory` `pokered:CELADON_HOTEL:hidden:2`. optional_interaction bench on CELADON_HOTEL has no coverage row.
+- `missing_inventory` `pokered:CELADON_HOTEL:objects:1`. optional_interaction dialog on CELADON_HOTEL has no coverage row.
+- `missing_inventory` `pokered:CELADON_HOTEL:objects:2`. optional_interaction dialog on CELADON_HOTEL has no coverage row.
+- `missing_inventory` `pokered:CELADON_HOTEL:objects:3`. optional_interaction dialog on CELADON_HOTEL has no coverage row.
+- `missing_inventory` `pokered:CELADON_HOTEL:warps:1`. exit warp on CELADON_HOTEL has no coverage row.
+- `missing_inventory` `pokered:CELADON_HOTEL:warps:2`. exit warp on CELADON_HOTEL has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_1F:background_events:1`. sign bg_event on CELADON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_1F:objects:1`. optional_interaction dialog on CELADON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_1F:objects:2`. optional_interaction dialog on CELADON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_1F:objects:3`. optional_interaction dialog on CELADON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_1F:objects:4`. optional_interaction dialog on CELADON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_1F:warps:1`. exit warp on CELADON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_1F:warps:2`. exit warp on CELADON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_1F:warps:3`. exit warp on CELADON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_1F:warps:4`. exit warp on CELADON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_1F:warps:5`. exit warp on CELADON_MANSION_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_2F:background_events:1`. sign bg_event on CELADON_MANSION_2F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_2F:hidden:1`. optional_interaction pc on CELADON_MANSION_2F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_2F:warps:1`. exit warp on CELADON_MANSION_2F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_2F:warps:2`. exit warp on CELADON_MANSION_2F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_2F:warps:3`. exit warp on CELADON_MANSION_2F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_2F:warps:4`. exit warp on CELADON_MANSION_2F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_3F:background_events:1`. sign bg_event on CELADON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_3F:background_events:2`. sign bg_event on CELADON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_3F:background_events:3`. sign bg_event on CELADON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_3F:background_events:4`. sign bg_event on CELADON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_3F:objects:1`. optional_interaction bike_shop on CELADON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_3F:objects:2`. optional_interaction mart on CELADON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_3F:objects:3`. optional_interaction dialog on CELADON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_3F:objects:4`. optional_interaction dialog on CELADON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_3F:warps:1`. exit warp on CELADON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_3F:warps:2`. exit warp on CELADON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_3F:warps:3`. exit warp on CELADON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_3F:warps:4`. exit warp on CELADON_MANSION_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_ROOF:background_events:1`. sign bg_event on CELADON_MANSION_ROOF has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_ROOF:warps:1`. exit warp on CELADON_MANSION_ROOF has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_ROOF:warps:2`. exit warp on CELADON_MANSION_ROOF has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_ROOF:warps:3`. exit warp on CELADON_MANSION_ROOF has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_ROOF_HOUSE:hidden:1`. sign blackboard on CELADON_MANSION_ROOF_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_ROOF_HOUSE:hidden:2`. sign blackboard on CELADON_MANSION_ROOF_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_ROOF_HOUSE:hidden:3`. sign notebook on CELADON_MANSION_ROOF_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_ROOF_HOUSE:objects:1`. optional_interaction dialog on CELADON_MANSION_ROOF_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_ROOF_HOUSE:warps:1`. exit warp on CELADON_MANSION_ROOF_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_ROOF_HOUSE:warps:2`. exit warp on CELADON_MANSION_ROOF_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_1F:background_events:1`. sign bg_event on CELADON_MART_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_1F:background_events:2`. sign bg_event on CELADON_MART_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_1F:warps:1`. exit warp on CELADON_MART_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_1F:warps:2`. exit warp on CELADON_MART_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_1F:warps:3`. exit warp on CELADON_MART_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_1F:warps:4`. exit warp on CELADON_MART_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_1F:warps:5`. exit warp on CELADON_MART_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_1F:warps:6`. exit warp on CELADON_MART_1F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_2F:background_events:1`. sign bg_event on CELADON_MART_2F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_2F:objects:1`. optional_interaction mart on CELADON_MART_2F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_2F:objects:2`. optional_interaction mart on CELADON_MART_2F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_2F:objects:3`. optional_interaction dialog on CELADON_MART_2F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_2F:objects:4`. optional_interaction dialog on CELADON_MART_2F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_2F:warps:1`. exit warp on CELADON_MART_2F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_2F:warps:2`. exit warp on CELADON_MART_2F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_2F:warps:3`. exit warp on CELADON_MART_2F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:background_events:1`. sign bg_event on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:background_events:10`. sign bg_event on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:background_events:11`. sign bg_event on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:background_events:12`. sign bg_event on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:background_events:2`. sign bg_event on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:background_events:3`. sign bg_event on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:background_events:4`. sign bg_event on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:background_events:5`. sign bg_event on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:background_events:6`. sign bg_event on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:background_events:7`. sign bg_event on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:background_events:8`. sign bg_event on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:background_events:9`. sign bg_event on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:objects:2`. optional_interaction dialog on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:objects:3`. optional_interaction dialog on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:objects:4`. optional_interaction dialog on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:objects:5`. optional_interaction dialog on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:warps:1`. exit warp on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:warps:2`. exit warp on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:warps:3`. exit warp on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_4F:background_events:1`. sign bg_event on CELADON_MART_4F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_4F:objects:1`. optional_interaction mart on CELADON_MART_4F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_4F:objects:2`. optional_interaction dialog on CELADON_MART_4F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_4F:objects:3`. optional_interaction dialog on CELADON_MART_4F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_4F:warps:1`. exit warp on CELADON_MART_4F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_4F:warps:2`. exit warp on CELADON_MART_4F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_4F:warps:3`. exit warp on CELADON_MART_4F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_5F:background_events:1`. sign bg_event on CELADON_MART_5F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_5F:objects:1`. optional_interaction dialog on CELADON_MART_5F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_5F:objects:2`. optional_interaction dialog on CELADON_MART_5F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_5F:objects:3`. optional_interaction mart on CELADON_MART_5F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_5F:objects:4`. optional_interaction mart on CELADON_MART_5F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_5F:warps:1`. exit warp on CELADON_MART_5F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_5F:warps:2`. exit warp on CELADON_MART_5F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_5F:warps:3`. exit warp on CELADON_MART_5F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_ELEVATOR:background_events:1`. sign bg_event on CELADON_MART_ELEVATOR has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_ELEVATOR:transport:elevator`. transport_state elevator on CELADON_MART_ELEVATOR has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_ELEVATOR:warps:1`. exit warp on CELADON_MART_ELEVATOR has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_ELEVATOR:warps:2`. exit warp on CELADON_MART_ELEVATOR has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_ROOF:background_events:1`. sign bg_event on CELADON_MART_ROOF has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_ROOF:background_events:2`. sign bg_event on CELADON_MART_ROOF has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_ROOF:background_events:3`. sign bg_event on CELADON_MART_ROOF has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_ROOF:background_events:4`. sign bg_event on CELADON_MART_ROOF has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_ROOF:objects:1`. optional_interaction dialog on CELADON_MART_ROOF has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_ROOF:objects:2`. optional_interaction dialog on CELADON_MART_ROOF has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_ROOF:warps:1`. exit warp on CELADON_MART_ROOF has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:background_events:1`. sign bg_event on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:1`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:10`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:11`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:12`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:13`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:14`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:15`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:16`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:17`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:18`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:19`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:2`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:20`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:21`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:22`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:23`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:24`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:25`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:26`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:27`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:28`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:29`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:3`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:30`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:31`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:32`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:33`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:34`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:35`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:36`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:37`. hidden_coin coin on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:38`. hidden_coin coin on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:39`. hidden_coin coin on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:4`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:40`. hidden_coin coin on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:41`. hidden_coin coin on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:42`. hidden_coin coin on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:43`. hidden_coin coin on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:44`. hidden_coin coin on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:45`. hidden_coin coin on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:46`. hidden_coin coin on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:47`. hidden_coin coin on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:48`. hidden_coin coin on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:5`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:6`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:7`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:8`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:hidden:9`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:objects:1`. optional_interaction dialog on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:objects:11`. trainer map_trainer on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:objects:2`. optional_interaction mart on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:objects:3`. optional_interaction dialog on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:objects:4`. optional_interaction dialog on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:objects:6`. optional_interaction dialog on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:objects:7`. optional_interaction dialog on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:objects:8`. optional_interaction dialog on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:warps:1`. exit warp on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:warps:2`. exit warp on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:warps:3`. exit warp on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER_PRIZE_ROOM:background_events:1`. sign bg_event on GAME_CORNER_PRIZE_ROOM has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER_PRIZE_ROOM:background_events:2`. sign bg_event on GAME_CORNER_PRIZE_ROOM has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER_PRIZE_ROOM:background_events:3`. sign bg_event on GAME_CORNER_PRIZE_ROOM has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER_PRIZE_ROOM:objects:1`. optional_interaction dialog on GAME_CORNER_PRIZE_ROOM has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER_PRIZE_ROOM:objects:2`. optional_interaction dialog on GAME_CORNER_PRIZE_ROOM has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER_PRIZE_ROOM:warps:1`. exit warp on GAME_CORNER_PRIZE_ROOM has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER_PRIZE_ROOM:warps:2`. exit warp on GAME_CORNER_PRIZE_ROOM has no coverage row.
+
+## M2-F3
+
+- `missing_inventory` `pokered:BIKE_SHOP:objects:1`. gift npc_item on BIKE_SHOP has no coverage row.
+- `missing_inventory` `pokered:BILLS_HOUSE:objects:2`. gift npc_item on BILLS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:BLUES_HOUSE:objects:1`. gift npc_item on BLUES_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CELADON_CITY:objects:5`. gift npc_item on CELADON_CITY has no coverage row.
+- `missing_inventory` `pokered:CELADON_DINER:objects:5`. gift npc_item on CELADON_DINER has no coverage row.
+- `missing_inventory` `pokered:CELADON_MANSION_ROOF_HOUSE:objects:2`. gift pokemon on CELADON_MANSION_ROOF_HOUSE has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_3F:objects:1`. gift npc_item on CELADON_MART_3F has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_ROOF:script:108:TM_ROCK_SLIDE`. gift script_item on CELADON_MART_ROOF has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_ROOF:script:121:TM_ICE_BEAM`. gift script_item on CELADON_MART_ROOF has no coverage row.
+- `missing_inventory` `pokered:CELADON_MART_ROOF:script:95:TM_TRI_ATTACK`. gift script_item on CELADON_MART_ROOF has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_FOSSIL_ROOM:objects:1`. gift pokemon on CINNABAR_LAB_FOSSIL_ROOM has no coverage row.
+- `missing_inventory` `pokered:CINNABAR_LAB_METRONOME_ROOM:objects:1`. gift npc_item on CINNABAR_LAB_METRONOME_ROOM has no coverage row.
+- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:objects:1`. gift npc_item on COPYCATS_HOUSE_2F has no coverage row.
+- `missing_inventory` `pokered:FIGHTING_DOJO:objects:6`. gift pokemon on FIGHTING_DOJO has no coverage row.
+- `missing_inventory` `pokered:FIGHTING_DOJO:objects:7`. gift pokemon on FIGHTING_DOJO has no coverage row.
+- `missing_inventory` `pokered:FUCHSIA_GOOD_ROD_HOUSE:objects:1`. gift npc_item on FUCHSIA_GOOD_ROD_HOUSE has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:objects:10`. gift coins on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:objects:5`. gift coins on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:GAME_CORNER:objects:9`. gift coins on GAME_CORNER has no coverage row.
+- `missing_inventory` `pokered:MR_FUJIS_HOUSE:objects:5`. gift npc_item on MR_FUJIS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:MR_PSYCHICS_HOUSE:objects:1`. gift npc_item on MR_PSYCHICS_HOUSE has no coverage row.
+- `missing_inventory` `pokered:MT_MOON_POKECENTER:objects:4`. gift pokemon on MT_MOON_POKECENTER has no coverage row.
+- `missing_inventory` `pokered:MUSEUM_1F:objects:3`. gift npc_item on MUSEUM_1F has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:objects:2`. gift pokemon on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:objects:3`. gift pokemon on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:objects:4`. gift pokemon on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:OAKS_LAB:objects:5`. gift npc_item on OAKS_LAB has no coverage row.
+- `missing_inventory` `pokered:POKEMON_FAN_CLUB:objects:5`. gift npc_item on POKEMON_FAN_CLUB has no coverage row.
+- `missing_inventory` `pokered:ROUTE_11_GATE_2F:objects:2`. gift npc_item on ROUTE_11_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12_GATE_2F:objects:1`. gift npc_item on ROUTE_12_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_12_SUPER_ROD_HOUSE:objects:1`. gift npc_item on ROUTE_12_SUPER_ROD_HOUSE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_15_GATE_2F:objects:1`. gift npc_item on ROUTE_15_GATE_2F has no coverage row.
+- `missing_inventory` `pokered:ROUTE_16_FLY_HOUSE:objects:1`. gift npc_item on ROUTE_16_FLY_HOUSE has no coverage row.
+- `missing_inventory` `pokered:ROUTE_1:objects:1`. gift npc_item on ROUTE_1 has no coverage row.
+- `missing_inventory` `pokered:ROUTE_2_GATE:objects:1`. gift npc_item on ROUTE_2_GATE has no coverage row.
+- `missing_inventory` `pokered:SAFARI_ZONE_SECRET_HOUSE:objects:1`. gift npc_item on SAFARI_ZONE_SECRET_HOUSE has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_11F:objects:1`. gift npc_item on SILPH_CO_11F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_2F:objects:1`. gift npc_item on SILPH_CO_2F has no coverage row.
+- `missing_inventory` `pokered:SILPH_CO_7F:objects:1`. gift pokemon on SILPH_CO_7F has no coverage row.
+- `missing_inventory` `pokered:SS_ANNE_CAPTAINS_ROOM:objects:1`. gift npc_item on SS_ANNE_CAPTAINS_ROOM has no coverage row.
+- `missing_inventory` `pokered:VERMILION_OLD_ROD_HOUSE:objects:1`. gift npc_item on VERMILION_OLD_ROD_HOUSE has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_CITY:objects:6`. gift npc_item on VIRIDIAN_CITY has no coverage row.
+- `missing_inventory` `pokered:VIRIDIAN_MART:script:57:OAKS_PARCEL`. gift script_item on VIRIDIAN_MART has no coverage row.
+- `missing_inventory` `pokered:WARDENS_HOUSE:objects:1`. gift npc_item on WARDENS_HOUSE has no coverage row.
+
+## M3-MEAS
+
+- `open_defect` `device-latency-2026-11-08`. The 2026-11-08 hardware build missed the title, save, and door limits. The register groups those phases as M3-LAT, and the plan measurement owner is M3-MEAS. Register owner M3-LAT is linked to M3-MEAS. Evidence is docs/validation/progress.md:1797.
+
+## M4-FREEZE
+
+- `missing_acceptance` `system:balance campaign_path`. campaign_path verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:balance full_mechanics`. full_mechanics verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:balance regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+
+## M4-NAT
+
+- `missing_acceptance` `system:natural-all3-freeze campaign_path`. campaign_path verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:natural-all3-freeze full_mechanics`. full_mechanics verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:natural-all3-freeze regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+
+## M4-REG
+
+- `missing_acceptance` `system:source-art campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `system:source-art full_mechanics`. full_mechanics verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:source-art regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
