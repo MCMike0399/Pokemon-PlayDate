@@ -118,7 +118,14 @@ def choose_move(moves,level=None):
         indices.add(move['index']);ranked.append((move_score(move,level),-move['index'],move))
     if not ranked:return None
     best=max(ranked,key=lambda x:x[:2])
-    if best[0]<=0:raise ProtocolError('driver has no supported damaging legal move; refusing status mash')
+    if best[0]<=0:return None
+    # A ghost is immune to Normal. Keep the last Fire PP for that, and spend
+    # Slash or Strength on anything those moves can still hit.
+    if best[2].get('pp',99)<=8:
+        abundant=[row for row in ranked if row[0]>0 and row[2].get('pp',0)>=10 and row[2]['index']!=best[2]['index']]
+        if abundant:
+            alt=max(abundant,key=lambda row:row[:2])
+            if alt[0]*2>=best[0]:return alt[2]
     return best[2]
 
 
@@ -180,8 +187,8 @@ class SourceGeometry(Geometry):
         raise ProtocolError(f'no source-valid Brock path in {self.name}: {origin}->{sorted(goals)}')
 
 
-def load_models(build):
-    build=Path(build);models=load_geometry(build);manifest=json.loads((build/'source-manifest.json').read_text())
+def load_models(build, require_authored=True):
+    build=Path(build);models=load_geometry(build, require_authored=require_authored);manifest=json.loads((build/'source-manifest.json').read_text())
     def read(relative):
         path=build/'Source'/relative
         if hashlib.sha256(path.read_bytes()).hexdigest()!=manifest.get(relative):raise ProtocolError('compiled source data hash mismatch: '+relative)
@@ -247,9 +254,17 @@ class BrockJourney(ParcelJourney):
                 else:self.send('wait 3')
             elif phase=='ask':
                 pending=lookup(self.state,'learning.move_info');known=lookup(self.state,'learning.known_moves')
-                self.learning_slot=learn_decision(pending,known)
-                self.summary['learning'].append({'move':pending,'replace_slot':self.learning_slot,'battle_enemy':lookup(self.state,'battle.enemy.species')})
-                self.select('learning.selected',1 if self.learning_slot else 2);capture();self.send('press a')
+                slot=learn_decision(pending,known)
+                target=1 if slot else 2
+                try:
+                    self.select('learning.selected',target)
+                except ProtocolError:
+                    # TryingToLearn keeps YES/NO inactive until the last page.
+                    self.send('wait 12','press a')
+                    continue
+                self.learning_slot=slot
+                self.summary['learning'].append({'move':pending,'replace_slot':slot,'battle_enemy':lookup(self.state,'battle.enemy.species')})
+                capture();self.send('press a')
             elif phase=='replace':
                 if self.learning_slot is None:raise ProtocolError('replacement appeared without explicit learning decision')
                 self.select('learning.selected',self.learning_slot);capture();self.send('press a')
@@ -326,6 +341,8 @@ class BrockJourney(ParcelJourney):
         raise ProtocolError('evolution UI exceeded bounded inputs')
 
     def battle(self,name,strategy='attack',expected=None):
+        self._coverage_tries=0
+        self._coverage_switch=False
         self.require(root='battle');self.await_value('battle.introPhase','ready')
         self.capture_escape=False
         before_money=self.inventory()['money'];trainer=lookup(self.state,'battle.trainerName');terminal=None;choices=[]
@@ -338,7 +355,8 @@ class BrockJourney(ParcelJourney):
             if root=='evolution':self.evolution();continue
             if root=='party':
                 members=self.party();active=lookup(self.state,'session.party.active')
-                index=next((i for i,m in enumerate(members,1)if i!=active and m['hp']>0),None)
+                chooser=getattr(self,'choose_forced_switch',None)
+                index=chooser() if chooser else next((i for i,m in enumerate(members,1)if i!=active and m['hp']>0),None)
                 if index is None:raise ProtocolError('forced switch has no conscious reserve')
                 self.select('party_ui.selected',index);self.send('press a');continue
             if root!='battle':break
@@ -352,7 +370,9 @@ class BrockJourney(ParcelJourney):
                 elif battle.get('waiting'):
                     self.send('wait 12', 'press a')
                 else:
-                    self.send('wait 2')
+                    # Animation between text boxes. A two-frame poll spends the
+                    # 1200-input cap on frames that are not decisions.
+                    self.send('wait 12')
             elif phase=='forcedSwitch':
                 # The rules enter this phase before the controller opens Party
                 # on its next update. Wait for that owner; never pick an outcome.
@@ -360,8 +380,24 @@ class BrockJourney(ParcelJourney):
             elif phase=='command':
                 if not battle.get('inMoveSelect'):
                     if not lookup(self.state,'battle.menu.active'):
-                        self.send('wait 2');continue
+                        # A between-turn line, such as binding damage, closes
+                        # the menu. A party screen still owns those buttons.
+                        if self.state.get('root')=='battle' and battle.get('message'):
+                            self.send('press a','wait 6')
+                        else:
+                            self.send('wait 2')
+                        continue
                     options=sequence(lookup(self.state,'battle.menu.options'),'battle.menu.options')
+                    if getattr(self,'_force_struggle',False):
+                        self._force_struggle=False
+                        fight=[i for i,v in enumerate(options,1)if v=='FIGHT'or isinstance(v,dict)and v.get('action')=='fight']
+                        if len(fight)!=1:raise ProtocolError('battle requires exactly one real FIGHT action')
+                        self.select('battle.menu.selected',fight[0]);self.send('press a');continue
+                    if getattr(self,'_coverage_switch',False):
+                        self._coverage_switch=False
+                        active=lookup(self.state,'session.party.active')
+                        reserve=next((i for i,mon in enumerate(self.party(),1)if i!=active and mon['hp']>0),None)
+                        if reserve and self.battle_switch(reserve,options,'coverage'):continue
                     if self.battle_preparation_action(battle,options):continue
                     medicine=choose_battle_medicine(battle['player'],self.inventory())
                     if medicine:
@@ -369,6 +405,11 @@ class BrockJourney(ParcelJourney):
                         continue
                     fight=[i for i,v in enumerate(options,1)if v=='FIGHT'or isinstance(v,dict)and v.get('action')=='fight']
                     if len(fight)!=1:raise ProtocolError('battle requires exactly one real FIGHT action')
+                    # A switch attempt can leave the party screen up. The next
+                    # loop owns that screen; this select would wait on a menu
+                    # that is not open.
+                    if self.state.get('root')!='battle' or not lookup(self.state,'battle.menu.active'):
+                        continue
                     self.select('battle.menu.selected',fight[0]);self.send('press a')
                 else:
                     legal=sequence(lookup(self.state,'battle.legal_moves'),'battle.legal_moves')
@@ -377,7 +418,21 @@ class BrockJourney(ParcelJourney):
                         damaging=[move for move in legal if move_score(move,battle['player']['level'])>0]
                         selected=min(damaging,key=lambda move:(move_score(move,battle['player']['level']),move['index']))if damaging else None
                     else:selected=choose_move(legal,battle['player']['level'])
-                    if selected is None:raise ProtocolError('empty legal menu must use production Struggle via FIGHT')
+                    if selected is None and not legal:
+                        # No PP left. Cancel the move list; FIGHT uses Struggle.
+                        self._force_struggle=True
+                        self.send('press b')
+                        continue
+                    if selected is None:
+                        # Immune or status only. Send in a reserve, then take
+                        # the listed move so the turn still resolves.
+                        if getattr(self,'_coverage_tries',0)>=4:
+                            selected=legal[0]
+                        else:
+                            self._coverage_tries=getattr(self,'_coverage_tries',0)+1
+                            self._coverage_switch=True
+                            self.send('press b')
+                            continue
                     self.select_grid('battle.moveMenu.selected',selected['index'],lookup(self.state,'battle.moveMenu.columns'))
                     choices.append({'enemy':battle['enemy']['species'],'move':selected,'heuristic':move_score(selected,battle['player']['level'])})
                     self.send('press a')
@@ -445,8 +500,17 @@ class BrockJourney(ParcelJourney):
 
     def drain(self,stop_phase=None):
         for _ in range(1200):
+            # A later walk can take the ceremony back. One check per step
+            # keeps the Hall script out of this bound.
+            release=getattr(self,'_release_drain',None)
+            if release is not None and release():return
             if self.advance_event(stop_phase):continue
             root=self.state.get('root')
+            if root=='party' and not self.training_mode:
+                members=self.party();active=lookup(self.state,'session.party.active')
+                index=next((i for i,m in enumerate(members,1)if i!=active and m['hp']>0),None)
+                if index is None:raise ProtocolError('forced switch has no conscious reserve')
+                self.select('party_ui.selected',index);self.send('press a');continue
             if root=='battle':
                 if lookup(self.state,'battle.trainerName'):self.battle('source-trainer-'+str(len(self.summary['battles'])),expected='win')
                 elif self.training_mode:
