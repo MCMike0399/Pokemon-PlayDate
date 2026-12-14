@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Idempotent Playdate cloud VM bootstrap. Safe to re-run. One-line failures.
-set -euo pipefail
+# -E so the ERR trap fires inside functions.
+set -eEuo pipefail
 
 SDK_URL="https://download.panic.com/playdate_sdk/Linux/PlaydateSDK-3.1.2.tar.gz"
 SDK_SHA256="7e3d912611e82f79007afd2a3a9e68a19c8bfc7025b5f761805f21368470d793"
@@ -70,18 +71,19 @@ install_packages() {
   if [[ ${#missing[@]} -eq 0 ]]; then
     return 0
   fi
-  sudo DEBIAN_FRONTEND=noninteractive apt-get update -y \
+  sudo -n DEBIAN_FRONTEND=noninteractive apt-get update -y \
     || fail "apt-get update failed"
-  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${missing[@]}" \
+  sudo -n DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${missing[@]}" \
     || fail "apt-get install failed for ${missing[*]}"
 }
 
 sdk_ready() {
-  [[ -x "${SDK_ROOT}/bin/pdc" ]] \
-    && [[ -x "${SDK_ROOT}/bin/PlaydateSimulator" ]] \
-    && [[ -x "${SDK_ROOT}/bin/pdutil" ]] \
-    && [[ "$(tr -d '[:space:]' < "${SDK_ROOT}/VERSION.txt")" == "${SDK_VERSION}" ]] \
-    && [[ "$(cat "${MARKER_DIR}/sdk.sha256" 2>/dev/null || true)" == "${SDK_SHA256}" ]]
+  [[ -x "${SDK_ROOT}/bin/pdc" ]] || return 1
+  [[ -x "${SDK_ROOT}/bin/PlaydateSimulator" ]] || return 1
+  [[ -x "${SDK_ROOT}/bin/pdutil" ]] || return 1
+  [[ -f "${SDK_ROOT}/VERSION.txt" ]] || return 1
+  [[ "$(tr -d '[:space:]' < "${SDK_ROOT}/VERSION.txt")" == "${SDK_VERSION}" ]] || return 1
+  [[ "$(cat "${MARKER_DIR}/sdk.sha256" 2>/dev/null || true)" == "${SDK_SHA256}" ]]
 }
 
 install_sdk() {
@@ -91,11 +93,11 @@ install_sdk() {
   local archive stage got
   archive="$(mktemp)"
   stage="$(mktemp -d)"
+  trap 'rm -rf "'"${archive}"'" "'"${stage}"'"' EXIT
   curl -fL --retry 3 --retry-delay 2 -o "${archive}" "${SDK_URL}" \
     || fail "download failed for ${SDK_URL}"
   got="$(sha256sum "${archive}" | awk '{print $1}')"
   if [[ "${got}" != "${SDK_SHA256}" ]]; then
-    rm -f "${archive}"
     fail "sha256 mismatch for ${SDK_URL}: got ${got}"
   fi
   tar -xzf "${archive}" -C "${stage}" \
@@ -106,6 +108,7 @@ install_sdk() {
   mkdir -p "${DEV_ROOT}"
   mv "${stage}/PlaydateSDK-${SDK_VERSION}" "${SDK_ROOT}"
   rm -rf "${archive}" "${stage}"
+  trap - EXIT
   mkdir -p "${MARKER_DIR}"
   printf '%s\n' "${SDK_SHA256}" > "${MARKER_DIR}/sdk.sha256"
   sdk_ready || fail "SDK install did not produce pdc, PlaydateSimulator, and pdutil ${SDK_VERSION}"
@@ -113,9 +116,9 @@ install_sdk() {
 
 install_sdk_integration() {
   if [[ ! -f /etc/udev/rules.d/50-playdate.rules ]]; then
-    sudo cp "${SDK_ROOT}/Resources/50-playdate.rules" /etc/udev/rules.d/50-playdate.rules \
+    sudo -n cp "${SDK_ROOT}/Resources/50-playdate.rules" /etc/udev/rules.d/50-playdate.rules \
       || fail "could not install the Playdate udev rule"
-    sudo udevadm control --reload-rules >/dev/null 2>&1 || true
+    sudo -n udevadm control --reload-rules >/dev/null 2>&1 || true
   fi
   local config="${HOME}/.Playdate/config"
   local want="SDKRoot=${SDK_ROOT}"
@@ -123,9 +126,17 @@ install_sdk_integration() {
   if [[ "$(cat "${config}" 2>/dev/null || true)" != "${want}" ]]; then
     printf '%s\n' "${want}" > "${config}"
   fi
-  sudo ln -sfn "${SDK_ROOT}/bin/pdc" /usr/local/bin/pdc
-  sudo ln -sfn "${SDK_ROOT}/bin/pdutil" /usr/local/bin/pdutil
-  sudo ln -sfn "${SDK_ROOT}/bin/PlaydateSimulator" /usr/local/bin/PlaydateSimulator
+  link_root_bin "${SDK_ROOT}/bin/pdc" /usr/local/bin/pdc
+  link_root_bin "${SDK_ROOT}/bin/pdutil" /usr/local/bin/pdutil
+  link_root_bin "${SDK_ROOT}/bin/PlaydateSimulator" /usr/local/bin/PlaydateSimulator
+}
+
+link_root_bin() {
+  local src="$1" dest="$2"
+  if [[ -L "${dest}" && "$(readlink -f "${dest}")" == "$(readlink -f "${src}")" ]]; then
+    return 0
+  fi
+  sudo -n ln -sfn "${src}" "${dest}" || fail "could not link ${dest}"
 }
 
 install_pokered() {
@@ -158,11 +169,13 @@ install_venv() {
   requirements="${repo}/tools/requirements-dev.txt"
   [[ -f "${requirements}" ]] || fail "missing ${requirements}"
   if [[ ! -x "${VENV_DIR}/bin/python" ]]; then
+    rm -rf "${VENV_DIR}"
     python3 -m venv "${VENV_DIR}" || fail "python3 -m venv failed"
   fi
   stamp="$(sha256sum "${requirements}" | awk '{print $1}')"
   current="$(cat "${MARKER_DIR}/venv.sha256" 2>/dev/null || true)"
-  if [[ "${current}" != "${stamp}" ]]; then
+  # A leftover marker must not skip pip when the venv was deleted or has no Pillow.
+  if [[ "${current}" != "${stamp}" ]] || ! "${VENV_DIR}/bin/python" -c 'import PIL' >/dev/null 2>&1; then
     "${VENV_DIR}/bin/python" -m pip install --disable-pip-version-check --no-input \
       -r "${requirements}" \
       || fail "pip install of tools/requirements-dev.txt failed"
@@ -177,26 +190,39 @@ install_b2w2_cache() {
   (
     cd "${repo}"
     "${VENV_DIR}/bin/python" - <<'PY'
+import hashlib
 from tools.verify_moves.fetch_pokeapi import PinnedSources
-sources = PinnedSources(fetch=True)
-sources.all()
-print(sources.cache)
+cached = PinnedSources(fetch=False)
+ready = True
+for name, spec in cached.manifest['files'].items():
+    path = cached.cache / name
+    if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != spec['sha256']:
+        ready = False
+        break
+if not ready:
+    cached = PinnedSources(fetch=True)
+    cached.all()
+print(cached.cache)
 PY
   ) || fail "pinned B2W2 verify_moves cache failed"
 }
 
 ensure_ini_line() {
-  local ini="$1" key="$2" value="$3" tmp
+  local ini="$1" key="$2" value="$3" tmp line
   touch "${ini}"
-  if grep -q "^${key}=${value}$" "${ini}"; then
-    return 0
-  fi
   tmp="$(mktemp)"
-  if grep -q "^${key}=" "${ini}"; then
-    sed "s/^${key}=.*/${key}=${value}/" "${ini}" > "${tmp}"
-  else
-    # Keep the key in the root section. Appending would place it under [LastUsed].
-    printf '%s=%s\n' "${key}" "${value}" | cat - "${ini}" > "${tmp}"
+  # One copy, above every [section]. A key left under [LastUsed] stays there
+  # if we only sed the existing line.
+  {
+    printf '%s=%s\n' "${key}" "${value}"
+    while IFS= read -r line || [[ -n "${line}" ]]; do
+      [[ "${line}" == "${key}="* ]] && continue
+      printf '%s\n' "${line}"
+    done < "${ini}"
+  } > "${tmp}"
+  if cmp -s "${tmp}" "${ini}"; then
+    rm -f "${tmp}"
+    return 0
   fi
   mv "${tmp}" "${ini}"
 }
@@ -212,19 +238,33 @@ write_simulator_ini() {
   ensure_ini_line "${ini}" MallocPoolSize "${MALLOC_POOL}"
   ensure_ini_line "${ini}" ShowPerfWarning 0
   ensure_ini_line "${ini}" ShowElist 0
-  grep -q "^MallocPoolSize=${MALLOC_POOL}$" "${ini}" \
-    || fail "Simulator ini is missing MallocPoolSize=${MALLOC_POOL}"
-  grep -q '^ShowPerfWarning=0$' "${ini}" \
-    || fail "Simulator ini is missing ShowPerfWarning=0"
-  grep -q '^ShowElist=0$' "${ini}" \
-    || fail "Simulator ini is missing ShowElist=0"
+  ini_root_has "${ini}" MallocPoolSize "${MALLOC_POOL}" \
+    || fail "Simulator ini is missing MallocPoolSize=${MALLOC_POOL} in the root section"
+  ini_root_has "${ini}" ShowPerfWarning 0 \
+    || fail "Simulator ini is missing ShowPerfWarning=0 in the root section"
+  ini_root_has "${ini}" ShowElist 0 \
+    || fail "Simulator ini is missing ShowElist=0 in the root section"
+}
+
+ini_root_has() {
+  local ini="$1" key="$2" value="$3" line seen=0
+  while IFS= read -r line || [[ -n "${line}" ]]; do
+    [[ "${line}" == \[* ]] && break
+    if [[ "${line}" == "${key}=${value}" ]]; then
+      seen=1
+    elif [[ "${line}" == "${key}="* ]]; then
+      return 1
+    fi
+  done < "${ini}"
+  [[ "${seen}" -eq 1 ]] || return 1
+  [[ "$(grep -c "^${key}=" "${ini}")" -eq 1 ]]
 }
 
 ensure_display() {
   export DISPLAY="${DISPLAY_NUMBER}"
   if ! xdpyinfo >/dev/null 2>&1; then
     nohup Xvfb "${DISPLAY_NUMBER}" -screen 0 1280x800x24 -ac +extension GLX +render -noreset \
-      >/tmp/pokemon-xvfb.log 2>&1 &
+      >/tmp/pokemon-xvfb.log 2>&1 </dev/null &
     local _ try_ok=0
     for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
       if xdpyinfo >/dev/null 2>&1; then
@@ -237,12 +277,24 @@ ensure_display() {
       fail "Xvfb did not open DISPLAY=${DISPLAY_NUMBER} ($(tail -n 1 /tmp/pokemon-xvfb.log 2>/dev/null || echo 'no log'))"
     fi
   fi
-  if ! pgrep -x openbox >/dev/null 2>&1; then
-    nohup openbox --sm-disable >/tmp/pokemon-openbox.log 2>&1 &
-    sleep 0.3
+  if ! display_has_wm; then
+    nohup openbox --sm-disable >/tmp/pokemon-openbox.log 2>&1 </dev/null &
+    local _ try_ok=0
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+      if display_has_wm; then
+        try_ok=1
+        break
+      fi
+      sleep 0.2
+    done
+    if [[ "${try_ok}" != 1 ]]; then
+      fail "openbox did not claim DISPLAY=${DISPLAY_NUMBER} ($(tail -n 1 /tmp/pokemon-openbox.log 2>/dev/null || echo 'no log'))"
+    fi
   fi
-  pgrep -x openbox >/dev/null 2>&1 \
-    || fail "openbox did not stay running on DISPLAY=${DISPLAY_NUMBER} ($(tail -n 1 /tmp/pokemon-openbox.log 2>/dev/null || echo 'no log'))"
+}
+
+display_has_wm() {
+  xprop -display "${DISPLAY_NUMBER}" -root _NET_SUPPORTING_WM_CHECK >/dev/null 2>&1
 }
 
 link_env() {
@@ -251,11 +303,25 @@ link_env() {
   target="${repo}/tools/cloud/env.sh"
   [[ -f "${target}" ]] || fail "missing ${target}"
   ln -sfn "${target}" "${ENV_ROOT}/env.sh"
-  sudo tee /etc/profile.d/pokemon-playdate.sh >/dev/null <<'EOF'
+  local profile tmp
+  profile=/etc/profile.d/pokemon-playdate.sh
+  tmp="$(mktemp)"
+  cat > "${tmp}" <<'EOF'
 if [ -f "${HOME}/Developer/Pokemon-PlayDate-env/env.sh" ]; then
   . "${HOME}/Developer/Pokemon-PlayDate-env/env.sh"
 fi
 EOF
+  if ! sudo -n cmp -s "${tmp}" "${profile}"; then
+    sudo -n cp "${tmp}" "${profile}" || fail "could not write ${profile}"
+  fi
+  rm -f "${tmp}"
+  # Interactive non-login bash reads bashrc. Login shells use profile.d.
+  local bashrc="${HOME}/.bashrc"
+  local hook='[ -f "${HOME}/Developer/Pokemon-PlayDate-env/env.sh" ] && . "${HOME}/Developer/Pokemon-PlayDate-env/env.sh"'
+  touch "${bashrc}"
+  if ! grep -q 'Pokemon-PlayDate-env/env.sh' "${bashrc}"; then
+    printf '\n%s\n' "${hook}" >> "${bashrc}"
+  fi
 }
 
 main() {

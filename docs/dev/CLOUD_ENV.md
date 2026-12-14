@@ -30,7 +30,7 @@ Measured on 2026-12-14 while installing the tarball above.
 | Lua | 5.4.6 (`lua5.4` package, also provides `/usr/bin/lua`) |
 | Disk | 254G volume, about 246G free before install |
 
-Panic's Inside Playdate Linux steps are extract the tarball, run `setup.sh`, and set `PLAYDATE_SDK_PATH`. SDK 3.1.2's `bin/PlaydateSimulator` links `libwebkit2gtk-4.1.so.0` and `libjavascriptcoregtk-4.1.so.0`. Ubuntu 24.04 provides those libraries. The bootstrap package list is the apt names for those sonames plus `xvfb`, `xdotool`, `openbox`, `lua5.4`, `ffmpeg`, and the `setup.sh` helpers.
+Panic's Inside Playdate Linux page says to extract the tarball, run `setup.sh`, and set `PLAYDATE_SDK_PATH`. This bootstrap does not run `setup.sh`. It copies `Resources/50-playdate.rules` into `/etc/udev/rules.d/` and symlinks `pdc`, `pdutil`, and `PlaydateSimulator` into `/usr/local/bin`. SDK 3.1.2's `bin/PlaydateSimulator` links `libwebkit2gtk-4.1.so.0` and `libjavascriptcoregtk-4.1.so.0`. Ubuntu 24.04 provides those libraries. The apt list is those sonames plus `xvfb`, `xdotool`, `openbox`, `lua5.4`, and `ffmpeg`.
 
 ## Paths
 
@@ -38,14 +38,14 @@ Panic's Inside Playdate Linux steps are extract the tarball, run `setup.sh`, and
 | --- | --- |
 | `~/Developer/PlaydateSDK` | SDK root. `bin/pdc`, `bin/PlaydateSimulator`, `bin/pdutil`. |
 | `~/.Playdate/config` | One line, `SDKRoot=~/Developer/PlaydateSDK`. |
-| `~/.config/Playdate Simulator/Playdate Simulator.ini` | `MallocPoolSize=16645684` and `ShowPerfWarning=0`. |
+| `~/.config/Playdate Simulator/Playdate Simulator.ini` | Root section: `MallocPoolSize=16645684`, `ShowPerfWarning=0`, `ShowElist=0`. |
 | `~/Developer/Pokemon-PlayDate-env/pokered` | Pinned pokered checkout. |
 | `~/Developer/Pokemon-PlayDate-env/venv` | Virtualenv with Pillow. |
 | `~/Developer/Pokemon-PlayDate-env/env.sh` | Symlink to `tools/cloud/env.sh`. |
 | `~/Developer/Pokemon-PlayDate-env/parcel-bundle` | Created by smoke's `run.py --build-only`. |
 | `DISPLAY=:99` | Xvfb `1280x800x24` and openbox. |
 
-`ShowPerfWarning=0` is the flag the Simulator writes when its first-run "Heads up!" dialog is dismissed. The bootstrap writes that line so the dialog does not block a later `make harness-smoke`.
+`ShowPerfWarning=0` is the flag the Simulator writes when its first-run "Heads up!" dialog is dismissed. `ShowElist=0` is the flag it writes when the developer email dialog is dismissed. Both lines are in the root section, above `[LastUsed]`.
 
 ## Commands
 
@@ -57,9 +57,9 @@ bash tools/cloud/bootstrap.sh
 bash tools/cloud/smoke.sh
 ```
 
-`bootstrap.sh` is idempotent. A second run on an already provisioned VM checks the installed state and does not download the SDK again. `env.sh` is meant to be sourced. It exports `PLAYDATE_SDK_PATH`, `POKERED_REFERENCE_DIR`, `KANTO_REFERENCE`, `DISPLAY`, and `PATH`. It exports `PARCEL_BUNDLE_SOURCE` only when `~/Developer/Pokemon-PlayDate-env/parcel-bundle` exists.
+`bootstrap.sh` is idempotent. A second run on an already provisioned VM checks the installed state and does not download the SDK again. `env.sh` is POSIX sh and is meant to be sourced. It exports `PLAYDATE_SDK_PATH`, `POKERED_REFERENCE_DIR`, `KANTO_REFERENCE`, `DISPLAY`, and `PATH`. It exports `PARCEL_BUNDLE_SOURCE` when `~/Developer/Pokemon-PlayDate-env/parcel-bundle/source-manifest.json` exists.
 
-`/etc/profile.d/pokemon-playdate.sh` sources `~/Developer/Pokemon-PlayDate-env/env.sh` for login shells. `env.sh` sets `DISPLAY=:99` even when the image already exported another display.
+`/etc/profile.d/pokemon-playdate.sh` sources that file for login shells. `~/.bashrc` sources it for interactive non-login bash. `env.sh` sets `DISPLAY=:99` even when the image already exported another display. A non-interactive non-login shell does not read those files. `tools/cloud/smoke.sh` sources `env.sh` itself. Other commands in that kind of shell need `. tools/cloud/env.sh` first.
 
 ## How a new agent gets this
 
@@ -72,15 +72,17 @@ bash tools/cloud/bootstrap.sh
 
 `install` runs on an environment build, after checkout, and the resulting disk is the snapshot new agents boot from. `start` runs on every boot because Xvfb does not survive the snapshot. The second run is the fast path.
 
-This repository's current cloud environment is database-managed. `environmentJson` is `{}` and `environmentJsonPath` is unset. The saved config stays empty until a build of the default branch is activated. A build of a non-default branch can test the install command, and that build cannot be activated. Until activation, an agent on a branch that contains these scripts runs `bash tools/cloud/bootstrap.sh` once.
+This repository's current cloud environment is database-managed. `environmentJson` is `{}` and `environmentJsonPath` is unset, so the saved config does not read `.cursor/environment.json` from the repository. Landing this file on the default branch does not fill that config. A person saves the install and start commands (dashboard or `propose-environment-json`) and activates a build of the default branch. A build of any other ref can test the script, and that build cannot be activated. Until then, an agent on a branch that contains these scripts runs `bash tools/cloud/bootstrap.sh` once.
 
 ## Smoke
 
-On 2026-12-14, `make harness-smoke` launched PlaydateSimulator 3.1.2 on `DISPLAY=:99` with `MallocPoolSize=16645684` already in the ini. The game stopped during startup at `dev/catalog.lua:177` with `not enough memory`, inside `MidgameCatalogExporter.register`. The Lua heap was about 12880 KiB. That is the harness catalog allocation on this commit. `make compile` stopped on `ValueError: transform dependency changed: world/sourceMaps.lua`. `tools/harness/run.py --build-only` and `make test-harness` passed (57 tests, 5 skipped).
+On 2026-12-14, `bash tools/cloud/smoke.sh` exited 1 after 48 seconds. `make compile` stopped on `ValueError: transform dependency changed: world/sourceMaps.lua`, which the script accepts until W0-4c. `tools/harness/run.py --build-only` passed. `make test-harness` passed (57 tests, 5 skipped). `make harness-smoke` launched PlaydateSimulator 3.1.2 on `DISPLAY=:99`, completed the ready handshake (`sdk_version` 3.1.2, heap about 11392 KiB), and failed the first scenario assert: `stack expected overworld>dialog got title`. The ready snapshot is the title intro (copyright scroll) at tick 1. The 58-module Lua subset then passed (117 tests). The script prints one line per step and exits non-zero because step 4 failed.
+
+An earlier manual `make harness-smoke`, while other Simulator processes from dialog probes were still running, stopped in `dev/catalog.lua:177` with `not enough memory` during `MidgameCatalogExporter.register` (heap about 12880 KiB) before the ready handshake. The `smoke.sh` run did not hit that error. `MallocPoolSize=16645684` was already in the ini for both runs.
 
 `tools/cloud/smoke.sh` runs:
 
-1. `make compile`. A provenance `ValueError` (`transform dependency changed`, `SDK export changed`, `content pins changed`, or `provenance`) is accepted until lane W0-4c. `pdc` must exist at `$PLAYDATE_SDK_PATH/bin/pdc`.
+1. `make compile`. A provenance `ValueError` (`transform dependency changed`, `SDK export changed`, or `content pins changed`) is accepted until lane W0-4c. `pdc` must exist at `$PLAYDATE_SDK_PATH/bin/pdc`.
 2. `python3 tools/harness/run.py --build-only`.
 3. `make test-harness`.
 4. `make harness-smoke` on `DISPLAY=:99`.

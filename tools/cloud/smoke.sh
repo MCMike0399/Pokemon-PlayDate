@@ -15,37 +15,55 @@ cd "${REPO}"
 [[ -x "${PLAYDATE_SDK_PATH}/bin/pdc" ]] || fail "pdc not found at ${PLAYDATE_SDK_PATH}/bin/pdc"
 [[ -x "${PLAYDATE_SDK_PATH}/bin/PlaydateSimulator" ]] || fail "PlaydateSimulator not found"
 [[ -x "${PLAYDATE_SDK_PATH}/bin/pdutil" ]] || fail "pdutil not found"
+[[ -f "${PLAYDATE_SDK_PATH}/VERSION.txt" ]] || fail "SDK VERSION.txt missing"
 [[ "$(tr -d '[:space:]' < "${PLAYDATE_SDK_PATH}/VERSION.txt")" == "3.1.2" ]] \
   || fail "SDK VERSION.txt is not 3.1.2"
 command -v lua5.4 >/dev/null || fail "lua5.4 not on PATH"
 xdpyinfo >/dev/null 2>&1 || fail "DISPLAY=${DISPLAY} has no X server"
+xprop -root _NET_SUPPORTING_WM_CHECK >/dev/null 2>&1 \
+  || fail "DISPLAY=${DISPLAY} has no window manager"
+
+# Later steps still run after a known red step so the report covers each one.
+failed=0
+note() { printf 'cloud-smoke: %s\n' "$*"; }
+bad() { printf 'cloud-smoke: %s\n' "$*" >&2; failed=1; }
 
 compile_log="$(mktemp)"
+trap 'rm -f "${compile_log}"' EXIT
 set +e
 make compile >"${compile_log}" 2>&1
 compile_status=$?
 set -e
 if [[ "${compile_status}" -eq 0 ]]; then
-  printf 'cloud-smoke: make compile ok\n'
+  note "make compile ok"
 else
-  if ! grep -E -q 'transform dependency changed|SDK export changed|content pins changed|provenance' "${compile_log}"; then
-    fail "make compile failed and the log is not the known provenance pin failure: $(tail -n 1 "${compile_log}")"
+  if ! grep -E -q 'transform dependency changed|SDK export changed|content pins changed' "${compile_log}"; then
+    bad "make compile failed and the log is not the known provenance pin failure: $(tail -n 1 "${compile_log}")"
+  else
+    note "make compile provenance pin failure accepted until W0-4c"
   fi
-  printf 'cloud-smoke: make compile provenance pin failure accepted until W0-4c\n'
 fi
 
 parcel="${HOME}/Developer/Pokemon-PlayDate-env/parcel-bundle"
 rm -rf "${parcel}"
-python3 tools/harness/run.py --build-only --sdk "${PLAYDATE_SDK_PATH}" --output "${parcel}" snapshot \
-  || fail "tools/harness/run.py --build-only failed"
-export PARCEL_BUNDLE_SOURCE="${parcel}"
-printf 'cloud-smoke: build-only ok %s\n' "${parcel}"
+if python3 tools/harness/run.py --build-only --sdk "${PLAYDATE_SDK_PATH}" --output "${parcel}" snapshot; then
+  export PARCEL_BUNDLE_SOURCE="${parcel}"
+  note "build-only ok ${parcel}"
+else
+  bad "tools/harness/run.py --build-only failed"
+fi
 
-make test-harness || fail "make test-harness failed"
-printf 'cloud-smoke: make test-harness ok\n'
+if make test-harness; then
+  note "make test-harness ok"
+else
+  bad "make test-harness failed"
+fi
 
-make harness-smoke || fail "make harness-smoke failed"
-printf 'cloud-smoke: make harness-smoke ok\n'
+if make harness-smoke; then
+  note "make harness-smoke ok"
+else
+  bad "make harness-smoke failed"
+fi
 
 # Lua host modules that pass on b456876f once lua5.4 and the pinned pokered
 # checkout exist. Twelve other Lua modules stay red for reasons later lanes own
@@ -111,6 +129,12 @@ lua_modules=(
   tools.tests.test_title_idle
   tools.tests.test_transform
 )
-python3 -m unittest "${lua_modules[@]}" || fail "lua host subset failed"
-printf 'cloud-smoke: lua host subset ok\n'
-printf 'cloud-smoke: ok\n'
+if python3 -m unittest "${lua_modules[@]}"; then
+  note "lua host subset ok"
+else
+  bad "lua host subset failed"
+fi
+if [[ "${failed}" -ne 0 ]]; then
+  fail "one or more smoke steps failed"
+fi
+note "ok"
