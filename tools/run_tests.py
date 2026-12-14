@@ -411,6 +411,7 @@ def run_class(label, project, classes, report_path, module_timeout):
         module = test_id.rsplit(".", 2)[0]
         by_module.setdefault(module, []).append(test_id)
     rows = []
+    report_path.parent.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     env["PYTHONPATH"] = str(project) + os.pathsep + env.get("PYTHONPATH", "")
     for module, ids in by_module.items():
