@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-  "producer": "/tmp/kanto-export-20261119",
-  "producer_build_sha256": "b5373cc465138c1a968d6482a6184b4c5e5748065146cd49d5a81b2a35493a00",
-  "producer_proof_sha256": "96017ce684a284ea16ddb5d912a95d0a90d085a65de23268df6eface376db527",
+  "producer": "/tmp/w0-4c-kanto-export-3",
+  "producer_build_sha256": "c5aed516a2ecf78e765721818df2a5e9aee590e270af2652f876f004a9162c9e",
+  "producer_proof_sha256": "e026541efd13d485ab4b698d93e488a47464a36704eb7784af553bac099228bb",
   "dependencies": {
     "game/hideoutTowerContent.lua": "fb662674e6cc36147f61a86f41858438253ef15ca23e1328d048bf4a3368f5d7",
     "game/rocketHideoutStory.lua": "b679e61fd27863e671118143f8c013908c4cb93cbd4e9778d3d2cf2acb61e417",
@@ -16,15 +16,15 @@
     "data/sourceMaps.json": "e8cd3116d1d3bdee753ef7e979e618f820a496bfebf278dbd1a56edfdeb17586",
     "domain/gameSession.lua": "144ddc28580f0833911a477b4eb1460ab76f23bc462293e412f96fe4cd2fba33",
     "domain/party.lua": "cf745374870e4f7c0d112a5af122dfdf928e6487a5b18ae9aebc76950dfa0433",
-    "world/sourceMaps.lua": "5ccdccb3da93bc3d913128ca60fb25426671717075e2299995843bb68127eaff",
+    "world/sourceMaps.lua": "270d39e8a77e00503cb5101b1a732109cc901e54c76434461ca22e21a2b3c07e",
     "game/silphStory.lua": "fbb84ffcc15b3fe6ca005a6ebd5af7c21f80619a4abe2a7d4843ef318cc2ec80",
     "data/silphStory/scenes.json": "1c62fd66ccfe4b54507043ed6806ad43737725b3ab4ffd144a26f6830d12be1b"
   },
   "content_pins_sha256": "184e249a207ad8fbdd9eae62bfd3965a5d630a1957d5c19821263280df108480",
   "exports": {
-    "midgameEast": "44f137882a6ddad915ab70d7464b29c20b2b8258edbe7cea15523b323c6019e4",
-    "midgameSouth": "6aa513278107e9447f513d876beadb2df711174572693dd197e85be8c3ceb32a",
-    "midgameSaffron": "76f91ef4e87ba21dbf48cacb774e421c5e4ceb212c47d871e93bd505d1ebc33f"
+    "midgameEast": "b5bfe2a2fcff51220870c157f4c0cf06c5d838d45d7c32917fee708013b71f1e",
+    "midgameSouth": "9a71f4222c212de7ac501187ef18d2e45ee1ae013769cd0b0c81d4a2c55af3e5",
+    "midgameSaffron": "dc5be56980b79498e9717d2a6cecd299b17142da84d9617690b08b3548b7d2ff"
   },
   "scope": "Actual SDK post-transform outputs; not a Python translation or new gameplay owner.",
   "owner_imports": [

@@ -55,7 +55,8 @@ class SubstituteProducerTests(unittest.TestCase):
         self.assertEqual({key for key in before if before[key] != ported[key]}, {'substitute'})
         self.assertEqual({key for key in before if before[key] != after[key]}, {
             'substitute', 'thrash', 'outrage', 'hyperBeam', 'gigaImpact',
-            'flameWheel', 'flareBlitz', 'lowKick', 'sunnyDay', 'hail'})
+            'flameWheel', 'flareBlitz', 'lowKick', 'sunnyDay', 'hail',
+            'mist', 'mimic', 'minimize'})
         self.assertEqual(c.split_payload(before['substitute'])[0], c.split_payload(after['substitute'])[0])
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
@@ -78,9 +79,12 @@ class SubstituteProducerTests(unittest.TestCase):
         old = json.loads(historical('tools/references/move-producer-migrations.json'))
         new = c.load_contract()
         # sunnyDay and hail are the epoch-7 weather edges. Substitute stays epoch 19.
-        self.assertEqual(set(new['transitions']) - set(old['transitions']), {'substitute', 'sunnyDay', 'hail'})
+        self.assertEqual(set(new['transitions']) - set(old['transitions']), {
+            'substitute', 'sunnyDay', 'hail', 'mist', 'mimic', 'minimize'})
         self.assertEqual(new['transitions']['sunnyDay'][0]['version'], 7)
         self.assertEqual(new['transitions']['hail'][0]['version'], 7)
+        for key in ('substitute', 'mist', 'mimic', 'minimize'):
+            self.assertEqual(new['transitions'][key][0]['version'], 19, key)
         for key, value in old['transitions'].items():
             self.assertEqual(new['transitions'][key], value, key)
         for key in old:
@@ -95,9 +99,11 @@ class SubstituteProducerTests(unittest.TestCase):
         after_rows = c.read_rows(self.after_text)
         after = c.legacy_rows(after_rows, 19)
         # 83337bc predates the epoch-6 fields, so the raw snapshot cannot invert.
-        # Completing that snapshot with the declared fields (current rows, with
-        # only the epoch-19 Substitute payload rolled back) still does.
-        completed = dict(after_rows, substitute=before_rows['substitute'])
+        # Completing that snapshot with the declared fields still does, once the
+        # epoch-19 payloads are rolled back to that snapshot.
+        completed = dict(after_rows)
+        for key in ('substitute', 'mist', 'mimic', 'minimize'):
+            completed[key] = before_rows[key]
         self.assertEqual(c.legacy_rows(completed, 18), after)
         with self.assertRaisesRegex(ValueError, 'producer metadata thrash'):
             c.legacy_rows(before_rows, 18)

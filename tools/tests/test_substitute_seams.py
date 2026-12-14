@@ -98,7 +98,8 @@ class SubstituteSeamTests(unittest.TestCase):
         self.assertEqual({key for key in before if before[key] != ported[key]}, {'substitute'})
         self.assertEqual({key for key in before if before[key] != after[key]}, {
             'substitute', 'thrash', 'outrage', 'hyperBeam', 'gigaImpact',
-            'flameWheel', 'flareBlitz', 'lowKick', 'sunnyDay', 'hail'})
+            'flameWheel', 'flareBlitz', 'lowKick', 'sunnyDay', 'hail',
+            'mist', 'mimic', 'minimize'})
         self.assertEqual(c.split_payload(before['substitute'])[0], c.split_payload(after['substitute'])[0])
 
 

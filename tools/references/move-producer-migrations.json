@@ -2511,6 +2511,63 @@
         "legacy_suffix": " },",
         "version": 19
       }
+    ],
+    "mimic": [
+      {
+        "migration": "party-fidelity-v19",
+        "kind": "primary-condition",
+        "version": 19,
+        "before": {
+          "effects": [],
+          "secondaries": []
+        },
+        "after": {
+          "effects": [
+            "MimicEffect ( )"
+          ],
+          "secondaries": []
+        },
+        "legacy_suffix": " },"
+      }
+    ],
+    "minimize": [
+      {
+        "migration": "party-fidelity-v19",
+        "kind": "primary-condition",
+        "version": 19,
+        "before": {
+          "effects": [
+            "ModifyStat ( ATTACKER , \"eva\" , 2 )"
+          ],
+          "secondaries": []
+        },
+        "after": {
+          "effects": [
+            "ModifyStat ( ATTACKER , \"eva\" , 2 )",
+            "MinimizeEffect ( )"
+          ],
+          "secondaries": []
+        },
+        "legacy_suffix": ", effects = { ModifyStat(ATTACKER, \"eva\", 2) } },"
+      }
+    ],
+    "mist": [
+      {
+        "migration": "party-fidelity-v19",
+        "kind": "side-condition",
+        "version": 19,
+        "before": {
+          "effects": [],
+          "secondaries": []
+        },
+        "after": {
+          "effects": [
+            "SideConditionEffect ( \"mist\" )"
+          ],
+          "secondaries": []
+        },
+        "legacy_suffix": " },"
+      }
     ]
   },
   "critical": {

@@ -54,6 +54,9 @@
     "swordsDance": {
       "handler": "dsl"
     },
+    "cut": {
+      "handler": "standard-damage"
+    },
     "gust": {
       "handler": "standard-damage"
     },

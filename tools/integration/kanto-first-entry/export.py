@@ -116,8 +116,10 @@ def main():
         return 0
     original_overlay = run.overlay_imports
     hook = Path(__file__).with_name('export.lua')
-    def overlay(source, *values, **options):
-        original_overlay(source, *values, **options)
+    def overlay(source, *_values, **_options):
+        # The full harness overlay imports dev/catalog. registerExporter then
+        # exhausts the pool during initialize, so afterReady never writes the packet.
+        original_overlay(source, journey=True)
         shutil.copyfile(hook, source / 'dev/kanto_first_entry_export.lua')
         with (source / 'main.lua').open('a') as stream:
             stream.write('\nimport "dev/kanto_first_entry_export"\n')
