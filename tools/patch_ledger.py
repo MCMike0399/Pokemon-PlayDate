@@ -477,7 +477,7 @@ VERDICTS: dict[str, dict[str, str]] = json.loads(r'''
     "verdict": "OBSOLETE",
     "evidence": "Source/game/endgameStory.lua:491",
     "quote": "        {text = stats.name or \"RED\", col = 7, row = 2},",
-    "rationale": "A later decision keeps the player name at row 2 and moves the credits to a white-band draw in creditsDraw.lua:96-108, so this patch's row 3 nudge and fill-white text over a black fill would now be wrong.",
+    "rationale": "EndgameStory.playerHallRows keeps the player name at row 2, and EndgameStory.creditsBands in creditsDraw.lua draws the black bands and white middle, so this patch's row 3 nudge would now be wrong.",
     "regression": "The Hall card keeps the player name on row 2."
   },
   "tools/notes/lane-e-hall-rematch-commit.patch": {
@@ -526,7 +526,7 @@ VERDICTS: dict[str, dict[str, str]] = json.loads(r'''
     "verdict": "SUPERSEDED",
     "evidence": "Source/game/creditsDraw.lua:11",
     "quote": "function EndgameStory.expandPokeredText(text)",
-    "rationale": "The credits text/scroll fidelity work is live but was relocated into a lazily loaded creditsDraw module (expandPokeredText, accent é, bands, mon shades, drawCredits) with creditsPlayer shownHold and eventState calling drawCredits, so endgameStory.lua no longer holds those functions.",
+    "rationale": "Credits text expansion is EndgameStory.expandPokeredText in the lazily loaded creditsDraw module, which also owns the bands and the credits draw, so the patch no longer applies to endgameStory.lua.",
     "regression": ""
   },
   "tools/notes/lane-e-hp-drain-menu.patch": {
