@@ -35,27 +35,47 @@ NameRater.present = function(game)
     return true
 end
 
-local game = { token = "red" }
+local game = {
+    token = "red",
+    session = { getIntro = function() return { stage = "done" } end },
+}
 
-local skipped = Story.tryNameRater(game, 5, 4)
-assert(skipped == false, "off-map press was consumed")
-assert(#queries == 0, "off-map press queried events")
-assert(presented == 0, "off-map press dispatched")
+local function press(x, y)
+    return Story.tryInteract(game, x, y)
+end
 
-local dispatched = Story.tryNameRater(game, 2, 1)
+local function skip(x, y, label)
+    local before = #queries
+    local consumed = press(x, y)
+    assert(consumed == false, label .. " was consumed")
+    assert(#queries == before, label .. " queried events")
+    assert(presented == 0, label .. " dispatched")
+end
+
+skip(5, 4, "south of the map")
+skip(-1, 0, "west of the map")
+skip(0, -1, "north of the map")
+skip(6, 0, "east of the map")
+
+local corner = press(5, 3)
+assert(corner == false, "the last in-bounds tile was consumed")
+assert(queries[1] == "5,3", "the last in-bounds tile was not queried")
+assert(presented == 0, "the last in-bounds tile dispatched")
+
+local dispatched = press(2, 1)
 assert(dispatched == true, "in-map name rater was not consumed")
 assert(presented == 1, "in-map name rater was not dispatched")
 assert(seen == game, "dispatch saw a different game")
-assert(queries[1] == "2,1", "in-map name rater was not queried")
+assert(queries[2] == "2,1", "in-map name rater was not queried")
 
-local other = Story.tryNameRater(game, 1, 1)
+local other = press(1, 1)
 assert(other == false, "a different in-map event was consumed")
 assert(presented == 1, "a different in-map event was dispatched")
-assert(queries[2] == "1,1", "the other in-map tile was not queried")
+assert(queries[3] == "1,1", "the other in-map tile was not queried")
 
-local empty = Story.tryNameRater(game, 0, 0)
+local empty = press(0, 0)
 assert(empty == false, "an empty in-map tile was consumed")
 assert(presented == 1, "an empty in-map tile was dispatched")
-assert(queries[3] == "0,0", "the empty tile was not queried")
+assert(queries[4] == "0,0", "the empty tile was not queried")
 
 print("name-rater-bounds ok")
