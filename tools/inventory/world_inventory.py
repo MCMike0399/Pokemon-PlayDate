@@ -137,10 +137,11 @@ def document_for(root):
     entries = [_clean(entry) for entry in entries]
     entries.sort(key=lambda entry: entry["id"])
     events = binding_table()
-    bound, unmatched = attach_bindings(entries, events)
+    bound_events, unmatched = attach_bindings(entries, events)
     verified = cross_check(root, entries)
     by_category = dict(sorted(Counter(entry["category"] for entry in entries).items()))
     by_kind = dict(sorted(Counter(f"{entry['category']}:{entry['kind']}" for entry in entries).items()))
+    bound = sum(1 for entry in entries if entry["binding"]["bound"])
     payload = {
         "schema": 1,
         "source_revision": REVISION,
@@ -152,6 +153,7 @@ def document_for(root):
             "by_category": by_category,
             "by_kind": by_kind,
             "bound": bound,
+            "bound_events": bound_events,
             "unbound": len(entries) - bound,
             "unmatched_bindings": len(unmatched),
             "pokered": verified["checks"],

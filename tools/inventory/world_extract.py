@@ -252,8 +252,10 @@ def _facts(table, names):
         if badge and "wObtainedBadges" in text:
             badges.append({"badge": badge[1], "line": line_number})
         for key in KEY_CHECKS:
-            if re.search(rf"\bld\s+b,\s+{key}\b", clean) and "IsItemInBag" in text and f"lb bc, {key}," not in text:
+            bag_check = "IsItemInBag" in text or "GetQuantityOfItemInBag" in text
+            if re.search(rf"\bld\s+b,\s+{key}\b", clean) and bag_check and f"lb bc, {key}," not in text:
                 keys.append({"key": key, "line": line_number})
+    coins = _coin_rows(rows)
     return {
         "gives": gives,
         "pokemon": pokemon,
@@ -264,6 +266,8 @@ def _facts(table, names):
         "engages": "EngageMapTrainer" in text,
         "beats": "EVENT_BEAT_" in text,
         "text": text,
+        "raw": "\n".join(line for name in names for _number, line in table[name]["lines"]),
+        "coins": coins,
     }
 
 
@@ -361,7 +365,7 @@ def classify_map(root, spec):
         own = [label] if label and label in table else []
         facts = _facts(table, names) if names else _empty_facts()
         own_facts = _facts(table, own) if own else _empty_facts()
-        entry = _classify_object(map_id, obj, facts, own_facts, label)
+        entry = _classify_object(root, map_id, obj, facts, own_facts, label)
         entries.append(entry)
         if entry["category"] == "trainer" and facts["gives"]:
             for give in facts["gives"]:
@@ -375,7 +379,6 @@ def classify_map(root, spec):
     _attach_script_battles(entries, table, block["consts"], map_id, spec)
     if spec["script_file"] and spec["script_file"].rsplit("/", 1)[-1] not in SKIP_GIFT_FILES:
         entries.extend(_unclaimed_script_rewards(root, spec, table, claimed_gives))
-        entries.extend(_coin_gifts(spec, table))
         entries.extend(_transport_from_script(spec, table, entries))
         entries.extend(_live_card_doors(spec, table))
         entries.extend(_arrow_puzzle(spec, table))
@@ -383,10 +386,25 @@ def classify_map(root, spec):
 
 
 def _empty_facts():
-    return {"gives": [], "pokemon": [], "opponents": [], "badges": [], "keys": [], "talks": False, "engages": False, "beats": False, "text": ""}
+    return {"gives": [], "pokemon": [], "opponents": [], "badges": [], "keys": [], "talks": False, "engages": False, "beats": False, "text": "", "raw": "", "coins": []}
 
 
-def _classify_object(map_id, obj, facts, own_facts, label):
+def _coin_rows(rows):
+    found = []
+    for index, (line_number, clean, _comment) in enumerate(rows):
+        if clean != "ldh [hCoins + 1], a":
+            continue
+        window = "\n".join(text for _number, text, _comment in rows[index:index + 8])
+        flag = re.search(r"SetEvent (EVENT_GOT_[A-Z0-9_]*COINS[A-Z0-9_]*)", window)
+        if not flag:
+            continue
+        amount = _nearest_load(rows, index)
+        coins = int(amount[1:], 10) if isinstance(amount, str) and amount.startswith("$") else None
+        found.append({"coins": coins, "flag": flag[1], "line": line_number})
+    return found
+
+
+def _classify_object(root, map_id, obj, facts, own_facts, label):
     base = {
         "id": f"pokered:{map_id}:objects:{obj['ordinal']}",
         "map": map_id,
@@ -444,6 +462,16 @@ def _classify_object(map_id, obj, facts, own_facts, label):
         species = _starter_species(own_facts) or facts["pokemon"][0]["species"]
         level = facts["pokemon"][0]["level"] if facts["pokemon"] else 5
         base.update(category="gift", kind="pokemon", species=species, level=level)
+        return base
+    if facts.get("coins"):
+        coin = facts["coins"][0]
+        base.update(category="gift", kind="coins", coins=coin["coins"], flag=coin["flag"])
+        return base
+    if "DoInGameTradeDialogue" in facts["text"] or "[wWhichTrade]" in facts["text"]:
+        trade = _matching_trade(root, facts.get("raw", ""))
+        base.update(category="gift", kind="npc_trade")
+        if trade:
+            base.update(give_species=trade["give_species"], get_species=trade["get_species"], nickname=trade["nickname"])
         return base
     if facts["gives"]:
         kind = "pickup" if obj["sprite"] in ITEM_SPRITES else "npc_item"
@@ -627,34 +655,6 @@ def _label_at(table, line_number):
     return found
 
 
-def _coin_gifts(spec, table):
-    entries = []
-    if not table:
-        return entries
-    for body in table.values():
-        rows = [(line_number, strip_comment(line)) for line_number, line in body["lines"]]
-        for index, (line_number, clean) in enumerate(rows):
-            if clean != "ldh [hCoins + 1], a":
-                continue
-            window = "\n".join(text for _number, text in rows[index:index + 8])
-            flag = re.search(r"SetEvent (EVENT_GOT_[A-Z0-9_]*COINS[A-Z0-9_]*)", window)
-            if not flag:
-                continue
-            amount = _nearest_load([(number, text, "") for number, text in rows], index)
-            coins = int(amount[1:], 10) if isinstance(amount, str) and amount.startswith("$") else None
-            entries.append({
-                "id": f"pokered:{spec['constant']}:script:{line_number}:{flag[1]}",
-                "category": "gift",
-                "kind": "coins",
-                "map": spec["constant"],
-                "coins": coins,
-                "flag": flag[1],
-                "source_file": spec["script_file"],
-                "source_line": line_number,
-            })
-    return entries
-
-
 def _live_card_doors(spec, table):
     entries = []
     if not table:
@@ -727,7 +727,18 @@ def _transport_from_script(spec, table, existing):
                 "source_file": spec["script_file"],
                 "source_line": badge["line"],
             })
-    seen_keys = set()
+    if _script_contains(table, "BIT_GAVE_SAFFRON_GUARDS_DRINK"):
+        entries.append({
+            "id": f"pokered:{map_id}:transport:saffron_drink",
+            "category": "transport_state",
+            "kind": "drink_gate",
+            "map": map_id,
+            "flag": "BIT_GAVE_SAFFRON_GUARDS_DRINK",
+            "source_file": spec["script_file"],
+            "source_line": _instruction_line(table, "bit BIT_GAVE_SAFFRON_GUARDS_DRINK, a"),
+        })
+    object_keys = {entry.get("key") for entry in existing if entry.get("map") == map_id and entry.get("key")}
+    seen_keys = set(object_keys)
     for key in facts["keys"]:
         if key["key"] in seen_keys:
             continue
@@ -773,6 +784,14 @@ def _transport_from_script(spec, table, existing):
             "source_line": anne_line,
         })
     return entries
+
+
+def _script_contains(table, needle):
+    for body in table.values():
+        for _line_number, line in body["lines"]:
+            if needle in strip_comment(line):
+                return True
+    return False
 
 
 def _instruction_line(table, instruction):
@@ -869,8 +888,12 @@ def hidden_coord_check(root, entries):
         raise AsmError(f"expected 54 hidden items and 12 coins, found {len(items)} and {len(coins)}")
 
 
-def trade_entries(root):
+def _trade_table(root):
+    cached = getattr(_trade_table, "cache", None)
+    if cached and cached[0] == str(root):
+        return cached[1]
     rows = records(read_text(root, "data/events/trades.asm"), "npctrade")
+    names = [row["args"][0] for row in records(read_text(root, "constants/script_constants.asm"), "const") if row["args"] and row["args"][0].startswith("TRADE_FOR_")]
     entries = []
     for index, row in enumerate(rows, 1):
         if len(row["args"]) != 4:
@@ -884,6 +907,7 @@ def trade_entries(root):
             "category": "gift",
             "kind": "npc_trade",
             "map": match[1] if match else None,
+            "trade": names[index - 1] if index - 1 < len(names) else None,
             "give_species": give,
             "get_species": get,
             "dialog": dialog,
@@ -894,7 +918,24 @@ def trade_entries(root):
         if unused:
             entry["unused"] = True
         entries.append(entry)
+    if len(entries) != len(names):
+        raise AsmError("trade rows do not match TRADE_FOR constants")
+    _trade_table.cache = (str(root), entries)
     return entries
+
+
+def _matching_trade(root, raw):
+    match = re.search(r"(TRADE_FOR_[A-Z0-9_]+)", raw)
+    if not match:
+        return None
+    for row in _trade_table(root):
+        if row.get("trade") == match[1]:
+            return row
+    return None
+
+
+def trade_entries(root):
+    return [row for row in _trade_table(root) if row.get("unused")]
 
 
 def card_key_entries(root):
@@ -920,7 +961,7 @@ def card_key_entries(root):
         entries.append({
             "id": f"pokered:card_key:{ordinal}",
             "category": "transport_state",
-            "kind": "card_key_door",
+            "kind": "unused_card_key_table",
             "map": args[0],
             "y": integer(args[1]),
             "x": integer(args[2]),

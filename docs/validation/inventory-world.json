@@ -2,6 +2,7 @@
   "bindings_from": "Source/data/sourceEvents.json",
   "counts": {
     "bound": 59,
+    "bound_events": 59,
     "by_category": {
       "exit": 883,
       "gift": 54,
@@ -9,11 +10,11 @@
       "hidden_item": 54,
       "map": 248,
       "one_shot_reward": 118,
-      "optional_interaction": 445,
+      "optional_interaction": 432,
       "puzzle_state": 57,
       "sign": 263,
       "trainer": 356,
-      "transport_state": 72
+      "transport_state": 77
     },
     "by_kind": {
       "exit:connection": 78,
@@ -34,10 +35,10 @@
       "one_shot_reward:pickup": 2,
       "optional_interaction:bench": 15,
       "optional_interaction:bike_shop": 1,
-      "optional_interaction:dialog": 314,
-      "optional_interaction:fishing": 5,
+      "optional_interaction:dialog": 303,
+      "optional_interaction:fishing": 4,
       "optional_interaction:link_receptionist": 16,
-      "optional_interaction:mart": 17,
+      "optional_interaction:mart": 16,
       "optional_interaction:pc": 22,
       "optional_interaction:pokemon_center": 13,
       "optional_interaction:safari": 6,
@@ -70,15 +71,17 @@
       "trainer:static_pokemon": 14,
       "transport_state:badge_gate": 8,
       "transport_state:cable_club": 4,
-      "transport_state:card_key_door": 42,
+      "transport_state:card_key_door": 20,
+      "transport_state:drink_gate": 4,
       "transport_state:elevator": 3,
       "transport_state:fly": 11,
-      "transport_state:key_gate": 2,
+      "transport_state:key_gate": 3,
       "transport_state:safari": 1,
-      "transport_state:ship": 1
+      "transport_state:ship": 1,
+      "transport_state:unused_card_key_table": 22
     },
     "city_maps": 11,
-    "entries": 2562,
+    "entries": 2554,
     "object_rows": 918,
     "pokered": {
       "bg_event": 201,
@@ -88,7 +91,7 @@
       "opp_object": 334,
       "warp_event": 805
     },
-    "unbound": 2503,
+    "unbound": 2495,
     "unmatched_bindings": 0
   },
   "derived_from": "pokered",
@@ -5413,11 +5416,14 @@
       "binding": {
         "bound": false
       },
-      "category": "optional_interaction",
+      "category": "gift",
       "const": "CERULEANTRADEHOUSE_GAMBLER",
+      "get_species": "JYNX",
+      "give_species": "POLIWHIRL",
       "id": "pokered:CERULEAN_TRADE_HOUSE:objects:2",
-      "kind": "dialog",
+      "kind": "npc_trade",
       "map": "CERULEAN_TRADE_HOUSE",
+      "nickname": "LOLA",
       "script_label": "CeruleanTradeHouseGamblerText",
       "source_file": "data/maps/objects/CeruleanTradeHouse.asm",
       "source_line": 16,
@@ -6521,11 +6527,14 @@
       "binding": {
         "bound": false
       },
-      "category": "optional_interaction",
+      "category": "gift",
       "const": "CINNABARLABFOSSILROOM_SCIENTIST2",
+      "get_species": "SEEL",
+      "give_species": "PONYTA",
       "id": "pokered:CINNABAR_LAB_FOSSIL_ROOM:objects:2",
-      "kind": "dialog",
+      "kind": "npc_trade",
       "map": "CINNABAR_LAB_FOSSIL_ROOM",
+      "nickname": "SAILOR",
       "script_label": "CinnabarLabFossilRoomScientist2Text",
       "source_file": "data/maps/objects/CinnabarLabFossilRoom.asm",
       "source_line": 16,
@@ -6727,11 +6736,14 @@
       "binding": {
         "bound": false
       },
-      "category": "optional_interaction",
+      "category": "gift",
       "const": "CINNABARLABTRADEROOM_GRAMPS",
+      "get_species": "ELECTRODE",
+      "give_species": "RAICHU",
       "id": "pokered:CINNABAR_LAB_TRADE_ROOM:objects:2",
-      "kind": "dialog",
+      "kind": "npc_trade",
       "map": "CINNABAR_LAB_TRADE_ROOM",
+      "nickname": "DORIS",
       "script_label": "CinnabarLabTradeRoomGrampsText",
       "source_file": "data/maps/objects/CinnabarLabTradeRoom.asm",
       "source_line": 17,
@@ -6744,11 +6756,14 @@
       "binding": {
         "bound": false
       },
-      "category": "optional_interaction",
+      "category": "gift",
       "const": "CINNABARLABTRADEROOM_BEAUTY",
+      "get_species": "TANGELA",
+      "give_species": "VENONAT",
       "id": "pokered:CINNABAR_LAB_TRADE_ROOM:objects:3",
-      "kind": "dialog",
+      "kind": "npc_trade",
       "map": "CINNABAR_LAB_TRADE_ROOM",
+      "nickname": "CRINKLES",
       "script_label": "CinnabarLabTradeRoomBeautyText",
       "source_file": "data/maps/objects/CinnabarLabTradeRoom.asm",
       "source_line": 18,
@@ -10010,10 +10025,12 @@
       "binding": {
         "bound": false
       },
-      "category": "optional_interaction",
+      "category": "gift",
+      "coins": 20,
       "const": "GAMECORNER_GENTLEMAN",
+      "flag": "EVENT_GOT_20_COINS",
       "id": "pokered:GAME_CORNER:objects:10",
-      "kind": "dialog",
+      "kind": "coins",
       "map": "GAME_CORNER",
       "script_label": "GameCornerGentlemanText",
       "source_file": "data/maps/objects/GameCorner.asm",
@@ -10098,10 +10115,12 @@
       "binding": {
         "bound": false
       },
-      "category": "optional_interaction",
+      "category": "gift",
+      "coins": 10,
       "const": "GAMECORNER_FISHING_GURU",
+      "flag": "EVENT_GOT_10_COINS",
       "id": "pokered:GAME_CORNER:objects:5",
-      "kind": "fishing",
+      "kind": "coins",
       "map": "GAME_CORNER",
       "script_label": "GameCornerFishingGuruText",
       "source_file": "data/maps/objects/GameCorner.asm",
@@ -10166,10 +10185,12 @@
       "binding": {
         "bound": false
       },
-      "category": "optional_interaction",
+      "category": "gift",
+      "coins": 20,
       "const": "GAMECORNER_CLERK2",
+      "flag": "EVENT_GOT_20_COINS_2",
       "id": "pokered:GAME_CORNER:objects:9",
-      "kind": "mart",
+      "kind": "coins",
       "map": "GAME_CORNER",
       "script_label": "GameCornerClerk2Text",
       "source_file": "data/maps/objects/GameCorner.asm",
@@ -10178,45 +10199,6 @@
       "text_id": "TEXT_GAMECORNER_CLERK2",
       "x": 14,
       "y": 11
-    },
-    {
-      "binding": {
-        "bound": false
-      },
-      "category": "gift",
-      "coins": 10,
-      "flag": "EVENT_GOT_10_COINS",
-      "id": "pokered:GAME_CORNER:script:252:EVENT_GOT_10_COINS",
-      "kind": "coins",
-      "map": "GAME_CORNER",
-      "source_file": "scripts/GameCorner.asm",
-      "source_line": 252
-    },
-    {
-      "binding": {
-        "bound": false
-      },
-      "category": "gift",
-      "coins": 20,
-      "flag": "EVENT_GOT_20_COINS_2",
-      "id": "pokered:GAME_CORNER:script:332:EVENT_GOT_20_COINS_2",
-      "kind": "coins",
-      "map": "GAME_CORNER",
-      "source_file": "scripts/GameCorner.asm",
-      "source_line": 332
-    },
-    {
-      "binding": {
-        "bound": false
-      },
-      "category": "gift",
-      "coins": 20,
-      "flag": "EVENT_GOT_20_COINS",
-      "id": "pokered:GAME_CORNER:script:384:EVENT_GOT_20_COINS",
-      "kind": "coins",
-      "map": "GAME_CORNER",
-      "source_file": "scripts/GameCorner.asm",
-      "source_line": 384
     },
     {
       "binding": {
@@ -19545,11 +19527,14 @@
       "binding": {
         "bound": false
       },
-      "category": "optional_interaction",
+      "category": "gift",
       "const": "ROUTE11GATE2F_YOUNGSTER",
+      "get_species": "NIDORINA",
+      "give_species": "NIDORINO",
       "id": "pokered:ROUTE_11_GATE_2F:objects:1",
-      "kind": "dialog",
+      "kind": "npc_trade",
       "map": "ROUTE_11_GATE_2F",
+      "nickname": "TERRY",
       "script_label": "Route11Gate2FYoungsterText",
       "source_file": "data/maps/objects/Route11Gate2F.asm",
       "source_line": 16,
@@ -22784,11 +22769,14 @@
       "binding": {
         "bound": false
       },
-      "category": "optional_interaction",
+      "category": "gift",
       "const": "ROUTE18GATE2F_YOUNGSTER",
+      "get_species": "LICKITUNG",
+      "give_species": "SLOWBRO",
       "id": "pokered:ROUTE_18_GATE_2F:objects:1",
-      "kind": "dialog",
+      "kind": "npc_trade",
       "map": "ROUTE_18_GATE_2F",
+      "nickname": "MARC",
       "script_label": "Route18Gate2FYoungsterText",
       "source_file": "data/maps/objects/Route18Gate2F.asm",
       "source_line": 15,
@@ -25064,11 +25052,14 @@
       "binding": {
         "bound": false
       },
-      "category": "optional_interaction",
+      "category": "gift",
       "const": "ROUTE2TRADEHOUSE_GAMEBOY_KID",
+      "get_species": "MR_MIME",
+      "give_species": "ABRA",
       "id": "pokered:ROUTE_2_TRADE_HOUSE:objects:2",
-      "kind": "dialog",
+      "kind": "npc_trade",
       "map": "ROUTE_2_TRADE_HOUSE",
+      "nickname": "MARCEL",
       "script_label": "Route2TradeHouseGameboyKidText",
       "source_file": "data/maps/objects/Route2TradeHouse.asm",
       "source_line": 16,
@@ -25718,6 +25709,18 @@
       "binding": {
         "bound": false
       },
+      "category": "transport_state",
+      "flag": "BIT_GAVE_SAFFRON_GUARDS_DRINK",
+      "id": "pokered:ROUTE_5_GATE:transport:saffron_drink",
+      "kind": "drink_gate",
+      "map": "ROUTE_5_GATE",
+      "source_file": "scripts/Route5Gate.asm",
+      "source_line": 21
+    },
+    {
+      "binding": {
+        "bound": false
+      },
       "category": "exit",
       "destination": "LAST_MAP",
       "destination_warp": 3,
@@ -26051,6 +26054,18 @@
       "binding": {
         "bound": false
       },
+      "category": "transport_state",
+      "flag": "BIT_GAVE_SAFFRON_GUARDS_DRINK",
+      "id": "pokered:ROUTE_6_GATE:transport:saffron_drink",
+      "kind": "drink_gate",
+      "map": "ROUTE_6_GATE",
+      "source_file": "scripts/Route6Gate.asm",
+      "source_line": 15
+    },
+    {
+      "binding": {
+        "bound": false
+      },
       "category": "exit",
       "destination": "LAST_MAP",
       "destination_warp": 3,
@@ -26274,6 +26289,18 @@
       "text_id": "TEXT_ROUTE7GATE_GUARD",
       "x": 3,
       "y": 1
+    },
+    {
+      "binding": {
+        "bound": false
+      },
+      "category": "transport_state",
+      "flag": "BIT_GAVE_SAFFRON_GUARDS_DRINK",
+      "id": "pokered:ROUTE_7_GATE:transport:saffron_drink",
+      "kind": "drink_gate",
+      "map": "ROUTE_7_GATE",
+      "source_file": "scripts/Route7Gate.asm",
+      "source_line": 27
     },
     {
       "binding": {
@@ -26682,6 +26709,18 @@
       "text_id": "TEXT_ROUTE8GATE_GUARD",
       "x": 2,
       "y": 1
+    },
+    {
+      "binding": {
+        "bound": false
+      },
+      "category": "transport_state",
+      "flag": "BIT_GAVE_SAFFRON_GUARDS_DRINK",
+      "id": "pokered:ROUTE_8_GATE:transport:saffron_drink",
+      "kind": "drink_gate",
+      "map": "ROUTE_8_GATE",
+      "source_file": "scripts/Route8Gate.asm",
+      "source_line": 26
     },
     {
       "binding": {
@@ -36454,11 +36493,14 @@
       "binding": {
         "bound": false
       },
-      "category": "optional_interaction",
+      "category": "gift",
       "const": "UNDERGROUNDPATHROUTE5_LITTLE_GIRL",
+      "get_species": "NIDORAN_F",
+      "give_species": "NIDORAN_M",
       "id": "pokered:UNDERGROUND_PATH_ROUTE_5:objects:1",
-      "kind": "dialog",
+      "kind": "npc_trade",
       "map": "UNDERGROUND_PATH_ROUTE_5",
+      "nickname": "SPOT",
       "script_label": "UndergroundPathRoute5LittleGirlText",
       "source_file": "data/maps/objects/UndergroundPathRoute5.asm",
       "source_line": 15,
@@ -37505,10 +37547,11 @@
       "binding": {
         "bound": false
       },
-      "category": "optional_interaction",
+      "category": "transport_state",
       "const": "VERMILIONCITY_SAILOR1",
       "id": "pokered:VERMILION_CITY:objects:3",
-      "kind": "dialog",
+      "key": "S_S_TICKET",
+      "kind": "key_gate",
       "map": "VERMILION_CITY",
       "script_label": "VermilionCitySailor1Text",
       "source_file": "data/maps/objects/VermilionCity.asm",
@@ -38631,11 +38674,14 @@
       "binding": {
         "bound": false
       },
-      "category": "optional_interaction",
+      "category": "gift",
       "const": "VERMILIONTRADEHOUSE_LITTLE_GIRL",
+      "get_species": "FARFETCHD",
+      "give_species": "SPEAROW",
       "id": "pokered:VERMILION_TRADE_HOUSE:objects:1",
-      "kind": "dialog",
+      "kind": "npc_trade",
       "map": "VERMILION_TRADE_HOUSE",
+      "nickname": "DUX",
       "script_label": "VermilionTradeHouseLittleGirlText",
       "source_file": "data/maps/objects/VermilionTradeHouse.asm",
       "source_line": 14,
@@ -41572,7 +41618,7 @@
       "category": "transport_state",
       "gate": 0,
       "id": "pokered:card_key:1",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_2F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 8,
@@ -41588,7 +41634,7 @@
       "category": "transport_state",
       "gate": 9,
       "id": "pokered:card_key:10",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_10F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 17,
@@ -41604,7 +41650,7 @@
       "category": "transport_state",
       "gate": 10,
       "id": "pokered:card_key:11",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_3F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 21,
@@ -41620,7 +41666,7 @@
       "category": "transport_state",
       "gate": 11,
       "id": "pokered:card_key:12",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_3F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 22,
@@ -41636,7 +41682,7 @@
       "category": "transport_state",
       "gate": 12,
       "id": "pokered:card_key:13",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_5F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 23,
@@ -41652,7 +41698,7 @@
       "category": "transport_state",
       "gate": 13,
       "id": "pokered:card_key:14",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_5F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 24,
@@ -41668,7 +41714,7 @@
       "category": "transport_state",
       "gate": 14,
       "id": "pokered:card_key:15",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_6F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 25,
@@ -41684,7 +41730,7 @@
       "category": "transport_state",
       "gate": 15,
       "id": "pokered:card_key:16",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_6F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 26,
@@ -41700,7 +41746,7 @@
       "category": "transport_state",
       "gate": 16,
       "id": "pokered:card_key:17",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_8F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 27,
@@ -41716,7 +41762,7 @@
       "category": "transport_state",
       "gate": 17,
       "id": "pokered:card_key:18",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_8F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 28,
@@ -41732,7 +41778,7 @@
       "category": "transport_state",
       "gate": 18,
       "id": "pokered:card_key:19",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_9F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 29,
@@ -41748,7 +41794,7 @@
       "category": "transport_state",
       "gate": 1,
       "id": "pokered:card_key:2",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_2F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 9,
@@ -41764,7 +41810,7 @@
       "category": "transport_state",
       "gate": 19,
       "id": "pokered:card_key:20",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_9F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 30,
@@ -41780,7 +41826,7 @@
       "category": "transport_state",
       "gate": 20,
       "id": "pokered:card_key:21",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_11F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 34,
@@ -41796,7 +41842,7 @@
       "category": "transport_state",
       "gate": 21,
       "id": "pokered:card_key:22",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_11F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 35,
@@ -41812,7 +41858,7 @@
       "category": "transport_state",
       "gate": 2,
       "id": "pokered:card_key:3",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_4F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 10,
@@ -41828,7 +41874,7 @@
       "category": "transport_state",
       "gate": 3,
       "id": "pokered:card_key:4",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_4F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 11,
@@ -41844,7 +41890,7 @@
       "category": "transport_state",
       "gate": 4,
       "id": "pokered:card_key:5",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_7F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 12,
@@ -41860,7 +41906,7 @@
       "category": "transport_state",
       "gate": 5,
       "id": "pokered:card_key:6",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_7F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 13,
@@ -41876,7 +41922,7 @@
       "category": "transport_state",
       "gate": 6,
       "id": "pokered:card_key:7",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_9F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 14,
@@ -41892,7 +41938,7 @@
       "category": "transport_state",
       "gate": 7,
       "id": "pokered:card_key:8",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_9F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 15,
@@ -41908,7 +41954,7 @@
       "category": "transport_state",
       "gate": 8,
       "id": "pokered:card_key:9",
-      "kind": "card_key_door",
+      "kind": "unused_card_key_table",
       "map": "SILPH_CO_10F",
       "source_file": "data/events/card_key_coords.asm",
       "source_line": 16,
@@ -41916,51 +41962,6 @@
       "unused": true,
       "x": 10,
       "y": 8
-    },
-    {
-      "binding": {
-        "bound": false
-      },
-      "category": "gift",
-      "dialog": "TRADE_DIALOGSET_CASUAL",
-      "get_species": "NIDORINA",
-      "give_species": "NIDORINO",
-      "id": "pokered:trade:1",
-      "kind": "npc_trade",
-      "map": "ROUTE_11_GATE_2F",
-      "nickname": "TERRY",
-      "source_file": "data/events/trades.asm",
-      "source_line": 18
-    },
-    {
-      "binding": {
-        "bound": false
-      },
-      "category": "gift",
-      "dialog": "TRADE_DIALOGSET_HAPPY",
-      "get_species": "NIDORAN_F",
-      "give_species": "NIDORAN_M",
-      "id": "pokered:trade:10",
-      "kind": "npc_trade",
-      "map": "UNDERGROUND_PATH_ROUTE_5",
-      "nickname": "SPOT",
-      "source_file": "data/events/trades.asm",
-      "source_line": 27
-    },
-    {
-      "binding": {
-        "bound": false
-      },
-      "category": "gift",
-      "dialog": "TRADE_DIALOGSET_CASUAL",
-      "get_species": "MR_MIME",
-      "give_species": "ABRA",
-      "id": "pokered:trade:2",
-      "kind": "npc_trade",
-      "map": "ROUTE_2_TRADE_HOUSE",
-      "nickname": "MARCEL",
-      "source_file": "data/events/trades.asm",
-      "source_line": 19
     },
     {
       "binding": {
@@ -41975,97 +41976,8 @@
       "nickname": "CHIKUCHIKU",
       "source_file": "data/events/trades.asm",
       "source_line": 20,
+      "trade": "TRADE_FOR_CHIKUCHIKU",
       "unused": true
-    },
-    {
-      "binding": {
-        "bound": false
-      },
-      "category": "gift",
-      "dialog": "TRADE_DIALOGSET_CASUAL",
-      "get_species": "SEEL",
-      "give_species": "PONYTA",
-      "id": "pokered:trade:4",
-      "kind": "npc_trade",
-      "map": "CINNABAR_LAB_FOSSIL_ROOM",
-      "nickname": "SAILOR",
-      "source_file": "data/events/trades.asm",
-      "source_line": 21
-    },
-    {
-      "binding": {
-        "bound": false
-      },
-      "category": "gift",
-      "dialog": "TRADE_DIALOGSET_HAPPY",
-      "get_species": "FARFETCHD",
-      "give_species": "SPEAROW",
-      "id": "pokered:trade:5",
-      "kind": "npc_trade",
-      "map": "VERMILION_TRADE_HOUSE",
-      "nickname": "DUX",
-      "source_file": "data/events/trades.asm",
-      "source_line": 22
-    },
-    {
-      "binding": {
-        "bound": false
-      },
-      "category": "gift",
-      "dialog": "TRADE_DIALOGSET_CASUAL",
-      "get_species": "LICKITUNG",
-      "give_species": "SLOWBRO",
-      "id": "pokered:trade:6",
-      "kind": "npc_trade",
-      "map": "ROUTE_18_GATE_2F",
-      "nickname": "MARC",
-      "source_file": "data/events/trades.asm",
-      "source_line": 23
-    },
-    {
-      "binding": {
-        "bound": false
-      },
-      "category": "gift",
-      "dialog": "TRADE_DIALOGSET_EVOLUTION",
-      "get_species": "JYNX",
-      "give_species": "POLIWHIRL",
-      "id": "pokered:trade:7",
-      "kind": "npc_trade",
-      "map": "CERULEAN_TRADE_HOUSE",
-      "nickname": "LOLA",
-      "source_file": "data/events/trades.asm",
-      "source_line": 24
-    },
-    {
-      "binding": {
-        "bound": false
-      },
-      "category": "gift",
-      "dialog": "TRADE_DIALOGSET_EVOLUTION",
-      "get_species": "ELECTRODE",
-      "give_species": "RAICHU",
-      "id": "pokered:trade:8",
-      "kind": "npc_trade",
-      "map": "CINNABAR_LAB_TRADE_ROOM",
-      "nickname": "DORIS",
-      "source_file": "data/events/trades.asm",
-      "source_line": 25
-    },
-    {
-      "binding": {
-        "bound": false
-      },
-      "category": "gift",
-      "dialog": "TRADE_DIALOGSET_HAPPY",
-      "get_species": "TANGELA",
-      "give_species": "VENONAT",
-      "id": "pokered:trade:9",
-      "kind": "npc_trade",
-      "map": "CINNABAR_LAB_TRADE_ROOM",
-      "nickname": "CRINKLES",
-      "source_file": "data/events/trades.asm",
-      "source_line": 26
     }
   ],
   "schema": 1,
