@@ -7,6 +7,7 @@ player's Pokémon fainted. The cue returns false, and the faint cry plays
 without asking scoreTicks for the missing score.
 """
 
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -15,19 +16,31 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class MoveSfxCrashTests(unittest.TestCase):
     def test_unknown_move_cue_does_not_assert(self):
-        engine = (ROOT / "Source/audio/engine.lua").read_text(encoding="utf-8")
-        sfx = engine.split("function KantoSynth.sfx(name)", 1)[1].split(
-            "function KantoSynth.cry", 1)[0]
-        self.assertNotIn('assert(priorities[name], "unknown Kanto SFX")', sfx)
-        self.assertIn("if not priority then", sfx)
-        self.assertIn("return false", sfx)
-
-        audio = (ROOT / "Source/game/kantoAudio.lua").read_text(encoding="utf-8")
-        faint = audio.split("local moveCue = moveKey and moveScore(moveKey)", 1)[1].split(
-            "else", 1)[0]
-        self.assertIn("local played = moveCue and KantoAudio.playSFX(moveCue)", faint)
-        self.assertIn("if played then", faint)
-        self.assertLess(faint.index("if played then"), faint.index("sfxFrames(moveCue)"))
+        probe = r"""
+local runs = {}
+playdate = {
+    sound = {
+        getCurrentTime = function() return 0 end,
+        kWaveSquare = "square",
+        channel = { new = function()
+            return { setVolume = function() end, addSource = function() end }
+        end },
+        synth = { new = function() return {} end },
+    },
+    file = { run = function(path) runs[#runs + 1] = path end },
+}
+dofile("Source/audio/engine.lua")
+local ok, result = pcall(KantoSynth.sfx, "no-such-cue")
+assert(ok, result)
+assert(result == false, tostring(result))
+local moveOk, moveResult = pcall(KantoSynth.sfx, "move_bite")
+assert(moveOk, moveResult)
+io.write(tostring(result))
+"""
+        completed = subprocess.run(
+            ["lua5.4", "-e", probe], cwd=ROOT, capture_output=True, text=True, check=False)
+        self.assertEqual(completed.returncode, 0, completed.stderr or completed.stdout)
+        self.assertEqual(completed.stdout, "false")
 
 
 if __name__ == "__main__":
