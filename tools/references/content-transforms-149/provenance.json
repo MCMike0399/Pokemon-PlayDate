@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-  "producer": "/tmp/w0-4c-kanto-export-2",
-  "producer_build_sha256": "6c8e90f62b733b7833bf0192fa4bc8323bff86f9ea0984637449304bf044f112",
-  "producer_proof_sha256": "f17b1440a7a22c51c71f8bdfc43d0a2542dc5f98b094f70676599a7ce148bb77",
+  "producer": "/tmp/w0-4c-kanto-export-3",
+  "producer_build_sha256": "c5aed516a2ecf78e765721818df2a5e9aee590e270af2652f876f004a9162c9e",
+  "producer_proof_sha256": "e026541efd13d485ab4b698d93e488a47464a36704eb7784af553bac099228bb",
   "dependencies": {
     "game/hideoutTowerContent.lua": "fb662674e6cc36147f61a86f41858438253ef15ca23e1328d048bf4a3368f5d7",
     "game/rocketHideoutStory.lua": "b679e61fd27863e671118143f8c013908c4cb93cbd4e9778d3d2cf2acb61e417",
@@ -22,9 +22,9 @@
   },
   "content_pins_sha256": "184e249a207ad8fbdd9eae62bfd3965a5d630a1957d5c19821263280df108480",
   "exports": {
-    "midgameEast": "ab2ede1f99524222f46dffb12795349f37f98a521e01f0d6748937b0be0a531c",
-    "midgameSouth": "838b9dc8611b2e9d45b7d294b828fb7e6433c9def6780294845122984153937c",
-    "midgameSaffron": "836f74189925f365877d7549326dd49cdf888d9d5df6460c60c2bb072ea83132"
+    "midgameEast": "b5bfe2a2fcff51220870c157f4c0cf06c5d838d45d7c32917fee708013b71f1e",
+    "midgameSouth": "9a71f4222c212de7ac501187ef18d2e45ee1ae013769cd0b0c81d4a2c55af3e5",
+    "midgameSaffron": "dc5be56980b79498e9717d2a6cecd299b17142da84d9617690b08b3548b7d2ff"
   },
   "scope": "Actual SDK post-transform outputs; not a Python translation or new gameplay owner.",
   "owner_imports": [

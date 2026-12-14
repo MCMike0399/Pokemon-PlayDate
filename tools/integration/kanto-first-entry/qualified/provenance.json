@@ -2999,10 +2999,10 @@
     "package-5-trainers-trainers.json": "b4a09f4144c5bdf00fbb3f7077f5897a675649a0e19a6c32fecdf5b1f9469bb2",
     "package-5.json": "c5a3a410a8687a92965dc62ee585ca59789dcce58c40af254d7ff00cadc18426"
   },
-  "producer": "/tmp/w0-4c-kanto-export-2",
-  "build_id": "b4c9a9d0b8759099bb5c47252e2037085ffc90d1:0c546aceadbeef2dc8e20ea68d7273da68b911f9adf637cf2b6f8d5b0a29a506",
-  "producer_build_sha256": "6c8e90f62b733b7833bf0192fa4bc8323bff86f9ea0984637449304bf044f112",
-  "producer_result_sha256": "f17b1440a7a22c51c71f8bdfc43d0a2542dc5f98b094f70676599a7ce148bb77",
+  "producer": "/tmp/w0-4c-kanto-export-3",
+  "build_id": "92ff5ff13f6a07b661e0be9f18e782b682423d40:0c546aceadbeef2dc8e20ea68d7273da68b911f9adf637cf2b6f8d5b0a29a506",
+  "producer_build_sha256": "c5aed516a2ecf78e765721818df2a5e9aee590e270af2652f876f004a9162c9e",
+  "producer_result_sha256": "e026541efd13d485ab4b698d93e488a47464a36704eb7784af553bac099228bb",
   "dependencies": {
     "game/kantoScenes.lua": "c380890e993ad1ada30e38d41e47ce282a4af6b5a628d51ec64919cb6f47c52b",
     "game/ceruleanStory.lua": "108d63f6be18060cb5f58eb52205e4d7ee5e388d0f5d5d6452112cde84aac111",
@@ -3021,7 +3021,7 @@
     "data/ceruleanStory/scenes.json": "927d44b480ac4c790134390fe2a2fc46d2a0e5c2888966a1c0467a54187439cc",
     "data/ceruleanRoutes/scenes.json": "2d3d96278725c52eaad9011599868abdfc892ebde5fbadc3a8dff9aac6dc65ce"
   },
-  "export_sha256": "d1743c58dc380505935d7682de6672bdaced4b42af66b3fe205fc21e90558bd0",
+  "export_sha256": "756fe5e754bea091a1848781e93aacb8a402cdc183fcbac87adb5037a24fc28a",
   "content_pins_sha256": "184e249a207ad8fbdd9eae62bfd3965a5d630a1957d5c19821263280df108480",
   "owner_imports": [
     "game/ceruleanStory",
