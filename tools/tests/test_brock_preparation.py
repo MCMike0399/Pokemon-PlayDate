@@ -1,4 +1,5 @@
 """Host policy/schema regressions; none of these asserts a native journey pass."""
+from tools.tests import _env as host_env
 import json, tempfile, unittest
 from pathlib import Path
 from tools.harness.brock_journey import BrockJourney, FAMILIES, NaturalBlackout, choose_move, move_score, learn_decision, training_lane
@@ -12,7 +13,7 @@ def move(key='tackle', **values):
     result.update(values);return result
 
 class PreparationTests(unittest.TestCase):
-    def journey(self,**config):return BrockJourney(None,'/private/tmp',config)
+    def journey(self,**config):return BrockJourney(None,str(host_env.scratch_dir('brock')),config)
     def test_all_three_original_starters_and_all_native_integer_budget_boundaries(self):
         for starter in FAMILIES:
             self.assertEqual(self.journey(starter=starter).starter,starter)
@@ -115,7 +116,7 @@ if __name__=='__main__':unittest.main()
 
 class CaptureAndRecoveryTests(unittest.TestCase):
     def capture_journey(self,caught=False,consume=True):
-        journey=BrockJourney(None,'/private/tmp',{});journey.training_mode='capture';journey.capture_pending=True
+        journey=BrockJourney(None,str(host_env.scratch_dir('brock')),{});journey.training_mode='capture';journey.capture_pending=True
         members=[{'species':'squirtle','hp':24}];stock={'money':1000,'quantities':{'pokeBall':2},'slots':[{'id':'pokeBall','quantity':2}]}
         journey.state={'root':'battle','session':{'party':{'active':1}}};journey.party=lambda:members;journey.inventory=lambda:stock;journey.quantity=lambda id:stock['quantities'].get(id,0)
         journey.select=lambda *args:None;commands=[]
@@ -147,7 +148,7 @@ class CaptureAndRecoveryTests(unittest.TestCase):
         battle['enemy'].update(hp=3,maxHP=3)
         self.assertTrue(journey.battle_preparation_action(battle,['FIGHT','BAG','POKEMON','RUN']))
     def test_true_blackout_validates_half_money_checkpoint_healing_and_retry_bound(self):
-        journey=BrockJourney(None,'/private/tmp',{'max_blackouts':1})
+        journey=BrockJourney(None,str(host_env.scratch_dir('brock')),{'max_blackouts':1})
         journey.summary['battles']=[{'trainer_id':'source-jr','money_before':1995,'outcome':{'won':False,'blackout':True,'money_delta':-998}}]
         journey.state={'zone_id':'pewter','player':{'x':13,'y':26},'session':{'checkpoint':{'zone_id':'pewter','x':13,'y':26}}}
         journey.inventory=lambda:{'money':997};journey.party=lambda:[{'hp':30,'maxHP':30,'status':'none','pp':{'tackle':35},'maxPP':{'tackle':35}}];journey.checkpoint=lambda name:None

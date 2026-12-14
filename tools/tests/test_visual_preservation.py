@@ -1,3 +1,4 @@
+from tools.tests import _env as host_env
 import json
 from pathlib import Path
 import subprocess
@@ -61,7 +62,8 @@ class ProtectedPreservationTests(unittest.TestCase):
         self.write([self.protected[0],dict(self.protected[1],mask=False)]+self.added)
         self.assertFalse(compare_catalog(self.before,self.after,protected_preservation=True)['protected_equal'])
     def test_addition_paths_and_symlink_escape_rejected(self):
-        for path in ('../new.png','/tmp/new.png','bad\\new.png'):
+        outside = str(host_env.stable_scratch('new.png'))
+        for path in ('../new.png', outside, 'bad\\new.png'):
             self.write(self.protected+[{'path':path}])
             with self.assertRaises(ValueError):compare_catalog(self.before,self.after,protected_preservation=True)
         (self.after/'frames/escape').symlink_to(self.root,target_is_directory=True)

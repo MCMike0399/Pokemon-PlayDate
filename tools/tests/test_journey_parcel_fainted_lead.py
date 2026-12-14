@@ -1,7 +1,8 @@
-import tempfile
+import shutil
 import unittest
 
 from tools.harness.parcel_journey import ParcelJourney
+from tools.tests import _env as host_env
 
 
 PARTY = "POKéMON"
@@ -9,7 +10,8 @@ PARTY = "POKéMON"
 
 class FaintedLeadParcelTests(unittest.TestCase):
     def test_fainted_lead_presses_the_party_slot_before_run(self):
-        with tempfile.TemporaryDirectory() as directory:
+        directory = host_env.scratch_dir("parcel-fainted-lead")
+        try:
             class Battle:
                 def __init__(self):
                     self.commands = []
@@ -63,3 +65,5 @@ class FaintedLeadParcelTests(unittest.TestCase):
             self.assertEqual(presses, ["press down", "press a", "press right", "press down", "press a"])
             self.assertEqual(client.confirmed, [(0, PARTY), (20, "RUN")])
             self.assertEqual(journey.summary["wild_encounters"][0]["exit"]["kind"], "run")
+        finally:
+            shutil.rmtree(directory, ignore_errors=True)

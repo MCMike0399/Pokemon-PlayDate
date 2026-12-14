@@ -14,6 +14,7 @@ the offset is still the previous map. Source/game/overworldState.lua is
 shared, so the fix is tools/notes/lane-e-pewter-gym-guide.patch. This test
 fails until that patch is in the shared file.
 """
+from tools.tests import _env as host_env
 
 import json
 import unittest
@@ -26,7 +27,7 @@ GYM = ROOT / "Source/data/pewterSlice/PewterGym.json"
 SPRITES = ROOT / "Source/data/pewterSlice/sprites.json"
 ENTER = ROOT / "Source/game/overworldState.lua"
 PATCH = ROOT / "tools/notes/lane-e-pewter-gym-guide.patch"
-POKERED = Path("/tmp/pokered/data/maps/objects/PewterGym.asm")
+POKERED = host_env.pokered_reference() / "data/maps/objects/PewterGym.asm"
 
 
 class PewterGymGuideTest(unittest.TestCase):

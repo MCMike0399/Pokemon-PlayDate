@@ -4,6 +4,7 @@ pret/pokered af519899 constants/charmap.asm maps 's to $bd, one cell.
 An ASCII apostrophe plus the letter is two cells, which reads as
 "CHARIZARD' s". tools/notes/lane-e-possessive.patch.
 """
+from tools.tests import _env as host_env
 
 import subprocess
 import tempfile
@@ -60,7 +61,7 @@ print("possessive-ok")
 
 
 def possessive_probe(root):
-    probe = Path("/tmp/lane_e_possessive_probe.lua")
+    probe = host_env.scratch_file("lane_e_possessive_probe.lua")
     probe.write_text(PROBE)
     return subprocess.run(
         ["lua5.4", str(probe)], cwd=root, capture_output=True, text=True)

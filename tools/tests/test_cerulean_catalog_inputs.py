@@ -1,4 +1,5 @@
 """Independent pinned-input/Pillow witnesses; never execute or translate Lua."""
+from tools.tests import _env as host_env
 import hashlib
 import json
 import os
@@ -85,10 +86,7 @@ def inventory():
 class CeruleanCatalogInputTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        reference = os.environ.get('POKERED_REFERENCE_DIR')
-        if not reference:
-            raise RuntimeError('source ~/Developer/Pokemon-PlayDate-env/env.sh before host checks')
-        cls.reference = Path(reference)
+        cls.reference = host_env.pokered_reference()
         cls.pins = json.loads((ROOT / 'tools/references/cerulean-content.json').read_bytes())['files']
         cls.tutorial_pins = {entry['path']: entry['sha256'] for entry in
                              json.loads((ROOT / 'tools/references/tutorial-escort.json').read_bytes())['files']}

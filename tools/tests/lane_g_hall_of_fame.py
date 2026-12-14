@@ -5,8 +5,9 @@ party and a player card into the beats a capture must hit, and checks a frame
 log or a directory of 400x240 frames against that order. It does not import
 the game.
 """
-
 from __future__ import annotations
+
+from tools.tests import _env as host_env
 
 import argparse
 import json
@@ -416,7 +417,7 @@ def check_log(log, credits, root=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Check a Hall of Fame / credits frame log against pokered af519899.")
     parser.add_argument("--log", type=Path, help="JSON frame log")
-    parser.add_argument("--pokered", type=Path, help="pret/pokered checkout; defaults to $POKERED or /tmp/pokered")
+    parser.add_argument("--pokered", type=Path, help="pret/pokered checkout; defaults to $POKERED_REFERENCE_DIR")
     parser.add_argument("--credits", type=Path, help="frozen credits JSON, used when --pokered is omitted")
     args = parser.parse_args(argv)
     if args.pokered:
@@ -424,12 +425,12 @@ def main(argv=None):
     elif args.credits:
         credits = json.loads(args.credits.read_text())
     else:
-        default = Path("/tmp/pokered")
-        if default.joinpath("data/credits/credits_order.asm").is_file():
-            credits = credits_from_pokered(default)
-        else:
-            parser.error("pass --pokered or --credits")
+        try:
+            default = host_env.pokered_reference()
+        except host_env.MissingEnvironment as exc:
+            parser.error(str(exc))
             return 2
+        credits = credits_from_pokered(default)
     if args.log is None:
         json.dump(credits, sys.stdout, indent=2)
         sys.stdout.write("\n")

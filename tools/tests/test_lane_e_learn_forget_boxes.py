@@ -17,6 +17,7 @@ is checked with git apply --check and no --3way, then applied in a temp
 tree. Landing it edits Source, so E regenerates
 docs/validation/coverage-current.json. MallocPoolSize stays 16645684.
 """
+from tools.tests import _env as host_env
 
 import subprocess
 import tarfile
@@ -28,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "Source/game/learningState.lua"
 DIALOG = ROOT / "Source/ui/dialog.lua"
 NOTE = ROOT / "tools/notes/lane-e-learn-forget-boxes.patch"
-POKERED = Path("/tmp/pokered")
+POKERED = host_env.pokered_reference()
 
 PROBE = r"""
 justPressed = false
@@ -214,7 +215,7 @@ io.write("MSG_CLEAR|" .. clears .. "\n")
 
 
 def run_probe(dialog_path, learning_path):
-    probe = Path("/tmp/lane_e_learn_boxes_probe.lua")
+    probe = host_env.scratch_file("lane_e_learn_boxes_probe.lua")
     probe.write_text(PROBE)
     return subprocess.run(
         ["lua5.4", str(probe), str(dialog_path), str(learning_path)],

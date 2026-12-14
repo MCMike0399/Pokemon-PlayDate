@@ -6,6 +6,7 @@ YesNoChoice does not set that bit, so YES is row 8 and NO is row 10.
 GbFont.drawYesNo currently prints NO on row 9. Landing the note edits
 Source/game/gbFont.lua, so E regenerates docs/validation/coverage-current.json.
 """
+from tools.tests import _env as host_env
 
 import os
 import subprocess
@@ -17,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 NOTE = ROOT / "tools/notes/lane-e-yes-no-rows.patch"
 SOURCE = ROOT / "Source/game/gbFont.lua"
-POKERED = Path(os.environ.get("POKERED_REFERENCE_DIR", "/tmp/pokered"))
+POKERED = host_env.pokered_reference()
 
 PROBE = r"""
 function import() end
@@ -66,7 +67,7 @@ dump("NO")
 
 
 def fields(path):
-    probe = Path("/tmp/lane_e_yes_no_rows_probe.lua")
+    probe = host_env.scratch_file("lane_e_yes_no_rows_probe.lua")
     probe.write_text(PROBE, encoding="utf-8")
     completed = subprocess.run(
         ["lua5.4", str(probe), str(path)],

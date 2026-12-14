@@ -29,6 +29,7 @@ rows name, PLAY TIME, the time, MONEY, the amount, and both dex lines.
 Each glyph's ink has to stay inside its own 20 by 13 cell, and rows on
 the same card cannot share a pixel.
 """
+from tools.tests import _env as host_env
 
 import os
 import subprocess
@@ -38,7 +39,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-ASM = Path(os.environ.get("POKERED_REFERENCE_DIR", "/tmp/pokered")) / "engine/movie/hall_of_fame.asm"
+ASM = host_env.pokered_reference() / "engine/movie/hall_of_fame.asm"
 LUA = os.environ.get("LUA") or "lua5.4"
 COL, ROW = 20, 13
 
@@ -47,6 +48,7 @@ json = {decodeFile = function() return {glyphs = {["é"] = {rows = {"........"}}
 playdate = {graphics = {}}
 dofile("Source/game/titleIdle.lua")
 dofile("Source/game/sourceText.lua")
+dofile("tools/tests/playdate_import_stub.lua")
 dofile("Source/game/endgameStory.lua")
 local function cell(col, row)
     local x, y = EndgameStory.hallPixel(col * 8, row * 8)

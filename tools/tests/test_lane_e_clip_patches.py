@@ -5,6 +5,7 @@ stay unapplied in this tree. Source/ui/dialog.lua and Source/game/eventState.lua
 are outside Source/audio; they are in the receipt note for lane E because the
 text engine has to play the jingle and wait for it.
 """
+from tools.tests import _env as host_env
 import math
 import os
 import subprocess
@@ -149,7 +150,7 @@ end
         self.assertNotIn("beginReceipt", original)
         self.assertNotIn("textHold", dialog)
         self.assertNotIn("receiptCue", event)
-        source = os.environ.get("POKERED_REFERENCE_DIR", "/tmp/pokered")
+        source = str(host_env.pokered_reference())
         from tools.audio.events import emit_receipts, field_receipts
         from tools.audio.source import Source
         receipts = field_receipts(Source(source))

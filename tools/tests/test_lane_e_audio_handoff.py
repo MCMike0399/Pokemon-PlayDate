@@ -7,6 +7,7 @@ needed a 3-way against cues and functions main does not have. This test
 applies the ordered series onto a detached 247d60a9 worktree, compiles it
 with pdc, and runs LaneEAudioFidelityTests there. No skip and no xfail.
 """
+from tools.tests import _env as host_env
 
 import re
 import shutil
@@ -37,7 +38,7 @@ def cue_keys(events_text):
 
 class LaneEAudioHandoffTests(unittest.TestCase):
     def test_series_applies_to_main_compiles_and_passes_fidelity(self):
-        sdk = Path.home() / "Developer/PlaydateSDK"
+        sdk = host_env.playdate_sdk()
         pdc = sdk / "bin/pdc"
         self.assertTrue(pdc.is_file(), f"pdc missing at {pdc}")
         for name in SERIES:

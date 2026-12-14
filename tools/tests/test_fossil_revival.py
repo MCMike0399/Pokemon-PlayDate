@@ -1,4 +1,5 @@
 """Call the fossil revival service with the pinned generator table."""
+from tools.tests import _env as host_env
 import copy
 import importlib.util
 import json
@@ -13,23 +14,13 @@ ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location('late_kanto', ROOT / 'tools/generate_late_kanto_story.py')
 GEN = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GEN)
-REFERENCE = Path(os.environ.get('POKERED_REFERENCE_DIR', Path.home() / 'Developer/Pokemon-PlayDate-env/pokered'))
+REFERENCE = host_env.pokered_reference()
 HOST = ROOT / 'tools/tests/fossil_revival_host.lua'
 SERVICE = ROOT / 'Source/game/fossilRevival.lua'
 
 
 def lua_binary():
-    override = os.environ.get('LUA')
-    if override:
-        return override
-    for name in ('lua', 'lua5.4'):
-        found = shutil.which(name)
-        if found:
-            return found
-    built = Path('/tmp/lua-5.4.7/src/lua')
-    if built.is_file() and os.access(built, os.X_OK):
-        return str(built)
-    raise AssertionError('Lua 5.4 is required to call FossilRevival')
+    return host_env.lua_binary()
 
 
 def run_service(revival, scenarios):

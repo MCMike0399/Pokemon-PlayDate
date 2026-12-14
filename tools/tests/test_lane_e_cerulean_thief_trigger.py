@@ -18,6 +18,7 @@ CeruleanRoutes.check only asks trainerDefeated. This host probe builds
 that save's flag state, plus the beat event on its own, and stands on
 both coordinate tiles. An unbeaten, visible rocket must still start.
 """
+from tools.tests import _env as host_env
 
 import json
 import os
@@ -97,17 +98,11 @@ print("cerulean-thief-trigger-ok")
 
 
 def pokered():
-    reference = os.environ.get("POKERED_REFERENCE_DIR")
-    if not reference:
-        raise RuntimeError("explicit pinned POKERED_REFERENCE_DIR required; no skipped checks")
-    return Path(reference)
+    return host_env.pokered_reference()
 
 
 def lua_binary():
-    for candidate in (shutil.which("lua5.4"), shutil.which("lua"), "/tmp/lua54/bin/lua5.4"):
-        if candidate and Path(candidate).is_file():
-            return candidate
-    raise AssertionError("Lua 5.4 is required")
+    return host_env.lua_binary()
 
 
 class CeruleanThiefTriggerTests(unittest.TestCase):

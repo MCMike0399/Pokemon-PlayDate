@@ -19,6 +19,7 @@ fully on the grid. A hold draws no mon, so a pic never rests clipped on the
 left. tools/notes/lane-e-credits-fidelity.patch is the note. These checks
 fail on the unpatched tree.
 """
+from tools.tests import _env as host_env
 
 import os
 import subprocess
@@ -28,7 +29,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-ASM = Path(os.environ.get("POKERED_REFERENCE_DIR", "/tmp/pokered")) / "engine/movie/credits.asm"
+ASM = host_env.pokered_reference() / "engine/movie/credits.asm"
 LUA = os.environ.get("LUA") or "lua5.4"
 COL, ROW = 20, 13
 
@@ -36,6 +37,7 @@ PROBE = r"""
 json = {decodeFile = function() return {glyphs = {["é"] = {rows = {"........"}}}} end}
 playdate = {graphics = {}}
 dofile("Source/game/titleIdle.lua")
+dofile("tools/tests/playdate_import_stub.lua")
 dofile("Source/game/endgameStory.lua")
 local function dump(tag, view)
     local cells = EndgameStory.creditsCells(view)

@@ -18,6 +18,7 @@ around that subtraction would hide the missing sprite. fieldTravelState.lua
 is shared, so the fix is tools/notes/lane-a-boulder-push.patch. This test
 fails until that patch is in the shared file.
 """
+from tools.tests import _env as host_env
 
 import json
 import shutil
@@ -28,7 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'Source/game/fieldTravelState.lua'
 PATCH = ROOT / 'tools/notes/lane-a-boulder-push.patch'
-POKERED = Path('/home/ubuntu/Developer/Pokemon-PlayDate-env/pokered')
+POKERED = host_env.pokered_reference()
 SEAFOAM = ROOT / 'Source/data/zCoast/SeafoamIslands1F.json'
 
 TOKEN_CRASH = r'''
@@ -146,7 +147,7 @@ def push_completion(source):
 
 class BoulderPushGridTest(unittest.TestCase):
     def test_script_token_grid_is_nil(self):
-        host = Path('/tmp/lane_b_boulder_token.lua')
+        host = host_env.scratch_file('lane_b_boulder_token.lua')
         host.write_text(TOKEN_CRASH)
         completed = subprocess.run(
             [lua_binary(), str(host)], check=False, capture_output=True, text=True)
@@ -190,7 +191,7 @@ class BoulderPushGridTest(unittest.TestCase):
         self.assertEqual(installed['collision'][7][27], 0)
         maps = json.loads((ROOT / 'Source/data/sourceMaps.json').read_text())
         self.assertEqual(maps['maps']['SeafoamIslands1F']['padding'], 0)
-        host = Path('/tmp/lane_a_seafoam_boulder.lua')
+        host = host_env.scratch_file('lane_a_seafoam_boulder.lua')
         host.write_text(SEAFOAM_PUSH)
         completed = subprocess.run(
             [lua_binary(), str(host), str(ROOT)],

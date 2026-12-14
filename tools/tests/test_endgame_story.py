@@ -1,4 +1,5 @@
 """League story generated from pinned pokered, and the decisions that read it."""
+from tools.tests import _env as host_env
 import json
 from pathlib import Path
 import shutil
@@ -9,7 +10,7 @@ import unittest
 from tools.generate_endgame_story import OUTPUT, build
 
 ROOT = Path(__file__).resolve().parents[2]
-POKERED = Path('/home/ubuntu/Developer/Pokemon-PlayDate-env/pokered')
+POKERED = host_env.pokered_reference()
 
 
 def lua_binary():
@@ -127,6 +128,7 @@ json = { decodeFile = function(path)
     if string.find(path, "visual.json", 1, true) then return visual end
     return story
 end }
+dofile("tools/tests/playdate_import_stub.lua")
 dofile(module_path)
 local function check(actual, expected, label)
     if actual ~= expected then

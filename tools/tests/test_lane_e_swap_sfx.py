@@ -5,6 +5,7 @@ learn_move.asm plays SFX_SWAP between "1, 2 and..." and " Poof!".
 The score is generated from audio/sfx/swap_1.asm. A cue with no score
 makes KantoSynth.sfx return false.
 """
+from tools.tests import _env as host_env
 
 import os
 import subprocess
@@ -12,7 +13,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-POKERED = Path(os.environ.get("POKERED_REFERENCE_DIR", "/tmp/pokered"))
+POKERED = host_env.pokered_reference()
 
 PROBE = r"""
 local root = arg[1]
@@ -90,7 +91,7 @@ class SwapSfxTests(unittest.TestCase):
         self.assertEqual((ROOT / "Source/audio/events.lua").read_bytes(), emit(data))
         engine = (ROOT / "Source/audio/engine.lua").read_text(encoding="utf-8")
         self.assertIn("\n    swap = 2,", engine)
-        probe = Path("/tmp/lane_e_swap_sfx_probe.lua")
+        probe = host_env.scratch_file("lane_e_swap_sfx_probe.lua")
         probe.write_text(PROBE)
         completed = subprocess.run(
             ["lua5.4", str(probe), str(ROOT)],

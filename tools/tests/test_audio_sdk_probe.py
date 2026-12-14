@@ -1,4 +1,5 @@
 """Host protocol tests only. No fake SDK, Lua interpreter or Simulator."""
+from tools.tests import _env as host_env
 import copy
 import importlib.util
 import json
@@ -175,8 +176,8 @@ class ProbeTests(unittest.TestCase):
         probe.stop_child(None)
 
     def test_output_must_be_durable_environment_evidence(self):
-        args = probe.parse_args(['--output', '/private/tmp/forbidden-audio-probe'])
-        with patch.object(probe, 'sdk_path', return_value=Path.home() / 'Developer/PlaydateSDK'):
+        args = probe.parse_args(['--output', str(host_env.scratch_dir('forbidden-audio-probe'))])
+        with patch.object(probe, 'sdk_path', return_value=host_env.playdate_sdk()):
             with self.assertRaisesRegex(ProtocolError, 'environment evidence'):
                 probe.run(args)
 

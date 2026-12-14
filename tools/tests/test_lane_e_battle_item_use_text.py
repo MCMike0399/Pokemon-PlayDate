@@ -34,6 +34,7 @@ branch and the medicine branch. This test fails until
 tools/notes/lane-e-battle-item-use-text.patch is applied. MallocPoolSize
 stays 16645684. No skip.
 """
+from tools.tests import _env as host_env
 
 import unittest
 from pathlib import Path
@@ -41,7 +42,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BATTLE = ROOT / "Source/battle/battle.lua"
 NOTE = ROOT / "tools/notes/lane-e-battle-item-use-text.patch"
-POKERED = Path("/tmp/pokered")
+POKERED = host_env.pokered_reference()
 USE = 'self:say(playerName.." used "..item.name.."!")'
 ON = 'self:say(playerName.." used "..item.name.." on "..target.name.."!")'
 ROSE = 'self:say(target.name.."\'s\\n"..labels[stat].." rose!")'

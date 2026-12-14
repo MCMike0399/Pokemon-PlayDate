@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Coast story rules against the af519899 Seafoam, Mansion, quiz, and Blaine scripts."""
+from tools.tests import _env as host_env
 
 import json
 import os
@@ -10,7 +11,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-REF = Path(os.environ.get('POKERED_REFERENCE_DIR', Path.home() / 'Developer/Pokemon-PlayDate-env/pokered'))
+REF = host_env.pokered_reference()
 
 
 def lua_binary():
@@ -224,7 +225,7 @@ print("coast-story-ok")
 
 
 def write_host():
-    host = Path('/tmp/lane_b_coast_story_host.lua')
+    host = host_env.scratch_file('lane_b_coast_story_host.lua')
     host.write_text(HOST)
     return host
 

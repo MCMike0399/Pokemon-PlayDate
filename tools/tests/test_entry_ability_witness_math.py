@@ -3,6 +3,7 @@
 Showdown 9b136 is the mechanics oracle. Park-Miller supplies this project's
 seeded samples, not Showdown's PRNG. Native runtime acceptance belongs to root.
 """
+from tools.tests import _env as host_env
 import hashlib
 import json
 from pathlib import Path
@@ -11,12 +12,11 @@ import unittest
 from tools.generate_ability_move_metadata import entries
 
 ROOT = Path(__file__).resolve().parents[2]
-CACHE = Path.home() / 'Developer/Pokemon-PlayDate-env/preparation/common-abilities-oracle'
 PINS = json.loads((ROOT / 'tools/references/early-abilities-sources.json').read_text())['files']
 
 
 def primary(name, path=None):
-    raw = (path or CACHE / name).read_bytes()
+    raw = (path or host_env.common_abilities_oracle() / name).read_bytes()
     if hashlib.sha256(raw).hexdigest() != PINS[name]['sha256']:
         raise ValueError('source checksum: ' + name)
     return raw

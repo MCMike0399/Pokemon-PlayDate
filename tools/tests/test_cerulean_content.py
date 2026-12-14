@@ -1,4 +1,5 @@
 """Pinned inputs and generated content; all runtime assertions belong to SDK."""
+from tools.tests import _env as host_env
 import hashlib
 import json
 import os
@@ -20,10 +21,7 @@ ROOT = generator.ROOT
 class CeruleanContentTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        reference = os.environ.get('POKERED_REFERENCE_DIR')
-        if not reference:
-            raise RuntimeError('source ~/Developer/Pokemon-PlayDate-env/env.sh before host tests')
-        cls.reference = Path(reference)
+        cls.reference = host_env.pokered_reference()
         cls.artifacts = generator.build(cls.reference)
         cls.maps = {name: json.loads(cls.artifacts[name + '.json']) for name in generator.MAPS}
         cls.events = json.loads(cls.artifacts['events.json'])

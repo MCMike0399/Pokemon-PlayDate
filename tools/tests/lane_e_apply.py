@@ -1,4 +1,5 @@
 """Apply checks that pass before a lane-e patch lands and after it is in the tree."""
+from tools.tests import _env as host_env
 import subprocess
 from pathlib import Path
 
@@ -25,7 +26,7 @@ def clean_head_check(patch):
     forward nor a reverse check on the stacked tree succeeds. HEAD is
     the base the patch was written for.
     """
-    path = Path("/tmp/lane-e-clean-head")
+    path = host_env.stable_scratch("lane-e-clean-head")
     head = git("rev-parse", "HEAD")
     if head.returncode != 0:
         return head

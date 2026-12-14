@@ -1,4 +1,5 @@
 """Host protocol traces; native learning screenshots remain separate evidence."""
+from tools.tests import _env as host_env
 import copy,unittest
 from unittest.mock import patch
 from tools.harness.brock_journey import BrockJourney
@@ -6,7 +7,7 @@ from tools.harness.protocol import ProtocolError
 
 class LearningEvidenceTests(unittest.TestCase):
  def test_release_gate_is_observed_before_decline_menu_navigation(self):
-  journey = BrockJourney(None, '/private/tmp', {})
+  journey = BrockJourney(None, str(host_env.scratch_dir('brock')), {})
   journey.state = {'root': 'learning', 'learning': {
    'phase': 'ask', 'input_blocked': True, 'selected': 1,
    'move_info': {}, 'known_moves': [], 'dialog_ready': True,
@@ -42,7 +43,7 @@ class LearningEvidenceTests(unittest.TestCase):
   self.assertEqual(commands.count('press a'), 3)
 
  def trace(self,replacement=True,decline=False,failed_capture=False):
-  j=BrockJourney(None,'/private/tmp',{});commands=[];captures=[];selections=[]
+  j=BrockJourney(None,str(host_env.scratch_dir('brock')),{});commands=[];captures=[];selections=[]
   phases=['message','ask','stop'if decline else'replace']+([]if decline else['confirm'])+['message','message'] if replacement else ['message']
   index=0
   def publish():

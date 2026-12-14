@@ -11,6 +11,7 @@ the native grid scale used by the other glyphs. drawFitString does the
 same for é when the caller did not request a smaller fit. A requested
 size still uses the 12px sample, which is the detached accent.
 """
+from tools.tests import _env as host_env
 
 import unittest
 from pathlib import Path
@@ -19,7 +20,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 NOTE = ROOT / "tools/notes/lane-e-continue-e-acute.patch"
-POKERED = Path("/tmp/pokered/gfx/font/font.png")
+POKERED = host_env.pokered_reference() / "gfx/font/font.png"
 PORT = ROOT / "Source/images/title/font/font.png"
 FONT = ROOT / "Source/game/gbFont.lua"
 TITLE = ROOT / "Source/game/titleState.lua"
@@ -101,7 +102,7 @@ class ContinueAcuteTests(unittest.TestCase):
         live_pixels = continue_pixels(live, pokered)
         self.assertEqual(live_pixels, native)
         self.assertNotEqual(live_pixels, fitted)
-        crops = Path("/opt/cursor/artifacts/lane-g-credits-r2")
+        crops = host_env.scratch_dir("e-acute")
         save_crop(crops / "e-acute-before.png", fitted)
         save_crop(crops / "e-acute-after.png", native)
         # Side by side, 8x8 reference then the 12px blob then the native cell.

@@ -5,6 +5,7 @@ wait while A is held. home/joypad2.asm WaitForTextScrollButtonPress then
 returns on hJoyPressed, a new edge. A hold that is already down must not
 install the next say. tools/notes/lane-e-message-queue.patch.
 """
+from tools.tests import _env as host_env
 
 import subprocess
 import tempfile
@@ -75,7 +76,7 @@ print("queue-held")
 
 
 def queue_probe(dialog_path):
-    probe = Path("/tmp/lane_e_message_queue_probe.lua")
+    probe = host_env.scratch_file("lane_e_message_queue_probe.lua")
     probe.write_text(PROBE)
     return subprocess.run(
         ["lua5.4", str(probe), str(dialog_path)],

@@ -1,3 +1,4 @@
+from tools.tests import _env as host_env
 import importlib.util
 import json
 import os
@@ -13,13 +14,7 @@ SPEC = importlib.util.spec_from_file_location('postgame', ROOT / 'tools/generate
 GEN = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GEN)
 def reference_dir():
-    chosen = os.environ.get('POKERED_REFERENCE_DIR')
-    if chosen:
-        return Path(chosen)
-    home = Path.home() / 'Developer/Pokemon-PlayDate-env/pokered'
-    if home.exists():
-        return home
-    return Path('/tmp/pokered')
+    return host_env.pokered_reference()
 
 
 REFERENCE = reference_dir()
@@ -296,14 +291,20 @@ SourceEvents.dispatch = function(_, id) dispatched = id; return true end
 registered.hooks.onEnter({ session = { questFlag = function() return true end, party = function()
     return { count = function() return 1 end, get = function() return { species = "pikachu", level = 70, name = "PIKACHU" } end }
 end } })
-check(registered.hooks.explore({ session = { party = function()
-    return { count = function() return 1 end, get = function() return { species = "pikachu", level = 70, name = "PIKACHU" } end }
-end } }), true, "rematch dispatch")
+check(registered.hooks.explore({ session = {
+    questFlag = function() return false end,
+    party = function()
+        return { count = function() return 1 end, get = function() return { species = "pikachu", level = 70, name = "PIKACHU" } end }
+    end,
+} }), true, "rematch dispatch")
 check(dispatched, oak, "oak id")
 check(noted[1].species, "pikachu", "recorded party")
-check(registered.hooks.explore({ session = { party = function()
-    return { count = function() return 1 end, get = function() return { species = "pikachu", level = 70, name = "PIKACHU" } end }
-end } }), false, "one ceremony")
+check(registered.hooks.explore({ session = {
+    questFlag = function() return false end,
+    party = function()
+        return { count = function() return 1 end, get = function() return { species = "pikachu", level = 70, name = "PIKACHU" } end }
+    end,
+} }), false, "one ceremony")
 print("lane-h cave ok")
 '''
         with tempfile.TemporaryDirectory() as directory:
