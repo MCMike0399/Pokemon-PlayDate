@@ -71,6 +71,9 @@ class SideProducerTests(unittest.TestCase):
             historical[key] = c.drop_fields(historical[key], c.RULE_FIELDS)
         for key in ('haze', 'clearSmog', 'rest', 'yawn', 'foresight'):
             historical[key] = c.split_payload(historical[key])[0] + ' },'
+        for key in ('mist', 'mimic', 'minimize'):
+            prefix, _ = c.split_payload(historical[key])
+            historical[key] = prefix + c.load_contract()['transitions'][key][0]['legacy_suffix']
         epoch15 = dict(historical, reflect=reflect)
         legacy14 = c.legacy_rows(historical, 14)
         historical['chipAway'] = old

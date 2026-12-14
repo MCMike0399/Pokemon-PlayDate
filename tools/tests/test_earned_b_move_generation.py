@@ -106,6 +106,9 @@ class EarnedBProducerTests(unittest.TestCase):
         historical["substitute"] = c.split_payload(rows["substitute"])[0] + " },"
         for key in ("selfDestruct", "explosion"):
             historical[key] = c.drop_fields(historical[key], ("selfDestruct",))
+        for key in ("mist", "mimic", "minimize"):
+            prefix, _ = c.split_payload(historical[key])
+            historical[key] = prefix + c.load_contract()["transitions"][key][0]["legacy_suffix"]
         self.assertEqual(c.legacy_rows(historical, 16), legacy)
         self.assertEqual(len(legacy), 424)
         self.assertEqual(c.digest(json.dumps(legacy, sort_keys=True, separators=(',', ':')).encode()), INVERSE)

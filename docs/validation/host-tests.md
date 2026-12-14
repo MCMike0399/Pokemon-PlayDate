@@ -103,27 +103,31 @@ at `ad40fd9b5592a4ffeb88dcfc9243cc56034b2f4ea5b2da6bb3f2a8c129da45ea`.
 `tools/references/early-combat.json` stores the same digest as
 `candidate_rows_sha256`. Leave both values in place.
 
-`legacy_rows` on the current `Source/battle/moves.lua` at epoch 19 hashes to
-`0e662bef72e9bb87587bb17bb64d02907006178020d8a46f04209c5ce16a8451`.
-Commit `996f09443538d88204b9baf339a64b9878129947` added three effect payloads.
+Commit `996f09443538d88204b9baf339a64b9878129947` added three effect payloads
+while `Source/battle/moves.lua` was already stamped producer epoch 19.
 `mist` gained `SideConditionEffect("mist")`. `mimic` gained `MimicEffect()`.
 `minimize` gained `MinimizeEffect()` beside the existing evasion change.
-None of those keys has a `transitions` entry. `legacy_rows` rewrites a payload
-only when a declared transition's `after` matches the current payload. With no
-entry, the new effect text stays in the inverse, and the digest changes.
-Restoring the three row texts from `89905295` returns `ad40fd9b5592a4ffeb88dcfc9243cc56034b2f4ea5b2da6bb3f2a8c129da45ea`
-on the current file. That revision is the `moves.lua` parent of `996f0944`.
-The current file still has the later Cut row. `added_moves.cut` removes Cut
-before the hash, so Cut is absent from both digests.
+Cut is absent from the digest. `added_moves.cut` removes it before the hash.
 Commit `5ae176577e012cde5d319dbb257327f124125796` added Cut.
-The digest at `996f0944` is already `0e662bef72e9bb87587bb17bb64d02907006178020d8a46f04209c5ce16a8451`,
-and the digest at `5ae17657` is the same.
-`tools/tests/test_move_producer_contract.py` still expects the frozen digest in
-`test_original_early_combat_hashes_are_not_updated`. Other
-`test_*_move_generation.py` files pin the same digest. Those checks stay red
-until an owner adds declared transitions for the three rows. Leave the pin unchanged.
+Without a transition, `legacy_rows` kept the new effect text and hashed to
+`0e662bef72e9bb87587bb17bb64d02907006178020d8a46f04209c5ce16a8451`.
+That digest is already present at `996f0944`, and it is the same at `5ae17657`.
 
-Recompute the live digest with:
+`mist`, `mimic`, and `minimize` now have version 19 transitions in the migration
+contract. Each `after` is the current payload. Each `legacy_suffix` is the row
+tail from `89905295`, the `moves.lua` parent of `996f0944`. `legacy_rows` at
+epoch 19 rewrites those three payloads, so the inverse digest is the frozen
+pin. The rows in `Source/battle/moves.lua` are unchanged. `build_effects` does
+not emit these three effects, and `compatible` at epoch 19 does not take a
+version 19 edge, so `generate_moves` still refuses to replace the live rows.
+
+The Kanto first-entry export fails when the harness overlay imports `dev/catalog`.
+`VisualCatalog.registerExporter` exhausts the Playdate memory pool during
+`initialize`, so `GameBootstrap.afterReady` never writes the packet.
+`tools/integration/kanto-first-entry/export.py` passes `journey=True` to that
+overlay, which skips the catalog import. Defect catalog-memory-247d60a9, owner M1-HARNESS.
+
+Recompute the inverse digest with:
 
 ```sh
 python3 -B - <<'PY'
