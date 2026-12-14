@@ -1,12 +1,13 @@
 {
   "commands": [
+    {"op":"fixture", "options":{"seed":0}},
     {"op":"assert", "path":"stack", "equals":"overworld>dialog"},
     {"op":"assert", "path":"zone", "equals":"reds_house_2f"},
     "shot bedroom",
     "dismiss",
     {"op":"assert", "path":"root", "equals":"overworld"},
     "move right 4",
-    "move up 1",
+    "move up 2",
     {"op":"await", "path":"zone", "equals":"reds_house", "frames":90},
     {"op":"await", "path":"overworld", "equals":"explore", "frames":90},
     "shot downstairs",

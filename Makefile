@@ -54,7 +54,10 @@ deploy: compile
 	python3 -c 'from tools.harness.run import eject_argv; import subprocess, sys; from pathlib import Path; raise SystemExit(subprocess.call(eject_argv(Path(sys.argv[1]))))' "$$VOLUME"; \
 	echo "Done! Playdate will reboot with $(PRODUCT) installed."
 
-.PHONY: build clean compile run deploy harness-smoke test-harness
+.PHONY: build clean compile run deploy harness-smoke test-harness cloud-bootstrap
+cloud-bootstrap:
+	bash tools/cloud/bootstrap.sh
+
 harness-smoke:
 	python3 tools/harness/run.py --scenario tools/harness/smoke.json
 

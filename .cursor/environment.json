@@ -1,0 +1,4 @@
+{
+  "install": "[ ! -d '/agent/repos/Pokemon-PlayDate' ] || cd '/agent/repos/Pokemon-PlayDate' || exit $?\nbash tools/cloud/bootstrap.sh",
+  "start": "[ ! -d '/agent/repos/Pokemon-PlayDate' ] || cd '/agent/repos/Pokemon-PlayDate' || exit $?\nbash tools/cloud/bootstrap.sh"
+}

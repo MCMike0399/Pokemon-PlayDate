@@ -113,7 +113,7 @@ optional `outputs` listing required PNG filenames in the frames directory:
     {"op":"assert","path":"zone","equals":"reds_house_2f"},
     "dismiss",
     "move right 4",
-    "move up 1",
+    "move up 2",
     {"op":"await","path":"zone","equals":"reds_house","frames":90},
     "shot downstairs"
   ],

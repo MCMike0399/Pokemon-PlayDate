@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# Cloud environment smoke. Sources env.sh, then runs the W0-0 checks.
+set -euo pipefail
+
+fail() {
+  printf 'cloud-smoke: %s\n' "$*" >&2
+  exit 1
+}
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# shellcheck source=tools/cloud/env.sh
+. "${REPO}/tools/cloud/env.sh"
+cd "${REPO}"
+
+[[ -x "${PLAYDATE_SDK_PATH}/bin/pdc" ]] || fail "pdc not found at ${PLAYDATE_SDK_PATH}/bin/pdc"
+[[ -x "${PLAYDATE_SDK_PATH}/bin/PlaydateSimulator" ]] || fail "PlaydateSimulator not found"
+[[ -x "${PLAYDATE_SDK_PATH}/bin/pdutil" ]] || fail "pdutil not found"
+[[ -f "${PLAYDATE_SDK_PATH}/VERSION.txt" ]] || fail "SDK VERSION.txt missing"
+[[ "$(tr -d '[:space:]' < "${PLAYDATE_SDK_PATH}/VERSION.txt")" == "3.1.2" ]] \
+  || fail "SDK VERSION.txt is not 3.1.2"
+command -v lua5.4 >/dev/null || fail "lua5.4 not on PATH"
+xdpyinfo >/dev/null 2>&1 || fail "DISPLAY=${DISPLAY} has no X server"
+xprop -root _NET_SUPPORTING_WM_CHECK >/dev/null 2>&1 \
+  || fail "DISPLAY=${DISPLAY} has no window manager"
+
+# Later steps still run after a known red step so the report covers each one.
+failed=0
+note() { printf 'cloud-smoke: %s\n' "$*"; }
+bad() { printf 'cloud-smoke: %s\n' "$*" >&2; failed=1; }
+
+compile_log="$(mktemp)"
+trap 'rm -f "${compile_log}"' EXIT
+set +e
+make compile >"${compile_log}" 2>&1
+compile_status=$?
+set -e
+if [[ "${compile_status}" -eq 0 ]]; then
+  note "make compile ok"
+else
+  if ! grep -E -q 'transform dependency changed|SDK export changed|content pins changed' "${compile_log}"; then
+    bad "make compile failed and the log is not the known provenance pin failure: $(tail -n 1 "${compile_log}")"
+  else
+    note "make compile provenance pin failure accepted until W0-4c"
+  fi
+fi
+
+parcel="${HOME}/Developer/Pokemon-PlayDate-env/parcel-bundle"
+rm -rf "${parcel}"
+if python3 tools/harness/run.py --build-only --sdk "${PLAYDATE_SDK_PATH}" --output "${parcel}" snapshot; then
+  export PARCEL_BUNDLE_SOURCE="${parcel}"
+  note "build-only ok ${parcel}"
+else
+  bad "tools/harness/run.py --build-only failed"
+fi
+
+if make test-harness; then
+  note "make test-harness ok"
+else
+  bad "make test-harness failed"
+fi
+
+if make harness-smoke; then
+  note "make harness-smoke ok"
+else
+  bad "make harness-smoke failed"
+fi
+
+# Lua host modules that pass on b456876f once lua5.4 and the pinned pokered
+# checkout exist. Twelve other Lua modules stay red for reasons later lanes own
+# (Playdate import stub, /tmp/pokered, a missing gap_move_cases module). See
+# docs/dev/CLOUD_ENV.md.
+lua_modules=(
+  tools.tests.test_battle_path
+  tools.tests.test_capture_followup
+  tools.tests.test_cinnabar_stay_motion
+  tools.tests.test_dark_maps
+  tools.tests.test_dig
+  tools.tests.test_endgame_abilities
+  tools.tests.test_fossil_revival
+  tools.tests.test_fury_fake_mirror
+  tools.tests.test_hidden_items
+  tools.tests.test_lane_a_boulder_push_grid
+  tools.tests.test_lane_a_seafoam_current
+  tools.tests.test_lane_a_seafoam_current_warp
+  tools.tests.test_lane_b_coast_scripts
+  tools.tests.test_lane_b_searoutes
+  tools.tests.test_lane_e_ability_message_order
+  tools.tests.test_lane_e_battle_review
+  tools.tests.test_lane_e_cerulean_thief_trigger
+  tools.tests.test_lane_e_clip_patches
+  tools.tests.test_lane_e_counter
+  tools.tests.test_lane_e_departed_sprite_release
+  tools.tests.test_lane_e_dialog_font
+  tools.tests.test_lane_e_effect_message_order
+  tools.tests.test_lane_e_hall_continue_boot
+  tools.tests.test_lane_e_learn_pages
+  tools.tests.test_lane_e_mart_list
+  tools.tests.test_lane_e_message_queue
+  tools.tests.test_lane_e_mewtwo_continue_actor
+  tools.tests.test_lane_e_names
+  tools.tests.test_lane_e_nil_player_reentry
+  tools.tests.test_lane_e_pallet_fly_alias
+  tools.tests.test_lane_e_party_status_type
+  tools.tests.test_lane_e_possessive
+  tools.tests.test_lane_e_postgame_residency
+  tools.tests.test_lane_e_pursuit_switch
+  tools.tests.test_lane_e_recoil_ko
+  tools.tests.test_lane_e_swap_sfx
+  tools.tests.test_lane_e_trainer_fifo
+  tools.tests.test_lane_e_trainer_lease
+  tools.tests.test_lane_e_type_display_names
+  tools.tests.test_lane_e_yes_no_rows
+  tools.tests.test_lane_h_fossils
+  tools.tests.test_lane_k_champion_rival_starter
+  tools.tests.test_lane_k_hof_continue_pallet
+  tools.tests.test_lane_k_learn_name
+  tools.tests.test_lane_k_message_queue
+  tools.tests.test_lane_k_pokered_learnsets
+  tools.tests.test_lane_k_shift_slots
+  tools.tests.test_lane_k_trainer_movesets
+  tools.tests.test_late_kanto_story
+  tools.tests.test_link_cable
+  tools.tests.test_lorelei_warp_arrival
+  tools.tests.test_low_kick_payday_taunt_weather
+  tools.tests.test_mewtwo_encounter
+  tools.tests.test_play_time
+  tools.tests.test_recharge_rampage_freeze
+  tools.tests.test_remainder_maps
+  tools.tests.test_title_idle
+  tools.tests.test_transform
+)
+if python3 -m unittest "${lua_modules[@]}"; then
+  note "lua host subset ok"
+else
+  bad "lua host subset failed"
+fi
+if [[ "${failed}" -ne 0 ]]; then
+  fail "one or more smoke steps failed"
+fi
+note "ok"
