@@ -16,15 +16,140 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
 EXPORTERS = ("pewter", "cerulean", "vermilion", "midgame")
-REGISTER = re.compile(r'Contracts\.register\("([^"]+)"')
+REGISTER = re.compile(r'Contracts\.register\(\s*"([^"]+)"')
+INCOMPLETE_ERRORS = {
+    "not started before deadline",
+    "deadline before launch",
+    "catalog.json missing",
+}
+
+
+def lua_register_names(text):
+    names = []
+    for line in text.splitlines():
+        code = line.split("--", 1)[0]
+        names.extend(REGISTER.findall(code))
+    return names
+
+
+def registration_files(project):
+    """Live registration sites: the harness import list and Source."""
+    project = Path(project)
+    files = [project / "tools/harness/dev_imports.lua"]
+    source = project / "Source"
+    if source.is_dir():
+        files.extend(sorted(source.rglob("*.lua")))
+    harness = project / "tools/harness"
+    if harness.is_dir():
+        for path in sorted(harness.rglob("*.lua")):
+            if path.name != "dev_imports.lua":
+                files.append(path)
+    return [path for path in files if path.is_file()]
+
+
+def discovered_contract_suites(project=None):
+    project = Path(project or PROJECT)
+    names = []
+    origins = {}
+    for path in registration_files(project):
+        for name in lua_register_names(path.read_text(encoding="utf-8")):
+            names.append(name)
+            origins.setdefault(name, []).append(str(path.relative_to(project)))
+    duplicates = sorted(name for name, places in origins.items() if len(places) > 1 or names.count(name) > 1)
+    if duplicates:
+        detail = ", ".join(name + " in " + " ".join(origins[name]) for name in duplicates)
+        raise SystemExit("duplicate contract suite registration: " + detail)
+    return names
 
 
 def suite_names():
-    text = (PROJECT / "tools/harness/dev_imports.lua").read_text()
-    names = REGISTER.findall(text)
-    if len(names) != len(set(names)):
-        raise SystemExit("duplicate contract suite registration")
-    return names
+    return discovered_contract_suites(PROJECT)
+
+
+def row_problems(row):
+    problems = []
+    error = str(row.get("error") or "")
+    tail = str(row.get("tail") or "")
+    timed = row.get("returncode") == -9 or "timeout" in error.lower() or "timed out" in tail.lower()
+    if timed:
+        problems.append("timed-out")
+    if error in INCOMPLETE_ERRORS or "returncode" not in row and not row.get("ok"):
+        if "incomplete" not in problems and "timed-out" not in problems:
+            problems.append("incomplete")
+    return problems
+
+
+def reconcile_rows(expected, rows, kind):
+    """Fail on missing, duplicate, incomplete, timed-out, or unexpected rows."""
+    problems = []
+    seen = {}
+    for row in rows:
+        if row.get("kind") != kind:
+            continue
+        name = row.get("name")
+        seen.setdefault(name, []).append(row)
+    for name, group in sorted(seen.items()):
+        if name not in expected:
+            problems.append({"name": name, "kind": kind, "problem": "unexpected"})
+        if len(group) > 1:
+            problems.append({"name": name, "kind": kind, "problem": "duplicate"})
+        for row in group:
+            for problem in row_problems(row):
+                problems.append({"name": name, "kind": kind, "problem": problem})
+    for name in expected:
+        if name not in seen:
+            problems.append({"name": name, "kind": kind, "problem": "missing"})
+    return problems
+
+
+def compare_exit(report):
+    if not report or any(not row.get("ok") for row in report):
+        return 1
+    return 0
+
+
+def self_test():
+    names = discovered_contract_suites(PROJECT)
+    if "postgame-statics" not in names:
+        raise SystemExit("postgame-statics was not discovered")
+    if len(names) < 130:
+        raise SystemExit("expected the dev_imports suites plus postgame-statics, got %s" % len(names))
+    if compare_exit([{"ok": True}, {"ok": True}]) != 0:
+        raise SystemExit("clean catalog compare did not pass")
+    if compare_exit([{"ok": False}]) != 1:
+        raise SystemExit("catalog regression did not fail")
+    if compare_exit([]) != 1:
+        raise SystemExit("empty catalog compare did not fail")
+    expected = ["alpha", "beta"]
+    clean = [
+        {"kind": "contracts", "name": "alpha", "ok": True, "returncode": 0},
+        {"kind": "contracts", "name": "beta", "ok": True, "returncode": 0},
+    ]
+    if reconcile_rows(expected, clean, "contracts"):
+        raise SystemExit("complete suite report was rejected")
+    missing = reconcile_rows(expected, clean[:1], "contracts")
+    if not any(item["problem"] == "missing" and item["name"] == "beta" for item in missing):
+        raise SystemExit("missing suite was accepted")
+    unexpected = reconcile_rows(expected, clean + [
+        {"kind": "contracts", "name": "gamma", "ok": True, "returncode": 0},
+    ], "contracts")
+    if not any(item["problem"] == "unexpected" for item in unexpected):
+        raise SystemExit("unexpected suite was accepted")
+    duplicate = reconcile_rows(expected, clean + [clean[0]], "contracts")
+    if not any(item["problem"] == "duplicate" for item in duplicate):
+        raise SystemExit("duplicate suite was accepted")
+    timed = reconcile_rows(["alpha"], [
+        {"kind": "contracts", "name": "alpha", "ok": False, "returncode": -9},
+    ], "contracts")
+    if not any(item["problem"] == "timed-out" for item in timed):
+        raise SystemExit("timed-out suite was accepted")
+    incomplete = reconcile_rows(["alpha"], [
+        {"kind": "contracts", "name": "alpha", "ok": False, "error": "not started before deadline"},
+    ], "contracts")
+    if not any(item["problem"] == "incomplete" for item in incomplete):
+        raise SystemExit("incomplete suite was accepted")
+    print("shard_gates self-test ok (%s suites, includes postgame-statics)" % len(names))
+    return 0
 
 
 def run_shard(kind, name, output, deadline):
@@ -119,15 +244,30 @@ def compare_catalogs(head_root, main_root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--deadline-epoch", type=float, default=None)
     parser.add_argument("--skip-contracts", action="store_true")
     parser.add_argument("--skip-catalog", action="store_true")
     parser.add_argument("--compare", type=Path, help="other shard root to compare catalog PNGs against")
+    parser.add_argument("--reconcile", type=Path, help="shards.json to check against discovered suites")
+    parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
+    if args.self_test:
+        return self_test()
+    if args.reconcile:
+        rows = json.loads(args.reconcile.read_text())
+        problems = reconcile_rows(suite_names(), rows, "contracts")
+        problems += reconcile_rows(EXPORTERS, rows, "catalog")
+        print(json.dumps(problems, indent=2))
+        failed = [row for row in rows if not row.get("ok")]
+        return 1 if problems or failed else 0
     if args.compare:
-        print(json.dumps(compare_catalogs(args.output, args.compare), indent=2))
-        return 0
+        report = compare_catalogs(args.output, args.compare)
+        print(json.dumps(report, indent=2))
+        return compare_exit(report)
+    if args.output is None:
+        print("--output is required", file=sys.stderr)
+        return 2
     args.output.mkdir(parents=True, exist_ok=True)
     existing = args.output / "shards.json"
     rows = json.loads(existing.read_text()) if existing.is_file() else []
@@ -148,9 +288,14 @@ def main():
         rows.append(row)
         print(f"{kind} {name}: {'PASS' if row.get('ok') else 'FAIL'} {row.get('seconds', '')}", flush=True)
         (args.output / "shards.json").write_text(json.dumps(rows, indent=2))
+    problems = reconcile_rows(suite_names(), rows, "contracts")
+    if not args.skip_catalog:
+        problems += reconcile_rows(EXPORTERS, rows, "catalog")
     failed = [row for row in rows if not row.get("ok")]
     print(f"done {len(rows) - len(failed)}/{len(rows)} green, {len(failed)} red", flush=True)
-    return 0 if not failed else 1
+    if problems:
+        print(json.dumps(problems, indent=2), flush=True)
+    return 1 if problems or failed else 0
 
 
 if __name__ == "__main__":

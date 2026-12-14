@@ -1,0 +1,531 @@
+{
+  "version": 1,
+  "source": "plan sections C.2 through C.6, with C.0 hot files assigned to one owner at a time",
+  "lanes": [
+    {
+      "id": "W0-0",
+      "wave": 0,
+      "summary": "Cloud environment bootstrap",
+      "writable": [".cursor/environment.json", "tools/cloud/bootstrap.sh", "tools/cloud/smoke.sh", "tools/cloud/env.sh", "docs/dev/CLOUD_ENV.md"],
+      "depends_on": []
+    },
+    {
+      "id": "W0-1",
+      "wave": 0,
+      "summary": "Baseline, gate tooling, lane manifest, and runtime-owning tests",
+      "writable": [
+        "tools/run_tests.py",
+        "tools/gate_compare.py",
+        "tools/test_classes.json",
+        "tools/harness/shard_gates.py",
+        "tools/lane_manifest.py",
+        "docs/plans/lane-manifest.json",
+        "docs/validation/baseline-b456876f.md",
+        "docs/validation/baseline-b456876f.json",
+        "tools/tests/test_production_door_budget.py",
+        "tools/tests/test_lane_e_party_import.py",
+        "tools/tests/test_lane_e_revisit_leak.py",
+        "tools/tests/test_lane_e_battle_intro_slide.py",
+        "tools/tests/test_lane_e_cave_encounter_memory.py",
+        "tools/tests/test_lane_e_city_to_city_switch_memory.py",
+        "tools/tests/test_lane_e_departed_tile_heap.py",
+        "tools/tests/test_lane_e_fly_contract.py",
+        "tools/tests/test_lane_e_fly_memory.py",
+        "tools/tests/test_lane_e_harness_trace.py",
+        "tools/tests/test_lane_e_hof_continue_releases_hall.py",
+        "tools/tests/test_lane_e_viridian_sleepy_retrigger_heap.py",
+        "tools/tests/test_link_cable_celadon.py"
+      ],
+      "depends_on": ["W0-0"]
+    },
+    {
+      "id": "W0-2",
+      "wave": 0,
+      "summary": "Harvest and defect register",
+      "writable": [
+        "tools/patch_ledger.py",
+        "docs/validation/patch-ledger.md",
+        "docs/validation/lane-index.md",
+        "docs/validation/defect-register.md",
+        "docs/validation/saves-index.json"
+      ],
+      "depends_on": ["W0-1"]
+    },
+    {
+      "id": "W0-3a",
+      "wave": 0,
+      "summary": "World inventory",
+      "writable": ["tools/inventory/world_*.py", "docs/validation/inventory-world.json"],
+      "depends_on": ["W0-1"]
+    },
+    {
+      "id": "W0-3b",
+      "wave": 0,
+      "summary": "Mechanics exposure analysis",
+      "writable": ["tools/inventory/mechanics_*.py", "docs/validation/inventory-mechanics.json"],
+      "depends_on": ["W0-1"]
+    },
+    {
+      "id": "W0-3c",
+      "wave": 0,
+      "summary": "Coverage strict release validator",
+      "writable": [
+        "tools/check_coverage_matrix.py",
+        "docs/validation/coverage-current.json",
+        "docs/validation/coverage-current.md"
+      ],
+      "depends_on": ["W0-3a", "W0-3b"]
+    },
+    {
+      "id": "W0-4a",
+      "wave": 0,
+      "summary": "Test-environment portability. Modules are enumerated here, not a blanket tools/tests claim.",
+      "writable": ["tools/tests/_env.py"],
+      "depends_on": ["W0-2", "W0-3c"]
+    },
+    {
+      "id": "W0-4b",
+      "wave": 0,
+      "summary": "Historical test repair. Disjoint from W0-4a and from W0-1 runtime tests.",
+      "writable": ["tools/tests/test_lane_e_yes_no_box.py"],
+      "depends_on": ["W0-2", "W0-3c"]
+    },
+    {
+      "id": "W0-4c",
+      "wave": 0,
+      "summary": "Generators, provenance, and production export. Owns Source/data/maps.lua because section D reserves it for generators.",
+      "writable": [
+        "tools/generate_move_support.py",
+        "tools/references/move-support.json",
+        "tools/generate_region_registrations.py",
+        "tools/integration/kanto-first-entry/export.py",
+        "tools/build.py",
+        "docs/validation/host-tests.md",
+        "Source/data/maps.lua"
+      ],
+      "depends_on": ["W0-2", "W0-3c"]
+    },
+    {
+      "id": "W0-5",
+      "wave": 0,
+      "summary": "Journey recovery engineering",
+      "writable": ["tools/harness/*journey*.py", "tools/harness/restarting.py", "tools/lane_b_harness.py"],
+      "depends_on": ["W0-2", "W0-3c"]
+    },
+    {
+      "id": "W0-6",
+      "wave": 0,
+      "summary": "Integrate PR 13 and PR 11",
+      "writable": ["Source/game/story.lua", "tools/tests/test_lane_e_battle_review.py"],
+      "depends_on": ["W0-4a", "W0-4b", "W0-4c", "W0-5"]
+    },
+    {
+      "id": "W0-7",
+      "wave": 0,
+      "summary": "Status narrative",
+      "writable": ["README.md", "CLAUDE.md", "docs/validation/progress.md", "docs/validation/progress-history-2026-11.md"],
+      "depends_on": ["W0-6"]
+    },
+    {
+      "id": "M1-SAVE-A",
+      "wave": 1,
+      "summary": "Save correctness and migration",
+      "writable": [
+        "Source/domain/sessionCodec.lua",
+        "Source/domain/gameSession.lua",
+        "Source/domain/saveStore.lua",
+        "Source/domain/worldMotion.lua",
+        "Source/domain/hallOfFame.lua",
+        "Source/domain/storage.lua",
+        "Source/domain/party.lua",
+        "Source/game/saves*.lua",
+        "Source/world/sourceActors.lua"
+      ],
+      "depends_on": ["W0-6"]
+    },
+    {
+      "id": "M1-SAVE-B",
+      "wave": 1,
+      "summary": "Recovery qualification",
+      "writable": ["tools/tests/test_save_recovery*.py"],
+      "depends_on": ["W0-6"]
+    },
+    {
+      "id": "M1-BATRULE",
+      "wave": 1,
+      "summary": "Battle resolution and shared battle.lua owner",
+      "writable": ["Source/battle/battle.lua", "Source/game/battleState.lua", "Source/game/trainerEvents.lua"],
+      "depends_on": ["W0-6"]
+    },
+    {
+      "id": "M1-BATUI",
+      "wave": 1,
+      "summary": "Battle presentation and menus. Owns dialog.lua.",
+      "writable": ["Source/battle/battleScene.lua", "Source/ui/menu.lua", "Source/ui/dialog.lua"],
+      "depends_on": ["W0-6"]
+    },
+    {
+      "id": "M1-MOVE-DATA",
+      "wave": 1,
+      "summary": "Move data and generators",
+      "writable": ["tools/generate_gen5_data.py", "Source/battle/moves.lua", "Source/data/moveRegistry.lua", "tools/references/move-*.json"],
+      "depends_on": ["W0-6", "W0-4c"]
+    },
+    {
+      "id": "M1-MOVE-BEHAVIOR",
+      "wave": 1,
+      "summary": "Move behavior. battle.lua edits go through M1-BATRULE.",
+      "writable": [
+        "Source/battle/effects.lua",
+        "Source/battle/conditions.lua",
+        "Source/battle/moveSupport.lua",
+        "Source/battle/dsl.lua",
+        "tools/tests/test_move_*.py"
+      ],
+      "depends_on": ["W0-6", "M1-BATRULE", "M1-MOVE-DATA"]
+    },
+    {
+      "id": "M1-ABILITY",
+      "wave": 1,
+      "summary": "Abilities. effects.lua hooks wait until M1-MOVE-BEHAVIOR merges.",
+      "writable": [
+        "Source/battle/ordinaryAbilities.lua",
+        "Source/battle/contactAbilities.lua",
+        "Source/battle/effects.lua"
+      ],
+      "depends_on": ["W0-6", "M1-MOVE-BEHAVIOR"]
+    },
+    {
+      "id": "M1-HELD",
+      "wave": 1,
+      "summary": "Held items, specimen traits, and persistence",
+      "writable": [
+        "Source/battle/pickupHeld.lua",
+        "Source/domain/specimen.lua",
+        "Source/domain/individualStats.lua",
+        "Source/domain/pickup.lua",
+        "Source/data/specimenData.lua",
+        "Source/data/specimenTraits.lua",
+        "Source/data/lightBall.lua"
+      ],
+      "depends_on": ["W0-6"]
+    },
+    {
+      "id": "M1-ITEM",
+      "wave": 1,
+      "summary": "Items and transactions",
+      "writable": [
+        "tools/generate_items.py",
+        "Source/data/items.lua",
+        "Source/domain/items.lua",
+        "Source/domain/inventory.lua",
+        "Source/domain/itemStorage.lua",
+        "tools/tests/test_item*.py"
+      ],
+      "depends_on": ["W0-6"]
+    },
+    {
+      "id": "M1-PARTY-A",
+      "wave": 1,
+      "summary": "Party, status, and learning",
+      "writable": ["Source/game/partyState.lua", "Source/game/statusScreen.lua", "Source/game/learningState.lua"],
+      "depends_on": ["W0-6"]
+    },
+    {
+      "id": "M1-BAG",
+      "wave": 1,
+      "summary": "Bag and shop transactions",
+      "writable": ["Source/game/bagState.lua", "Source/game/shopState.lua", "Source/game/martList.lua", "Source/game/pauseState.lua"],
+      "depends_on": ["W0-6"]
+    },
+    {
+      "id": "M1-PC-DEX",
+      "wave": 1,
+      "summary": "PC and Pokedex",
+      "writable": ["Source/game/pcState.lua"],
+      "depends_on": ["W0-6"]
+    },
+    {
+      "id": "M1-FRONT",
+      "wave": 1,
+      "summary": "Front end and naming",
+      "writable": [
+        "Source/game/namingState.lua",
+        "Source/game/titleState.lua",
+        "Source/game/optionsState.lua",
+        "Source/game/introMovie.lua",
+        "Source/game/gbFont.lua",
+        "Source/game/saveScreen.lua"
+      ],
+      "depends_on": ["W0-6"]
+    },
+    {
+      "id": "M1-LEAGUE",
+      "wave": 1,
+      "summary": "League progression. Owns eventState.lua until M1-HALL.",
+      "writable": [
+        "Source/game/endgameStory.lua",
+        "Source/game/eventState.lua",
+        "Source/game/postgameStory.lua",
+        "Source/data/endgame/*"
+      ],
+      "depends_on": ["W0-6"]
+    },
+    {
+      "id": "M1-HALL",
+      "wave": 1,
+      "summary": "Hall of Fame and credits. Takes endgameStory.lua and eventState.lua after M1-LEAGUE.",
+      "writable": [
+        "Source/game/creditsDraw.lua",
+        "Source/game/creditsPlayer.lua",
+        "Source/game/endgameStory.lua",
+        "Source/game/eventState.lua"
+      ],
+      "depends_on": ["W0-6", "M1-LEAGUE"]
+    },
+    {
+      "id": "M1-AUD-DATA",
+      "wave": 1,
+      "summary": "Audio synthesis and data",
+      "writable": [
+        "Source/audio/shape.lua",
+        "Source/audio/engine.lua",
+        "Source/audio/packed.lua",
+        "Source/audio/moveSfx.lua",
+        "Source/audio/moveSfxData.lua",
+        "Source/audio/cries.lua",
+        "Source/audio/crydata.lua",
+        "tools/audio/**"
+      ],
+      "depends_on": ["W0-6"]
+    },
+    {
+      "id": "M1-AUD-CUES",
+      "wave": 1,
+      "summary": "Audio cue dispatch. Uses dialog through M1-BATUI and does not edit it.",
+      "writable": [
+        "Source/game/kantoAudio.lua",
+        "Source/audio/events.lua",
+        "Source/audio/fieldReceipts.lua",
+        "Source/audio/receiptWait.lua",
+        "Source/audio/healSchedule.lua"
+      ],
+      "depends_on": ["W0-6", "M1-AUD-DATA"]
+    },
+    {
+      "id": "M1-RESIDENCY",
+      "wave": 1,
+      "summary": "Production residency. Single owner of main.lua and zone.lua.",
+      "writable": [
+        "Source/world/overworld.lua",
+        "Source/world/zone.lua",
+        "Source/world/sourceMaps.lua",
+        "Source/world/sourceMapProvider.lua",
+        "Source/world/tileRegistry.lua",
+        "Source/game/overworldState.lua",
+        "Source/game/fieldTravelRuntime.lua",
+        "Source/game/fieldTravelRequests.lua",
+        "Source/main.lua"
+      ],
+      "depends_on": ["W0-6"]
+    },
+    {
+      "id": "M1-HARNESS",
+      "wave": 1,
+      "summary": "SDK harness reliability",
+      "writable": [
+        "Source/dev/harness.lua",
+        "tools/harness/protocol.py",
+        "tools/harness/run.py",
+        "tools/harness/dev_imports.lua"
+      ],
+      "depends_on": ["W0-6"]
+    },
+    {
+      "id": "M2-A",
+      "wave": 2,
+      "summary": "Earned continuity through checkpoint B",
+      "writable": ["tools/harness/*journey*.py", "docs/validation/saves-index.json"],
+      "depends_on": ["W0-6", "W0-5", "W0-2"]
+    },
+    {
+      "id": "M2-B",
+      "wave": 2,
+      "summary": "Saffron, Silph, Sabrina, and Fly. Field-travel files wait for M1-RESIDENCY.",
+      "writable": [
+        "Source/game/silphStory.lua",
+        "Source/game/silphStoryController.lua",
+        "Source/game/silphStoryWorld.lua",
+        "Source/data/midgameSaffron/**",
+        "Source/data/saffronGuards/**",
+        "Source/data/silphStory/**",
+        "Source/game/fieldTravel*.lua"
+      ],
+      "depends_on": ["W0-6", "W0-5", "M1-RESIDENCY", "M3-LAT-1", "M3-LAT-2", "M3-LAT-3"]
+    },
+    {
+      "id": "M2-C1",
+      "wave": 2,
+      "summary": "Surf routes, Seafoam, and Articuno. lateKanto rows wait for M2-D1.",
+      "writable": ["Source/game/coastStory*.lua", "Source/data/zCoast/**", "Source/data/lateKanto/**"],
+      "depends_on": ["W0-6", "W0-5", "M2-D1"]
+    },
+    {
+      "id": "M2-C2",
+      "wave": 2,
+      "summary": "Cinnabar, Mansion, Secret Key, Blaine quiz, and fossil revival",
+      "writable": [
+        "Source/game/fossilRevival.lua",
+        "Source/game/midgameGymStory.lua",
+        "Source/game/midgameGymStoryController.lua",
+        "Source/data/midgameGymStory/**"
+      ],
+      "depends_on": ["W0-6", "W0-5"]
+    },
+    {
+      "id": "M2-C3",
+      "wave": 2,
+      "summary": "Power Plant and Zapdos. postgameStory.lua waits for M1-LEAGUE.",
+      "writable": ["Source/game/postgameStory.lua", "Source/data/postgame/**", "Source/data/zRemainder/PowerPlant.json"],
+      "depends_on": ["W0-6", "W0-5", "M1-LEAGUE"]
+    },
+    {
+      "id": "M2-D1",
+      "wave": 2,
+      "summary": "Victory Road, Routes 22 and 23, Viridian Gym, and Moltres",
+      "writable": ["Source/data/endgame/**", "Source/data/zEndgame/**", "Source/data/lateKanto/**"],
+      "depends_on": ["W0-6", "W0-5", "M1-LEAGUE"]
+    },
+    {
+      "id": "M2-D2",
+      "wave": 2,
+      "summary": "League through playable return acceptance",
+      "writable": [],
+      "depends_on": ["W0-6", "W0-5", "M2-D1", "M1-HALL"]
+    },
+    {
+      "id": "M2-E",
+      "wave": 2,
+      "summary": "Postgame checkpoint 5.7",
+      "writable": ["Source/game/postgameStory.lua", "Source/data/postgame/**", "Source/data/zRemainder/CeruleanCave*.json"],
+      "depends_on": ["W0-6", "W0-5", "M2-C3", "M1-LEAGUE"]
+    },
+    {
+      "id": "M2-F1",
+      "wave": 2,
+      "summary": "NPC trades and daycare",
+      "writable": [
+        "Source/domain/npcTrades.lua",
+        "Source/game/npcTradeState.lua",
+        "Source/game/daycare.lua",
+        "Source/game/daycareState.lua",
+        "Source/data/npcTrades/**",
+        "Source/data/daycare/**"
+      ],
+      "depends_on": ["W0-6", "W0-5"]
+    },
+    {
+      "id": "M2-F2",
+      "wave": 2,
+      "summary": "Economy, Game Corner, and Celadon services",
+      "writable": ["Source/game/celadon*.lua", "Source/data/celadonServices/**", "Source/domain/coinWallet.lua"],
+      "depends_on": ["W0-6", "W0-5"]
+    },
+    {
+      "id": "M2-F3",
+      "wave": 2,
+      "summary": "Gifts and evolution transactions. Single owner of sourceEventHandlers.lua.",
+      "writable": [
+        "Source/domain/evolution.lua",
+        "Source/domain/teaching.lua",
+        "Source/domain/capture.lua",
+        "Source/game/sourceEventHandlers.lua"
+      ],
+      "depends_on": ["W0-6", "W0-5"]
+    },
+    {
+      "id": "M2-G",
+      "wave": 2,
+      "summary": "Player-facing systems QA. Validator only. Fixes go to the M1 owners.",
+      "writable": [],
+      "depends_on": ["W0-6", "W0-5"]
+    },
+    {
+      "id": "M3-MEAS",
+      "wave": 3,
+      "summary": "Measurement owner. Patches go through the owning lanes.",
+      "writable": [],
+      "depends_on": ["W0-6", "M1-RESIDENCY", "M1-SAVE-A"]
+    },
+    {
+      "id": "M3-LAT-1",
+      "wave": 3,
+      "summary": "Boot and Continue latency. No direct writable paths.",
+      "writable": [],
+      "depends_on": ["M3-MEAS"]
+    },
+    {
+      "id": "M3-LAT-2",
+      "wave": 3,
+      "summary": "Save latency. No direct writable paths.",
+      "writable": [],
+      "depends_on": ["M3-MEAS"]
+    },
+    {
+      "id": "M3-LAT-3",
+      "wave": 3,
+      "summary": "Transition and walking latency. No direct writable paths.",
+      "writable": [],
+      "depends_on": ["M3-MEAS"]
+    },
+    {
+      "id": "M3-DEV",
+      "wave": 3,
+      "summary": "Owner device cycle",
+      "writable": ["tools/device_cycle.py", "tools/device-cycle.md"],
+      "depends_on": ["M3-MEAS"]
+    },
+    {
+      "id": "M3-SOAK",
+      "wave": 3,
+      "summary": "Simulator long sessions",
+      "writable": [],
+      "depends_on": ["M3-MEAS"]
+    },
+    {
+      "id": "M4-FREEZE",
+      "wave": 4,
+      "summary": "Release revision freeze",
+      "writable": [],
+      "depends_on": ["M2-E", "M2-D2", "M3-DEV", "M3-SOAK"]
+    },
+    {
+      "id": "M4-NAT",
+      "wave": 4,
+      "summary": "Three-starter natural acceptance",
+      "writable": [],
+      "depends_on": ["M4-FREEZE"]
+    },
+    {
+      "id": "M4-DEVICE",
+      "wave": 4,
+      "summary": "Hardware qualification of the frozen bundle",
+      "writable": [],
+      "depends_on": ["M4-FREEZE"]
+    },
+    {
+      "id": "M4-REG",
+      "wave": 4,
+      "summary": "Full regression on the frozen revision",
+      "writable": [],
+      "depends_on": ["M4-NAT", "M4-DEVICE"]
+    },
+    {
+      "id": "M5",
+      "wave": 4,
+      "summary": "Release notes and tag",
+      "writable": ["KNOWN_LIMITATIONS.md"],
+      "depends_on": ["M4-REG"]
+    }
+  ]
+}

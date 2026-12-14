@@ -12,6 +12,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -91,7 +92,11 @@ class CeladonLinkCableTests(unittest.TestCase):
             self.assertIn('["sellPrice"] = 1050', row, stone)
 
     def test_walk_buy_and_evolve_kadabra_before_the_elite_four(self):
-        output = Path(os.environ.get("LINK_CABLE_JOURNEY_OUTPUT", "/tmp/link-cable-celadon"))
+        if os.environ.get("LINK_CABLE_JOURNEY_OUTPUT"):
+            output = Path(os.environ["LINK_CABLE_JOURNEY_OUTPUT"])
+        else:
+            output = Path(tempfile.mkdtemp(prefix="link-cable-celadon-"))
+            self.addCleanup(shutil.rmtree, output, True)
         _proc, summary = run_journey(output)
         self.assertTrue(summary.get("ok"), summary.get("error"))
         species = ((summary.get("last_snapshot") or {}).get("pokemon") or {}).get("species")

@@ -43,7 +43,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from tools.harness.protocol import Client, OwnerLock, ProtocolError
-from tools.harness.run import prepare
+from tools.harness.run import prepare, runtime_lock_path
 
 PROJECT = Path(os.environ["POKEMON_PROJECT"]) if os.environ.get("POKEMON_PROJECT") else ROOT
 SDK = Path(os.environ.get("PLAYDATE_SDK_PATH", "/home/ubuntu/Developer/PlaydateSDK"))
@@ -88,10 +88,17 @@ class SleepyRetriggerHeapTest(unittest.TestCase):
         pool = POOL_INI.read_text(encoding="utf-8")
         self.assertIn("MallocPoolSize=" + POOL_BYTES, pool)
         self.assertTrue(SDK.is_dir(), "Playdate SDK is required")
+        if not os.environ.get("DISPLAY"):
+            self.fail("DISPLAY is unset; source tools/cloud/env.sh")
         os.environ["PLAYDATE_SDK_PATH"] = str(SDK)
-        os.environ.setdefault("DISPLAY", ":1")
         output = Path(tempfile.mkdtemp(prefix="sleepy-retrigger-"))
         self.addCleanup(shutil.rmtree, output, True)
+        try:
+            runtime = OwnerLock(runtime_lock_path(SDK))
+            runtime.__enter__()
+        except ProtocolError as error:
+            self.fail(str(error))
+        self.addCleanup(runtime.__exit__, None, None, None)
         metadata = prepare(
             PROJECT, SDK, output, os.urandom(16).hex(), recent_interval=18000)
         data = Path(metadata["data_dir"])

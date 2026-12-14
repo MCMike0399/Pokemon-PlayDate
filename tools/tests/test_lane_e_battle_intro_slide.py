@@ -20,6 +20,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -85,11 +86,16 @@ class BattleIntroSlideTests(unittest.TestCase):
         self.assertIn("core.asm:70", note)
         self.assertNotIn("MallocPoolSize", note)
 
-        output = Path(os.environ.get(
-            "BATTLE_INTRO_SLIDE_OUTPUT", "/tmp/battle-intro-slide"))
-        if output.exists():
-            shutil.rmtree(output)
-        scenario = output.parent / "battle-intro-slide.json"
+        if os.environ.get("BATTLE_INTRO_SLIDE_OUTPUT"):
+            output = Path(os.environ["BATTLE_INTRO_SLIDE_OUTPUT"])
+            if output.exists():
+                shutil.rmtree(output)
+            scenario = output.parent / "battle-intro-slide.json"
+        else:
+            work = Path(tempfile.mkdtemp(prefix="battle-intro-slide-"))
+            self.addCleanup(shutil.rmtree, work, True)
+            output = work / "run"
+            scenario = work / "scenario.json"
         # The runner requires the output directory to be absent, so the
         # scenario file lives beside it.
         scenario.write_text(json.dumps(SCENARIO))

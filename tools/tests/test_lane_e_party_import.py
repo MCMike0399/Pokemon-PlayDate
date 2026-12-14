@@ -21,6 +21,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -82,10 +83,16 @@ class PartyImportTests(unittest.TestCase):
         self.assertNotIn('import "game/gbFont"', functions)
 
     def test_boot_opens_party_status_and_trainer_card(self):
-        output = Path(os.environ.get("PARTY_IMPORT_OUTPUT", "/tmp/party-import-boot"))
-        if output.exists():
-            shutil.rmtree(output)
-        scenario = output.parent / "party-import-boot.json"
+        if os.environ.get("PARTY_IMPORT_OUTPUT"):
+            output = Path(os.environ["PARTY_IMPORT_OUTPUT"])
+            if output.exists():
+                shutil.rmtree(output)
+            scenario = output.parent / "party-import-boot.json"
+        else:
+            work = Path(tempfile.mkdtemp(prefix="party-import-boot-"))
+            self.addCleanup(shutil.rmtree, work, True)
+            output = work / "run"
+            scenario = work / "scenario.json"
         scenario.write_text(json.dumps({
             "commands": [
                 {"op": "fixture", "options": {
@@ -136,7 +143,6 @@ class PartyImportTests(unittest.TestCase):
             check=False,
             text=True,
             capture_output=True,
-            env={**os.environ, "DISPLAY": os.environ.get("DISPLAY", ":1")},
         )
         outcome = output / "outcome.json"
         detail = (proc.stderr or "") + (proc.stdout or "")
