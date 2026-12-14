@@ -1,4 +1,5 @@
 """Source-only projection checks; real owner behavior belongs to SDK contracts."""
+from tools.tests import _env as host_env
 import importlib.util
 import json
 import os
@@ -9,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location('celadon_prepare', ROOT / 'tools/celadon-services/prepare.py')
 GEN = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GEN)
-REFERENCE = Path(os.environ.get('POKERED_REFERENCE_DIR', Path.home() / 'Developer/Pokemon-PlayDate-env/pokered'))
+REFERENCE = host_env.pokered_reference()
 
 
 class CeladonSourceTests(unittest.TestCase):

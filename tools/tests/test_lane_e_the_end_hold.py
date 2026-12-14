@@ -17,6 +17,7 @@ The fade-completing advance starts the hold. THE END stays up for 300
 advances, then the next advance sets return_to title. EventState changes
 to the title only after that. MallocPoolSize stays 16645684. No skip.
 """
+from tools.tests import _env as host_env
 
 import json
 import subprocess
@@ -27,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PLAYER = ROOT / "Source/game/creditsPlayer.lua"
 EVENTS = ROOT / "Source/game/eventState.lua"
 NOTE = ROOT / "tools/notes/lane-e-the-end-hold.patch"
-ASM = Path("/tmp/pokered/scripts/HallOfFame.asm")
+ASM = host_env.pokered_reference() / "scripts/HallOfFame.asm"
 GB_FRAMES = 600
 HOLD = GB_FRAMES * 30 // 60
 

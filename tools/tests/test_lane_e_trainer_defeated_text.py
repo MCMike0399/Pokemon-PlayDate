@@ -22,6 +22,7 @@ the same say. This test fails until
 tools/notes/lane-e-trainer-defeated-text.patch is applied. MallocPoolSize
 stays 16645684. No skip.
 """
+from tools.tests import _env as host_env
 
 import json
 import unittest
@@ -33,7 +34,7 @@ FIELD = ROOT / "Source/game/fieldBattle.lua"
 EVENTS = ROOT / "Source/game/trainerEvents.lua"
 DIALOG = ROOT / "Source/ui/dialog.lua"
 NOTE = ROOT / "tools/notes/lane-e-trainer-defeated-text.patch"
-POKERED = Path("/tmp/pokered")
+POKERED = host_env.pokered_reference()
 BUG = ROOT / "Source/data/contentCache/chunks-v2/e0/e0ac85d5f87307f44363d1817a70d1dd3de0443fe93d03bf6beb464ad3137f7e.json"
 NEWLINE = 'playerName .. " defeated\\n" .. self.trainerName .. "!"'
 JOINED = 'playerName .. " defeated " .. self.trainerName .. "!"'

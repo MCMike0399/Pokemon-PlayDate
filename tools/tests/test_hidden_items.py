@@ -1,4 +1,5 @@
 """Pinned hidden-item rows, the Itemfinder window, and the existing coin table."""
+from tools.tests import _env as host_env
 import json
 from pathlib import Path
 import shutil
@@ -8,18 +9,11 @@ import unittest
 from tools.generate_hidden_items import build
 
 ROOT = Path(__file__).resolve().parents[2]
-POKERED = Path('/home/ubuntu/Developer/Pokemon-PlayDate-env/pokered')
+POKERED = host_env.pokered_reference()
 
 
 def lua_binary():
-    for name in ('lua', 'lua5.4'):
-        found = shutil.which(name)
-        if found:
-            return found
-    built = Path('/tmp/lua-5.4.7/src/lua')
-    if built.is_file():
-        return str(built)
-    raise AssertionError('Lua 5.4 is required')
+    return host_env.lua_binary()
 
 
 class HiddenItemTests(unittest.TestCase):

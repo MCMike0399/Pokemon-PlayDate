@@ -1,10 +1,11 @@
 """Scripted native-protocol snapshot traces, not a battle/evolution emulator."""
+from tools.tests import _env as host_env
 import copy,tempfile,unittest
 from tools.harness.brock_journey import BrockJourney
 from tools.harness.protocol import ProtocolError
 
 def evolution_trace(policy='accept',wrong_species=False,failed=False,next_visit=False):
- j=BrockJourney(None,'/private/tmp',{'evolution_policy':policy});commands=[];snapshots=[]
+ j=BrockJourney(None,str(host_env.scratch_dir('brock')),{'evolution_policy':policy});commands=[];snapshots=[]
  before=[{'species':'squirtle','hp':20},{'species':'squirtle'if next_visit else'pidgey','hp':6}]
  native={'from':'squirtle','species':'wartortle','phase':'announce','frame':0,'result':'none','can_cancel':True,'dialog_ready':True}
  j.state={'root':'evolution','evolution':copy.deepcopy(native),'session':{'party':{'members':copy.deepcopy(before)}}}

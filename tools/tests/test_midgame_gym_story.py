@@ -1,3 +1,4 @@
+from tools.tests import _env as host_env
 import importlib.util
 import json
 import os
@@ -8,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location('gym_generator', ROOT / 'tools/generate_midgame_gym_story.py')
 GEN = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GEN)
-REFERENCE = Path(os.environ.get('POKERED_REFERENCE_DIR', Path.home() / 'Developer/Pokemon-PlayDate-env/pokered'))
+REFERENCE = host_env.pokered_reference()
 
 
 class GymSourceTests(unittest.TestCase):

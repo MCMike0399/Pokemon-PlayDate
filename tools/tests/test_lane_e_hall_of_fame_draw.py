@@ -4,6 +4,7 @@ pokered af519899 shows the copyright notice, THE END, black credits
 glyphs on the white middle band, and the player name on the card.
 tools/notes/lane-e-hof-credits-fidelity.patch is the layout.
 """
+from tools.tests import _env as host_env
 
 import os
 from pathlib import Path
@@ -18,23 +19,14 @@ DRY = ROOT / "artifacts/lane-g/hof-dryrun"
 
 
 def lua_binary():
-    override = os.environ.get("LUA")
-    if override:
-        return override
-    for name in ("lua", "lua5.4"):
-        found = shutil.which(name)
-        if found:
-            return found
-    built = Path("/tmp/lua-5.4.7/src/lua")
-    if built.is_file() and os.access(built, os.X_OK):
-        return str(built)
-    raise AssertionError("Lua 5.4 is required")
+    return host_env.lua_binary()
 
 
 class HallOfFameDrawTests(unittest.TestCase):
     def test_player_name_is_on_the_hall_card(self):
         script = r"""
 dofile("Source/game/titleIdle.lua")
+dofile("tools/tests/playdate_import_stub.lua")
 dofile("Source/game/endgameStory.lua")
 local row = EndgameStory.playerHallRows({name = "RED"})[1]
 local _, y = EndgameStory.hallPixel(row.col * 8, row.row * 8)

@@ -12,6 +12,7 @@ tools/notes/lane-e-hof-credits-fidelity.patch is applied.
 4. The credits mon is a black silhouette. The window hides the text that
    would wrap in on the right.
 """
+from tools.tests import _env as host_env
 
 import json
 import os
@@ -24,8 +25,8 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 PATCH = ROOT / "tools/notes/lane-e-hof-credits-fidelity.patch"
 SHADES = ROOT / "Source/data/endgame/creditsMonShades.json"
-POKERED = Path(os.environ.get("POKERED", "/tmp/pokered"))
-LUA = os.environ.get("LUA") or "/tmp/lua-5.4.7/src/lua"
+POKERED = host_env.pokered_reference()
+LUA = host_env.lua_binary()
 
 FONT = r"""
 local function measure(self, text)
@@ -43,6 +44,7 @@ PROBE = FONT + r"""
 json = {decodeFile = function() return {glyphs = {["é"] = {rows = {"..##...."}}}} end}
 playdate = {graphics = {}}
 dofile("Source/game/titleIdle.lua")
+dofile("tools/tests/playdate_import_stub.lua")
 dofile("Source/game/endgameStory.lua")
 local glyphs = {}
 for code = 32, 126 do
@@ -123,6 +125,7 @@ class HallOfFameCreditsFidelityTests(unittest.TestCase):
 json = {decodeFile = function() return {} end}
 playdate = {graphics = {}}
 dofile("Source/game/titleIdle.lua")
+dofile("tools/tests/playdate_import_stub.lua")
 dofile("Source/game/endgameStory.lua")
 local box = EndgameStory.hallBoxes().playerName
 local _, top = EndgameStory.hallPixel(box.col * 8, box.row * 8)
@@ -153,6 +156,7 @@ io.write(box.col, " ", box.row, " ", box.width, " ", box.height, " ", top, " ", 
             [LUA, "-e", r"""
 json = {decodeFile = function() return {} end}
 playdate = {graphics = {}}
+dofile("tools/tests/playdate_import_stub.lua")
 dofile("Source/game/endgameStory.lua")
 local eTop, eBottom = EndgameStory.lowercaseInk()
 local box = EndgameStory.accentBox(eTop, eBottom)
@@ -191,6 +195,7 @@ playdate = {graphics = {
     image = {new = function() return {draw = function() end} end},
 }}
 dofile("Source/game/titleIdle.lua")
+dofile("tools/tests/playdate_import_stub.lua")
 dofile("Source/game/endgameStory.lua")
 local scale = EndgameStory.hallView().scale
 for step = 0, 26 do
@@ -245,6 +250,7 @@ playdate = {graphics = {
     drawText = function(text, x, y) drawn[#drawn + 1] = text .. "@" .. tostring(x) end,
     image = {new = function() return {draw = function() end} end},
 }}
+dofile("tools/tests/playdate_import_stub.lua")
 dofile("Source/game/endgameStory.lua")
 EndgameStory.drawPokeredText(playdate.graphics, "#MON", 10, 20)
 local pok, mon = drawn[1], drawn[#drawn]
@@ -312,6 +318,7 @@ json = {decodeFile = function(path)
     return {glyphs = {["é"] = {rows = {"FROM-GENERATOR"}}}}
 end}
 playdate = {graphics = {}}
+dofile("tools/tests/playdate_import_stub.lua")
 dofile("Source/game/endgameStory.lua")
 assert(EndgameStory.accentCell() == 8)
 io.write(EndgameStory.accentRows()[1])

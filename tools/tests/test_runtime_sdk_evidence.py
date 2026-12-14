@@ -1,4 +1,5 @@
 """Actual SDK evidence mutations; no simulated SDK execution."""
+from tools.tests import _env as host_env
 import copy,hashlib,json,shutil,tempfile,unittest
 from pathlib import Path
 from tools.verify_moves.parse_lua import ROOT,read_moves
@@ -61,7 +62,8 @@ class RuntimeSDKEvidenceTests(unittest.TestCase):
   self.registry['moves']['protect']['tests'][0]['executed']['ok']=False;self.reject()
  def test_unsafe_paths(self):
   original=self.registry['sdk_result']['path']
-  for path in ('../outside.json','/tmp/outside.json'):
+  outside = str(host_env.stable_scratch('outside.json'))
+  for path in ('../outside.json', outside):
    self.registry['sdk_result']['path']=path;self.reject()
   (self.p/'outside').symlink_to(ROOT,target_is_directory=True);self.registry['sdk_result']['path']='outside/'+original;self.reject()
 if __name__=='__main__':unittest.main()

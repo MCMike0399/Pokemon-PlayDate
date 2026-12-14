@@ -4,6 +4,7 @@
 The coast maps carry that table. Zone projects a nonzero water byte through
 WaterEncounters instead of fail-closing it.
 """
+from tools.tests import _env as host_env
 
 import json
 import os
@@ -14,7 +15,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-REF = Path(os.environ.get('POKERED_REFERENCE_DIR', Path.home() / 'Developer/Pokemon-PlayDate-env/pokered'))
+REF = host_env.pokered_reference()
 ODDS = (51, 51, 39, 25, 25, 25, 13, 13, 11, 3)
 LEVELS = (5, 10, 15, 5, 10, 15, 20, 30, 35, 40)
 

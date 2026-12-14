@@ -1,4 +1,5 @@
 """Hyper Beam, Giga Impact, Thrash, Outrage, and freeze-thaw host checks."""
+from tools.tests import _env as host_env
 import os
 from pathlib import Path
 import shutil
@@ -10,17 +11,7 @@ HOST = ROOT / 'tools/tests/recharge_rampage_freeze_host.lua'
 
 
 def lua_binary():
-    override = os.environ.get('LUA')
-    if override:
-        return override
-    for name in ('lua', 'lua5.4'):
-        found = shutil.which(name)
-        if found:
-            return found
-    built = Path('/tmp/lua-5.4.7/src/lua')
-    if built.is_file() and os.access(built, os.X_OK):
-        return str(built)
-    raise AssertionError('Lua 5.4 is required to call the move host')
+    return host_env.lua_binary()
 
 
 class RechargeRampageFreezeTests(unittest.TestCase):

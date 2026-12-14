@@ -3,6 +3,7 @@
 Title, main menu, naming, start menu, options, and the intro skip rules
 are checked on the host. The Simulator is not required.
 """
+from tools.tests import _env as host_env
 import hashlib
 import io
 import os
@@ -19,17 +20,7 @@ MANIFEST = ROOT / "tools/references/title-art.json"
 
 
 def lua_binary():
-    override = os.environ.get("LUA")
-    if override:
-        return override
-    for name in ("lua", "lua5.4"):
-        found = shutil.which(name)
-        if found:
-            return found
-    built = Path("/tmp/lua-5.4.7/src/lua")
-    if built.is_file() and os.access(built, os.X_OK):
-        return str(built)
-    raise AssertionError("Lua 5.4 is required")
+    return host_env.lua_binary()
 
 
 class LaneGFrontEndTests(unittest.TestCase):
@@ -170,17 +161,10 @@ def _lua_grid(source, name):
 
 
 def _copyright_tiles_from_asm():
-    roots = [os.environ.get("POKERED"), "/tmp/pokered"]
-    text = None
-    for root in roots:
-        if not root:
-            continue
-        path = Path(root) / "engine/movie/title.asm"
-        if path.is_file():
-            text = path.read_text()
-            break
-    if text is None:
-        raise AssertionError("engine/movie/title.asm is required to parse .tileScreenCopyrightTiles")
+    path = host_env.pokered_reference() / "engine/movie/title.asm"
+    if not path.is_file():
+        raise AssertionError("POKERED_REFERENCE_DIR is missing engine/movie/title.asm")
+    text = path.read_text()
     from tools.generate_title_art import copyright_tile_sequence
     return copyright_tile_sequence(text)
 

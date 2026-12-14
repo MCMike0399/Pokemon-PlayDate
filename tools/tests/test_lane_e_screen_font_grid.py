@@ -17,6 +17,7 @@ from PIL import Image
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.tests import _env as host_env
 from tools.tests.lane_e_apply import accepts, forward_check, reverse_check
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -144,7 +145,7 @@ class LaneEScreenFontGridTests(unittest.TestCase):
             self.assertNotIn("TitleIdle.FONT = 16", idle)
 
     def test_applied_grid_uses_one_font_and_does_not_move_red(self):
-        path = "/tmp/lane-e-screen-font-grid-check"
+        path = str(host_env.stable_scratch("lane-e-screen-font-grid-check"))
         git("worktree", "remove", "--force", path)
         added = git("worktree", "add", "--detach", path, "HEAD")
         self.assertEqual(added.returncode, 0, added.stderr)

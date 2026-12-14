@@ -1,4 +1,5 @@
 """Pinned Blue scripts independently bound coordinate and outcome projections."""
+from tools.tests import _env as host_env
 import importlib.util
 import json
 import os
@@ -9,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location('tower_generator', ROOT / 'tools/generate_tower_story.py')
 GEN = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GEN)
-REFERENCE = Path(os.environ.get('POKERED_REFERENCE_DIR', Path.home() / 'Developer/Pokemon-PlayDate-env/pokered'))
+REFERENCE = host_env.pokered_reference()
 
 
 class TowerSourceTests(unittest.TestCase):

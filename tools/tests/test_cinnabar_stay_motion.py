@@ -14,6 +14,7 @@ normalize publishes that record as static on the object_event tile. It does
 not keep a cell the actor could not have reached. The gentleman stays random,
 so his delay still validates.
 """
+from tools.tests import _env as host_env
 
 import os
 import subprocess
@@ -156,7 +157,7 @@ class CinnabarStayMotionTest(unittest.TestCase):
             source)
         self.assertNotIn('random=not boulder and not trainer and not item', source)
         self.assertNotIn('random=event.movement=="WALK"', source)
-        probe = Path('/tmp/cinnabar_stay_probe.lua')
+        probe = host_env.scratch_file('cinnabar_stay_probe.lua')
         probe.write_text(PROBE)
         completed = subprocess.run(
             ['lua5.4', str(probe), str(ACTORS), str(MOTION)],

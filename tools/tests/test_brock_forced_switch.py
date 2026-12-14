@@ -1,10 +1,11 @@
+from tools.tests import _env as host_env
 import json,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 from tools.harness import brock_journey as m
 class ForcedSwitchTests(unittest.TestCase):
  def fixture(self,stuck=False,defeat=False):
-  j=m.BrockJourney(None,'/private/tmp',{'starter':'bulbasaur'});members=[{'species':'bulbasaur','hp':0},{'species':'pidgey','hp':6}]
+  j=m.BrockJourney(None,str(host_env.scratch_dir('brock')),{'starter':'bulbasaur'});members=[{'species':'bulbasaur','hp':0},{'species':'pidgey','hp':6}]
   battle={'phase':'forcedSwitch','trainerName':None,'introPhase':'ready','player':members[0],'enemy':{'species':'pidgey','hp':9},'legal_moves':[]}
   j.state={'root':'battle','battle':battle,'session':{'party':{'active':1}}};j.party=lambda:members;j.inventory=lambda:{'money':1000};j.await_value=lambda *a,**k:None;j.checkpoint=lambda name:None
   commands=[];selected=[]
@@ -32,20 +33,20 @@ class ForcedSwitchTests(unittest.TestCase):
   with self.assertRaises(m.NaturalBlackout):j.battle('replacement',expected='win')
   self.assertEqual(j.summary['battles'][-1]['outcome']['kind'],'defeat')
  def test_interrupted_training_does_not_steal_prior_battle_victory(self):
-  j=m.BrockJourney(None,'/private/tmp',{});j.training_mode='train';j.party=lambda:[]
+  j=m.BrockJourney(None,str(host_env.scratch_dir('brock')),{});j.training_mode='train';j.party=lambda:[]
   old={'name':'previous','outcome':{'kind':'victory'}};j.summary['battles']=[old];j.state={'root':'party','last_battle_outcome':old['outcome']}
   def fail(*a,**kw):raise m.ProtocolError('replacement interrupted')
   j.battle=fail
   with self.assertRaisesRegex(m.ProtocolError,'replacement interrupted'):j.training_battle()
   entry=j.summary['training'][0];self.assertIsNone(entry['outcome']);self.assertFalse(entry['completed']);self.assertTrue(entry['interrupted']);self.assertEqual(entry['error'],'replacement interrupted');self.assertIs(j.summary['battles'][0],old)
  def test_completed_actual_blackout_record_survives_recovery_exception(self):
-  j=m.BrockJourney(None,'/private/tmp',{});j.training_mode='train';j.party=lambda:[];j.state={}
+  j=m.BrockJourney(None,str(host_env.scratch_dir('brock')),{});j.training_mode='train';j.party=lambda:[];j.state={}
   def fail(name,**kw):j.summary['battles'].append({'name':name,'outcome':{'kind':'defeat','blackout':True}});raise m.NaturalBlackout('actual defeat')
   j.battle=fail
   with self.assertRaises(m.NaturalBlackout):j.training_battle()
   entry=j.summary['training'][0];self.assertTrue(entry['completed']);self.assertFalse(entry['interrupted']);self.assertEqual(entry['outcome']['kind'],'defeat')
  def test_real_center_observation_schedules_actual_next_battle_party_switch(self):
-  j=m.BrockJourney(None,'/private/tmp',{'starter':'bulbasaur'});members=[{'species':'bulbasaur','hp':0},{'species':'pidgey','hp':6}]
+  j=m.BrockJourney(None,str(host_env.scratch_dir('brock')),{'starter':'bulbasaur'});members=[{'species':'bulbasaur','hp':0},{'species':'pidgey','hp':6}]
   j.state={'root':'overworld','zone_id':m.MAPS['Route2'],'session':{'party':{'active':2}}};j.party=lambda:members
   j.navigate=lambda p:None;j.cross=lambda direction,zone,p:j.state.update(zone_id=zone)
   def center(city):members[0]['hp']=26

@@ -1,4 +1,5 @@
 """Host audio qualification: pinned source closure, byte boundaries and scheduler mutations."""
+from tools.tests import _env as host_env
 import os
 from pathlib import Path
 from types import SimpleNamespace
@@ -138,10 +139,7 @@ class AudioArithmeticTests(unittest.TestCase):
 class AudioSourceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        root = os.environ.get('POKERED_REFERENCE_DIR')
-        if not root:
-            raise AssertionError('source ~/Developer/Pokemon-PlayDate-env/env.sh; pinned source required, no skips')
-        cls.catalog = Catalog(Source(root))
+        cls.catalog = Catalog(Source(host_env.pokered_reference()))
 
     def test_complete_reference_closure_and_routes(self):
         c = self.catalog

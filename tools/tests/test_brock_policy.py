@@ -1,4 +1,5 @@
 """Player decision policy; runtime journeys prove the actual item input flow."""
+from tools.tests import _env as host_env
 import unittest
 
 from tools.harness.brock_journey import BrockJourney, SourceGeometry, choose_battle_medicine
@@ -40,7 +41,7 @@ class InteractionReplanningTests(unittest.TestCase):
             "objects": [{"id": source, "x": target, "y": 0}],
             "warps": [], "background_events": [],
         })
-        journey = BrockJourney(None, "/private/tmp", {"max_steps": 10})
+        journey = BrockJourney(None, str(host_env.scratch_dir('brock')), {"max_steps": 10})
         journey.state = {
             "root": "overworld", "overworld": "explore", "zone_id": "forest",
             "player": {"x": 0, "y": 0, "facing": "right", "settled": True},
@@ -99,7 +100,7 @@ class WarpApproachTests(unittest.TestCase):
             [1, 0, 0, 1],
         ], events={"objects": [], "background_events": [{"x": 2, "y": 1}],
                    "warps": [{"x": 2, "y": 0}, {"x": 1, "y": 0}]})
-        journey = BrockJourney(None, "/private/tmp", {})
+        journey = BrockJourney(None, str(host_env.scratch_dir('brock')), {})
         journey.state = {"zone_id": source, "player": {"x": 2, "y": 2}, "npcs": []}
         journey.model = lambda: geometry
         journey.warp_projection = lambda event: (target, (event["x"], 6))

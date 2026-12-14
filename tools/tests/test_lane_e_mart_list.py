@@ -8,6 +8,7 @@ data/text_boxes.asm LIST_MENU_BOX / MONEY_BOX_TEMPLATE) has neither.
 
 This fails until tools/notes/lane-e-mart-list-fidelity.patch is applied.
 """
+from tools.tests import _env as host_env
 
 import os
 import shutil
@@ -24,13 +25,8 @@ EXTRA = ROOT / "Source/images/title/font/extra.png"
 
 
 def lua_bin():
-    if os.environ.get("LUA"):
-        return os.environ["LUA"]
-    bundled = "/tmp/lua-5.4.7/src/lua"
-    if os.path.isfile(bundled):
-        return bundled
-    return shutil.which("lua") or bundled
-POKERED = Path(os.environ.get("POKERED_REFERENCE_DIR", "/tmp/pokered"))
+    return host_env.lua_binary()
+POKERED = host_env.pokered_reference()
 
 
 class MartListFidelityTests(unittest.TestCase):

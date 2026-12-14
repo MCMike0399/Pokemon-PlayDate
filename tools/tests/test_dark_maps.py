@@ -9,6 +9,7 @@ FieldWorld.eligibleDarkMap reads fieldMoves.json dark_maps. It does not treat
 every cave tileset as dark. coastStory.lua and coastStoryWorld.lua do not set
 a darkness flag.
 """
+from tools.tests import _env as host_env
 
 import json
 import os
@@ -18,7 +19,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-REFERENCE = Path(os.environ.get("POKERED_REFERENCE_DIR", "/tmp/pokered"))
+REFERENCE = host_env.pokered_reference()
 HEADERS = REFERENCE / "data/maps/headers"
 OVERWORLD = REFERENCE / "home/overworld.asm"
 FIELD_MOVES = ROOT / "Source/data/fieldMoves.json"

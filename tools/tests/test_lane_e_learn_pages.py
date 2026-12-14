@@ -17,6 +17,7 @@ not cover it. The same 10-frame hold is in the landed notes so a mash
 cannot turn a page that has not been shown. Solar Beam at level 53 is
 the B2W2 learnset; the move name in the data is "SOLAR BEAM".
 """
+from tools.tests import _env as host_env
 
 import subprocess
 import unittest
@@ -167,7 +168,7 @@ io.write("mash " .. learning.askPage .. " " .. (learning.menu.isActive and "open
 
 
 def run_probe(source):
-    probe = Path('/tmp/lane_e_learn_pages_probe.lua')
+    probe = host_env.scratch_file('lane_e_learn_pages_probe.lua')
     probe.write_text(PROBE)
     return subprocess.run(
         ['lua5.4', str(probe), str(source)], cwd=ROOT, capture_output=True, text=True)
