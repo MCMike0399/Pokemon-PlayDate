@@ -296,20 +296,14 @@ SourceEvents.dispatch = function(_, id) dispatched = id; return true end
 registered.hooks.onEnter({ session = { questFlag = function() return true end, party = function()
     return { count = function() return 1 end, get = function() return { species = "pikachu", level = 70, name = "PIKACHU" } end }
 end } })
-check(registered.hooks.explore({ session = {
-    questFlag = function() return false end,
-    party = function()
-        return { count = function() return 1 end, get = function() return { species = "pikachu", level = 70, name = "PIKACHU" } end }
-    end,
-} }), true, "rematch dispatch")
+check(registered.hooks.explore({ session = { party = function()
+    return { count = function() return 1 end, get = function() return { species = "pikachu", level = 70, name = "PIKACHU" } end }
+end } }), true, "rematch dispatch")
 check(dispatched, oak, "oak id")
 check(noted[1].species, "pikachu", "recorded party")
-check(registered.hooks.explore({ session = {
-    questFlag = function() return false end,
-    party = function()
-        return { count = function() return 1 end, get = function() return { species = "pikachu", level = 70, name = "PIKACHU" } end }
-    end,
-} }), false, "one ceremony")
+check(registered.hooks.explore({ session = { party = function()
+    return { count = function() return 1 end, get = function() return { species = "pikachu", level = 70, name = "PIKACHU" } end }
+end } }), false, "one ceremony")
 print("lane-h cave ok")
 '''
         with tempfile.TemporaryDirectory() as directory:

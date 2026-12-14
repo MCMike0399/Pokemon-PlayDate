@@ -33,39 +33,421 @@ Log: the before run was captured before these commits. The after run uses the sa
 
 ## After
 
-Ran 1596 tests in 167.219s.
+The acceptance count is the run after path-owned modules were returned to `b456876f`. Same command, same machine, no `/tmp/lua-5.4.7` or `/tmp/pokered` links.
+
+Ran 1596 tests in 167.032s.
 
 | Result | Count |
 | --- | ---: |
-| Failures | 32 |
+| Failures | 37 |
 | Errors | 85 |
 | Skipped | 11 |
-| Passes | 1468 |
+| Passes | 1463 |
 
-1468 = 1596 - 32 - 85 - 11.
+1463 = 1596 - 37 - 85 - 11.
 
-The same 1596 tests ran. Failures fell by 11 (43 to 32). Errors fell by 1 (86 to 85). Passes rose by 12 (1456 to 1468). Skips stayed at 11. No new failure or error appeared. The 12 cleared tests are the behavior checks in `6743142a` and `f8956f09`.
+The same 1596 tests ran. Failures fell by 6 (43 to 37). Errors fell by 1 (86 to 85). Passes rose by 7 (1456 to 1463). Skips stayed at 11. No new failure or error appeared. The seven cleared tests are the behavior checks in modules this lane owns.
 
-## Module list
+An earlier run, while this branch still edited six path-owned modules, was 32 failures, 85 errors, 11 skipped, and 1468 passes (167.219s). Returning those modules restored five failures: credits fidelity, hall draw, both hall fidelity tests, and the Cerulean continue probe. Those five are pending on W0-4a.
 
-W0-4b writes only these files:
+## Module ownership
 
-- `tools/tests/playdate_import_stub.lua`
-- `tools/tests/test_audio_events.py`
-- `tools/tests/test_endgame_story.py`
-- `tools/tests/test_lane_d_endgame.py`
-- `tools/tests/test_lane_e_credits_fidelity.py`
-- `tools/tests/test_lane_e_hall_of_fame_draw.py`
-- `tools/tests/test_lane_e_hall_of_fame_fidelity.py`
-- `tools/tests/test_lane_e_hof_credits_fidelity.py`
-- `tools/tests/test_lane_e_move_sfx_crash.py`
-- `tools/tests/test_lane_e_postgame_continue.py`
-- `tools/tests/test_lane_e_yen_glyph.py`
-- `tools/tests/test_lane_e_yes_no_box.py`
-- `tools/tests/test_lane_h_cerulean_cave.py`
-- `docs/validation/host-tests-triage.md`
+W0-4a owns `tools/tests/_env.py` (not in this tree yet) and every `tools/tests` module that contains a hard-coded machine path: `~/Developer`, `/tmp/pokered`, `/tmp/lua-5.4.7`, `/private/tmp`, `Path.home()`, or another literal `/tmp/` path. That ownership is the path strings only. This lane does not edit those modules.
 
-`tools/tests/_env.py` and `tools/tests/test_production_door_budget.py` are untouched. Nothing under `Source/` changed.
+A red whose traceback is one of those paths is env/SDK, owner W0-4a. When the same module also needs a behavior or import fix, the fix column says `pending on W0-4a` and the file stays at `b456876f`.
+
+`tools/tests/test_production_door_budget.py` is in the path list. W0-1 still owns that file. This lane does not edit it.
+
+W0-4b owns every other file under `tools/tests/`, plus this document. The lists below are the files present on this branch.
+
+### W0-4a path modules
+
+72 files. `_env.py` is also W0-4a's and is not in the tree yet.
+
+```
+tools/tests/lane_e_apply.py
+tools/tests/lane_g_hall_of_fame.py
+tools/tests/test_audio_parser.py
+tools/tests/test_audio_sdk_probe.py
+tools/tests/test_battle_path.py
+tools/tests/test_brock_evolution_evidence.py
+tools/tests/test_brock_forced_switch.py
+tools/tests/test_brock_learning_evidence.py
+tools/tests/test_brock_policy.py
+tools/tests/test_brock_preparation.py
+tools/tests/test_brock_warp_reentry.py
+tools/tests/test_celadon_services_sources.py
+tools/tests/test_cerulean_catalog_inputs.py
+tools/tests/test_cerulean_content.py
+tools/tests/test_cinnabar_stay_motion.py
+tools/tests/test_dark_maps.py
+tools/tests/test_dig.py
+tools/tests/test_endgame_abilities.py
+tools/tests/test_endgame_story.py
+tools/tests/test_entry_ability_witness_math.py
+tools/tests/test_fossil_revival.py
+tools/tests/test_fury_fake_mirror.py
+tools/tests/test_hidden_items.py
+tools/tests/test_lane_a_boulder_push_grid.py
+tools/tests/test_lane_b_coast_scripts.py
+tools/tests/test_lane_b_searoutes.py
+tools/tests/test_lane_e_audio_handoff.py
+tools/tests/test_lane_e_battle_intro_slide.py
+tools/tests/test_lane_e_battle_item_use_text.py
+tools/tests/test_lane_e_battle_review.py
+tools/tests/test_lane_e_cerulean_thief_trigger.py
+tools/tests/test_lane_e_clip_patches.py
+tools/tests/test_lane_e_continue_e_acute.py
+tools/tests/test_lane_e_credits_fidelity.py
+tools/tests/test_lane_e_departed_tile_heap.py
+tools/tests/test_lane_e_hall_of_fame_draw.py
+tools/tests/test_lane_e_hall_of_fame_fidelity.py
+tools/tests/test_lane_e_hof_continue_releases_hall.py
+tools/tests/test_lane_e_hof_credits_fidelity.py
+tools/tests/test_lane_e_learn_forget_boxes.py
+tools/tests/test_lane_e_learn_forget_sequence.py
+tools/tests/test_lane_e_learn_pages.py
+tools/tests/test_lane_e_mart_list.py
+tools/tests/test_lane_e_message_queue.py
+tools/tests/test_lane_e_party_import.py
+tools/tests/test_lane_e_pewter_gym_guide.py
+tools/tests/test_lane_e_possessive.py
+tools/tests/test_lane_e_revisit_leak.py
+tools/tests/test_lane_e_screen_font_grid.py
+tools/tests/test_lane_e_swap_sfx.py
+tools/tests/test_lane_e_the_end_hold.py
+tools/tests/test_lane_e_trainer_defeated_text.py
+tools/tests/test_lane_e_viridian_sleepy_retrigger_heap.py
+tools/tests/test_lane_e_yes_no_rows.py
+tools/tests/test_lane_g_front_end.py
+tools/tests/test_lane_h_cerulean_cave.py
+tools/tests/test_late_kanto_story.py
+tools/tests/test_link_cable.py
+tools/tests/test_link_cable_celadon.py
+tools/tests/test_low_kick_payday_taunt_weather.py
+tools/tests/test_midgame_gym_story.py
+tools/tests/test_production_door_budget.py
+tools/tests/test_recharge_rampage_freeze.py
+tools/tests/test_rocket_hideout_story.py
+tools/tests/test_runtime_sdk_evidence.py
+tools/tests/test_silph_story.py
+tools/tests/test_simulator_platform.py
+tools/tests/test_title_idle.py
+tools/tests/test_tower_story.py
+tools/tests/test_transform.py
+tools/tests/test_vermilion_journey.py
+tools/tests/test_visual_preservation.py
+```
+
+### W0-4b modules
+
+303 files. This is the exact module set for this lane.
+
+```
+tools/tests/ability_message_order_host.lua
+tools/tests/battle_path_host.lua
+tools/tests/capture_oracle.py
+tools/tests/counter_host.lua
+tools/tests/counter_last_host.lua
+tools/tests/dig_host.lua
+tools/tests/effect_message_order_host.lua
+tools/tests/effort_vectors.py
+tools/tests/endgame_ability_host.lua
+tools/tests/fixtures/brock-warp-arrival.json
+tools/tests/fixtures/cerulean-observation-purity.json
+tools/tests/fixtures/dev-import-gate.json
+tools/tests/fixtures/lane-h-hall-continue-8e72131f.json
+tools/tests/fixtures/lane-h-pallet-continue.json
+tools/tests/fossil_revival_host.lua
+tools/tests/fury_fake_mirror_host.lua
+tools/tests/gap_move_cases.py
+tools/tests/gap_move_host.lua
+tools/tests/host_fixtures.py
+tools/tests/lane_e_trainer_fifo_host.lua
+tools/tests/lane_g_host.lua
+tools/tests/lane_k_message_queue_host.lua
+tools/tests/lane_k_pokered_learnset_host.lua
+tools/tests/lane_k_shift_slots_host.lua
+tools/tests/lane_k_trainer_moves_host.lua
+tools/tests/link_cable_host.lua
+tools/tests/low_kick_payday_taunt_weather_host.lua
+tools/tests/mart_list_host.lua
+tools/tests/pallet_fly_alias_host.lua
+tools/tests/play_time_probe.lua
+tools/tests/playdate_import_stub.lua
+tools/tests/pursuit_switch_host.lua
+tools/tests/recharge_rampage_freeze_host.lua
+tools/tests/recoil_ko_host.lua
+tools/tests/reference_vectors.py
+tools/tests/rewards_reference.py
+tools/tests/searoutes_host.lua
+tools/tests/test_ability_metadata.py
+tools/tests/test_archive_compression.py
+tools/tests/test_archive_sharing.py
+tools/tests/test_audio_events.py
+tools/tests/test_audio_hooks.py
+tools/tests/test_audio_loop_closure.py
+tools/tests/test_audio_oracle.py
+tools/tests/test_audio_renderer.py
+tools/tests/test_battle_art.py
+tools/tests/test_bide_move_generation.py
+tools/tests/test_boot_budget.py
+tools/tests/test_brock_capture.py
+tools/tests/test_captivate_move_generation.py
+tools/tests/test_capture_art.py
+tools/tests/test_capture_boot_lcd.py
+tools/tests/test_capture_followup.py
+tools/tests/test_capture_generator.py
+tools/tests/test_catalog_qualification.py
+tools/tests/test_cerulean_abilities.py
+tools/tests/test_cerulean_ambient_dialogue.py
+tools/tests/test_cerulean_journey.py
+tools/tests/test_cerulean_observations.py
+tools/tests/test_cerulean_resources.py
+tools/tests/test_cerulean_routes.py
+tools/tests/test_cerulean_story.py
+tools/tests/test_charge_move_generation.py
+tools/tests/test_checkpoint_b_inventory.py
+tools/tests/test_comprehensive_catalog.py
+tools/tests/test_contact_ability_sources.py
+tools/tests/test_content_cache.py
+tools/tests/test_coverage_matrix.py
+tools/tests/test_current1091_refresh.py
+tools/tests/test_daycare.py
+tools/tests/test_device_cycle.py
+tools/tests/test_device_phase_metrics.py
+tools/tests/test_device_simulator_smoke.py
+tools/tests/test_door_census.py
+tools/tests/test_early_combat_generator.py
+tools/tests/test_earned_b_move_generation.py
+tools/tests/test_event_catalog.py
+tools/tests/test_evidence_mirror.py
+tools/tests/test_evolution_generator.py
+tools/tests/test_field_acquisition_sources.py
+tools/tests/test_field_gear_sources.py
+tools/tests/test_field_item_qualification.py
+tools/tests/test_field_move_data.py
+tools/tests/test_field_travel_sources.py
+tools/tests/test_field_world_data.py
+tools/tests/test_gen5_yield_projection.py
+tools/tests/test_generic_actor_inputs.py
+tools/tests/test_grass_cut_data.py
+tools/tests/test_growth_generator.py
+tools/tests/test_imported_actor_strips.py
+tools/tests/test_individual_data.py
+tools/tests/test_item_generator.py
+tools/tests/test_journey_dialog.py
+tools/tests/test_journey_history.py
+tools/tests/test_journey_paths.py
+tools/tests/test_jump_art.py
+tools/tests/test_kanto_services.py
+tools/tests/test_lane_a_seafoam_current.py
+tools/tests/test_lane_a_seafoam_current_warp.py
+tools/tests/test_lane_a_surf_door.py
+tools/tests/test_lane_a_surf_edge_connection.py
+tools/tests/test_lane_b_save_publish.py
+tools/tests/test_lane_d_endgame.py
+tools/tests/test_lane_e_ability_message_order.py
+tools/tests/test_lane_e_audio_fidelity.py
+tools/tests/test_lane_e_audio_hooks.py
+tools/tests/test_lane_e_audio_main_path.py
+tools/tests/test_lane_e_bag_yen.py
+tools/tests/test_lane_e_battle_back_pic.py
+tools/tests/test_lane_e_battle_font.py
+tools/tests/test_lane_e_battle_menu_text_dismiss.py
+tools/tests/test_lane_e_battle_slide_in.py
+tools/tests/test_lane_e_battle_text_flicker.py
+tools/tests/test_lane_e_battle_win_text.py
+tools/tests/test_lane_e_blackout.py
+tools/tests/test_lane_e_blackout_pages.py
+tools/tests/test_lane_e_brine.py
+tools/tests/test_lane_e_bruno_hitmonlee.py
+tools/tests/test_lane_e_cable_club_dialog.py
+tools/tests/test_lane_e_cave_encounter_memory.py
+tools/tests/test_lane_e_cerulean_reply.py
+tools/tests/test_lane_e_champion_rematch.py
+tools/tests/test_lane_e_city_to_city_switch_memory.py
+tools/tests/test_lane_e_confuse_ray.py
+tools/tests/test_lane_e_continue_prompt.py
+tools/tests/test_lane_e_conversion.py
+tools/tests/test_lane_e_counter.py
+tools/tests/test_lane_e_counter_multihit.py
+tools/tests/test_lane_e_cut.py
+tools/tests/test_lane_e_departed_sprite_release.py
+tools/tests/test_lane_e_dialog_font.py
+tools/tests/test_lane_e_door_fade_oom.py
+tools/tests/test_lane_e_dream_eater.py
+tools/tests/test_lane_e_e4_door_lock.py
+tools/tests/test_lane_e_effect_message_order.py
+tools/tests/test_lane_e_endgame_sprite_release.py
+tools/tests/test_lane_e_evolution_cancel_hint.py
+tools/tests/test_lane_e_exp_all.py
+tools/tests/test_lane_e_exp_points_text.py
+tools/tests/test_lane_e_faint_order.py
+tools/tests/test_lane_e_fidelity.py
+tools/tests/test_lane_e_flower_tile.py
+tools/tests/test_lane_e_fly_contract.py
+tools/tests/test_lane_e_fly_memory.py
+tools/tests/test_lane_e_gift_menu_input.py
+tools/tests/test_lane_e_giovanni_bag_full.py
+tools/tests/test_lane_e_gym_terrain.py
+tools/tests/test_lane_e_hall_continue.py
+tools/tests/test_lane_e_hall_continue_boot.py
+tools/tests/test_lane_e_hall_continue_memory.py
+tools/tests/test_lane_e_hall_rematch_commit.py
+tools/tests/test_lane_e_harness_trace.py
+tools/tests/test_lane_e_healing_machine_balls.py
+tools/tests/test_lane_e_hp_drain_menu.py
+tools/tests/test_lane_e_hyper_beam_recharge.py
+tools/tests/test_lane_e_indigo_heal.py
+tools/tests/test_lane_e_indigo_reset.py
+tools/tests/test_lane_e_lance_walk.py
+tools/tests/test_lane_e_link_cable_evolves.py
+tools/tests/test_lane_e_lorelei_stale_bit.py
+tools/tests/test_lane_e_menu_font.py
+tools/tests/test_lane_e_metronome.py
+tools/tests/test_lane_e_mew_link_cable_gift.py
+tools/tests/test_lane_e_mew_scientist.py
+tools/tests/test_lane_e_mewtwo_continue_actor.py
+tools/tests/test_lane_e_mimic.py
+tools/tests/test_lane_e_minimize.py
+tools/tests/test_lane_e_missing_move_cues.py
+tools/tests/test_lane_e_mist.py
+tools/tests/test_lane_e_move_sfx_crash.py
+tools/tests/test_lane_e_names.py
+tools/tests/test_lane_e_nicknames.py
+tools/tests/test_lane_e_nil_player_reentry.py
+tools/tests/test_lane_e_nurse_audio.py
+tools/tests/test_lane_e_oaks_lab_oak.py
+tools/tests/test_lane_e_pallet_cutover.py
+tools/tests/test_lane_e_pallet_fly_alias.py
+tools/tests/test_lane_e_pallet_tones.py
+tools/tests/test_lane_e_party_item_prompt.py
+tools/tests/test_lane_e_party_status_type.py
+tools/tests/test_lane_e_player_back.py
+tools/tests/test_lane_e_player_back_scale.py
+tools/tests/test_lane_e_player_item_name.py
+tools/tests/test_lane_e_pokemon_accent.py
+tools/tests/test_lane_e_postgame_after_continue.py
+tools/tests/test_lane_e_postgame_continue.py
+tools/tests/test_lane_e_postgame_residency.py
+tools/tests/test_lane_e_postgame_scene_retry.py
+tools/tests/test_lane_e_postgame_statics_harness.py
+tools/tests/test_lane_e_pursuit_switch.py
+tools/tests/test_lane_e_razor_wind.py
+tools/tests/test_lane_e_recoil_ko.py
+tools/tests/test_lane_e_rival_defeat_name.py
+tools/tests/test_lane_e_saffron_gym_pad.py
+tools/tests/test_lane_e_save_loading_screen.py
+tools/tests/test_lane_e_seafoam_shores.py
+tools/tests/test_lane_e_sendout_textbox.py
+tools/tests/test_lane_e_shift_hold.py
+tools/tests/test_lane_e_shift_prompt.py
+tools/tests/test_lane_e_sky_attack.py
+tools/tests/test_lane_e_source_map_contract_memory.py
+tools/tests/test_lane_e_spinner_sight.py
+tools/tests/test_lane_e_trainer_fifo.py
+tools/tests/test_lane_e_trainer_lease.py
+tools/tests/test_lane_e_trainer_pic.py
+tools/tests/test_lane_e_trainer_portrait_flat.py
+tools/tests/test_lane_e_trainer_victory_text.py
+tools/tests/test_lane_e_trainer_wants_to_fight.py
+tools/tests/test_lane_e_type_display_names.py
+tools/tests/test_lane_e_victory_boulder.py
+tools/tests/test_lane_e_x_items.py
+tools/tests/test_lane_e_yen_glyph.py
+tools/tests/test_lane_e_yes_no_box.py
+tools/tests/test_lane_g_audio_hooks.py
+tools/tests/test_lane_h_fossils.py
+tools/tests/test_lane_k_champion_rival_starter.py
+tools/tests/test_lane_k_hof_continue_pallet.py
+tools/tests/test_lane_k_learn_name.py
+tools/tests/test_lane_k_message_queue.py
+tools/tests/test_lane_k_pokered_learnsets.py
+tools/tests/test_lane_k_route4_exit.py
+tools/tests/test_lane_k_shift_slots.py
+tools/tests/test_lane_k_trainer_movesets.py
+tools/tests/test_learnset_generator.py
+tools/tests/test_linux_malloc_history.py
+tools/tests/test_lorelei_warp_arrival.py
+tools/tests/test_map_generator.py
+tools/tests/test_mewtwo_encounter.py
+tools/tests/test_motion_journey.py
+tools/tests/test_motion_profile.py
+tools/tests/test_motion_render.py
+tools/tests/test_motion_source_render.py
+tools/tests/test_move_critical_generation.py
+tools/tests/test_move_failure_phazing.py
+tools/tests/test_move_producer_contract.py
+tools/tests/test_move_target_generation.py
+tools/tests/test_move_verifier.py
+tools/tests/test_native_cerulean_text.py
+tools/tests/test_npc_trades.py
+tools/tests/test_parcel_journey.py
+tools/tests/test_pi_archive.py
+tools/tests/test_pickup_data.py
+tools/tests/test_play_time.py
+tools/tests/test_poison_fang_generation.py
+tools/tests/test_pokedex_generator.py
+tools/tests/test_prebrock_move_generation.py
+tools/tests/test_production_build.py
+tools/tests/test_protection_move_generation.py
+tools/tests/test_protocol.py
+tools/tests/test_protocol_capture_policy.py
+tools/tests/test_protocol_captures.py
+tools/tests/test_protocol_integers.py
+tools/tests/test_protocol_restart.py
+tools/tests/test_protocol_suite.py
+tools/tests/test_protocol_unicode.py
+tools/tests/test_rain_move_generation.py
+tools/tests/test_refresh_move_proofs.py
+tools/tests/test_region_registrations.py
+tools/tests/test_remainder_maps.py
+tools/tests/test_rewards_reference.py
+tools/tests/test_roost_move_generation.py
+tools/tests/test_runtime_art.py
+tools/tests/test_runtime_move_coverage.py
+tools/tests/test_safari_service_sources.py
+tools/tests/test_saffron_guards.py
+tools/tests/test_save_recovery_evidence.py
+tools/tests/test_self_ko_move_generation.py
+tools/tests/test_shipped_map_qualification.py
+tools/tests/test_side_move_generation.py
+tools/tests/test_source_actor_placement_inputs.py
+tools/tests/test_source_events.py
+tools/tests/test_source_map_activation.py
+tools/tests/test_source_map_pipeline.py
+tools/tests/test_source_text.py
+tools/tests/test_source_warp_eligibility.py
+tools/tests/test_specimen_generator.py
+tools/tests/test_specimen_traits.py
+tools/tests/test_sprite_generator.py
+tools/tests/test_storage_maintenance.py
+tools/tests/test_substitute_art.py
+tools/tests/test_substitute_generation.py
+tools/tests/test_substitute_seams.py
+tools/tests/test_suite_discovery.py
+tools/tests/test_teaching_data.py
+tools/tests/test_timer_runtime.py
+tools/tests/test_town_map_sources.py
+tools/tests/test_tutorial_escort.py
+tools/tests/test_vermilion_ability_sources.py
+tools/tests/test_vermilion_acquisition.py
+tools/tests/test_vermilion_ambient.py
+tools/tests/test_vermilion_catalog_inputs.py
+tools/tests/test_vermilion_gifts.py
+tools/tests/test_vermilion_installed_inventory.py
+tools/tests/test_vermilion_preparation.py
+tools/tests/test_vermilion_ship.py
+tools/tests/test_vermilion_story.py
+tools/tests/test_viridian_generator.py
+tools/tests/test_visual_compare.py
+tools/tests/test_visual_coverage.py
+tools/tests/test_world_profile.py
+tools/tests/test_worry_seed_generation.py
+tools/tests/title_idle_host.lua
+tools/tests/transform_host.lua
+```
 
 ## Class counts
 
@@ -78,22 +460,24 @@ The table has one row for each of the 130 packet reds.
 | obsolete | 16 |
 | real defect | 11 |
 
-Twelve obsolete rows are behavior checks in `6743142a` and `f8956f09`. Four obsolete rows still fail. They apply a parked patch and do not observe a result. Their owners are M1-BATUI (battle slide, wants-to-fight) and M1-FRONT (screen font grid).
+Seven obsolete rows are behavior checks in modules this lane owns (`6743142a` and `f8956f09`). Five obsolete rows need the same kind of fix inside modules that hard-code a machine path. Those edits are pending on W0-4a. Four obsolete rows still apply a parked patch. Their owners are M1-BATUI (battle slide, wants-to-fight) and M1-FRONT (screen font grid).
 
 ## Fixes
 
 | Commit | What it checks |
 | --- | --- |
-| `6743142a` | Host `import` loads `Source/<name>.lua`. `drawYesNo` uses the box at column 14, row 7, and draws NO on row 10. |
-| `f8956f09` | First `scoreTicks` loads `audio/score/<name>` once. `formatMoney(1234)` is `  ¥1234`. `KantoSynth.sfx` of an unknown name returns false. The Cerulean continue probe supplies `questFlag`. |
+| `6743142a` | Host `import` loads `Source/<name>.lua` for `test_lane_d_endgame` and `test_lane_e_postgame_continue`. `drawYesNo` uses the box at column 14, row 7, and draws NO on row 10. |
+| `f8956f09` | First `scoreTicks` loads `audio/score/<name>` once. `formatMoney(1234)` is `  ¥1234`. `KantoSynth.sfx` of an unknown name returns false. |
 
-The eight Hall of Fame and credits errors in `test_lane_e_hof_credits_fidelity` still fail this command because `/tmp/lua-5.4.7/src/lua` and `/tmp/pokered` are absent. With those paths present, the same eight tests failed on `import` and then passed after the stub. They are env/SDK, owner W0-4a. The stub is already in their snippets.
+The eight `test_lane_e_hof_credits_fidelity` errors still die on `/tmp/lua-5.4.7/src/lua` or `/tmp/pokered`. They are env/SDK, owner W0-4a. With those paths present the next failure is `import` nil. `test_lane_e_credits_fidelity`, `test_lane_e_hall_of_fame_draw`, and `test_lane_e_hall_of_fame_fidelity` already reach that `import` failure on this command. `test_lane_h_cerulean_cave` fails because the explore double has no `questFlag`. Those modules hard-code a machine path, so the behavior edits are pending on W0-4a. `test_endgame_story` fails in `setUpClass` on `~/Developer/.../pokered`. Its probe needs the same stub after that path moves. Pending on W0-4a.
 
 ## Left for other lanes
 
 | Owner | Reds | Work |
 | --- | ---: | --- |
-| W0-4a | 43 | Hardcoded `~/Developer`, `/tmp/pokered`, `/tmp/lua-5.4.7`, and reference paths. Includes the eight Hall of Fame path errors. |
+| W0-4a | 43 | Path-caused reds. Hardcoded `~/Developer`, `/tmp/pokered`, `/tmp/lua-5.4.7`, `/private/tmp`, and the same kind of path. Includes the eight Hall of Fame path errors. |
+| pending on W0-4a | 5 | Non-path fixes in path-owned modules: credits fidelity, hall draw, both hall fidelity tests, and the Cerulean `questFlag` double. `test_endgame_story` is in the env/SDK count above. Its stub is also pending. |
+| W0-4b | 7 | Fixed here. YES/NO, yen text, score load, unknown cue, lane D endgame, and postgame continue. |
 | W0-4c | 43 | Frozen inverse digest `ad40fd9b` (live `0e662bef`), journey projections, art freezes, Pallet/lab startup body, and the real defects below. Do not refresh a hash to clear a row. |
 | W0-0 | 26 | Playdate SDK, Simulator.ini, the B2W2 cache, and a C compiler for the recorded individual-data error. |
 | M1-BATUI | 2 | Parked battle patches. |
@@ -125,7 +509,7 @@ Real defects, all owner W0-4c:
 | `test_device_cycle.SmokeCycleTests.test_failed_gate_precedes_locks_and_device_access` | env/SDK | Harness cannot find a Playdate SDK. | W0-0 | none |
 | `test_device_simulator_smoke.SmokeBuildTests` | env/SDK | Harness cannot find a Playdate SDK. | W0-0 | none |
 | `test_early_combat_generator.EarlyCombatGeneratorTests.test_generated_projection_preserves_every_existing_scalar_and_unowned_effect` | stale pin | Early-combat generator rejects an unowned effect change against its frozen contract. | W0-4c | none |
-| `test_endgame_story.EndgameStoryTests` | env/SDK | setUpClass runs git in ~/Developer/Pokemon-PlayDate-env/pokered, which is absent. | W0-4a | none. Stub 6743142a is in the probe |
+| `test_endgame_story.EndgameStoryTests` | env/SDK | setUpClass runs git in ~/Developer/Pokemon-PlayDate-env/pokered, which is absent. The probe also needs the import stub. | W0-4a | pending on W0-4a |
 | `test_entry_ability_witness_math.EntryAbilityWitnessMath.test_primary_critical_guard_and_gen5_formula` | env/SDK | Hardcoded abilities oracle path is absent. | W0-4a | none |
 | `test_field_move_data.FieldMoveDataTests` | env/SDK | Hardcoded field-move pin path is absent. | W0-4a | none |
 | `test_field_world_data.FieldWorldDataTests.test_consumed_primary_sources_remain_pinned` | env/SDK | Hardcoded field-move pin path is absent. | W0-4a | none |
@@ -150,14 +534,14 @@ Real defects, all owner W0-4c:
 | `test_lane_e_harness_trace.HarnessTraceTest.test_cerulean_command_snapshots_return` | env/SDK | Harness cannot find a Playdate SDK. | W0-0 | none |
 | `test_lane_e_harness_trace.HarnessTraceTest.test_nonfinal_command_snapshot_has_a_player` | env/SDK | Harness cannot find a Playdate SDK. | W0-0 | none |
 | `test_lane_e_hof_continue_releases_hall.HallContinueReleaseTest.test_hall_continue_matches_pallet_and_walks_four` | env/SDK | Playdate Simulator.ini is missing. | W0-0 | none |
-| `test_lane_e_hof_credits_fidelity.HallOfFameCreditsFidelityTests.test_accent_is_the_generator_lowercase_cell` | env/SDK | Baseline dies on /tmp/lua-5.4.7 or /tmp/pokered. With those paths the failure was import nil, which stub 6743142a clears. | W0-4a | none. Stub 6743142a |
-| `test_lane_e_hof_credits_fidelity.HallOfFameCreditsFidelityTests.test_accent_shares_the_lowercase_e_baseline_and_height` | env/SDK | Baseline dies on /tmp/lua-5.4.7 or /tmp/pokered. With those paths the failure was import nil, which stub 6743142a clears. | W0-4a | none. Stub 6743142a |
-| `test_lane_e_hof_credits_fidelity.HallOfFameCreditsFidelityTests.test_credits_bands_are_black_and_the_text_is_black` | env/SDK | Baseline dies on /tmp/lua-5.4.7 or /tmp/pokered. With those paths the failure was import nil, which stub 6743142a clears. | W0-4a | none. Stub 6743142a |
-| `test_lane_e_hof_credits_fidelity.HallOfFameCreditsFidelityTests.test_credits_mon_is_a_silhouette_and_the_window_hides_the_text` | env/SDK | Baseline dies on /tmp/lua-5.4.7 or /tmp/pokered. With those paths the failure was import nil, which stub 6743142a clears. | W0-4a | none. Stub 6743142a |
-| `test_lane_e_hof_credits_fidelity.HallOfFameCreditsFidelityTests.test_credits_scroll_moves_the_middle_band_and_masks_the_wrap` | env/SDK | Baseline dies on /tmp/lua-5.4.7 or /tmp/pokered. With those paths the failure was import nil, which stub 6743142a clears. | W0-4a | none. Stub 6743142a |
-| `test_lane_e_hof_credits_fidelity.HallOfFameCreditsFidelityTests.test_glyph_advances_match_the_font_and_the_colon_renders` | env/SDK | Baseline dies on /tmp/lua-5.4.7 or /tmp/pokered. With those paths the failure was import nil, which stub 6743142a clears. | W0-4a | none. Stub 6743142a |
-| `test_lane_e_hof_credits_fidelity.HallOfFameCreditsFidelityTests.test_player_name_box_matches_hof_display_player_stats` | env/SDK | Baseline dies on /tmp/lua-5.4.7 or /tmp/pokered. With those paths the failure was import nil, which stub 6743142a clears. | W0-4a | none. Stub 6743142a |
-| `test_lane_e_hof_credits_fidelity.HallOfFameCreditsFidelityTests.test_text_after_the_accent_still_draws` | env/SDK | Baseline dies on /tmp/lua-5.4.7 or /tmp/pokered. With those paths the failure was import nil, which stub 6743142a clears. | W0-4a | none. Stub 6743142a |
+| `test_lane_e_hof_credits_fidelity.HallOfFameCreditsFidelityTests.test_accent_is_the_generator_lowercase_cell` | env/SDK | Baseline dies on /tmp/lua-5.4.7 or /tmp/pokered. The next failure is import nil. This lane does not edit the module. | W0-4a | pending on W0-4a |
+| `test_lane_e_hof_credits_fidelity.HallOfFameCreditsFidelityTests.test_accent_shares_the_lowercase_e_baseline_and_height` | env/SDK | Baseline dies on /tmp/lua-5.4.7 or /tmp/pokered. The next failure is import nil. This lane does not edit the module. | W0-4a | pending on W0-4a |
+| `test_lane_e_hof_credits_fidelity.HallOfFameCreditsFidelityTests.test_credits_bands_are_black_and_the_text_is_black` | env/SDK | Baseline dies on /tmp/lua-5.4.7 or /tmp/pokered. The next failure is import nil. This lane does not edit the module. | W0-4a | pending on W0-4a |
+| `test_lane_e_hof_credits_fidelity.HallOfFameCreditsFidelityTests.test_credits_mon_is_a_silhouette_and_the_window_hides_the_text` | env/SDK | Baseline dies on /tmp/lua-5.4.7 or /tmp/pokered. The next failure is import nil. This lane does not edit the module. | W0-4a | pending on W0-4a |
+| `test_lane_e_hof_credits_fidelity.HallOfFameCreditsFidelityTests.test_credits_scroll_moves_the_middle_band_and_masks_the_wrap` | env/SDK | Baseline dies on /tmp/lua-5.4.7 or /tmp/pokered. The next failure is import nil. This lane does not edit the module. | W0-4a | pending on W0-4a |
+| `test_lane_e_hof_credits_fidelity.HallOfFameCreditsFidelityTests.test_glyph_advances_match_the_font_and_the_colon_renders` | env/SDK | Baseline dies on /tmp/lua-5.4.7 or /tmp/pokered. The next failure is import nil. This lane does not edit the module. | W0-4a | pending on W0-4a |
+| `test_lane_e_hof_credits_fidelity.HallOfFameCreditsFidelityTests.test_player_name_box_matches_hof_display_player_stats` | env/SDK | Baseline dies on /tmp/lua-5.4.7 or /tmp/pokered. The next failure is import nil. This lane does not edit the module. | W0-4a | pending on W0-4a |
+| `test_lane_e_hof_credits_fidelity.HallOfFameCreditsFidelityTests.test_text_after_the_accent_still_draws` | env/SDK | Baseline dies on /tmp/lua-5.4.7 or /tmp/pokered. The next failure is import nil. This lane does not edit the module. | W0-4a | pending on W0-4a |
 | `test_lane_e_learn_forget_boxes.LearnForgetBoxTests.test_pokered_box_yes_no_list_and_saved_screen` | env/SDK | Hardcoded /tmp/pokered is absent. | W0-4a | none |
 | `test_lane_e_learn_forget_sequence.LearnForgetSequenceTests.test_pokered_pauses_then_plays_swap_before_poof` | env/SDK | Hardcoded /tmp/pokered is absent. | W0-4a | none |
 | `test_lane_e_move_sfx_crash.MoveSfxCrashTests.test_unknown_move_cue_does_not_assert` | obsolete | Source split missed KantoSynth.sfx. An unknown cue returns false and does not throw. | W0-4b | f8956f09 |
@@ -209,10 +593,10 @@ Real defects, all owner W0-4c:
 | `test_lane_d_endgame.LaneDEndgameTests.test_scripts_follow_pokered` | obsolete | endgameStory.lua:3 calls Playdate import. The host stub loads the module. Not a draw failure. | W0-4b | 6743142a |
 | `test_lane_e_audio_handoff.LaneEAudioHandoffTests.test_series_applies_to_main_compiles_and_passes_fidelity` | env/SDK | Hardcoded PlaydateSDK/bin/pdc path is absent. | W0-4a | none |
 | `test_lane_e_battle_slide_in.BattleSlideInTests.test_patch_applies_and_allocates_nothing` | obsolete | The test applies a parked patch. The patch does not apply. It does not observe a drawn result. | M1-BATUI | none |
-| `test_lane_e_credits_fidelity.CreditsFidelityTests.test_scroll_moves_whole_glyphs_and_the_first_card_stays_on_the_grid` | obsolete | endgameStory.lua:3 calls Playdate import. The host stub loads the module. Not a draw failure. | W0-4b | 6743142a |
-| `test_lane_e_hall_of_fame_draw.HallOfFameDrawTests.test_player_name_is_on_the_hall_card` | obsolete | endgameStory.lua:3 calls Playdate import. The host stub loads the module. Not a draw failure. | W0-4b | 6743142a |
-| `test_lane_e_hall_of_fame_fidelity.HallOfFameFidelityTests.test_card_cells_match_the_asm_and_do_not_share_ink` | obsolete | endgameStory.lua:3 calls Playdate import. The host stub loads the module. Not a draw failure. | W0-4b | 6743142a |
-| `test_lane_e_hall_of_fame_fidelity.HallOfFameFidelityTests.test_every_info_and_red_row_keeps_its_own_cell` | obsolete | endgameStory.lua:3 calls Playdate import. The host stub loads the module. Not a draw failure. | W0-4b | 6743142a |
+| `test_lane_e_credits_fidelity.CreditsFidelityTests.test_scroll_moves_whole_glyphs_and_the_first_card_stays_on_the_grid` | obsolete | endgameStory.lua:3 calls Playdate import. The module hard-codes /tmp/pokered, so the stub dofile waits. | pending on W0-4a | pending on W0-4a |
+| `test_lane_e_hall_of_fame_draw.HallOfFameDrawTests.test_player_name_is_on_the_hall_card` | obsolete | endgameStory.lua:3 calls Playdate import. The module hard-codes /tmp/lua-5.4.7, so the stub dofile waits. | pending on W0-4a | pending on W0-4a |
+| `test_lane_e_hall_of_fame_fidelity.HallOfFameFidelityTests.test_card_cells_match_the_asm_and_do_not_share_ink` | obsolete | endgameStory.lua:3 calls Playdate import. The module hard-codes /tmp/pokered, so the stub dofile waits. | pending on W0-4a | pending on W0-4a |
+| `test_lane_e_hall_of_fame_fidelity.HallOfFameFidelityTests.test_every_info_and_red_row_keeps_its_own_cell` | obsolete | endgameStory.lua:3 calls Playdate import. The module hard-codes /tmp/pokered, so the stub dofile waits. | pending on W0-4a | pending on W0-4a |
 | `test_lane_e_postgame_continue.PostgameContinueTests.test_each_starter_reaches_pallet_from_a_hall_save` | obsolete | endgameStory.lua:3 calls Playdate import. The host stub loads the module. Not a draw failure. | W0-4b | 6743142a |
 | `test_lane_e_screen_font_grid.LaneEScreenFontGridTests.test_applied_grid_uses_one_font_and_does_not_move_red` | obsolete | The test applies a parked patch. The patch does not apply. It does not observe a drawn result. | M1-FRONT | none |
 | `test_lane_e_screen_font_grid.LaneEScreenFontGridTests.test_grid_patch_applies_and_keeps_the_title_layout` | obsolete | The test applies a parked patch. The patch does not apply. It does not observe a drawn result. | M1-FRONT | none |
@@ -220,7 +604,7 @@ Real defects, all owner W0-4c:
 | `test_lane_e_yen_glyph.YenGlyphTests.test_money_figures_draw_with_the_gb_font` | obsolete | Hall source no longer calls drawMoneyLine. formatMoney(1234) is '  ¥1234'. | W0-4b | f8956f09 |
 | `test_lane_e_yes_no_box.YesNoBoxTests.test_live_yes_no_uses_the_tile_box_and_the_cursor_column` | obsolete | Source string expected NO on row 9. drawYesNo draws the box at 14,7 and NO at row 10. | W0-4b | 6743142a |
 | `test_lane_g_front_end.LaneGFrontEndTests.test_title_mons_do_not_cover_the_copyright` | env/SDK | title.asm is read from POKERED or /tmp/pokered. Neither is set. | W0-4a | none |
-| `test_lane_h_cerulean_cave.CeruleanCaveSourceTests.test_runtime_hides_mewtwo_clears_the_champion_and_continues_in_pallet` | obsolete | The explore double omitted questFlag. checkHall calls it. GameSession implements it. | W0-4b | f8956f09 |
+| `test_lane_h_cerulean_cave.CeruleanCaveSourceTests.test_runtime_hides_mewtwo_clears_the_champion_and_continues_in_pallet` | obsolete | The explore double omitted questFlag. checkHall calls it. GameSession implements it. The module hard-codes a pokered path, so the probe edit waits. | pending on W0-4a | pending on W0-4a |
 | `test_move_failure_phazing.MoveFailurePhazingTests.test_generated_inventory_is_complete_and_pins_the_default_gen5_oracle` | real defect | Move-support inventory does not cover the registry. CUT is owned in field data and absent from the 425-entry inventory. | W0-4c | none in the W0-2 register |
 | `test_move_failure_phazing.MoveFailurePhazingTests.test_missing_new_move_and_invalid_support_decisions_are_rejected` | real defect | Move-support inventory does not cover the registry. CUT is owned in field data and absent from the 425-entry inventory. | W0-4c | none in the W0-2 register |
 | `test_move_producer_contract.ProducerPreservationTests.test_original_early_combat_hashes_are_not_updated` | stale pin | Live inverse digest 0e662bef differs from frozen ad40fd9b. The pin stays. | W0-4c | none |

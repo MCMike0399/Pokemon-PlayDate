@@ -47,7 +47,6 @@ json = {decodeFile = function() return {glyphs = {["é"] = {rows = {"........"}}
 playdate = {graphics = {}}
 dofile("Source/game/titleIdle.lua")
 dofile("Source/game/sourceText.lua")
-dofile("tools/tests/playdate_import_stub.lua")
 dofile("Source/game/endgameStory.lua")
 local function cell(col, row)
     local x, y = EndgameStory.hallPixel(col * 8, row * 8)

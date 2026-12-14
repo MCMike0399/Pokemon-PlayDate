@@ -35,7 +35,6 @@ class HallOfFameDrawTests(unittest.TestCase):
     def test_player_name_is_on_the_hall_card(self):
         script = r"""
 dofile("Source/game/titleIdle.lua")
-dofile("tools/tests/playdate_import_stub.lua")
 dofile("Source/game/endgameStory.lua")
 local row = EndgameStory.playerHallRows({name = "RED"})[1]
 local _, y = EndgameStory.hallPixel(row.col * 8, row.row * 8)
