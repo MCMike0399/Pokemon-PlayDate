@@ -1,8 +1,10 @@
 """Owned multi-process jobs. No Simulator or filesystem work at import time."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -145,6 +147,122 @@ def stop_owned(process, owner, data):
                 raise UnconfirmedExit("owned Simulator exit unconfirmed; private Data retained") from error
     if process.poll() is None:
         raise UnconfirmedExit('owned Simulator exit unconfirmed; private Data retained')
+    return process.returncode
+
+
+def process_alive(pid):
+    """True while the pid exists, including a zombie that has not been reaped."""
+    if type(pid) is not int or pid <= 0:
+        raise ProtocolError('owned process pid is missing')
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _direct_child(pid):
+    path = Path(f'/proc/{pid}/status')
+    try:
+        text = path.read_text()
+    except OSError as error:
+        raise ProtocolError('cannot confirm owned process parent') from error
+    ppid = None
+    for line in text.splitlines():
+        if line.startswith('PPid:'):
+            ppid = int(line.split()[1])
+    if ppid != os.getpid():
+        raise ProtocolError('refusing to signal a process this owner did not spawn')
+
+
+def _signal_owned(pid, pgid, sig):
+    try:
+        if pgid == os.getpgrp():
+            os.kill(pid, sig)
+        else:
+            os.killpg(pgid, sig)
+    except ProcessLookupError:
+        return
+
+
+def _process_state(pid):
+    try:
+        text = Path(f'/proc/{pid}/status').read_text()
+    except OSError:
+        return 'gone'
+    for line in text.splitlines():
+        if line.startswith('State:'):
+            return line.split()[1]
+    return 'unknown'
+
+
+def _wait_until_stopped(pid, grace):
+    """True when the pid is still running after grace. A zombie counts as stopped."""
+    deadline = time.monotonic() + grace
+    while _process_state(pid) not in {'gone', 'Z'}:
+        if time.monotonic() >= deadline:
+            return True
+        time.sleep(0.02)
+    return False
+
+
+def _signal_if_ours(pid, pgid, sig):
+    if _process_state(pid) == 'gone':
+        return
+    _direct_child(pid)
+    try:
+        current = os.getpgid(pid)
+    except ProcessLookupError:
+        return
+    if current != pgid:
+        raise ProtocolError('owned process group changed')
+    _signal_owned(pid, pgid, sig)
+
+
+def kill_owned_process(process, grace=0.4):
+    """Kill a process this owner spawned and confirm the pid is gone.
+
+    Signals go out only while the pid is still our child, including a zombie
+    that has not been reaped. A session leader's group is signaled so a child
+    that ignores SIGTERM dies. A process in the caller's group is signaled by
+    pid only. The pid is not signaled after it has been reaped.
+    """
+    pid = getattr(process, 'pid', None)
+    if type(pid) is not int or pid <= 0:
+        raise ProtocolError('owned process pid is missing')
+    if process.poll() is not None:
+        return process.returncode
+    if sys.platform != 'linux':
+        process.kill()
+        try:
+            process.wait(timeout=max(grace, 0.1))
+        except subprocess.TimeoutExpired as error:
+            raise UnconfirmedExit('owned process still alive after SIGKILL') from error
+        return process.returncode
+    if _process_state(pid) == 'gone':
+        process.wait(timeout=max(grace, 0.1))
+        return process.poll()
+    _direct_child(pid)
+    try:
+        pgid = os.getpgid(pid)
+    except ProcessLookupError:
+        process.wait(timeout=max(grace, 0.1))
+        return process.poll()
+    _signal_if_ours(pid, pgid, signal.SIGTERM)
+    if _wait_until_stopped(pid, grace):
+        _signal_if_ours(pid, pgid, signal.SIGKILL)
+    elif _process_state(pid) == 'Z' and pgid != os.getpgrp():
+        _signal_if_ours(pid, pgid, signal.SIGKILL)
+    if _wait_until_stopped(pid, grace) and _process_state(pid) not in {'gone', 'Z'}:
+        raise UnconfirmedExit('owned process still alive after SIGKILL')
+    try:
+        process.wait(timeout=max(grace, 0.1))
+    except subprocess.TimeoutExpired as error:
+        raise UnconfirmedExit('owned process still alive after SIGKILL') from error
+    if process_alive(pid):
+        raise UnconfirmedExit('owned process still alive after SIGKILL')
     return process.returncode
 
 
