@@ -1,5 +1,6 @@
 """Event to score mapping against pret/pokered, plus score loop points."""
 import os
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -174,8 +175,34 @@ class AudioBootTests(unittest.TestCase):
         self.assertNotIn('file.run("audio/cries")', engine.split('function KantoSynth.cry', 1)[0])
         self.assertIn('file.run("audio/cries")', engine.split('function KantoSynth.cry', 1)[1])
         self.assertIn('"audio/score/" .. name', engine)
-        self.assertIn('playdate.file.run(scorePath)', engine)
         self.assertNotIn('notes=', stub)
+        probe = r"""
+local runs = {}
+playdate = {
+    sound = { getCurrentTime = function() return 0 end },
+    file = {
+        run = function(path)
+            runs[#runs + 1] = path
+            local name = path:match("^audio/score/(.+)$")
+            if name then
+                KantoScores = KantoScores or {}
+                KantoScores[name] = {ticks = 8, notes = {{0, 1, 1}}}
+            end
+        end,
+    },
+}
+dofile("Source/audio/engine.lua")
+local ticks = KantoSynth.scoreTicks("pallet")
+assert(ticks == 8, tostring(ticks))
+local before = #runs
+KantoSynth.scoreTicks("pallet")
+assert(#runs == before, "score loaded again")
+io.write(table.concat(runs, "\n"))
+"""
+        completed = subprocess.run(
+            ["lua5.4", "-e", probe], cwd=ROOT, capture_output=True, text=True, check=False)
+        self.assertEqual(completed.returncode, 0, completed.stderr or completed.stdout)
+        self.assertIn("audio/score/pallet", completed.stdout.splitlines())
         self.assertNotIn('KantoMusicMaps', stub)
         for banned in ('fieldTravelData', 'RulesRNG', ':members(', 'getSnapshot', 'fieldTravelMode'):
             self.assertNotIn(banned, audio)

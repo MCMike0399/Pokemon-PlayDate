@@ -47,6 +47,7 @@ json = { decodeFile = function(path)
     if string.find(path, "visual.json", 1, true) then return visual end
     return story
 end }
+dofile("tools/tests/playdate_import_stub.lua")
 dofile(endgame_path)
 dofile(credits_path)
 dofile(postgame_path)

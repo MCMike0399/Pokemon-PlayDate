@@ -65,6 +65,7 @@ json = { decodeFile = function(path)
     if string.find(path, "visual.json", 1, true) then return visual end
     return story
 end }
+dofile("tools/tests/playdate_import_stub.lua")
 dofile(module_path)
 dofile(encounters_path)
 local function check(actual, expected, label)
@@ -441,6 +442,7 @@ json = { decodeFile = function(path)
     if string.find(path, "play.json", 1, true) then return play end
     return story
 end }
+dofile("tools/tests/playdate_import_stub.lua")
 dofile(module_path)
 local listed = false
 for _, cell in ipairs(EndgameStory.oakCells()) do
