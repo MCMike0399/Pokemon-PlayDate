@@ -145,12 +145,17 @@ local function rows(record)
     local inventory=CatalogRuntime.guard(record.inventory)
     assert(type(inventory)=="table" and type(inventory.images)=="table","exporter image inventory required")
     assert(Party._array(inventory.images,16384),"bounded dense exporter inventory required")
-    local seen={}
+    -- Midgame returns 2250 rows near 13821 KiB. One path hash then resizes
+    -- as a single node vector, and that vector still did not fit after the
+    -- match() strings were collected. Buckets keep each vector small.
+    local seen=pathBuckets()
     for _,entry in ipairs(inventory.images) do
-        assert(pathOK(entry.path) and not seen[entry.path],"unsafe/duplicate exporter inventory path")
+        local path=entry.path
+        local slot=pathOK(path) and pathSlot(path)
+        assert(slot and not seen[slot][path],"unsafe/duplicate exporter inventory path")
         assert(Party._integer(entry.width,1,32768) and Party._integer(entry.height,1,32768),"explicit image dimensions required")
         assert(type(entry.category)=="string" and type(entry.mask)=="boolean","explicit category and mask required")
-        seen[entry.path]=true
+        seen[slot][path]=true
     end
     seen=nil
     collectgarbage("collect")

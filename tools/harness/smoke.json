@@ -6,7 +6,7 @@
     "dismiss",
     {"op":"assert", "path":"root", "equals":"overworld"},
     "move right 4",
-    "move up 1",
+    "move up 2",
     {"op":"await", "path":"zone", "equals":"reds_house", "frames":90},
     {"op":"await", "path":"overworld", "equals":"explore", "frames":90},
     "shot downstairs",

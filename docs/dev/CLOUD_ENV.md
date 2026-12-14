@@ -1,5 +1,13 @@
 # Cloud environment
 
+Every agent runs this before anything else:
+
+```sh
+bash tools/cloud/bootstrap.sh && . tools/cloud/env.sh
+```
+
+`make cloud-bootstrap` runs `tools/cloud/bootstrap.sh`. Source `tools/cloud/env.sh` in the same shell. `make` cannot export those variables to the shell that invoked it.
+
 Reference for the Playdate SDK setup that `tools/cloud/bootstrap.sh` installs on a Grok Build cloud VM.
 
 ## Pins
@@ -76,9 +84,11 @@ This repository's current cloud environment is database-managed. `environmentJso
 
 ## Smoke
 
-On 2026-12-14, `bash tools/cloud/smoke.sh` exited 1 after 48 seconds. `make compile` stopped on `ValueError: transform dependency changed: world/sourceMaps.lua`, which the script accepts until W0-4c. `tools/harness/run.py --build-only` passed. `make test-harness` passed (57 tests, 5 skipped). `make harness-smoke` launched PlaydateSimulator 3.1.2 on `DISPLAY=:99`, completed the ready handshake (`sdk_version` 3.1.2, heap about 11392 KiB), and failed the first scenario assert: `stack expected overworld>dialog got title`. The ready snapshot is the title intro (copyright scroll) at tick 1. The 58-module Lua subset then passed (117 tests). The script prints one line per step and exits non-zero because step 4 failed.
+On 2026-12-14, `bash tools/cloud/smoke.sh` passed twice on this already provisioned VM. The first run took 70 seconds. The second took 71 seconds. `make compile` still stops on `ValueError: transform dependency changed: world/sourceMaps.lua`. The script accepts that provenance failure until W0-4c. `tools/harness/run.py --build-only` passed. `make test-harness` passed (57 tests, 5 skipped). `make harness-smoke` passed. Evidence is `tools/shots/runs/145eb0c7a86f4c8bbb84fe254a373b1f` and `tools/shots/runs/d56478a98bad41f69328c87ccf6601ba`. The Lua host subset passed (117 tests). A `bash tools/cloud/bootstrap.sh` between those runs printed `cloud-bootstrap: ok` in 1 second.
 
-An earlier manual `make harness-smoke`, while other Simulator processes from dialog probes were still running, stopped in `dev/catalog.lua:177` with `not enough memory` during `MidgameCatalogExporter.register` (heap about 12880 KiB) before the ready handshake. The `smoke.sh` run did not hit that error. `MallocPoolSize=16645684` was already in the ini for both runs.
+`make harness-smoke` used to fail at tick 1 with `stack expected overworld>dialog got title`. The scenario expects the bedroom opening, dialog over the overworld in `reds_house_2f`. The title screen replaced that boot, so tick 1 was the copyright intro. `Harness.beforeFrame` now calls `HarnessFixtures.reset(game, {seed=0})` once on the first frame, unless `config.journey_profile`. Journey sessions stay on the title. The bedroom stair is at (9, 1). From the spawn (5, 3), `move right 4` then `move up 1` stops on (9, 2). The scenario walks `move up 2`.
+
+Some boots also died in `dev/catalog.lua` with `not enough memory` while registering the midgame exporter. `MidgameCatalogExporter.inventory` had already returned 2250 images at about 13821 KiB. `rows` then built one string-keyed table of every path. That hash resize still failed after a collection freed the `pathOK` match strings (about 819 KiB). `rows` now stores those paths in the 16 path buckets `expectedInventory` already uses. A leftover PlaydateSimulator did not cause it. One boot with an extra simulator still reached the title assert, and later boots with no extra simulator still ran out of memory in `rows`. `smoke.sh` and `bootstrap.sh` do not kill simulators or take a lock for this.
 
 `tools/cloud/smoke.sh` runs:
 
