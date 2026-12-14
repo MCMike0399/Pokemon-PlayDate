@@ -17,7 +17,7 @@ import uuid
 
 from tools.harness.protocol import ProtocolError, atomic_json
 from tools.harness.restarting import kill_owned_process, process_alive
-from tools.harness.starter_journeys import DRIVERS
+from tools.harness.starter_journeys import COLUMNS, DRIVERS
 
 DIRECTIONS = {'up': (0, -1), 'down': (0, 1), 'left': (-1, 0), 'right': (1, 0)}
 FACINGS = frozenset(DIRECTIONS)
@@ -27,13 +27,13 @@ LEG_KEYS = frozenset({
 })
 START_KEYS = frozenset({'zone', 'x', 'y', 'facing'})
 POINT_KEYS = frozenset({'zone', 'x', 'y'})
-FORBIDDEN = {
+ALLOWED = frozenset({'press', 'wait', 'hold', 'release', 'gamestate'})
+NAMED = {
     'fixture': 'fixture',
+    'seed': 'fixture',
     'warp': 'teleport',
     'move': 'teleport',
     'teleport': 'teleport',
-    'debug': 'debug',
-    'intro': 'debug',
 }
 PROJECT = Path(__file__).resolve().parents[2]
 
@@ -49,8 +49,18 @@ def canonical_bytes(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()
 
 
-def result_hash(rows):
-    return hashlib.sha256(canonical_bytes(rows)).hexdigest()
+def transcript_bytes(leg, rows):
+    header = {
+        'kind': 'leg', 'id': leg['id'], 'starter': leg['starter'],
+        'seed': leg['seed'], 'mode': leg['mode'],
+    }
+    lines = [canonical_bytes(header)]
+    lines.extend(canonical_bytes(row) for row in rows)
+    return b'\n'.join(lines) + b'\n'
+
+
+def result_hash(payload):
+    return hashlib.sha256(payload).hexdigest()
 
 
 def command_op(command):
@@ -77,11 +87,11 @@ def canonical_command(command):
 
 def policy_block(leg, command):
     op = command_op(command)
-    if op == 'battle':
-        if leg['mode'] != 'prep':
-            return 'debug'
+    if op in ALLOWED:
         return None
-    return FORBIDDEN.get(op)
+    if op == 'battle':
+        return None if leg['mode'] == 'prep' else 'debug'
+    return NAMED.get(op, 'debug')
 
 
 def _integer(value, name):
@@ -175,9 +185,19 @@ class Grid:
 
 
 def load_geometry(path=None):
-    path = Path(path) if path else Path(__file__).with_name('parcel_authored.json')
+    """Load Pallet Town from the live source collision grid.
+
+    A 1 in that grid is blocked. parcel_journey compares it with
+    int(not land_passable). The reviewed parcel_authored.json grid is retired.
+    """
+    path = Path(path) if path else PROJECT / 'Source' / 'data' / 'zRemainder' / 'PalletTown.json'
     data = json.loads(path.read_text(encoding='utf-8'))
-    return {name: Grid(name, entry['collision_rows']) for name, entry in data['maps'].items()}
+    rows = []
+    for row in data['collision']:
+        if any(cell not in (0, 1) for cell in row):
+            raise RecoveryError('geometry', 'Pallet Town collision is not 0 or 1')
+        rows.append(''.join('#' if cell else '.' for cell in row))
+    return {'pallet_town': Grid('pallet_town', rows)}
 
 
 def _point_key(point):
@@ -243,6 +263,8 @@ class GridWorld:
                 return self._place('step')
             if len(parts) == 2 and parts[0] == 'wait' and parts[1].isdigit() and int(parts[1]) >= 1:
                 return self._place('wait')
+            if len(parts) == 2 and parts[0] in {'hold', 'release'} and (parts[1] in DIRECTIONS or parts[1] in {'a', 'b'}):
+                return self._place(parts[0])
             if len(parts) == 3 and parts[0] == 'battle' and parts[1] and parts[2].isdigit() and 1 <= int(parts[2]) <= 100:
                 return self._place('battle', species=parts[1], level=int(parts[2]))
             if command == 'gamestate':
@@ -266,7 +288,9 @@ def _load_progress(path, leg):
         packet = json.loads(path.read_text(encoding='utf-8'))
     except (OSError, UnicodeError, ValueError) as error:
         raise RecoveryError('resume', 'progress file is not JSON') from error
-    rows = packet.get('rows') if isinstance(packet, dict) else None
+    if not isinstance(packet, dict) or packet.get('id') != leg['id'] or packet.get('starter') != leg['starter']:
+        raise RecoveryError('resume', 'progress leg does not match the file')
+    rows = packet.get('rows')
     if not isinstance(rows, list):
         raise RecoveryError('resume', 'progress rows are missing')
     if len(rows) > len(leg['commands']):
@@ -276,7 +300,8 @@ def _load_progress(path, leg):
             raise RecoveryError('resume', 'progress index does not match the leg')
         if row.get('command') != leg['commands'][index]:
             raise RecoveryError('resume', 'progress commands do not match the leg file')
-        if not isinstance(row.get('observation'), dict):
+        observed = row.get('observation')
+        if not isinstance(observed, dict) or any(key not in observed for key in ('zone', 'x', 'y', 'facing')):
             raise RecoveryError('resume', 'progress observation is missing')
     return rows
 
@@ -316,18 +341,23 @@ def replay(path, geometry, transcript_path, progress_path=None, stop_after=None)
         index = len(rows)
         command = leg['commands'][index]
         observation = world.apply(command)
-        rows.append({'index': index, 'command': command, 'observation': observation})
+        row = {'index': index, 'command': command, 'observation': observation}
+        _check_landings(leg, [row])
+        rows.append(row)
         if progress_path:
-            atomic_json(Path(progress_path), {'schema': 1, 'rows': rows})
-    _check_landings(leg, rows)
-    payload = b''.join(canonical_bytes(row) + b'\n' for row in rows)
+            atomic_json(Path(progress_path), {
+                'schema': 1, 'id': leg['id'], 'starter': leg['starter'], 'rows': rows,
+            })
+    payload = transcript_bytes(leg, rows)
     _write_bytes(transcript_path, payload)
     return {
         'id': leg['id'],
         'starter': leg['starter'],
         'mode': leg['mode'],
         'steps': len(rows),
-        'result_hash': hashlib.sha256(payload).hexdigest(),
+        'x': world.x,
+        'y': world.y,
+        'result_hash': result_hash(payload),
         'transcript': str(transcript_path),
     }
 
@@ -491,6 +521,7 @@ def prove_host(output):
         _expect(first['result_hash'] == second['result_hash'], 'proof', f'{starter} replay hash changed')
         _expect((output / f'{starter}-a.jsonl').read_bytes() == (output / f'{starter}-b.jsonl').read_bytes(),
                 'proof', f'{starter} transcripts differ')
+        _expect(first['x'] == COLUMNS[starter] and first['y'] == 6, 'proof', f'{starter} did not land on its column')
         hashes[starter] = first['result_hash']
     _expect(len(set(hashes.values())) == 3, 'proof', 'starter result hashes are not distinct')
 
@@ -509,6 +540,10 @@ def prove_host(output):
         ('debug.leg.json', {**base, 'commands': ['debug open']}, 'debug'),
         ('intro.leg.json', {**base, 'commands': ['intro skip']}, 'debug'),
         ('battle.leg.json', {**base, 'commands': ['battle rattata 3']}, 'debug'),
+        ('encounters.leg.json', {**base, 'commands': ['encounters off']}, 'debug'),
+        ('seed.leg.json', {**base, 'commands': ['seed 1']}, 'fixture'),
+        ('face.leg.json', {**base, 'commands': ['face up']}, 'debug'),
+        ('mash.leg.json', {**base, 'commands': ['mash a 4']}, 'debug'),
     )
     for name, leg, reason in samples:
         path = output / name
@@ -516,8 +551,8 @@ def prove_host(output):
         _reject(path, geometry, output / (name + '.jsonl'), reason)
 
     solid = load_leg(output / 'charmander.leg.json')
-    solid['waypoints'] = [{'zone': 'pallet_town', 'x': 0, 'y': 0}, {'zone': 'pallet_town', 'x': 99, 'y': 6}]
-    solid['start'] = {'zone': 'pallet_town', 'x': 0, 'y': 0, 'facing': 'down'}
+    solid['waypoints'] = [{'zone': 'pallet_town', 'x': 0, 'y': 6}, {'zone': 'pallet_town', 'x': 99, 'y': 6}]
+    solid['start'] = {'zone': 'pallet_town', 'x': 0, 'y': 6, 'facing': 'down'}
     solid_path = output / 'solid.leg.json'
     save_leg(solid_path, solid)
     try:
@@ -548,7 +583,12 @@ def prove_host(output):
     _expect(again['result_hash'] == hashes['bulbasaur'], 'proof', 'second resume hash diverged')
 
     killed = prove_kill(output)
-    report = {'status': 'VERIFIED', 'hashes': hashes, 'prep_hash': capped['result_hash'], 'kill': killed}
+    rejected = [reason for _, _, reason in samples]
+    report = {
+        'status': 'VERIFIED', 'hashes': hashes, 'prep_hash': capped['result_hash'],
+        'kill': killed, 'rejected': rejected, 'geometry': 'Source/data/zRemainder/PalletTown.json',
+        'executor': 'GridWorld',
+    }
     atomic_json(output / 'host-proof.json', report)
     return report
 
@@ -637,24 +677,30 @@ def prove_simulator(output):
     atomic_json(scenario, {'commands': leg['commands']})
     hashes = []
     views = []
+    ticks = []
     for index in (1, 2):
         snapshot = _run_simulator(scenario, output / f'sim-{index}')
         view = stable_view(snapshot)
         rows = [{'index': 0, 'command': 'gamestate', 'observation': view}]
-        payload = canonical_bytes(rows[0]) + b'\n'
+        payload = transcript_bytes(leg, rows)
         _write_bytes(output / f'sim-{index}-transcript.jsonl', payload)
-        digest = hashlib.sha256(payload).hexdigest()
-        hashes.append(digest)
+        hashes.append(result_hash(payload))
         views.append(view)
+        ticks.append(snapshot.get('tick'))
     matched = hashes[0] == hashes[1]
     report = {
         'status': 'VERIFIED' if matched else 'NOT VERIFIED',
         'result_hash': hashes[0] if matched else None,
         'hashes': hashes,
         'views': views,
+        'ticks': ticks,
+        'hash_excludes': ['tick'],
+        'preflight_zone': 'pallet_town',
+        'observed_zone': views[0].get('zone'),
         'smoke_stack_expected': 'overworld>dialog',
         'smoke_would_fail': views[0].get('stack') != 'overworld>dialog',
         'workaround': 'boot leg sends gamestate and records the live stack',
+        'retried': any((output / f'sim-{index}-retry').exists() for index in (1, 2)),
     }
     atomic_json(output / 'sim-proof.json', report)
     if not matched:
