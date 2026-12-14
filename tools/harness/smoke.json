@@ -1,5 +1,6 @@
 {
   "commands": [
+    {"op":"fixture", "options":{"seed":0}},
     {"op":"assert", "path":"stack", "equals":"overworld>dialog"},
     {"op":"assert", "path":"zone", "equals":"reds_house_2f"},
     "shot bedroom",

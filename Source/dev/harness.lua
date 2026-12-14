@@ -499,16 +499,8 @@ local function keepMissingScores()
     end
 end
 
-local openingApplied = false
-
 function Harness.beforeFrame(game)
     tick = tick + 1
-    if not openingApplied then
-        openingApplied = true
-        if not config.journey_profile then
-            HarnessFixtures.reset(game, { seed = 0 })
-        end
-    end
     HarnessCapture.tick, HarnessCapture.phase = tick - 1, "previous-completed-frame"
     watchMachines(game)
     Autopilot.beginFrame()
