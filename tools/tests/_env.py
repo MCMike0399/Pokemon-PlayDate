@@ -2,9 +2,11 @@
 
 `tools/cloud/env.sh` exports `PLAYDATE_SDK_PATH`, `POKERED_REFERENCE_DIR`,
 `KANTO_REFERENCE`, and `PARCEL_BUNDLE_SOURCE` when the parcel manifest
-exists. Lua is `lua5.4` or `lua` on `PATH`. A missing value raises
-`MissingEnvironment` with one line that names it. Nothing here substitutes
-a machine path, and nothing here treats a missing value as success.
+exists. Lua is `lua5.4` or `lua` on `PATH`. A missing required value raises
+`MissingEnvironment` with one line that names it. `COMMON_ABILITIES_ORACLE`
+is optional: unset skips the caller, and a present value must be a directory.
+Nothing here substitutes a machine path, and nothing here treats a missing
+value as success.
 """
 
 from __future__ import annotations
@@ -12,6 +14,7 @@ from __future__ import annotations
 import os
 import shutil
 import tempfile
+import unittest
 from pathlib import Path
 
 
@@ -54,9 +57,16 @@ def lua_binary() -> str:
 
 
 def common_abilities_oracle() -> Path:
-    raise MissingEnvironment(
-        "common-abilities oracle is unset; the contract has no variable for it"
-    )
+    """Optional Showdown abilities tree.
+
+    Unset skips the calling test. A set value that is not a directory fails
+    closed, the same way the required contract variables do.
+    """
+    name = "COMMON_ABILITIES_ORACLE"
+    raw = os.environ.get(name)
+    if raw is None or not str(raw).strip():
+        raise unittest.SkipTest(f"{name} is unset")
+    return require_dir(name)
 
 
 def _label(label: str) -> str:
