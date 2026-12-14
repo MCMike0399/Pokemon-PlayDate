@@ -12,6 +12,7 @@ Release fails. Findings: 3234.
 | unexplained_exclusion | 4 |
 | missing_acceptance | 595 |
 | stale_acceptance | 0 |
+| structural_assert | 0 |
 | unassigned_deficiency | 0 |
 | open_defect | 13 |
 
@@ -52,14 +53,14 @@ Release fails. Findings: 3234.
 
 ## W0-4c
 
-- `open_defect` `kanto-provenance`. Five Kanto provenance hashes differ from the qualified manifest. Evidence is tools/generate_region_registrations.py:110.
+- `open_defect` `kanto-provenance`. `kanto_declarations` raises `Kanto transform dependency changed` when a dependency hash differs from `tools/integration/kanto-first-entry/qualified/provenance.json`. Five hashes differ on this base: `game/kantoScenes.lua`, `game/ceruleanRoutes.lua`, `game/sourceEvents.lua`, `data/ceruleanContent.lua`, `world/sourceMaps.lua`. Evidence is `tools/generate_region_registrations.py:110`.
 
 ## M1-SAVE-A
 
 - `missing_acceptance` `system:save-continue campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `system:save-continue full_mechanics`. full_mechanics verification is native_scoped on partial implementation.
 - `missing_acceptance` `system:save-continue regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
-- `open_defect` `lorelei-1337`. Continue refused save sequence 1337 after Lorelei left the actor at (6, 2). Evidence is save sha256 e5d213ac71d7ce9ad42bc4b5990f1e60adbcde2d837ad6c2468a5042ba578396.
+- `open_defect` `lorelei-1337`. Continue refused sequence 1337 with `The save could not be opened` after Lorelei's autowalk left the actor at `(6, 2)`. Recorded at `docs/validation/lane-j-progress.md:79` on `cursor/lane-j-squirtle`. This lane did not run Continue. Evidence is save sha256 `e5d213ac71d7ce9ad42bc4b5990f1e60adbcde2d837ad6c2468a5042ba578396`.
 
 ## M1-SAVE-B
 
@@ -103,8 +104,8 @@ Release fails. Findings: 3234.
 - `missing_inventory` `item:saffronMartClerkText`. The mechanics entry has no coverage row.
 - `missing_inventory` `item:vermilionMartClerkText`. The mechanics entry has no coverage row.
 - `missing_inventory` `item:viridianMartClerkText`. The mechanics entry has no coverage row.
-- `open_defect` `guard-spec-dire-hit`. Guard Spec and Dire Hit stay unsupported, and Celadon Mart 5F sells both. Evidence is Source/battle/battle.lua:2250.
-- `open_defect` `item-effects-unsupported`. 94 of 125 item definitions set effect to unsupported. Evidence is Source/data/items.lua.
+- `open_defect` `guard-spec-dire-hit`. `Battle:useItem` leaves Guard Spec. and Dire Hit unsupported. Celadon Mart 5F sells both. Evidence is `Source/battle/battle.lua:2250`, `Source/data/items.lua:47`, `Source/data/items.lua:142`.
+- `open_defect` `item-effects-unsupported`. 94 of 125 item definitions in `Source/data/items.lua` set `effect` to `unsupported`. Counted on this base. Evidence is `Source/data/items.lua`.
 - `reachable_unimplemented` `item:calcium`. Reachable CALCIUM verdict is unimplemented.
 - `reachable_unimplemented` `item:carbos`. Reachable CARBOS verdict is unimplemented.
 - `reachable_unimplemented` `item:direHit`. Reachable DIRE HIT verdict is unimplemented.
@@ -453,7 +454,7 @@ Release fails. Findings: 3234.
 
 ## M1-BATUI
 
-- `open_defect` `route8-shift-cancel`. Cancel during a forced shift clears shiftSeen and calls updateShiftMenu. Evidence is Source/battle/battleScene.lua:199.
+- `open_defect` `route8-shift-cancel`. `Route8ShiftPartyCancelTests.test_cancel_sends_the_foe_before_the_question_can_reopen` on `cursor/lane-h-postgame` (`tools/tests/test_lane_e_route8_forced_switch.py`). Cancel during a forced shift clears `shiftSeen` and calls `updateShiftMenu`. Evidence is `Source/battle/battleScene.lua:199`.
 
 ## M1-PARTY-A
 
@@ -768,11 +769,11 @@ Release fails. Findings: 3234.
 - `missing_acceptance` `system:pokedex-availability campaign_path`. campaign_path verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `system:pokedex-availability full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `system:pokedex-availability regional_fidelity`. regional_fidelity verification is sdk_scoped on partial implementation.
-- `open_defect` `oak-pc`. PROF.OAK'S PC still reports that the service is not available. Evidence is Source/game/pcState.lua:59.
+- `open_defect` `oak-pc`. `PCState:top` offers `PROF.OAK'S PC` and the other branch shows `That PC service is not available yet.` Evidence is `Source/game/pcState.lua:59`.
 
 ## M1-FRONT
 
-- `open_defect` `name-rater-rename`. Name Rater asks how about it and then renames without the answer step, so the nickname is not written. Evidence is Source/game/namingState.lua:347.
+- `open_defect` `name-rater-rename`. `NameRaterRenameTests.test_how_about_it_yes_accepts_the_nickname` on `cursor/lane-k-qa`. `NameRater.rename` returns without writing when `phase` is not `what`. `NameRater.present` asks "How about it?" and then calls `rename` without `NameRater.answer`. Evidence is `Source/game/namingState.lua:347`.
 
 ## M1-LEAGUE
 
@@ -829,22 +830,22 @@ Release fails. Findings: 3234.
 
 ## M1-HALL
 
-- `open_defect` `credits-hishida`. TATSUYA HISHIDA renders in column 9, past the screen. Evidence is Source/game/creditsDraw.lua:371.
-- `open_defect` `hall-slide`. The Hall slide subtracts 256 when a 56px sprite straddles the screen edge. Evidence is Source/game/endgameStory.lua:337.
+- `open_defect` `credits-hishida`. `CreditsHishidaTests.test_tatsuya_hishida_renders_inside_the_screen` on `cursor/lane-k-qa`. `CREDIT_COLUMN` has no `TATSUYA HISHIDA` entry, so `creditsLine` uses column 9. Evidence is `Source/game/creditsDraw.lua:371`.
+- `open_defect` `hall-slide`. `HallSlideTests.test_slide_in_has_no_partial_slice` on `cursor/lane-k-qa`. `hallPicOrigin` subtracts 256 when a 56px sprite straddles the screen edge. Evidence is `Source/game/endgameStory.lua:337`.
 
 ## M1-RESIDENCY
 
 - `missing_acceptance` `system:world-authority campaign_path`. campaign_path verification is sdk_scoped on integrated implementation.
 - `missing_acceptance` `system:world-authority full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `system:world-authority regional_fidelity`. regional_fidelity verification is sdk_scoped on partial implementation.
-- `open_defect` `cerulean-door-inflate`. The Cerulean City door into CERULEAN_CAVE_1F failed inflate because memory ran out. Evidence is pokered:CERULEAN_CITY:warps:7.
+- `open_defect` `cerulean-door-inflate`. Harness error `pd_readcompressed inflate failed, out of memory` on the Cerulean City door into `CERULEAN_CAVE_1F` after city entry succeeded. `docs/validation/lane-h-cerulean-inflate-repro.md` on pull request 5. Evidence is repro doc, door warp `pokered:CERULEAN_CITY:warps:7`.
 
 ## M1-HARNESS
 
 - `missing_acceptance` `system:harness campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `system:harness full_mechanics`. full_mechanics verification is native_scoped on partial implementation.
 - `missing_acceptance` `system:harness regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
-- `open_defect` `catalog-memory-247d60a9`. The contracts command died after battle-rewards-v1 on commit 247d60a9. Evidence is docs/validation/lane-k-inherited-reds.md:7.
+- `open_defect` `catalog-memory-247d60a9`. On `247d60a9`, the contracts command scored `battle-rewards-v1` at 21 passed and 6 failed, then died in the next suite. `docs/validation/lane-k-inherited-reds.md` on `cursor/lane-k-qa`. Evidence is `docs/validation/lane-k-inherited-reds.md:7`.
 
 ## M2-A
 
@@ -3085,7 +3086,7 @@ Release fails. Findings: 3234.
 - `missing_inventory` `pokered:NAME_RATERS_HOUSE:objects:1`. optional_interaction dialog on NAME_RATERS_HOUSE has no coverage row.
 - `missing_inventory` `pokered:NAME_RATERS_HOUSE:warps:1`. exit warp on NAME_RATERS_HOUSE has no coverage row.
 - `missing_inventory` `pokered:NAME_RATERS_HOUSE:warps:2`. exit warp on NAME_RATERS_HOUSE has no coverage row.
-- `open_defect` `mewtwo-catch-diagnostic`. A Master Ball catch did not reach a save because the ended-phase kind did not match. Evidence is commit a968d48f.
+- `open_defect` `mewtwo-catch-diagnostic`. `a968d48f` says the Charmander walker stopped because the ended-phase kind did not match, so a Master Ball catch did not reach a save. The commit is not an ancestor of this base. It edits `tools/tests/test_lane_i_charmander.py` only. Evidence is commit `a968d48f`.
 - `reachable_unimplemented` `map:CERULEAN_CAVE_1F`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:CERULEAN_CAVE_2F`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:CERULEAN_CAVE_B1F`. Playable map campaign implementation is indexed.
@@ -3354,7 +3355,7 @@ Release fails. Findings: 3234.
 
 ## M3-MEAS
 
-- `open_defect` `device-latency-2026-11-08`. The 2026-11-08 hardware build missed the title, save, and door limits. The register groups those phases as M3-LAT, and the plan measurement owner is M3-MEAS. Register owner M3-LAT is linked to M3-MEAS. Evidence is docs/validation/progress.md:1797.
+- `open_defect` `device-latency-2026-11-08`. `docs/validation/progress.md:1797` records hardware build `634097fd` with `boot_accepted` false and `device_gate_passed` false. Title 13239 ms, Continue 2633 ms, Save 3434 ms, door 3990 ms, battle start 24 ms, heap peak 6270.05 KiB. Register owner M3-LAT is linked to M3-MEAS. Evidence is `docs/validation/progress.md:1797`.
 
 ## M4-FREEZE
 

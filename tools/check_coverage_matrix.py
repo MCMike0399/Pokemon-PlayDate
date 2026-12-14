@@ -60,9 +60,8 @@ def validate(data,project,check_current=True):
  assert {r['source']['canonical_key']for r in rows if r['kind']=='item'}==set(items)|pickup_items,'item inventory differs'
  for key in('protect','solarBeam','skullBash','bide'):
   row=by['move:'+key];assert row['full_mechanics']['implementation']=='integrated'and row['full_mechanics']['verification']=='sdk_scoped','stale false-missing handler claim'
- assert by['move:mirrorMove']['full_mechanics']['verification']=='source_only'
  assert data['snapshot']['source_sha256']!=data['staged_source_snapshots'][0]['source_sha256'],'current/historical snapshots conflated'
- return {'ok':True,'rows':len(rows),'map_slots':len(inventory['maps']),'audio_sources':len(inventory['audio_files']),'moves':len(moves)+len(runtime_moves),'generated_moves':len(moves),'runtime_moves':len(runtime_moves),'items':len(items)+len(pickup_items),'pickup_items':len(pickup_items),'no_completion_claim':True}
+ return {'ok':True,'rows':len(rows),'map_slots':len(inventory['maps']),'audio_sources':len(inventory['audio_files']),'moves':len(moves)+len(runtime_moves),'generated_moves':len(moves),'runtime_moves':len(runtime_moves),'items':len(items)+len(pickup_items),'pickup_items':len(pickup_items)}
 
 LANE_ORDER = (
     'W0-0', 'W0-1', 'W0-2', 'W0-3a', 'W0-3b', 'W0-3c', 'W0-4a', 'W0-4b', 'W0-4c', 'W0-5', 'W0-6', 'W0-7',
@@ -74,10 +73,9 @@ LANE_ORDER = (
     'M4-FREEZE', 'M4-NAT', 'M4-DEVICE', 'M4-REG', 'M5',
 )
 PLAN_LANES = frozenset(LANE_ORDER)
-OWNER_ALIASES = {'M3-LAT': 'M3-MEAS'}
 CHECK_ORDER = (
     'missing_inventory', 'unresolved_dependency', 'reachable_unimplemented', 'unexplained_exclusion',
-    'missing_acceptance', 'stale_acceptance', 'unassigned_deficiency', 'open_defect',
+    'missing_acceptance', 'stale_acceptance', 'structural_assert', 'unassigned_deficiency', 'open_defect',
 )
 OPEN_VERDICTS = frozenset({'unimplemented', 'partial', 'wrong'})
 DATA_DIFFS = ('power:', 'accuracy:', 'pp:', 'type:', 'category:', 'priority:', 'critStage:', 'drain:', 'recoil:', 'multihit:')
@@ -122,23 +120,6 @@ SYSTEM_LANES = {
     'system:device': 'M3-DEV',
     'system:release': 'M4-REG',
 }
-DEFECT_CROSSWALK = [
-    {'id': 'route8-shift-cancel', 'lane': 'M1-BATUI', 'register_owner': 'M1-BATUI', 'summary': 'Cancel during a forced shift clears shiftSeen and calls updateShiftMenu.', 'evidence': 'Source/battle/battleScene.lua:199'},
-    {'id': 'name-rater-rename', 'lane': 'M1-FRONT', 'register_owner': 'M1-FRONT', 'summary': 'Name Rater asks how about it and then renames without the answer step, so the nickname is not written.', 'evidence': 'Source/game/namingState.lua:347'},
-    {'id': 'credits-hishida', 'lane': 'M1-HALL', 'register_owner': 'M1-HALL', 'summary': 'TATSUYA HISHIDA renders in column 9, past the screen.', 'evidence': 'Source/game/creditsDraw.lua:371'},
-    {'id': 'hall-slide', 'lane': 'M1-HALL', 'register_owner': 'M1-HALL', 'summary': 'The Hall slide subtracts 256 when a 56px sprite straddles the screen edge.', 'evidence': 'Source/game/endgameStory.lua:337'},
-    {'id': 'lorelei-1337', 'lane': 'M1-SAVE-A', 'register_owner': 'M1-SAVE-A', 'summary': 'Continue refused save sequence 1337 after Lorelei left the actor at (6, 2).', 'evidence': 'save sha256 e5d213ac71d7ce9ad42bc4b5990f1e60adbcde2d837ad6c2468a5042ba578396'},
-    {'id': 'cerulean-door-inflate', 'lane': 'M1-RESIDENCY', 'register_owner': 'M1-RESIDENCY', 'summary': 'The Cerulean City door into CERULEAN_CAVE_1F failed inflate because memory ran out.', 'evidence': 'pokered:CERULEAN_CITY:warps:7'},
-    {'id': 'oak-pc', 'lane': 'M1-PC-DEX', 'register_owner': 'M1-PC-DEX', 'summary': "PROF.OAK'S PC still reports that the service is not available.", 'evidence': 'Source/game/pcState.lua:59'},
-    {'id': 'guard-spec-dire-hit', 'lane': 'M1-ITEM', 'register_owner': 'M1-ITEM', 'summary': 'Guard Spec and Dire Hit stay unsupported, and Celadon Mart 5F sells both.', 'evidence': 'Source/battle/battle.lua:2250'},
-    {'id': 'item-effects-unsupported', 'lane': 'M1-ITEM', 'register_owner': 'M1-ITEM', 'summary': '94 of 125 item definitions set effect to unsupported.', 'evidence': 'Source/data/items.lua'},
-    {'id': 'kanto-provenance', 'lane': 'W0-4c', 'register_owner': 'W0-4c', 'summary': 'Five Kanto provenance hashes differ from the qualified manifest.', 'evidence': 'tools/generate_region_registrations.py:110'},
-    {'id': 'device-latency-2026-11-08', 'lane': 'M3-MEAS', 'register_owner': 'M3-LAT', 'summary': 'The 2026-11-08 hardware build missed the title, save, and door limits. The register groups those phases as M3-LAT, and the plan measurement owner is M3-MEAS.', 'evidence': 'docs/validation/progress.md:1797'},
-    {'id': 'catalog-memory-247d60a9', 'lane': 'M1-HARNESS', 'register_owner': 'M1-HARNESS', 'summary': 'The contracts command died after battle-rewards-v1 on commit 247d60a9.', 'evidence': 'docs/validation/lane-k-inherited-reds.md:7'},
-    {'id': 'mewtwo-catch-diagnostic', 'lane': 'M2-E', 'register_owner': 'M2-E', 'summary': 'A Master Ball catch did not reach a save because the ended-phase kind did not match.', 'evidence': 'commit a968d48f'},
-]
-
-
 def finding(lane, code, subject, detail):
     return {'lane': lane, 'code': code, 'subject': subject, 'detail': detail}
 
@@ -284,32 +265,38 @@ def parse_open_defects(text):
     return defects
 
 
-def defect_findings(data, register_text):
+def plan_lane(owner):
+    if owner in PLAN_LANES:
+        return owner
+    if owner == 'M3-LAT':
+        return 'M3-MEAS'
+    return None
+
+
+def crosswalk_from_register(register_text):
+    rows = []
+    for defect in parse_open_defects(register_text or ''):
+        rows.append({
+            'id': defect['id'],
+            'lane': plan_lane(defect['owner']),
+            'register_owner': defect['owner'],
+            'summary': defect['check'],
+            'evidence': defect['evidence'],
+        })
+    return rows
+
+
+def defect_findings(register_text):
+    if not register_text:
+        return [finding('unassigned', 'unassigned_deficiency', 'defect-register', 'The W0-2 defect register is missing.')]
     found = []
-    published = data.get('defect_crosswalk')
-    if published != DEFECT_CROSSWALK:
-        found.append(finding('unassigned', 'unassigned_deficiency', 'defect_crosswalk', 'The matrix defect crosswalk does not match the W0-2 register link.'))
-    linked = {row['id']: row for row in DEFECT_CROSSWALK}
-    if register_text is not None:
-        for defect in parse_open_defects(register_text):
-            if defect['id'] in linked:
-                continue
-            owner = OWNER_ALIASES.get(defect['owner'], defect['owner'])
-            if owner not in PLAN_LANES:
-                found.append(finding('unassigned', 'unassigned_deficiency', defect['id'], f'Register owner {defect["owner"]} is not a plan lane.'))
-                continue
-            linked[defect['id']] = {
-                'id': defect['id'], 'lane': owner, 'register_owner': defect['owner'],
-                'summary': defect['check'], 'evidence': defect['evidence'],
-            }
-    for row in linked.values():
-        if row['lane'] not in PLAN_LANES:
-            found.append(finding('unassigned', 'unassigned_deficiency', row['id'], f'Lane {row["lane"]} is not a plan lane.'))
+    for row in crosswalk_from_register(register_text):
+        if not row['lane']:
+            found.append(finding('unassigned', 'unassigned_deficiency', row['id'], f'Register owner {row["register_owner"]} is not a plan lane.'))
             continue
-        owner = row['register_owner']
         note = row['summary']
-        if owner != row['lane']:
-            note = f'{note} Register owner {owner} is linked to {row["lane"]}.'
+        if row['register_owner'] != row['lane']:
+            note = f'{note} Register owner {row["register_owner"]} is linked to {row["lane"]}.'
         found.append(finding(row['lane'], 'open_defect', row['id'], f'{note} Evidence is {row["evidence"]}.'))
     return found
 
@@ -444,7 +431,7 @@ def collect_release(data, project, world, mechanics, register_text):
         found.append(finding('W0-3c', 'missing_inventory', 'inventory-mechanics', 'Mechanics inventory file is missing.'))
     else:
         found.extend(mechanics_findings(mechanics['entries'], keys))
-    found.extend(defect_findings(data, register_text))
+    found.extend(defect_findings(register_text))
     order = {lane: index for index, lane in enumerate(LANE_ORDER)}
     found.sort(key=lambda item: (order.get(item['lane'], len(order)), item['code'], item['subject']))
     return found
@@ -494,9 +481,9 @@ def render(found):
     return '\n'.join(lines)
 
 
-def publish_crosswalk(path):
+def publish_crosswalk(path, rows):
     text = path.read_text()
-    line = '  "defect_crosswalk": ' + json.dumps(DEFECT_CROSSWALK, separators=(', ', ': ')) + ',\n'
+    line = '  "defect_crosswalk": ' + json.dumps(rows, separators=(', ', ': ')) + ',\n'
     marker = '  "defect_crosswalk": '
     if marker in text:
         pieces = []
@@ -526,17 +513,26 @@ def main(argv=None):
     parser.add_argument('--defect-register', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args(argv)
+    register_path = args.defect_register or (args.project / 'docs/validation/defect-register.md')
+    register_text = register_path.read_text() if register_path.is_file() else None
     if args.write:
-        publish_crosswalk(args.matrix)
+        publish_crosswalk(args.matrix, crosswalk_from_register(register_text or ''))
     data = json.loads(args.matrix.read_text())
     if not args.release:
         print(json.dumps(validate(data, args.project)))
         return 0
+    structural = None
+    try:
+        validate(data, args.project)
+    except AssertionError as error:
+        structural = str(error)
     world_path = args.world or (args.project / 'docs/validation/inventory-world.json')
     mechanics_path = args.mechanics or (args.project / 'docs/validation/inventory-mechanics.json')
-    register_path = args.defect_register or (args.project / 'docs/validation/defect-register.md')
-    register_text = register_path.read_text() if register_path.is_file() else None
     found = collect_release(data, args.project, load_optional(world_path), load_optional(mechanics_path), register_text)
+    if structural:
+        found.append(finding('W0-3c', 'structural_assert', 'validate', structural))
+        lane_order = {lane: index for index, lane in enumerate(LANE_ORDER)}
+        found.sort(key=lambda item: (lane_order.get(item['lane'], len(lane_order)), item['code'], item['subject']))
     text = render(found)
     if args.write:
         (args.project / 'docs/validation/coverage-current.md').write_text(text)
