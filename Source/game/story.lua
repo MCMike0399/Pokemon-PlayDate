@@ -339,6 +339,10 @@ function Story.tryNameRater(game, fx, fy)
     if type(currentZone) ~= "table" or type(currentZone.sourceEventsAt) ~= "function" then
         return false
     end
+    if type(fx) ~= "number" or type(fy) ~= "number" or fx < 0 or fy < 0
+        or fx >= currentZone.width or fy >= currentZone.height then
+        return false
+    end
     for _, event in ipairs(currentZone:sourceEventsAt(fx, fy)) do
         if event.id == NameRater.OBJECT then
             return NameRater.present(game) == true
