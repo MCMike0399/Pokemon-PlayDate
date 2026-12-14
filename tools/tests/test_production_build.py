@@ -135,6 +135,7 @@ class ProductionBuildTests(unittest.TestCase):
                 'game/safariPassageState', 'game/safariRuntime',
                 'game/coastStory', 'game/coastStoryWorld'],
             'game/celadonServicesController': ['game/copycatService'],
+            'dev/celadonServicesContracts': ['game/postgameStory'],
         }
         expected_imports = ['dev/harness_build', 'game/bootTrace', 'game/bootstrap', 'game/shippedDataPolicy']
         for name in BASELINE['imports']:
