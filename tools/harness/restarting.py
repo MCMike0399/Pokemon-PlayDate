@@ -1,8 +1,10 @@
 """Owned multi-process jobs. No Simulator or filesystem work at import time."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -145,6 +147,88 @@ def stop_owned(process, owner, data):
                 raise UnconfirmedExit("owned Simulator exit unconfirmed; private Data retained") from error
     if process.poll() is None:
         raise UnconfirmedExit('owned Simulator exit unconfirmed; private Data retained')
+    return process.returncode
+
+
+def process_alive(pid):
+    """True while the pid exists, including a zombie that has not been reaped."""
+    if type(pid) is not int or pid <= 0:
+        raise ProtocolError('owned process pid is missing')
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _direct_child(pid):
+    path = Path(f'/proc/{pid}/status')
+    try:
+        text = path.read_text()
+    except OSError as error:
+        raise ProtocolError('cannot confirm owned process parent') from error
+    ppid = None
+    for line in text.splitlines():
+        if line.startswith('PPid:'):
+            ppid = int(line.split()[1])
+    if ppid != os.getpid():
+        raise ProtocolError('refusing to signal a process this owner did not spawn')
+
+
+def _signal_owned(pid, pgid, sig):
+    try:
+        if pgid == os.getpgrp():
+            os.kill(pid, sig)
+        else:
+            os.killpg(pgid, sig)
+    except ProcessLookupError:
+        return
+
+
+def _wait_exit(process, grace):
+    deadline = time.monotonic() + grace
+    while process.poll() is None:
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.02)
+    return True
+
+
+def kill_owned_process(process, grace=0.4):
+    """Kill a process this owner spawned and confirm the pid is gone.
+
+    When the process leads its own session, the signal goes to that group, so a
+    child that ignores SIGTERM still dies on SIGKILL. A process in the caller's
+    group is signaled by pid only.
+    """
+    pid = getattr(process, 'pid', None)
+    if type(pid) is not int or pid <= 0:
+        raise ProtocolError('owned process pid is missing')
+    if process.poll() is not None:
+        return process.returncode
+    if sys.platform != 'linux':
+        process.kill()
+        try:
+            process.wait(timeout=max(grace, 0.1))
+        except subprocess.TimeoutExpired as error:
+            raise UnconfirmedExit('owned process still alive after SIGKILL') from error
+        return process.returncode
+    if not process_alive(pid):
+        process.wait(timeout=max(grace, 0.1))
+        return process.poll()
+    _direct_child(pid)
+    try:
+        pgid = os.getpgid(pid)
+    except ProcessLookupError:
+        process.wait(timeout=max(grace, 0.1))
+        return process.poll()
+    _signal_owned(pid, pgid, signal.SIGTERM)
+    _wait_exit(process, grace)
+    _signal_owned(pid, pgid, signal.SIGKILL)
+    if not _wait_exit(process, grace) or process_alive(pid):
+        raise UnconfirmedExit('owned process still alive after SIGKILL')
     return process.returncode
 
 

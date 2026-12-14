@@ -442,7 +442,8 @@ class ParcelJourney(Journey):
                     continue
                 options = lookup(self.state, "battle.menu.options")
                 player = lookup(self.state, "battle.player") or {}
-                if (player.get("hp") or 0) <= 0 and options is not None:
+                hp = player.get("hp")
+                if type(hp) is int and hp <= 0 and options is not None:
                     # A fainted lead has no RUN. Send the next conscious mon, then run.
                     switch = [i for i, value in enumerate(options, 1) if value in ("POKEMON", "POKéMON")]
                     if len(switch) == 1:

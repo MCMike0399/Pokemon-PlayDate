@@ -1,0 +1,7 @@
+ts	phase	decision	why	evidence	result
+2026-12-14T21:27:04Z	start	opened the W0-5 run	the goal is a saved leg that replays to the same result hash, and acceptance mode that rejects fixtures, teleports, and debug shortcuts	PR 22	open
+2026-12-14T21:27:04Z	harvest	copied lane_b_harness.py and the four lane-i journey files	PR 14 lane index names those files as the W0-5 harvest	commit df682728	byte match
+2026-12-14T21:27:04Z	frame	host proof is the acceptance gate and the simulator replay is a second run of the same saved-file rule	a 264 ms kill check was too fast to show that SIGTERM was ignored, so the proof now waits for the ignore handler	host-proof-2 988 ms	VERIFIED
+2026-12-14T21:30:32Z	simulator	replayed the boot leg twice through run.py	both snapshots were title/intro on test_zone, so the hash is the live stack and not the smoke assert	/tmp/w0-5-sim-proof-b/sim/sim-proof.json	VERIFIED 274ecfe50d83891010bc8aaf2774258561f623451be4ae83b592b9cc1326e471
+2026-12-14T21:30:32Z	parcel	require an integer HP of 0 before the fainted-lead switch	a missing battler was treated as fainted and the parcel RUN test selected POKEMON	tools/tests/test_parcel_journey.py ParcelPlannerTests	9 passed
+2026-12-14T21:30:32Z	dialog	left the lane-i dialog waits in place	the matching test update is on lane-i and this lane cannot edit tools/tests	python3 -m unittest tools.tests.test_journey_dialog	2 failed, 1 error
