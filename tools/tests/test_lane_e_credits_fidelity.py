@@ -36,6 +36,7 @@ PROBE = r"""
 json = {decodeFile = function() return {glyphs = {["é"] = {rows = {"........"}}}} end}
 playdate = {graphics = {}}
 dofile("Source/game/titleIdle.lua")
+dofile("tools/tests/playdate_import_stub.lua")
 dofile("Source/game/endgameStory.lua")
 local function dump(tag, view)
     local cells = EndgameStory.creditsCells(view)

@@ -127,6 +127,7 @@ json = { decodeFile = function(path)
     if string.find(path, "visual.json", 1, true) then return visual end
     return story
 end }
+dofile("tools/tests/playdate_import_stub.lua")
 dofile(module_path)
 local function check(actual, expected, label)
     if actual ~= expected then
