@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""Regenerate docs/validation/patch-ledger.md from tools/notes.
+
+Semantic verdicts live in VERDICTS. Mechanical apply state is recomputed
+with git apply on every run. From the repository root:
+
+    python3 tools/patch_ledger.py
+    python3 tools/patch_ledger.py --check
+
+--check exits 0 only when every patch has one verdict, every evidence
+line matches the quoted text, APPLIED patches reverse-apply, and the
+ledger file matches this script's output.
+"""
+
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+NOTES = ROOT / "tools" / "notes"
+LEDGER = ROOT / "docs" / "validation" / "patch-ledger.md"
+BASE = "b456876fe9072c62ffa2ff7d71d03d6419543067"
+VERDICT_NAMES = ("APPLIED", "SUPERSEDED", "PENDING", "OBSOLETE")
+
+# One record per tools/notes/*.patch. Keys are paths relative to the repo root.
+# evidence is path:line. quote is that line's exact text. regression is empty
+# or one sentence naming a behavior a later test should keep.
+VERDICTS: dict[str, dict[str, str]] = {}
+
+
+def patch_paths() -> list[str]:
+    return sorted(
+        path.relative_to(ROOT).as_posix()
+        for path in NOTES.glob("*.patch")
+    )
+
+
+def git_apply(rel: str, reverse: bool) -> bool:
+    command = ["git", "apply", "--check", "--whitespace=nowarn"]
+    if reverse:
+        command.append("--reverse")
+    command.append(rel)
+    result = subprocess.run(
+        command, cwd=ROOT, capture_output=True, text=True
+    )
+    return result.returncode == 0
+
+
+def mechanical(rel: str) -> str:
+    forward = git_apply(rel, reverse=False)
+    reverse = git_apply(rel, reverse=True)
+    if reverse and not forward:
+        return "reverse-applies"
+    if forward and not reverse:
+        return "forward-applies"
+    if forward and reverse:
+        return "both"
+    return "neither"
+
+
+def parse_evidence(evidence: str) -> tuple[Path, int]:
+    path_text, line_text = evidence.rsplit(":", 1)
+    return ROOT / path_text, int(line_text)
+
+
+def line_at(evidence: str) -> str:
+    path, line = parse_evidence(evidence)
+    rows = path.read_text(encoding="utf-8").splitlines()
+    if line < 1 or line > len(rows):
+        raise ValueError(f"{evidence} is outside {path} ({len(rows)} lines)")
+    return rows[line - 1]
+
+
+def problems(rows: list[dict[str, str]]) -> list[str]:
+    found = [row["patch"] for row in rows]
+    expected = patch_paths()
+    errors: list[str] = []
+    if found != expected:
+        missing = sorted(set(expected) - set(found))
+        extra = sorted(set(found) - set(expected))
+        if missing:
+            errors.append(f"missing verdicts: {len(missing)}")
+        if extra:
+            errors.append(f"unknown patches: {len(extra)}")
+        if len(found) != len(set(found)):
+            errors.append("duplicate patch keys")
+    for row in rows:
+        verdict = row["verdict"]
+        if verdict not in VERDICT_NAMES:
+            errors.append(f"{row['patch']} has verdict {verdict}")
+            continue
+        try:
+            actual = line_at(row["evidence"])
+        except (OSError, ValueError) as exc:
+            errors.append(f"{row['patch']}: {exc}")
+            continue
+        if actual != row["quote"]:
+            errors.append(f"{row['patch']} quote does not match {row['evidence']}")
+        apply_state = row["mechanical"]
+        if verdict == "APPLIED" and apply_state != "reverse-applies":
+            errors.append(f"{row['patch']} is APPLIED but mechanical is {apply_state}")
+        if verdict != "APPLIED" and apply_state == "reverse-applies":
+            errors.append(f"{row['patch']} reverse-applies, so the verdict cannot be {verdict}")
+    return errors
+
+
+def load_rows() -> tuple[list[dict[str, str]], dict[str, str]]:
+    apply_state = {rel: mechanical(rel) for rel in patch_paths()}
+    rows = []
+    for rel, state in apply_state.items():
+        record = VERDICTS.get(rel)
+        if record is None:
+            continue
+        rows.append({
+            "patch": rel,
+            "verdict": record["verdict"],
+            "evidence": record["evidence"],
+            "quote": record["quote"],
+            "rationale": record["rationale"],
+            "regression": record.get("regression", ""),
+            "mechanical": state,
+        })
+    return rows, apply_state
+
+
+def cell(text: str) -> str:
+    return text.replace("|", "/").replace("\n", " ")
+
+
+def render(rows: list[dict[str, str]], apply_state: dict[str, str], errors: list[str]) -> str:
+    counts = {name: 0 for name in VERDICT_NAMES}
+    mechanical_counts: dict[str, int] = {}
+    for state in apply_state.values():
+        mechanical_counts[state] = mechanical_counts.get(state, 0) + 1
+    for row in rows:
+        counts[row["verdict"]] = counts.get(row["verdict"], 0) + 1
+    lines = [
+        "# Patch ledger",
+        "",
+        f"Base `{BASE}`. Regenerated by `python3 tools/patch_ledger.py`.",
+        f"Patches in `tools/notes`: {len(patch_paths())}. Verdicts recorded: {len(rows)}.",
+        "",
+        "## Counts",
+        "",
+        "| Verdict | Count |",
+        "| --- | ---: |",
+    ]
+    for name in VERDICT_NAMES:
+        lines.append(f"| {name} | {counts.get(name, 0)} |")
+    lines.extend([
+        "",
+        "| Mechanical | Count |",
+        "| --- | ---: |",
+    ])
+    for name in ("reverse-applies", "forward-applies", "neither", "both"):
+        lines.append(f"| {name} | {mechanical_counts.get(name, 0)} |")
+    if errors:
+        lines.extend(["", "## Check", ""])
+        for error in errors:
+            lines.append(f"- {error}")
+    lines.extend([
+        "",
+        "## Verdicts",
+        "",
+        "| Patch | Verdict | Mechanical | Evidence | Rationale |",
+        "| --- | --- | --- | --- | --- |",
+    ])
+    for row in rows:
+        lines.append(
+            "| {patch} | {verdict} | {mechanical} | `{evidence}` | {rationale} |".format(
+                patch=cell(row["patch"]),
+                verdict=row["verdict"],
+                mechanical=row["mechanical"],
+                evidence=cell(row["evidence"]),
+                rationale=cell(row["rationale"]),
+            )
+        )
+    regressions = [row for row in rows if row["regression"]]
+    lines.extend(["", "## Regression cases", ""])
+    if not regressions:
+        lines.append("No patch in this revision is marked as a regression case.")
+    else:
+        lines.extend([
+            "| Patch | Verdict | Behavior |",
+            "| --- | --- | --- |",
+        ])
+        for row in regressions:
+            lines.append(
+                f"| {cell(row['patch'])} | {row['verdict']} | {cell(row['regression'])} |"
+            )
+    lines.extend([
+        "",
+        "Evidence quotes are checked by `python3 tools/patch_ledger.py --check` and are not copied into this table.",
+        "",
+    ])
+    return "\n".join(lines)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    rows, apply_state = load_rows()
+    errors = problems(rows)
+    text = render(rows, apply_state, errors)
+    if args.check:
+        current = LEDGER.read_text(encoding="utf-8") if LEDGER.is_file() else ""
+        if current != text:
+            print("patch ledger differs from tools/patch_ledger.py output", file=sys.stderr)
+            errors.append("ledger file differs")
+        if errors:
+            for error in errors:
+                print(error, file=sys.stderr)
+            return 1
+        print(f"ok {len(rows)} verdicts")
+        return 0
+    LEDGER.write_text(text, encoding="utf-8")
+    print(f"wrote {LEDGER} ({len(rows)} verdicts, {len(errors)} check errors)")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
