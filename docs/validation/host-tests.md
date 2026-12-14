@@ -118,6 +118,10 @@ before the hash, so Cut is absent from both digests.
 Commit `5ae176577e012cde5d319dbb257327f124125796` added Cut.
 The digest at `996f0944` is already `0e662bef72e9bb87587bb17bb64d02907006178020d8a46f04209c5ce16a8451`,
 and the digest at `5ae17657` is the same.
+`tools/tests/test_move_producer_contract.py` still expects the frozen digest in
+`test_original_early_combat_hashes_are_not_updated`. Other
+`test_*_move_generation.py` files pin the same digest. Those checks stay red
+until an owner adds declared transitions for the three rows. Leave the pin unchanged.
 
 Recompute the live digest with:
 
