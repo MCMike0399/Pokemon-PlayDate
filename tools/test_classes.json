@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1649,
+    "pure-host": 1654,
     "sdk-compile": 12,
     "simulator": 16,
     "device": 0
@@ -584,12 +584,16 @@
     "tools.tests.test_inventory_reachability.InventoryBuildTests.test_vicegrip_matches_the_showdown_id": "pure-host",
     "tools.tests.test_inventory_reachability.InventorySourceTests.test_copy_suffix_does_not_mark_the_copycat_houses": "pure-host",
     "tools.tests.test_inventory_reachability.InventorySourceTests.test_item_definitions_are_item_records": "pure-host",
+    "tools.tests.test_item_catalog.ItemCatalogTests.test_catalog_matches_pokered_and_clerk_labels_are_not_items": "pure-host",
+    "tools.tests.test_item_catalog.ItemCatalogTests.test_field_and_vitamin_effects_are_explicit": "pure-host",
     "tools.tests.test_item_generator.ItemGeneratorTests.test_catalog_mapping_categories_and_exclusions": "pure-host",
     "tools.tests.test_item_generator.ItemGeneratorTests.test_changed_numeric_layout_rejected": "pure-host",
     "tools.tests.test_item_generator.ItemGeneratorTests.test_check_drift_nonzero_no_write": "pure-host",
     "tools.tests.test_item_generator.ItemGeneratorTests.test_corrupt_cache_preserved": "pure-host",
     "tools.tests.test_item_generator.ItemGeneratorTests.test_fetch_failure": "pure-host",
+    "tools.tests.test_item_generator.ItemGeneratorTests.test_field_effects_and_battle_stages_stay_explicit": "pure-host",
     "tools.tests.test_item_generator.ItemGeneratorTests.test_generation_boundary_must_be_explicit": "pure-host",
+    "tools.tests.test_item_generator.ItemGeneratorTests.test_mart_script_label_cannot_be_an_item_id": "pure-host",
     "tools.tests.test_item_generator.ItemGeneratorTests.test_missing_cache_no_network": "pure-host",
     "tools.tests.test_item_generator.ItemGeneratorTests.test_missing_key_flags_rejected": "pure-host",
     "tools.tests.test_item_generator.ItemGeneratorTests.test_missing_machine_rejected": "pure-host",
@@ -599,6 +603,7 @@
     "tools.tests.test_item_generator.ItemGeneratorTests.test_three_ascii_display_adaptations_preserve_exact_original_source_names": "pure-host",
     "tools.tests.test_item_generator.ItemGeneratorTests.test_unknown_mart_symbol_rejected": "pure-host",
     "tools.tests.test_item_generator.ItemGeneratorTests.test_unknown_unicode_or_changed_original_label_requires_explicit_review": "pure-host",
+    "tools.tests.test_item_transactions.ItemTransactionTests.test_buy_sell_toss_storage_and_use": "pure-host",
     "tools.tests.test_journey_dialog.DialogJourneyTests.test_ready_callback_can_open_new_dialog_at_same_line": "pure-host",
     "tools.tests.test_journey_dialog.DialogJourneyTests.test_ready_same_instance_and_line_still_fails": "pure-host",
     "tools.tests.test_journey_dialog.DialogJourneyTests.test_same_instance_next_line_is_progress": "pure-host",

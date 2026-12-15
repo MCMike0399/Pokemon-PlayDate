@@ -39,6 +39,24 @@ class ItemGeneratorTests(unittest.TestCase):
         self.assertEqual(items['tm01']['category'],'tm');self.assertFalse(items['tm01']['keyItem'])
         self.assertEqual(items['hm01']['category'],'hm');self.assertTrue(items['hm01']['keyItem'])
         for symbol in g.EXCLUDED:self.assertNotIn(symbol,symbols)
+    def test_field_effects_and_battle_stages_stay_explicit(self):
+        items,_,_=g.collect(fixture())
+        self.assertEqual(items['hpUp'],{**items['hpUp'],'effect':'vitamin','stat':'hp','amount':10,'cap':100})
+        self.assertEqual(items['calcium']['stat'],'spa')
+        self.assertEqual(items['rareCandy']['effect'],'level')
+        self.assertEqual(items['repel']['steps'],100)
+        self.assertEqual(items['superRepel']['steps'],200)
+        self.assertEqual(items['maxRepel']['steps'],250)
+        self.assertEqual(items['escapeRope']['effect'],'escape')
+        self.assertEqual(items['pokeDoll']['effect'],'doll')
+        self.assertEqual(items['nugget']['passive'],'unusable-in-blue')
+        self.assertEqual(items['expAll']['effect'],'passive')
+        self.assertEqual(items['xSpeed'],{**items['xSpeed'],'effect':'statStage','stat':'spe','stages':1})
+        for item_id in ('guardSpec','direHit','ppUp','pokeBall'):
+            self.assertEqual(items[item_id]['effect'],'unsupported')
+    def test_mart_script_label_cannot_be_an_item_id(self):
+        raw=fixture();raw['data/items/marts.asm']=raw['data/items/marts.asm'].replace('Mart0::','PokeBall::',1)
+        with self.assertRaisesRegex(g.GenerationError,'mart key is an item id'):g.collect(raw)
     def test_render_stable_and_does_not_omit_unsupported(self):
         text=g.render(fixture());self.assertEqual(text,g.render(fixture()))
         self.assertIn('ppUp = ',text);self.assertIn('["effect"] = "unsupported"',text)
