@@ -1,0 +1,57 @@
+{
+  "newGamePrompt": "Start a new adventure?\nOn SAVE, old save files will be kept as a backup before replacement.",
+  "recoveryPrompt": "Recover this save? Current save files will first be kept as a backup.",
+  "recoveredMessage": "Your save has been recovered.",
+  "afterSave": {
+    "menu": ["CONTINUE", "NEW GAME", "OPTION", "RESTORE BACKUP"],
+    "slot": "a",
+    "reason": "published",
+    "sequence": 2,
+    "adventureId": "fresh",
+    "backupPublished": true,
+    "continueBox": {
+      "PLAYER": "ASH",
+      "BADGES": " 0",
+      "POKéDEX": "  0",
+      "TIME": "  0:00"
+    }
+  },
+  "afterRestore": {
+    "menu": ["CONTINUE", "NEW GAME", "OPTION", "RESTORE BACKUP"],
+    "slot": "a",
+    "reason": "published",
+    "adventureId": "older",
+    "backupPublished": true,
+    "continueBox": {
+      "PLAYER": "RED",
+      "BADGES": " 1",
+      "POKéDEX": "  3",
+      "TIME": "  1:05"
+    },
+    "location": {"zone_id": "pokered:REDS_HOUSE_2F", "x": 7, "y": 1}
+  },
+  "fresh": {
+    "playerName": "ASH",
+    "rivalName": "BLUE",
+    "money": 0,
+    "ownedCount": 0,
+    "questFlags": ["qualification:fresh"],
+    "party": [],
+    "storageCount": 0
+  },
+  "older": {
+    "playerName": "RED",
+    "rivalName": "BLUE",
+    "money": 1000,
+    "ownedCount": 3,
+    "questFlags": ["BADGE_BOULDER", "qualification:older"],
+    "party": [
+      {"species": "charmander", "name": "CHARMANDER", "level": 7, "moves": ["scratch", "growl"]}
+    ],
+    "storageCount": 2,
+    "stored": [
+      {"species": "squirtle", "name": "SQUIRTLE", "level": 5},
+      {"species": "bulbasaur", "name": "BULBASAUR", "level": 5}
+    ]
+  }
+}

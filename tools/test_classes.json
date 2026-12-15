@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1649,
+    "pure-host": 1655,
     "sdk-compile": 12,
     "simulator": 16,
     "device": 0
@@ -1350,6 +1350,12 @@
     "tools.tests.test_save_recovery_evidence.EvidenceTests.test_receipt_missing_and_binary_corruption_rejected": "pure-host",
     "tools.tests.test_save_recovery_evidence.EvidenceTests.test_unknown_fields_and_derived_path_target_are_rejected": "pure-host",
     "tools.tests.test_save_recovery_evidence.EvidenceTests.test_unknown_new_primary_leftover_is_never_archived_authority": "pure-host",
+    "tools.tests.test_save_recovery_matrix.SaveRecoveryQualificationTests.test_archive_restore_returns_the_backed_up_adventure": "pure-host",
+    "tools.tests.test_save_recovery_matrix.SaveRecoveryQualificationTests.test_both_corrupt_offers_new_game_and_keeps_the_damaged_bytes": "pure-host",
+    "tools.tests.test_save_recovery_matrix.SaveRecoveryQualificationTests.test_full_pc_and_hall_rematch_survive_restart_and_newest_corruption": "pure-host",
+    "tools.tests.test_save_recovery_matrix.SaveRecoveryQualificationTests.test_interrupted_write_kills_the_writer_and_keeps_the_prior_slot": "pure-host",
+    "tools.tests.test_save_recovery_matrix.SaveRecoveryQualificationTests.test_new_game_archives_the_prior_adventure_before_replacement": "pure-host",
+    "tools.tests.test_save_recovery_matrix.SaveRecoveryQualificationTests.test_newest_corrupt_continues_the_older_adventure": "pure-host",
     "tools.tests.test_self_ko_move_generation.SelfKOProducerTests.test_current_inverse_and_missing_current_flags_fail_closed": "pure-host",
     "tools.tests.test_self_ko_move_generation.SelfKOProducerTests.test_epoch17_to18_only_adds_declared_two_flags_and_regenerates": "pure-host",
     "tools.tests.test_self_ko_move_generation.SelfKOProducerTests.test_epoch18_flag_deletion_wrong_type_identity_and_original_scalar_mutants_reject": "pure-host",
