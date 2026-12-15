@@ -1,0 +1,36 @@
+{
+  "identity": {
+    "adventureId": "full-pc-hall",
+    "partyCount": 6,
+    "storageCount": 240,
+    "boxCounts": [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20],
+    "hallTeamCount": 2,
+    "firstStored": {"box": 1, "level": 1, "name": "M001", "species": "bulbasaur"},
+    "lastStored": {"box": 12, "level": 40, "name": "M240", "species": "metapod"},
+    "location": {"zone_id": "pokered:PALLET_TOWN", "x": 5, "y": 6},
+    "continueBox": {
+      "PLAYER": "RED",
+      "BADGES": " 8",
+      "POKéDEX": "151",
+      "TIME": " 12:34"
+    },
+    "championTeam": [
+      {"species": "bulbasaur", "name": "H01", "level": 65},
+      {"species": "ivysaur", "name": "H02", "level": 65},
+      {"species": "venusaur", "name": "H03", "level": 65},
+      {"species": "charmander", "name": "H04", "level": 65},
+      {"species": "charmeleon", "name": "H05", "level": 65},
+      {"species": "charizard", "name": "H06", "level": 65}
+    ],
+    "rematchTeam": [
+      {"species": "squirtle", "name": "H07", "level": 70},
+      {"species": "wartortle", "name": "H08", "level": 70},
+      {"species": "blastoise", "name": "H09", "level": 70},
+      {"species": "pikachu", "name": "H10", "level": 70},
+      {"species": "raichu", "name": "H11", "level": 70},
+      {"species": "pidgey", "name": "H12", "level": 70}
+    ]
+  },
+  "cleanMenu": ["CONTINUE", "NEW GAME", "OPTION"],
+  "damagedMenu": ["CONTINUE", "NEW GAME", "OPTION", "REPAIR SAVE"]
+}

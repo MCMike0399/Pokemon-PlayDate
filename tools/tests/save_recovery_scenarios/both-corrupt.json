@@ -1,0 +1,26 @@
+{
+  "damaged": {
+    "menu": ["NEW GAME", "OPTION"],
+    "slot": null,
+    "reason": "corrupt",
+    "adventureId": null,
+    "continueBox": null,
+    "hasCorruption": true,
+    "backupPublished": false
+  },
+  "afterNewGame": {
+    "menu": ["CONTINUE", "NEW GAME", "OPTION"],
+    "slot": "a",
+    "reason": "published",
+    "adventureId": "fresh",
+    "hasCorruption": false,
+    "backupPublished": false,
+    "continueBox": {
+      "PLAYER": "ASH",
+      "BADGES": " 0",
+      "POKéDEX": "  0",
+      "TIME": "  0:00"
+    },
+    "location": {"zone_id": "pokered:REDS_HOUSE_2F", "x": 7, "y": 1}
+  }
+}

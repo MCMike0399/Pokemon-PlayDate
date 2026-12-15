@@ -1,0 +1,17 @@
+{
+  "view": {
+    "menu": ["CONTINUE", "NEW GAME", "OPTION", "REPAIR SAVE"],
+    "slot": "a",
+    "reason": "recovered-published",
+    "sequence": 1,
+    "adventureId": "older",
+    "hasCorruption": true,
+    "continueBox": {
+      "PLAYER": "RED",
+      "BADGES": " 1",
+      "POKéDEX": "  3",
+      "TIME": "  1:05"
+    },
+    "location": {"zone_id": "pokered:REDS_HOUSE_2F", "x": 7, "y": 1}
+  }
+}

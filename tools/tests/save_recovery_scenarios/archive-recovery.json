@@ -1,0 +1,25 @@
+{
+  "damaged": {
+    "menu": ["NEW GAME", "OPTION", "RECOVER NEW SAVE", "RESTORE BACKUP"],
+    "slot": null,
+    "reason": "corrupt",
+    "adventureId": null,
+    "continueBox": null,
+    "backupPublished": true,
+    "proposalAvailable": true
+  },
+  "restored": {
+    "menu": ["CONTINUE", "NEW GAME", "OPTION"],
+    "slot": "a",
+    "reason": "published",
+    "adventureId": "older",
+    "continueBox": {
+      "PLAYER": "RED",
+      "BADGES": " 1",
+      "POKéDEX": "  3",
+      "TIME": "  1:05"
+    },
+    "location": {"zone_id": "pokered:REDS_HOUSE_2F", "x": 7, "y": 1},
+    "partyCount": 1
+  }
+}

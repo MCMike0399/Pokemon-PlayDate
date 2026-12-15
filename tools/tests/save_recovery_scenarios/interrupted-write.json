@@ -1,0 +1,17 @@
+{
+  "view": {
+    "menu": ["CONTINUE", "NEW GAME", "OPTION", "REPAIR SAVE"],
+    "slot": "b",
+    "reason": "recovered-published",
+    "sequence": 2,
+    "adventureId": "newer",
+    "hasCorruption": true,
+    "continueBox": {
+      "PLAYER": "BLUE",
+      "BADGES": " 2",
+      "POKéDEX": "  8",
+      "TIME": "  2:10"
+    },
+    "location": {"zone_id": "pokered:ROUTE_1", "x": 10, "y": 18}
+  }
+}
