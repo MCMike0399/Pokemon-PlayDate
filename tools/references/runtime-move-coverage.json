@@ -2303,7 +2303,25 @@
           }
         }
       ],
-      "scope": "Reviewer-selected exact executed test exercises the declared behavior. This is not fullmove/native certification; see literal body and known pending conditional branches. High-critical family proof is metadata/sharedcritical arithmetic, not a dedicated attack by everyfamily member."
+      "scope": "Reviewer-selected exact executed test exercises the declared behavior. This is not fullmove/native certification; see literal body and known pending conditional branches. High-critical family proof is metadata/sharedcritical arithmetic, not a dedicated attack by everyfamily member.",
+      "fresh_owners": [
+        {
+          "path": "Source/battle/conditions.lua",
+          "start": "function BattleConditions:endRound(",
+          "function_body": true,
+          "one_line": false,
+          "sha256": "62614eed38d738383fb6bdfde0b7f021a49a549a0e4add4825d904f89f647bbf"
+        }
+      ],
+      "fresh_tests": [
+        {
+          "path": "tools/tests/test_move_failure_phazing.py",
+          "start": "# fresh-proof-protect-start",
+          "end": "# fresh-proof-protect-end",
+          "name": "Protect blocks Tackle for 0 HP on both sides",
+          "sha256": "2e23cd8c06f5edae77fac1eaf63fabb3d44c96e355baf44b26c75af54fa5d1d3"
+        }
+      ]
     },
     "ragePowder": {
       "state": "verified_subset",
@@ -3532,7 +3550,24 @@
           }
         }
       ],
-      "scope": "Reviewer-selected exact executed test exercises the declared behavior. This is not fullmove/native certification; see literal body and known pending conditional branches. High-critical family proof is metadata/sharedcritical arithmetic, not a dedicated attack by everyfamily member."
+      "scope": "Reviewer-selected exact executed test exercises the declared behavior. This is not fullmove/native certification; see literal body and known pending conditional branches. High-critical family proof is metadata/sharedcritical arithmetic, not a dedicated attack by everyfamily member.",
+      "fresh_owners": [
+        {
+          "path": "Source/battle/battle.lua",
+          "start": "    -- Charging is a TryMove",
+          "end": "    -- BeforeMove gates",
+          "sha256": "2fd1613c546df06adb3a625e9048200bcbaa7d57861c1487a11a111c97233bb4"
+        }
+      ],
+      "fresh_tests": [
+        {
+          "path": "tools/tests/test_move_failure_phazing.py",
+          "start": "# fresh-proof-skullbash-start",
+          "end": "# fresh-proof-skullbash-end",
+          "name": "Skull Bash raises Defense then deals 111",
+          "sha256": "84ef66b6f65def1f6b86f91279f53bd1e8389889698735bc0fd7998298529345"
+        }
+      ]
     },
     "slash": {
       "state": "verified_subset",
@@ -4170,7 +4205,24 @@
           }
         }
       ],
-      "scope": "Reviewer-selected exact executed test exercises the declared behavior. This is not fullmove/native certification; see literal body and known pending conditional branches. High-critical family proof is metadata/sharedcritical arithmetic, not a dedicated attack by everyfamily member."
+      "scope": "Reviewer-selected exact executed test exercises the declared behavior. This is not fullmove/native certification; see literal body and known pending conditional branches. High-critical family proof is metadata/sharedcritical arithmetic, not a dedicated attack by everyfamily member.",
+      "fresh_owners": [
+        {
+          "path": "Source/battle/battle.lua",
+          "start": "    -- Charging is a TryMove",
+          "end": "    -- BeforeMove gates",
+          "sha256": "2fd1613c546df06adb3a625e9048200bcbaa7d57861c1487a11a111c97233bb4"
+        }
+      ],
+      "fresh_tests": [
+        {
+          "path": "tools/tests/test_move_failure_phazing.py",
+          "start": "# fresh-proof-solarbeam-start",
+          "end": "# fresh-proof-solarbeam-end",
+          "name": "Solar Beam charges then deals 34",
+          "sha256": "5c27b14eeb08b9e616d70f716f9eb3018719298c60e0f10985825ff16cc33814"
+        }
+      ]
     },
     "stoneEdge": {
       "state": "verified_subset",
@@ -9392,7 +9444,25 @@
           }
         }
       ],
-      "scope": "Actual canonical Bide storage/release/PP assertion, not a zero-power no-op. Other scoped Bide tests/nativeC Protect policy retained."
+      "scope": "Actual canonical Bide storage/release/PP assertion, not a zero-power no-op. Other scoped Bide tests/nativeC Protect policy retained.",
+      "fresh_owners": [
+        {
+          "path": "Source/battle/effects.lua",
+          "start": "function BattleEffects:hit(",
+          "function_body": true,
+          "one_line": false,
+          "sha256": "afbaeb6aa7f9bb088d8c632fdec57342fe38c12c7a05a45400b7a3ebc9b2dea2"
+        }
+      ],
+      "fresh_tests": [
+        {
+          "path": "tools/tests/test_move_failure_phazing.py",
+          "start": "# fresh-proof-bide-start",
+          "end": "# fresh-proof-bide-end",
+          "name": "Bide returns double the stored hits",
+          "sha256": "55a2dc6689d55f8cb034d3cb9cc0883bf8033621f3a9206452cf483fe9a0364a"
+        }
+      ]
     },
     "helpingHand": {
       "state": "source_only",

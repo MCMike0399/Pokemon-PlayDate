@@ -128,11 +128,36 @@ def load_runtime_coverage(project,moves,evidence_file=None):
         if key not in moves:continue
         problems=[];owner_checks=[];test_checks=[]
         if definition_hash(moves[key])!=entry['definition_sha256']:problems.append('move definition differs from reviewed row')
+        def owner_identity(proof):
+            return (proof['path'], proof.get('start','whole-file'), proof.get('end',''),
+                    proof.get('function_body') is True, proof.get('one_line') is True,
+                    proof.get('exact_line') is True, proof.get('whole_file') is True)
+        def owner_hash(proof):
+            body=region(project,proof)
+            return hashlib.sha256(body.encode()).hexdigest()if body is not None else None
+        fresh_hashes={}
+        for proof in entry.get('fresh_owners') or []:
+            current_hash=owner_hash(proof)
+            fresh_hashes[owner_identity(proof)]=current_hash==proof['sha256']
+            owner_checks.append({'path':proof['path'],'selector':proof.get('start','whole-file'),'declared_sha256':proof['sha256'],'current_sha256':current_hash,'equal':current_hash==proof['sha256'],'fresh':True})
+        historical={}
         for proof in entry['owners']:
+            current_hash=owner_hash(proof)
+            ident=owner_identity(proof)
+            historical[ident]=current_hash==proof['sha256']
+            owner_checks.append({'path':proof['path'],'selector':proof.get('start','whole-file'),'declared_sha256':proof['sha256'],'current_sha256':current_hash,'equal':current_hash==proof['sha256']})
+        seen=set(historical)|set(fresh_hashes)
+        for ident in seen:
+            fresh_ok=fresh_hashes.get(ident)
+            historical_ok=historical.get(ident)
+            if fresh_ok is True or historical_ok is True:
+                continue
+            problems.append('handler body changed: '+ident[0]+' '+ident[1])
+        for proof in entry.get('fresh_tests') or []:
             body=region(project,proof)
             current_hash=hashlib.sha256(body.encode()).hexdigest()if body is not None else None
-            owner_checks.append({'path':proof['path'],'selector':proof.get('start','whole-file'),'declared_sha256':proof['sha256'],'current_sha256':current_hash,'equal':current_hash==proof['sha256']})
-            if current_hash!=proof['sha256']:problems.append('handler body changed: '+proof['path']+' '+proof.get('start','whole-file'))
+            test_checks.append({'name':proof.get('name') or proof['path'],'declared_sha256':proof['sha256'],'current_sha256':current_hash,'equal':current_hash==proof['sha256'],'fresh':True})
+            if current_hash!=proof['sha256']:problems.append('fresh behavioral proof changed: '+(proof.get('name') or proof['path']))
         for proof in entry['tests']:
             if proof.get('executed',{}).get('ok')is not True or proof['executed'].get('name')!=proof['accepted_name']:raise SourceError('invalid executed SDK claim')
             if not(proof['accepted_name']==proof['name']or proof['accepted_name'].endswith(': '+proof['name'])):raise SourceError('exact SDK test name differs')

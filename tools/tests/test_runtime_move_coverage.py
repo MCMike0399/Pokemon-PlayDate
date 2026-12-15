@@ -16,6 +16,9 @@ class RuntimeCoverageTests(unittest.TestCase):
  def project(self):
   tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup);p=Path(tmp.name)
   for directory in('Source','docs'):shutil.copytree(ROOT/directory,p/directory)
+  proof=p/'tools/tests'
+  proof.mkdir(parents=True)
+  shutil.copy(ROOT/'tools/tests/test_move_failure_phazing.py', proof/'test_move_failure_phazing.py')
   return p
  def test_current_owners_fix_actual_false_missing_with_scope_limits(self):
   inv=self.inventory()
