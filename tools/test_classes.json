@@ -7,11 +7,7 @@
     "device"
   ],
   "counts": {
-<<<<<<< HEAD
-    "pure-host": 1647,
-=======
-    "pure-host": 1642,
->>>>>>> 4070338b (test(dex): record the approved Mew gift and LINK CABLE)
+    "pure-host": 1651,
     "sdk-compile": 12,
     "simulator": 16,
     "device": 0

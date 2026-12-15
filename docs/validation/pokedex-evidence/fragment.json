@@ -2730,5 +2730,11 @@
   ],
   "promote": false,
   "schema": 1,
-  "source_revision": "af519899719f0754965776faac0e836a3b906e6d"
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "system_update": {
+    "evidence_add": [],
+    "id": "system:pokedex-availability",
+    "notes": "Host obtainability record for English Blue at pokered af519899. Acceptance stays deferred until W1-GATE-B scopes evidence to the claimed behavior.",
+    "promote": false
+  }
 }

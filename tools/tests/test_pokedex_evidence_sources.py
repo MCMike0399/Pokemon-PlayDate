@@ -836,12 +836,22 @@ def write_evidence(report, directory=None):
         "lane": "M1-DEX-EVIDENCE",
         "source_revision": REVISION,
         "evidence": evidence,
+        "system_update": system_update(),
         "pending_species_proofs": pending_species_proofs(report),
         "promote": False,
     }
     fragment_path = directory / FRAGMENT_NAME
     fragment_path.write_text(json.dumps(fragment, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return fragment_path
+
+
+def system_update():
+    return {
+        "id": "system:pokedex-availability",
+        "evidence_add": [],
+        "notes": "Host obtainability record for English Blue at pokered af519899. Acceptance stays deferred until W1-GATE-B scopes evidence to the claimed behavior.",
+        "promote": False,
+    }
 
 
 def pending_species_proofs(report):
@@ -858,9 +868,10 @@ def pending_species_proofs(report):
 
 
 def apply_fragment(matrix, fragment):
-    if fragment.get("promote") is not False:
+    patch = fragment.get("system_update") or {}
+    if fragment.get("promote") is not False or patch.get("promote") is not False:
         raise ValueError("species evidence must not promote acceptance")
-    if fragment.get("row_updates") or fragment.get("system_update"):
+    if fragment.get("row_updates") or patch.get("evidence_add"):
         raise ValueError("species evidence must not write coverage notes or catalog entries")
     for pending in fragment.get("pending_species_proofs") or []:
         if pending.get("promote") is not False:
