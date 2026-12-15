@@ -69,25 +69,43 @@ class SaveRecoveryQualificationTests(unittest.TestCase):
         for key, value in expected.items():
             self.assertEqual(view[key], value, key)
 
+    def assert_fields(self, name, expected):
+        continued = self.host("continue-session", name)
+        self.assertTrue(continued["equal"], continued.get("field"))
+        self.assertIsNone(continued["field"])
+        session = continued["session"]
+        for key, value in expected.items():
+            self.assertEqual(session[key], value, key)
+        return continued
+
     def test_newest_corrupt_continues_the_older_adventure(self):
-        expected = self.spec("newest-corrupt.json")["view"]
-        self.host("save", "older")
-        self.host("save", "newer")
+        expected = self.spec("newest-corrupt.json")
+        fixture = (ROOT / "tools/fixtures/lorelei-1337/adventure.a.json").read_bytes()
+        seeded = self.host("seed-lorelei")
+        self.assertTrue(seeded["ok"], seeded.get("reason"))
+        self.assertEqual(seeded["slot"], "b")
+        self.assertEqual(seeded["sequence"], 1338)
+        self.assertEqual(seeded["money"], 277)
+        self.assertEqual(self.slot("a").read_bytes(), fixture)
         before = self.hashes()
         self.host("corrupt", "b")
-        damaged = self.hashes()
-        view = self.host("observe")
-        self.assert_view(view, expected)
+        continued = self.host("continue-lorelei")
+        self.assertTrue(continued["equal"], continued.get("field"))
+        self.assertIsNone(continued["field"])
+        self.assertEqual(continued["session"], expected["session"])
+        self.assertEqual(continued["stay"], expected["stay"])
+        self.assertEqual(continued["fight"], expected["fight"])
+        view = continued["view"]
+        self.assert_view(view, expected["view"])
         self.assertEqual(view["files"]["a"]["state"], "valid")
-        self.assertEqual(view["files"]["a"]["sequence"], 1)
+        self.assertEqual(view["files"]["a"]["sequence"], 1337)
         self.assertEqual(view["files"]["b"]["state"], "corrupt")
-        self.assertEqual(damaged["a"], before["a"])
-        self.assertNotEqual(damaged["b"], before["b"])
-        refused = self.host("save", "older")
+        self.assertEqual(self.slot("a").read_bytes(), fixture)
+        self.assertNotEqual(self.hashes()["b"], before["b"])
+        refused = self.host("refuse-lorelei")
         self.assertFalse(refused["ok"])
         self.assertEqual(refused["reason"], "recovery-required")
-        self.assertEqual(self.hashes(), damaged)
-        self.assertNotEqual(view["adventureId"], "newer")
+        self.assertEqual(self.slot("a").read_bytes(), fixture)
 
     def test_both_corrupt_offers_new_game_and_keeps_the_damaged_bytes(self):
         expected = self.spec("both-corrupt.json")
@@ -114,6 +132,7 @@ class SaveRecoveryQualificationTests(unittest.TestCase):
         self.assertEqual((archive / "adventure-archive-1.b.json").read_bytes(), damaged["b"])
         self.assertEqual(self.slot("b").read_bytes(), damaged["b"])
         self.assertNotEqual(self.slot("a").read_bytes(), damaged["a"])
+        self.assert_fields("fresh", expected["session"])
 
     def test_interrupted_write_kills_the_writer_and_keeps_the_prior_slot(self):
         expected = self.spec("interrupted-write.json")["view"]
@@ -154,6 +173,7 @@ class SaveRecoveryQualificationTests(unittest.TestCase):
             self.assertEqual(view["files"]["b"]["sequence"], 2)
             self.assertEqual(view["files"]["candidate"]["state"], "corrupt")
             self.assertNotEqual(view["adventureId"], "interrupted")
+            self.assert_fields("newer", self.spec("interrupted-write.json")["session"])
         finally:
             if proc.poll() is None:
                 os.kill(proc.pid, signal.SIGKILL)
@@ -179,6 +199,7 @@ class SaveRecoveryQualificationTests(unittest.TestCase):
         self.assert_view(restored["view"], expected["restored"])
         self.assertEqual((self.root / "adventure-archive-1.a.json").read_bytes(), archived)
         self.assertNotEqual(restored["pid"], damaged["pid"])
+        self.assert_fields("older", expected["session"])
 
     def test_new_game_archives_the_prior_adventure_before_replacement(self):
         expected = self.spec("safe-new-game.json")
@@ -188,6 +209,7 @@ class SaveRecoveryQualificationTests(unittest.TestCase):
         self.assertTrue(started["snapshotUnchanged"])
         self.assertTrue(started["ok"])
         self.assert_view(started["view"], expected["afterSave"])
+        self.assert_fields("fresh", expected["fresh"])
         self.assertEqual(started["view"]["prompts"]["newGame"], expected["newGamePrompt"])
         self.assertEqual(started["view"]["prompts"]["recovery"], expected["recoveryPrompt"])
         self.assertEqual(started["view"]["prompts"]["recovered"], expected["recoveredMessage"])
@@ -197,6 +219,7 @@ class SaveRecoveryQualificationTests(unittest.TestCase):
         restored = self.host("recover", "backup-published")
         self.assertTrue(restored["ok"])
         self.assert_view(restored["view"], expected["afterRestore"])
+        self.assert_fields("older", expected["older"])
         self.assertEqual((self.root / "adventure-archive-1.a.json").read_bytes(), archived)
 
     def pokedex(self):

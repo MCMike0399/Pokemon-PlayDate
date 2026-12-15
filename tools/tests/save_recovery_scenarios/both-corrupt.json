@@ -22,5 +22,16 @@
       "TIME": "  0:00"
     },
     "location": {"zone_id": "pokered:REDS_HOUSE_2F", "x": 7, "y": 1}
+  },
+  "session": {
+    "playerName": "ASH",
+    "rivalName": "BLUE",
+    "money": 0,
+    "ownedCount": 0,
+    "questFlags": ["qualification:fresh"],
+    "location": {"facing": "down", "zone_id": "pokered:REDS_HOUSE_2F", "x": 7, "y": 1},
+    "party": [],
+    "storageCount": 0,
+    "stored": []
   }
 }

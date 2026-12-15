@@ -3,15 +3,41 @@
     "menu": ["CONTINUE", "NEW GAME", "OPTION", "REPAIR SAVE"],
     "slot": "a",
     "reason": "recovered-published",
-    "sequence": 1,
-    "adventureId": "older",
+    "sequence": 1337,
+    "adventureId": null,
     "hasCorruption": true,
     "continueBox": {
-      "PLAYER": "RED",
-      "BADGES": " 1",
-      "POKéDEX": "  3",
-      "TIME": "  1:05"
+      "PLAYER": "BLUE",
+      "BADGES": " 8",
+      "POKéDEX": " 11",
+      "TIME": "  9:21"
     },
-    "location": {"zone_id": "pokered:REDS_HOUSE_2F", "x": 7, "y": 1}
-  }
+    "location": {"zone_id": "pokered:LORELEIS_ROOM", "x": 5, "y": 5},
+    "partyCount": 6
+  },
+  "session": {
+    "playerName": "BLUE",
+    "rivalName": "RED",
+    "money": 276,
+    "partyCount": 6,
+    "storageCount": 0,
+    "location": {"zone_id": "pokered:LORELEIS_ROOM", "x": 5, "y": 5, "facing": "up"},
+    "actor": {
+      "id": "pokered:LORELEIS_ROOM:objects:1",
+      "x": 6,
+      "y": 2,
+      "phase": "static",
+      "delay": 0
+    },
+    "party": [
+      {"species": "pidgeot", "name": "PIDGEOT", "level": 55, "moves": ["gust", "sandAttack", "quickAttack", "wingAttack"]},
+      {"species": "bellsprout", "name": "BELLSPROUT", "level": 15, "moves": ["vineWhip", "growth", "wrap", "cut"]},
+      {"species": "dugtrio", "name": "DUGTRIO", "level": 45, "moves": ["scratch", "slash", "dig", "sandAttack"]},
+      {"species": "lapras", "name": "LAPRAS", "level": 25, "moves": ["iceBeam", "bodySlam", "sing", "mist"]},
+      {"species": "venonat", "name": "VENONAT", "level": 22, "moves": ["tackle", "disable"]},
+      {"species": "blastoise", "name": "BLASTOISE", "level": 60, "moves": ["strength", "iceBeam", "surf", "hydroPump"]}
+    ]
+  },
+  "stay": {"x": 6, "y": 2, "phase": "static", "delay": 0},
+  "fight": "trainer-battle"
 }

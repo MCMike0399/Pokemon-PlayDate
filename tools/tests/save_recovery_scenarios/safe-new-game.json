@@ -29,5 +29,29 @@
       "TIME": "  1:05"
     },
     "location": {"zone_id": "pokered:REDS_HOUSE_2F", "x": 7, "y": 1}
+  },
+  "fresh": {
+    "playerName": "ASH",
+    "rivalName": "BLUE",
+    "money": 0,
+    "ownedCount": 0,
+    "questFlags": ["qualification:fresh"],
+    "party": [],
+    "storageCount": 0
+  },
+  "older": {
+    "playerName": "RED",
+    "rivalName": "BLUE",
+    "money": 1000,
+    "ownedCount": 3,
+    "questFlags": ["BADGE_BOULDER", "qualification:older"],
+    "party": [
+      {"species": "charmander", "name": "CHARMANDER", "level": 7, "moves": ["scratch", "growl"]}
+    ],
+    "storageCount": 2,
+    "stored": [
+      {"species": "squirtle", "name": "SQUIRTLE", "level": 5},
+      {"species": "bulbasaur", "name": "BULBASAUR", "level": 5}
+    ]
   }
 }

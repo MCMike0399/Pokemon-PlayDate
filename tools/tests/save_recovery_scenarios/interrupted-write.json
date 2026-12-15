@@ -13,5 +13,26 @@
       "TIME": "  2:10"
     },
     "location": {"zone_id": "pokered:ROUTE_1", "x": 10, "y": 18}
+  },
+  "session": {
+    "playerName": "BLUE",
+    "rivalName": "BLUE",
+    "money": 2000,
+    "ownedCount": 8,
+    "questFlags": ["BADGE_BOULDER", "BADGE_CASCADE", "qualification:newer"],
+    "location": {"facing": "down", "zone_id": "pokered:ROUTE_1", "x": 10, "y": 18},
+    "party": [
+      {"species": "bulbasaur", "name": "BULBASAUR", "level": 5, "moves": ["tackle", "growl"]},
+      {"species": "ivysaur", "name": "IVYSAUR", "level": 5, "moves": ["tackle", "growl", "leechSeed"]},
+      {"species": "venusaur", "name": "VENUSAUR", "level": 5, "moves": ["tackle", "growl", "leechSeed", "vineWhip"]},
+      {"species": "charmander", "name": "CHARMANDER", "level": 5, "moves": ["scratch", "growl"]},
+      {"species": "charmeleon", "name": "CHARMELEON", "level": 5, "moves": ["scratch", "growl", "ember"]},
+      {"species": "charizard", "name": "CHARIZARD", "level": 5, "moves": ["scratch", "growl", "ember", "leer"]}
+    ],
+    "storageCount": 2,
+    "stored": [
+      {"species": "squirtle", "name": "SQUIRTLE", "level": 8},
+      {"species": "wartortle", "name": "WARTORTLE", "level": 5}
+    ]
   }
 }

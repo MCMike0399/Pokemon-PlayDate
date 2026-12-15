@@ -108,7 +108,9 @@ function json.decode(text)
                 }
                 if esc == "u" then
                     local hex = text:sub(i + 2, i + 5)
-                    out[#out + 1] = utf8.char(assert(tonumber(hex, 16), "bad unicode escape"))
+                    local code = tonumber(hex, 16)
+                    if code == nil then error("bad unicode escape") end
+                    out[#out + 1] = utf8.char(code)
                     i = i + 6
                 else
                     out[#out + 1] = assert(simple[esc], "bad string escape")
@@ -192,6 +194,7 @@ end
 import("lib/oop")
 import("battle/dsl")
 import("battle/moves")
+import("data/fieldMoveBattleData")
 import("lib/rng")
 import("data/individualData")
 import("domain/individualStats")
@@ -225,6 +228,14 @@ end
 local function join(path)
     if path == nil or path == "" or path == "." then return root end
     return root .. "/" .. path
+end
+
+local function read_any(path)
+    local handle = io.open(path, "rb")
+    if not handle then return nil end
+    local data = handle:read("a") or ""
+    handle:close()
+    return data
 end
 
 local function read_file(path)
@@ -295,112 +306,9 @@ local BADGE_IDS = {
     "BADGE_SOUL", "BADGE_MARSH", "BADGE_VOLCANO", "BADGE_EARTH",
 }
 
-local function name_ok(value, limit)
-    if type(value) ~= "string" then return false end
-    local count = utf8.len(value)
-    return count ~= nil and count >= 1 and count <= limit
-end
-
-local function validate(data)
-    if type(data) ~= "table" or getmetatable(data) ~= nil then return false, "adventure-required" end
-    if type(data.id) ~= "string" or data.id == "" then return false, "adventure-id" end
-    if type(data.title) ~= "table" or not name_ok(data.title.playerName, 7) then return false, "player-name" end
-    if type(data.title.rivalName) ~= "string" then return false, "rival-name" end
-    if type(data.playTime) ~= "table" then return false, "play-time" end
-    if math.type(data.playTime.hours) ~= "integer" or math.type(data.playTime.minutes) ~= "integer" then
-        return false, "play-time"
-    end
-    if math.type(data.pokedexOwned) ~= "integer" then return false, "pokedex" end
-    if type(data.badges) ~= "table" or type(data.party) ~= "table" then return false, "roster" end
-    if type(data.storage) ~= "table" or type(data.storage.boxes) ~= "table"
-        or #data.storage.boxes ~= Storage.BOX_COUNT then
-        return false, "storage"
-    end
-    for _, box in ipairs(data.storage.boxes) do
-        if type(box) ~= "table" or #box > Storage.BOX_CAPACITY then return false, "box" end
-        for _, mon in ipairs(box) do
-            if type(mon) ~= "table" or not name_ok(mon.species, 16) or not name_ok(mon.name, 10) then
-                return false, "stored-mon"
-            end
-            if math.type(mon.level) ~= "integer" then return false, "stored-level" end
-        end
-    end
-    if type(data.hallOfFame) ~= "table" or data.hallOfFame.version ~= 1 or type(data.hallOfFame.teams) ~= "table" then
-        return false, "hall"
-    end
-    if #data.hallOfFame.teams > 50 then return false, "hall" end
-    for _, team in ipairs(data.hallOfFame.teams) do
-        if type(team) ~= "table" or #team < 1 or #team > 6 then return false, "hall-team" end
-    end
-    if type(data.location) ~= "table" or type(data.location.zone_id) ~= "string" then return false, "location" end
-    if math.type(data.location.x) ~= "integer" or math.type(data.location.y) ~= "integer" then
-        return false, "location"
-    end
-    return true
-end
-
-local function empty_boxes()
-    local boxes = {}
-    for index = 1, Storage.BOX_COUNT do boxes[index] = {} end
-    return boxes
-end
-
-local function document(spec)
-    return {
-        id = spec.id,
-        title = {playerName = spec.player, rivalName = spec.rival or "BLUE"},
-        badges = spec.badges,
-        pokedexOwned = spec.dex,
-        playTime = {hours = spec.hours, minutes = spec.minutes},
-        party = spec.party,
-        storage = {active = 1, boxes = spec.boxes or empty_boxes()},
-        hallOfFame = HallOfFame.normalize({version = 1, teams = spec.teams or {}}),
-        location = spec.location,
-    }
-end
-
-local function mon(species, name, level)
-    return {species = species, name = name, level = level}
-end
-
 local PALLET = {zone_id = "pokered:PALLET_TOWN", x = 5, y = 6}
 local BEDROOM = {zone_id = "pokered:REDS_HOUSE_2F", x = 7, y = 1}
 local ROUTE = {zone_id = "pokered:ROUTE_1", x = 10, y = 18}
-
-local builders = {
-    older = function()
-        return document({
-            id = "older", player = "RED", badges = {BADGE_IDS[1]}, dex = 3,
-            hours = 1, minutes = 5, party = {mon("charmander", "CHAR", 7)},
-            location = BEDROOM,
-        })
-    end,
-    newer = function()
-        return document({
-            id = "newer", player = "BLUE", badges = {BADGE_IDS[1], BADGE_IDS[2]}, dex = 8,
-            hours = 2, minutes = 10, party = {mon("squirtle", "SQUIRT", 8)},
-            location = ROUTE,
-        })
-    end,
-    fresh = function()
-        return document({
-            id = "fresh", player = "ASH", badges = {}, dex = 0,
-            hours = 0, minutes = 0, party = {mon("pidgey", "PIDGEY", 2)},
-            location = BEDROOM,
-        })
-    end,
-    interrupted = function()
-        return document({
-            id = "interrupted", player = "LOST", badges = {}, dex = 1,
-            hours = 3, minutes = 0, party = {mon("rattata", "RATTATA", 4)},
-            location = ROUTE,
-        })
-    end,
-}
-
-local function open_store()
-    return SaveStore("adventure", validate, filesystem())
-end
 
 local GATE = {root = "overworld", overworld = "explore", settled = true}
 
@@ -489,6 +397,66 @@ local function build_scratch_session()
     deposit(session, "charmander", 3)
     return session
 end
+
+local function build_fresh_session()
+    local session = GameSession.newSession(session_dependencies(), {
+        world = {schema = 1, zones = {}, zone_count = 0},
+        location = {zone_id = BEDROOM.zone_id, x = BEDROOM.x, y = BEDROOM.y, facing = "down"},
+        seed = 1,
+    })
+    assert(session:setPlayerName("ASH"))
+    assert(session:setRivalName("BLUE"))
+    assert(session:setIntro({stage = "pre_oak"}))
+    set_clock(session, 0, 0)
+    assert(session:setQuestFlag("qualification:fresh", true))
+    return session
+end
+
+local function build_older_session()
+    local session = base_session("RED", BEDROOM)
+    set_clock(session, 1, 5)
+    assert(session:inventory():credit(1000))
+    assert(session:setQuestFlag("BADGE_BOULDER", true))
+    assert(session:setQuestFlag("qualification:older", true))
+    deposit(session, "charmander", 7)
+    deposit(session, "bulbasaur", 5)
+    deposit(session, "squirtle", 5)
+    assert(session:storage():deposit(session:party(), 3))
+    assert(session:storage():deposit(session:party(), 2))
+    return session
+end
+
+local function build_newer_session()
+    local session = base_session("BLUE", ROUTE)
+    set_clock(session, 2, 10)
+    assert(session:inventory():credit(2000))
+    assert(session:setQuestFlag("BADGE_BOULDER", true))
+    assert(session:setQuestFlag("BADGE_CASCADE", true))
+    assert(session:setQuestFlag("qualification:newer", true))
+    for index = 1, 8 do
+        local level = PokedexData[index].species == "squirtle" and 8 or 5
+        deposit(session, PokedexData[index].species, level)
+    end
+    return session
+end
+
+local function build_interrupted_session()
+    local session = base_session("LOST", ROUTE)
+    set_clock(session, 3, 0)
+    assert(session:inventory():credit(3000))
+    assert(session:setQuestFlag("qualification:interrupted", true))
+    deposit(session, "charmander", 4)
+    return session
+end
+
+local session_builders = {
+    older = build_older_session,
+    newer = build_newer_session,
+    fresh = build_fresh_session,
+    interrupted = build_interrupted_session,
+    scratch = build_scratch_session,
+    full = build_full_session,
+}
 
 local function flag_list(map)
     local keys = {}
@@ -629,8 +597,7 @@ local function session_summary(projected)
 end
 
 local function save_session(name)
-    local build = name == "full" and build_full_session or name == "scratch" and build_scratch_session
-    assert(build, "unknown session " .. tostring(name))
+    local build = assert(session_builders[name], "unknown session " .. tostring(name))
     local ok, meta = SessionCodec.save(session_store(), build(), GATE)
     local reason = NULL
     if meta then reason = meta.error or meta.reason or NULL end
@@ -724,11 +691,13 @@ local function view_of(store)
     local adventure_id = NULL
     if data ~= nil then
         if data.questFlags then
-            if data.questFlags["qualification:full-pc-hall"] then
-                adventure_id = "full-pc-hall"
-            elseif data.questFlags["qualification:scratch"] then
-                adventure_id = "scratch"
+            local ids = {}
+            for id, value in pairs(data.questFlags) do
+                local name = type(id) == "string" and id:match("^qualification:(.+)$")
+                if value and name then ids[#ids + 1] = name end
             end
+            table.sort(ids)
+            adventure_id = ids[1] or NULL
         else
             adventure_id = data.id
         end
@@ -795,19 +764,6 @@ local function emit(value)
     io.stdout:write(encode(value), "\n")
 end
 
-local function save_named(name)
-    local build = assert(builders[name], "unknown adventure " .. tostring(name))
-    local store = open_store()
-    local ok, meta = store:save(build())
-    return {
-        ok = ok == true,
-        reason = meta and meta.reason or NULL,
-        slot = meta and meta.slot or NULL,
-        sequence = meta and meta.sequence or NULL,
-        pid = pid(),
-    }
-end
-
 local function file_snapshot()
     return {
         a = read_file("adventure.a.json") or false,
@@ -820,10 +776,99 @@ local function same_snapshot(left, right)
     return left.a == right.a and left.b == right.b and left.candidate == right.candidate
 end
 
+local lorelei_deps_cache
+
+local function lorelei_dependencies()
+    if lorelei_deps_cache then return lorelei_deps_cache end
+    if playdate == nil then
+        playdate = {file = {kFileRead = 3}, graphics = {}, datastore = {}}
+        function playdate.file.open(path)
+            local full = path
+            if path:sub(1, 1) ~= "/" then full = repo .. "/Source/" .. path end
+            local handle = io.open(full, "rb")
+            if not handle then return nil end
+            local data = handle:read("a") or ""
+            handle:close()
+            local pos = 1
+            return {
+                read = function(_, count)
+                    local chunk = data:sub(pos, pos + count - 1)
+                    pos = pos + #chunk
+                    return chunk, #chunk
+                end,
+                close = function() end,
+            }
+        end
+        function playdate.file.exists() return false end
+    end
+    import("world/sourceMaps")
+    import("world/tileRegistry")
+    import("world/zone")
+    import("world/importedMaps")
+    import("game/shippedDataPolicy")
+    import("game/sourceEventHandlers")
+    import("game/sourceEvents")
+    import("world/sourceActors")
+    import("data/ceruleanContent")
+    import("game/endgameStory")
+    import("game/saves")
+    local provider = ImportedMaps({
+        schema = 1,
+        source_revision = "af519899719f0754965776faac0e836a3b906e6d",
+        lazy = true,
+    }, {
+        create = function() error("decode must not build a zone") end,
+        ensureKeys = function() end,
+        release = function() end,
+    })
+    WorldDeltas.installDefinitionProvider(provider)
+    SourceActors.register("pewter", SourceActors.describeSource)
+    CeruleanContent.install()
+    EndgameStory.install()
+    local policy = {sliceZones = {}}
+    for _, name in ipairs(SourceMaps.names()) do
+        policy.sliceZones[SourceMaps._liveEntry(name).id] = true
+    end
+    local function resolve(location, world)
+        return WorldDeltas.resolveLocation(location, world, policy)
+    end
+    local game = {
+        getSessionDependencies = function()
+            return {
+                itemDefinitions = ItemData.definitions,
+                validateWorld = WorldDeltas.validate,
+                validateActors = SourceActors.validate,
+                hiddenActors = SourceActors.hidden,
+                resolveLocation = resolve,
+                resolvePlayerLocation = resolve,
+            }
+        end,
+    }
+    GameSaves._installLegacyActors(game)
+    lorelei_deps_cache = game:getSessionDependencies()
+    assert(lorelei_deps_cache.legacyActors == SourceActors.legacyStay, "legacy STAY proof missing")
+    return lorelei_deps_cache
+end
+
+local function lorelei_store()
+    return SessionCodec.store("adventure", lorelei_dependencies(), filesystem())
+end
+
+local function lorelei_fixture()
+    return assert(read_any(repo .. "/tools/fixtures/lorelei-1337/adventure.a.json"), "lorelei fixture missing")
+end
+
+local function clone_table(value)
+    if type(value) ~= "table" then return value end
+    local out = {}
+    for key, item in pairs(value) do out[key] = clone_table(item) end
+    return out
+end
+
 local commands = {}
 
 function commands.save(name)
-    emit(save_named(name))
+    emit(save_session(name))
 end
 
 function commands.save_session(name)
@@ -831,14 +876,16 @@ function commands.save_session(name)
 end
 
 function commands.observe()
-    emit(view_of(open_store()))
+    emit(view_of(session_store()))
 end
 
 function commands.observe_session()
     emit(view_of(session_store()))
 end
 
-function commands.continue_session()
+function commands.continue_session(name)
+    name = name or "full"
+    local build = assert(session_builders[name], "unknown session " .. tostring(name))
     local store = session_store()
     local loaded, metadata = SessionCodec.load(store, session_dependencies())
     local view = view_of(store)
@@ -851,11 +898,12 @@ function commands.continue_session()
         })
         return
     end
-    local field = diff_at("session", session_projection(build_full_session()), session_projection(loaded))
+    local actual = session_projection(loaded)
+    local field = diff_at("session", session_projection(build()), actual)
     emit({
         equal = field == nil,
         field = field or NULL,
-        session = session_summary(session_projection(loaded)),
+        session = session_summary(actual),
         view = view,
         pid = pid(),
     })
@@ -871,8 +919,8 @@ function commands.corrupt(role)
 end
 
 function commands.new_game(name)
-    local build = assert(builders[name], "unknown adventure " .. tostring(name))
-    local store = open_store()
+    local build = assert(session_builders[name], "unknown session " .. tostring(name))
+    local store = session_store()
     local before = file_snapshot()
     local ticket, problem = store:prepareReplacement()
     if not ticket then
@@ -880,7 +928,12 @@ function commands.new_game(name)
         return
     end
     local unchanged = same_snapshot(before, file_snapshot())
-    local ok, meta = store:replace(build(), ticket)
+    local data, reason = SessionCodec.encode(build(), GATE)
+    if not data then
+        emit({snapshotUnchanged = unchanged, ok = false, reason = reason, pid = pid()})
+        return
+    end
+    local ok, meta = store:replace(data, ticket)
     emit({
         snapshotUnchanged = unchanged,
         ok = ok == true,
@@ -893,7 +946,7 @@ function commands.new_game(name)
 end
 
 function commands.recover(source)
-    local store = open_store()
+    local store = session_store()
     local ok, meta = store:recover(source)
     emit({
         ok = ok == true,
@@ -905,17 +958,132 @@ function commands.recover(source)
     })
 end
 
+function commands.seed_lorelei()
+    local fixture = lorelei_fixture()
+    write_file("adventure.a.json", fixture)
+    local deps = lorelei_dependencies()
+    local loaded, metadata = SessionCodec.load(lorelei_store(), deps)
+    if not loaded then
+        emit({ok = false, reason = metadata and (metadata.error or metadata.reason) or "load-failed", pid = pid()})
+        return
+    end
+    assert(loaded:inventory():credit(1))
+    local ok, meta = SessionCodec.save(lorelei_store(), loaded, GATE)
+    emit({
+        ok = ok == true,
+        reason = meta and (meta.error or meta.reason) or NULL,
+        slot = meta and meta.slot or NULL,
+        sequence = meta and meta.sequence or NULL,
+        money = loaded:inventory():money(),
+        pid = pid(),
+    })
+end
+
+local function lorelei_fields(session)
+    local actor = session:actorData().actors[1]
+    local party = {}
+    for index, mon in ipairs(session:party():members()) do
+        local moves = {}
+        for move_index, key in ipairs(mon.moves) do moves[move_index] = key end
+        party[index] = {species = mon.species, name = mon.name, level = mon.level, moves = moves}
+    end
+    return {
+        playerName = session:title().playerName,
+        rivalName = session:title().rivalName,
+        money = session:inventory():money(),
+        partyCount = session:party():count(),
+        storageCount = (function()
+            local total = 0
+            for box = 1, Storage.BOX_COUNT do total = total + session:storage():count(box) end
+            return total
+        end)(),
+        party = party,
+        location = session:location(),
+        actor = actor and {
+            id = actor.id, x = actor.x, y = actor.y, phase = actor.phase, delay = actor.delay_left,
+        } or NULL,
+    }
+end
+
+function commands.continue_lorelei()
+    local deps = lorelei_dependencies()
+    local store = lorelei_store()
+    local loaded, metadata = SessionCodec.load(store, deps)
+    local view = view_of(store)
+    if not loaded then
+        emit({
+            equal = false,
+            field = metadata and (metadata.error or metadata.reason) or "load-failed",
+            view = view,
+            pid = pid(),
+        })
+        return
+    end
+    local payload = json.decode(json.decode(lorelei_fixture()).payload)
+    local pristine, pristine_reason = SessionCodec.decode(payload, deps)
+    if not pristine then
+        emit({equal = false, field = pristine_reason, view = view, pid = pid()})
+        return
+    end
+    local field = diff_at("session", lorelei_fields(pristine), lorelei_fields(loaded))
+    local legacy = clone_table(payload)
+    local delayed = legacy.worldMotion.actors.actors[1]
+    delayed.phase = "delay"
+    delayed.x, delayed.y = 7, 3
+    delayed.origin_x, delayed.origin_y, delayed.target_x, delayed.target_y = 7, 3, 7, 3
+    delayed.delay_raw, delayed.delay_left = 37, 6
+    local migrated, migrate_reason = SessionCodec.decode(legacy, deps)
+    local stay = NULL
+    if migrated then
+        local actor = migrated:actorData().actors[1]
+        stay = {x = actor.x, y = actor.y, phase = actor.phase, delay = actor.delay_left}
+    end
+    local plan = SourceEvents.plan("pokered:LORELEIS_ROOM:objects:1", {
+        flags = loaded:flags().quest,
+        trainers = loaded:flags().trainers,
+        items = {},
+        can_add = {},
+        intro = loaded:getIntro().stage,
+    })
+    emit({
+        equal = field == nil and migrated ~= nil,
+        field = field or (migrated and NULL or migrate_reason),
+        session = lorelei_fields(loaded),
+        stay = stay,
+        fight = plan and plan.status or NULL,
+        view = view,
+        pid = pid(),
+    })
+end
+
+function commands.refuse_lorelei()
+    local deps = lorelei_dependencies()
+    local store = lorelei_store()
+    local loaded, metadata = SessionCodec.load(store, deps)
+    if not loaded then
+        emit({ok = false, reason = metadata and (metadata.error or metadata.reason) or "load-failed", pid = pid()})
+        return
+    end
+    local ok, meta = SessionCodec.save(store, loaded, GATE)
+    emit({
+        ok = ok == true,
+        reason = meta and (meta.reason or meta.error) or NULL,
+        pid = pid(),
+    })
+end
+
 function commands.seed_and_stall()
-    local first = save_named("older")
+    local first = save_session("older")
     assert(first.ok, first.reason)
-    local second = save_named("newer")
+    local second = save_session("newer")
     assert(second.ok, second.reason)
     local ready = assert(io.open(root .. "/READY", "w"))
     ready:write(string.format("%d\n", pid()))
     ready:close()
     stall_candidate = true
-    local store = open_store()
-    store:save(builders.interrupted())
+    local data, reason = SessionCodec.encode(build_interrupted_session(), GATE)
+    assert(data, reason)
+    session_store():save(data)
     error("stall returned")
 end
 
@@ -926,6 +1094,9 @@ local function main()
     if command == "save-session" then fn = commands.save_session end
     if command == "observe-session" then fn = commands.observe_session end
     if command == "continue-session" then fn = commands.continue_session end
+    if command == "seed-lorelei" then fn = commands.seed_lorelei end
+    if command == "continue-lorelei" then fn = commands.continue_lorelei end
+    if command == "refuse-lorelei" then fn = commands.refuse_lorelei end
     assert(fn, "unknown command " .. command)
     fn(arg[3], arg[4])
 end
