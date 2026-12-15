@@ -13,7 +13,7 @@ Generation II, including Generation V, so critStage stays 1.
 
 import unittest
 
-from gap_move_cases import flag, number, run_case
+from tools.tests.gap_move_cases import flag, number, run_case
 
 
 class RazorWindTests(unittest.TestCase):

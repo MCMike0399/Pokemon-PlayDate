@@ -12,7 +12,7 @@ each of those keys still cannot select it.
 
 import unittest
 
-from gap_move_cases import flag, number, run_case
+from tools.tests.gap_move_cases import flag, number, run_case
 
 
 class MetronomeTests(unittest.TestCase):

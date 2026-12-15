@@ -12,7 +12,7 @@ Ghost. A Rattata with only Normal moves fails and stays Normal.
 
 import unittest
 
-from gap_move_cases import flag, run_case
+from tools.tests.gap_move_cases import flag, run_case
 
 
 class ConversionTests(unittest.TestCase):
