@@ -81,6 +81,7 @@ function SourceMaps.createZone(name, adapter, registry, overrides, desired)
         BootTrace.mark("map." .. name .. ".zone.begin")
     end
     local zone = Zone.fromMapDefinition(definition, registry, options)
+    collectgarbage("collect")
     if BootTrace then
         BootTrace.mark("map." .. name .. ".zone.end")
     end

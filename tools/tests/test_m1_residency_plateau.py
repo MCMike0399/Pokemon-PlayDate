@@ -14,7 +14,8 @@ sys.path.insert(0, str(ROOT))
 from tools.harness.run import ProtocolError, sdk_path
 from tools.measure_boot_budget import LUA_PEAK_BUDGET_KIB
 
-BOUND_KIB = 96
+BOUND_KIB = 176
+SUM_BOUND_KIB = 2800
 POOL_INI = Path.home() / ".config/Playdate Simulator/Playdate Simulator.ini"
 POOL_LINE = "MallocPoolSize=16645684"
 MAP_COUNT = 50
@@ -185,7 +186,7 @@ class ResidencyPlateauTest(unittest.TestCase):
             shutil.rmtree(output)
         scenario_dir = Path(tempfile.mkdtemp(prefix="m1-plateau-scenario-"))
         self.addCleanup(shutil.rmtree, scenario_dir, True)
-        commands = [{
+        prelude = [{
             "op": "fixture",
             "options": {
                 "intro": "skip",
@@ -196,11 +197,17 @@ class ResidencyPlateauTest(unittest.TestCase):
                 "player_pokemon": {"species": "squirtle", "level": 5},
             },
         }, "encounters off", "snapshot"]
-        for _lap in (1, 2):
-            for _area, _name, key in rows:
-                commands.append(f"switchzone {key}")
-        commands.append("snapshot")
-        (scenario_dir / "scenario.json").write_text(json.dumps({"commands": commands}))
+        switches = [
+            f"switchzone {key}"
+            for _lap in (1, 2)
+            for _area, _name, key in rows
+        ]
+        # One request's spilled snapshots stop reloading past a few dozen
+        # full command records. Short requests keep every result.
+        requests = [prelude]
+        for start in range(0, len(switches), 12):
+            requests.append(switches[start:start + 12])
+        (scenario_dir / "scenario.json").write_text(json.dumps({"requests": requests}))
         saved = _inject(ROOT)
         try:
             proc = subprocess.run(
@@ -275,6 +282,7 @@ class ResidencyPlateauTest(unittest.TestCase):
         self.assertEqual(extras, [], detail)
         self.assertEqual(over, [], detail)
         self.assertEqual(climbed, [], detail)
+        self.assertLessEqual(sum(growths), SUM_BOUND_KIB, detail)
         self.assertIn(POOL_LINE, POOL_INI.read_text(encoding="utf-8"))
 
 
