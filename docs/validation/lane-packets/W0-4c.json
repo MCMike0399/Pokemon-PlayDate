@@ -2,7 +2,7 @@
   "id": "W0-4c",
   "wave": 0,
   "summary": "Generators, provenance, and production export. Owns Source/data/maps.lua because section D reserves it for generators.",
-  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "base": "24bf7b344f03e3547d92f18d218cd8b76317244b",
   "depends_on": [
     "W0-2",
     "W0-3c"

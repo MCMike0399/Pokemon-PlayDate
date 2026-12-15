@@ -2,7 +2,7 @@
   "id": "M2-A4",
   "wave": 2,
   "summary": "Fuchsia, Safari, and Routes 12-18. Shared midgameSouth metadata stays here. Pokemon Tower map rows are M2-A3.",
-  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "base": "24bf7b344f03e3547d92f18d218cd8b76317244b",
   "depends_on": [
     "W0-6",
     "W0-5",

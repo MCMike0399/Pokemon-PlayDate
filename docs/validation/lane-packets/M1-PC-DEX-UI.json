@@ -2,7 +2,7 @@
   "id": "M1-PC-DEX-UI",
   "wave": 1,
   "summary": "PC and Pokedex UI. Owns pcState, itemPCState, pokedexState, and pcContracts.lua.",
-  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "base": "24bf7b344f03e3547d92f18d218cd8b76317244b",
   "depends_on": [
     "W0-6"
   ],
@@ -15,6 +15,8 @@
     "Source/game/pokedexState.lua",
     "Source/dev/pcContracts.lua",
     "tools/tests/test_pokedex_generator.py",
+    "tools/tests/test_pc_dex_ui.py",
+    "tools/tests/pc_dex_ui_host.lua",
     "tools/test_classes.json"
   ],
   "evidence": "lane-evidence/M1-PC-DEX-UI",

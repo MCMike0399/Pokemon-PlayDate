@@ -2,7 +2,7 @@
   "id": "M1-RESIDENCY",
   "wave": 1,
   "summary": "Production residency. Single owner of main.lua, zone.lua, and sourceMaps.lua. Owns the field-world, grass-cut, and source-map-activation contract modules.",
-  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "base": "24bf7b344f03e3547d92f18d218cd8b76317244b",
   "depends_on": [
     "W0-6"
   ],
@@ -24,6 +24,10 @@
     "Source/dev/fieldWorldContracts.lua",
     "Source/dev/grassCutContracts.lua",
     "Source/dev/sourceMapActivationContracts.lua",
+    "tools/tests/test_m1_residency_plateau.py",
+    "tools/tests/test_lane_e_fly_contract.py",
+    "tools/tests/test_lane_e_fly_memory.py",
+    "tools/tests/test_lane_e_pallet_fly_alias.py",
     "tools/test_classes.json"
   ],
   "evidence": "lane-evidence/M1-RESIDENCY",
