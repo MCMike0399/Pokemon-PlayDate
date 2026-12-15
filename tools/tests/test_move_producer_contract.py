@@ -38,9 +38,10 @@ def production_scalar_drift(root=ROOT):
 def regenerated_moves(root, cache):
     outs=[]
     for _ in range(2):
-        folder=Path(tempfile.mkdtemp())
-        subprocess.run([sys.executable, str(root/'tools/generate_gen5_data.py'), '--input-root', str(root), '--output-root', str(folder), '--moves-only', '--pinned-cache', str(cache)], check=True, cwd=root)
-        outs.append((folder/'Source/battle/moves.lua').read_bytes())
+        with tempfile.TemporaryDirectory() as folder:
+            folder=Path(folder)
+            subprocess.run([sys.executable, str(root/'tools/generate_gen5_data.py'), '--input-root', str(root), '--output-root', str(folder), '--moves-only', '--pinned-cache', str(cache)], check=True, cwd=root)
+            outs.append((folder/'Source/battle/moves.lua').read_bytes())
     return outs
 
 class ProducerPreservationTests(unittest.TestCase):

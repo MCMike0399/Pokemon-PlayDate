@@ -8,7 +8,7 @@
       "b2w2_oracle": 2,
       "showdown_gen5": 1,
       "production": 2,
-      "reason": "The pinned pre-SV changelog has no priority change after version group 14, so the B2W2 oracle stays at 2. Showdown 9b136a8 resolves Gen V to 1 because data/mods/gen6/moves.ts sets priority 1 and data/mods/gen5/moves.ts does not restate it. Bulbapedia records +1 for Generations V and VI. Production follows the B2W2 oracle. The inverse-hash assertions in the generation tests pin this scalar."
+      "reason": "The pinned pre-SV moves row stores priority 2 and move_changelog has no ally-switch rows, so the B2W2 oracle cannot undo a later change and stays at 2. Showdown 9b136a8 resolves Gen V to 1 because data/mods/gen6/moves.ts sets priority 1 and data/mods/gen5/moves.ts does not restate it. Bulbapedia records +1 for Generations V and VI. Production stays at 2 because that is the pinned oracle and inverse-hash tests outside this lane pin the row."
     }
   }
 }
