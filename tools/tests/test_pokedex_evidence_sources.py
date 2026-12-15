@@ -833,7 +833,7 @@ def write_evidence(report, directory=None):
     }
     fragment = {
         "schema": 1,
-        "lane": "M1-DEX",
+        "lane": "M1-DEX-EVIDENCE",
         "source_revision": REVISION,
         "evidence": evidence,
         "pending_species_proofs": pending_species_proofs(report),
