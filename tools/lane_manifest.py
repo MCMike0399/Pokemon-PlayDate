@@ -151,6 +151,26 @@ def packet_errors(lanes):
             or not all(isinstance(item, str) and item.strip() for item in commands)
         ):
             errors.append(lane_id + " missing acceptance commands")
+        count = lane.get("findings")
+        if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+            errors.append(lane_id + " missing findings count")
+    return errors
+
+
+def finding_errors(data):
+    """The recorded counts are the coverage punch list at this base."""
+    errors = []
+    total = data.get("findings_total")
+    if not isinstance(total, int) or isinstance(total, bool) or total < 0:
+        errors.append("missing findings_total")
+        return errors
+    counted = 0
+    for lane in data.get("lanes") or []:
+        count = lane.get("findings")
+        if isinstance(count, int) and not isinstance(count, bool) and count >= 0:
+            counted += count
+    if counted != total:
+        errors.append("findings " + str(counted) + " != findings_total " + str(total))
     return errors
 
 
@@ -162,6 +182,7 @@ def check_manifest(data):
         errors.append("lane ids must be present and unique")
         return errors
     errors.extend(packet_errors(lanes))
+    errors.extend(finding_errors(data))
     by_id = {lane["id"]: lane for lane in lanes}
     graph = {}
     for lane in lanes:
@@ -220,6 +241,10 @@ def self_test(path=None):
         lane["writable"] = [item for item in (lane.get("writable") or []) if item != "Source/data/maps.lua"]
     if not any("unowned hot file Source/data/maps.lua" in item for item in check_manifest(unowned)):
         raise SystemExit("unowned hot file was accepted")
+    drifted = copy.deepcopy(data)
+    drifted["lanes"][0]["findings"] = int(drifted["lanes"][0].get("findings") or 0) + 1
+    if not any(item.startswith("findings ") for item in check_manifest(drifted)):
+        raise SystemExit("findings total drift was accepted")
     print("lane_manifest self-test ok")
     return 0
 
@@ -237,7 +262,7 @@ def main(argv=None):
     if problems:
         return 1
     data = load_manifest(args.manifest)
-    print("lanes " + str(len(data["lanes"])) + " ok")
+    print("lanes " + str(len(data["lanes"])) + " ok, findings " + str(data.get("findings_total")))
     return 0
 
 
