@@ -39,25 +39,44 @@ def refresh_text(text, fingerprint, revision, reason):
         return text
     if not revision or not reason:
         raise SystemExit('a stale snapshot needs a revision and --reason')
-    _found_start, _found_end, found = _first_string(text, 'source_sha256')
+    head = _snapshot_head(text)
+    _found_start, _found_end, found = _first_string(head, 'source_sha256')
     if found != current:
-        raise SystemExit('snapshot source_sha256 is not the first field')
+        raise SystemExit('snapshot source_sha256 is not the live field')
     scope = SCOPE.format(reason=reason, previous=current)
-    text = _replace_first(text, 'commit', revision)
-    text = _replace_first(text, 'source_sha256', fingerprint)
-    text = _replace_first(text, 'scope', scope)
+    head = _replace_first(head, 'commit', revision)
+    head = _replace_first(head, 'source_sha256', fingerprint)
+    head = _replace_first(head, 'scope', scope)
+    text = _replace_snapshot_head(text, head)
     updated = json.loads(text)
-    if updated['snapshot']['source_sha256'] != fingerprint:
-        raise SystemExit('refresh did not write the live fingerprint')
+    if updated['snapshot']['source_sha256'] != fingerprint or updated['snapshot']['commit'] != revision:
+        raise SystemExit('refresh did not write the live snapshot')
     if updated['snapshot']['previous_snapshot'] != data['snapshot']['previous_snapshot']:
         raise SystemExit('refresh changed the nested previous snapshot')
-    if updated.get('rows') != data.get('rows'):
-        raise SystemExit('refresh changed coverage rows')
-    if updated.get('evidence') != data.get('evidence'):
-        raise SystemExit('refresh changed evidence')
-    if updated.get('accepted_milestone_rows') != data.get('accepted_milestone_rows'):
-        raise SystemExit('refresh changed accepted rows')
+    for key, value in data['snapshot'].items():
+        if key in ('commit', 'source_sha256', 'scope', 'previous_snapshot'):
+            continue
+        if updated['snapshot'][key] != value:
+            raise SystemExit('refresh changed snapshot.' + key)
+    for key, value in data.items():
+        if key != 'snapshot' and updated.get(key) != value:
+            raise SystemExit('refresh changed ' + key)
     return text
+
+
+def _snapshot_head(text):
+    """The live snapshot fields, before the nested previous_snapshot object."""
+    marker = '"snapshot":'
+    start = text.index(marker)
+    previous = text.index('"previous_snapshot"', start)
+    return text[start:previous]
+
+
+def _replace_snapshot_head(text, head):
+    marker = '"snapshot":'
+    start = text.index(marker)
+    previous = text.index('"previous_snapshot"', start)
+    return text[:start] + head + text[previous:]
 
 
 def _first_string(text, key):

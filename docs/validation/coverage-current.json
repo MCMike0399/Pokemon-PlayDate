@@ -6,7 +6,7 @@
     "source_sha256": "60df52fe33a694aceaa40a27e214857426e662b266acda6faa75eecf918517ec",
     "policy_date": "2026-11-20",
     "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
-    "scope": "Source identity after Cerulean and Vermilion journey projections record the integration Source hashes. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 3eef56a2f2d52749031c7f7b1a0030064cf3703a6bfddaccbe2aa80fec3df32f.",
+    "scope": "Source identity after moveSupport.lua, catalog.lua, and story.lua on the integration tree, then the regenerated Cerulean and Vermilion journey projections. Snapshot identifies this tree only. No row is promoted. Previous snapshot source_sha256 3eef56a2f2d52749031c7f7b1a0030064cf3703a6bfddaccbe2aa80fec3df32f.",
     "acceptance_context": "main-5.5b-accepted-hardware-safe-latency-open",
     "review_document": {
       "path": "docs/validation/main-named-contracts-20261104.json",

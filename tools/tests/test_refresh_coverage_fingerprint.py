@@ -14,6 +14,13 @@ FACETS = ('campaign_path', 'regional_fidelity', 'full_mechanics')
 def sample(digest):
     return {
         'schema_version': 1,
+        'defect_crosswalk': [{
+            'id': 'decoy',
+            'commit': 'do-not-touch',
+            'scope': 'do-not-touch',
+            'source_sha256': 'f' * 64,
+            'summary': 'keep this row',
+        }],
         'snapshot': {
             'commit': 'a' * 40,
             'source_sha256': digest,
@@ -70,6 +77,7 @@ class RefreshCoverageFingerprintTests(unittest.TestCase):
             document = json.loads(matrix.read_text())
             self.assertEqual(document['snapshot']['source_sha256'], fingerprint(project))
             self.assertEqual(document['snapshot']['commit'], '1' * 40)
+            self.assertEqual(document['defect_crosswalk'], original['defect_crosswalk'])
             self.assertIn(stale, document['snapshot']['scope'])
             self.assertEqual(document['snapshot']['previous_snapshot'], original['snapshot']['previous_snapshot'])
             self.assertEqual(statuses(document), statuses(original))
