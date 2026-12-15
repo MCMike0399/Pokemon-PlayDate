@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1649,
+    "pure-host": 1659,
     "sdk-compile": 12,
     "simulator": 16,
     "device": 0
@@ -135,6 +135,16 @@
     "tools.tests.test_battle_art.BattleArtReproduction.test_reference_checksum_palette_size_and_missing_input_fail": "pure-host",
     "tools.tests.test_battle_art.BattleArtReproduction.test_trace_reports_one_pixel_defect_without_rewriting_target": "pure-host",
     "tools.tests.test_battle_path.BattlePathTests.test_animation_damage_box_and_shift_party": "pure-host",
+    "tools.tests.test_battle_path.BattleResolutionTests.test_fractional_priority_moves_the_slower_pokemon_first": "pure-host",
+    "tools.tests.test_battle_path.BattleResolutionTests.test_fractional_priority_stays_inside_its_bracket": "pure-host",
+    "tools.tests.test_battle_path.BattleResolutionTests.test_higher_priority_moves_before_a_faster_tackle": "pure-host",
+    "tools.tests.test_battle_path.BattleResolutionTests.test_host_completes": "pure-host",
+    "tools.tests.test_battle_path.BattleResolutionTests.test_item_seam_heals_then_the_enemy_moves": "pure-host",
+    "tools.tests.test_battle_path.BattleResolutionTests.test_move_seam_handles_a_move_without_the_engine_text": "pure-host",
+    "tools.tests.test_battle_path.BattleResolutionTests.test_protect_solar_beam_skull_bash_and_bide_stay_in_the_engine": "pure-host",
+    "tools.tests.test_battle_path.BattleResolutionTests.test_three_tenths_tie_one_three_tenths_then_speed_wins": "pure-host",
+    "tools.tests.test_battle_path.BattleResolutionTests.test_trainer_send_names_the_pokemon": "pure-host",
+    "tools.tests.test_battle_path.BattleResolutionTests.test_wild_send_is_two_lines": "pure-host",
     "tools.tests.test_bide_move_generation.BideProducerTests.test_added_row_scalar_target_contact_rule_or_payload_changes_are_rejected": "pure-host",
     "tools.tests.test_bide_move_generation.BideProducerTests.test_full_roster_verifier_rejects_missing_bide_or_unknown_extra_without_hash_waiver": "pure-host",
     "tools.tests.test_bide_move_generation.BideProducerTests.test_immutable_metadata_projection_retains424_and_explicit_bide_extension": "pure-host",
