@@ -5,6 +5,7 @@
     "game_only": [
       "gift:event:CERULEAN_CAVE_1F:5"
     ],
+    "kind": "method_mismatch",
     "pokered_only": [
       "event:unreleased"
     ],

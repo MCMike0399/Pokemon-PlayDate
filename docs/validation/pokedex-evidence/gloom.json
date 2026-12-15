@@ -3,6 +3,7 @@
   "defect": {
     "dex": 44,
     "game_only": [],
+    "kind": "unprovided",
     "pokered_only": [],
     "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
     "species": "gloom"

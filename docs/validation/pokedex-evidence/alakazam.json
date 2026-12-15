@@ -1,6 +1,13 @@
 {
   "const": "ALAKAZAM",
-  "defect": null,
+  "defect": {
+    "dex": 65,
+    "game_only": [],
+    "kind": "link_cable",
+    "pokered_only": [],
+    "reason": "pokered trade evolution needs a second cartridge; the installed mart sells LINK CABLE",
+    "species": "alakazam"
+  },
   "dex": 65,
   "game": [
     "evolution:trade:kadabra"
@@ -10,12 +17,12 @@
     "evolution:trade:kadabra": "Source/data/evolutionData.lua"
   },
   "kind": "species-availability",
-  "match": true,
+  "match": false,
   "method_match": true,
   "pokered": [
     "evolution:trade:kadabra"
   ],
-  "pokered_playthrough": true,
+  "pokered_playthrough": false,
   "pokered_sources": {
     "evolution:trade:kadabra": "data/pokemon/evos_moves.asm"
   },

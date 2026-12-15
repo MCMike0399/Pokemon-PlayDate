@@ -7,8 +7,7 @@
     "wild:grass:CERULEAN_CAVE_2F:52",
     "wild:grass:CERULEAN_CAVE_B1F:55",
     "wild:grass:VICTORY_ROAD_1F:43",
-    "wild:grass:VICTORY_ROAD_2F:40",
-    "wild:static:POKEMON_TOWER_6F:30"
+    "wild:grass:VICTORY_ROAD_2F:40"
   ],
   "game_playthrough": true,
   "game_sources": {
@@ -16,8 +15,7 @@
     "wild:grass:CERULEAN_CAVE_2F:52": "Source/data/zRemainder/CeruleanCave2F.json",
     "wild:grass:CERULEAN_CAVE_B1F:55": "Source/data/zRemainder/CeruleanCaveB1F.json",
     "wild:grass:VICTORY_ROAD_1F:43": "Source/data/zEndgame/VictoryRoad1F.json",
-    "wild:grass:VICTORY_ROAD_2F:40": "Source/data/zEndgame/VictoryRoad2F.json",
-    "wild:static:POKEMON_TOWER_6F:30": "Source/domain/sourceEncounters.lua"
+    "wild:grass:VICTORY_ROAD_2F:40": "Source/data/zEndgame/VictoryRoad2F.json"
   },
   "kind": "species-availability",
   "match": true,
@@ -27,8 +25,7 @@
     "wild:grass:CERULEAN_CAVE_2F:52",
     "wild:grass:CERULEAN_CAVE_B1F:55",
     "wild:grass:VICTORY_ROAD_1F:43",
-    "wild:grass:VICTORY_ROAD_2F:40",
-    "wild:static:POKEMON_TOWER_6F:30"
+    "wild:grass:VICTORY_ROAD_2F:40"
   ],
   "pokered_playthrough": true,
   "pokered_sources": {
@@ -36,8 +33,7 @@
     "wild:grass:CERULEAN_CAVE_2F:52": "data/wild/maps/CeruleanCave2F.asm:CeruleanCave2FWildMons",
     "wild:grass:CERULEAN_CAVE_B1F:55": "data/wild/maps/CeruleanCaveB1F.asm:CeruleanCaveB1FWildMons",
     "wild:grass:VICTORY_ROAD_1F:43": "data/wild/maps/VictoryRoad1F.asm:VictoryRoad1FWildMons",
-    "wild:grass:VICTORY_ROAD_2F:40": "data/wild/maps/VictoryRoad2F.asm:VictoryRoad2FWildMons",
-    "wild:static:POKEMON_TOWER_6F:30": "scripts/PokemonTower6F.asm"
+    "wild:grass:VICTORY_ROAD_2F:40": "data/wild/maps/VictoryRoad2F.asm:VictoryRoad2FWildMons"
   },
   "schema": 1,
   "source_revision": "af519899719f0754965776faac0e836a3b906e6d",

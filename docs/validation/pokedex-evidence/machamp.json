@@ -1,6 +1,13 @@
 {
   "const": "MACHAMP",
-  "defect": null,
+  "defect": {
+    "dex": 68,
+    "game_only": [],
+    "kind": "link_cable",
+    "pokered_only": [],
+    "reason": "pokered trade evolution needs a second cartridge; the installed mart sells LINK CABLE",
+    "species": "machamp"
+  },
   "dex": 68,
   "game": [
     "evolution:trade:machoke"
@@ -10,12 +17,12 @@
     "evolution:trade:machoke": "Source/data/evolutionData.lua"
   },
   "kind": "species-availability",
-  "match": true,
+  "match": false,
   "method_match": true,
   "pokered": [
     "evolution:trade:machoke"
   ],
-  "pokered_playthrough": true,
+  "pokered_playthrough": false,
   "pokered_sources": {
     "evolution:trade:machoke": "data/pokemon/evos_moves.asm"
   },

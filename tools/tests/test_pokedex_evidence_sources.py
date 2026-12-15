@@ -318,6 +318,9 @@ def parse_statics(pokered, by_const, by_norm):
     pattern = re.compile(
         r"ld a, ([A-Z0-9_]+)\nld \[wCurOpponent\], a\nld a, (\d+)\nld \[wCurEnemyLevel\], a"
     )
+    effects = _read(pokered / "engine/items/item_effects.asm")
+    if "RESTLESS_SOUL" not in effects or "can't be caught" not in effects:
+        raise ValueError("tower capture rule changed")
     aliases = {"RESTLESS_SOUL": "MAROWAK"}
     for path in sorted((pokered / "scripts").glob("*.asm")):
         lines = [_code(raw) for raw in _read(path).splitlines()]
@@ -330,6 +333,8 @@ def parse_statics(pokered, by_const, by_norm):
             const = aliases.get(const, const)
             if const not in by_const:
                 raise ValueError("scripted opponent %s in %s" % (const, relative))
+            if const == "MAROWAK" and map_name == "POKEMON_TOWER_6F":
+                continue
             methods.append((by_const[const], "wild:static:%s:%s" % (map_name, level), relative))
     return methods
 
@@ -338,36 +343,58 @@ def _gift(by_const, const, method, source):
     return (by_const[const], method, source)
 
 
-def parse_gifts(pokered, by_const):
+def _joined(text):
+    return "\n".join(_code(line) for line in text.splitlines())
+
+
+def parse_gifts(pokered, by_const, by_norm):
     methods = []
     constants = _read(pokered / "constants/pokemon_constants.asm")
-    for const in ("CHARMANDER", "SQUIRTLE", "BULBASAUR"):
-        if "DEF STARTER" not in constants or const not in constants:
-            raise ValueError("starter const missing")
-        methods.append(_gift(by_const, const, "gift:starter:OAKS_LAB:5", "scripts/OaksLab.asm"))
-    oaks = _read(pokered / "scripts/OaksLab.asm")
-    if "ld [wCurEnemyLevel], a" not in oaks:
+    starters = re.findall(r"DEF STARTER[123] EQU ([A-Z0-9_]+)", constants)
+    if starters != ["CHARMANDER", "SQUIRTLE", "BULBASAUR"]:
+        raise ValueError("starter constants changed: %s" % starters)
+    oaks = _joined(_read(pokered / "scripts/OaksLab.asm"))
+    starter_level = re.search(
+        r"ld a, (\d+)\nld \[wCurEnemyLevel\], a\nld a, \[wCurPartySpecies\]\nld \[wPokedexNum\], a\ncall AddPartyMon",
+        oaks,
+    )
+    if not starter_level:
         raise ValueError("starter level store missing")
-    scripts = {
-        "EEVEE": ("scripts/CeladonMansionRoofHouse.asm", "gift:npc:CELADON_MANSION_ROOF_HOUSE:25"),
-        "LAPRAS": ("scripts/SilphCo7F.asm", "gift:npc:SILPH_CO_7F:15"),
-        "MAGIKARP": ("scripts/MtMoonPokecenter.asm", "gift:npc:MT_MOON_POKECENTER:5"),
-        "HITMONLEE": ("scripts/FightingDojo.asm", "gift:npc:FIGHTING_DOJO:30"),
-        "HITMONCHAN": ("scripts/FightingDojo.asm", "gift:npc:FIGHTING_DOJO:30"),
-    }
-    for const, (relative, method) in scripts.items():
-        text = _read(pokered / relative)
-        if const not in text or "GivePokemon" not in text:
-            raise ValueError("gift script missing " + const)
-        methods.append(_gift(by_const, const, method, relative))
+    level = starter_level.group(1)
+    for const in starters:
+        methods.append(_gift(by_const, const, "gift:starter:OAKS_LAB:%s" % level, "scripts/OaksLab.asm"))
+    for relative in (
+        "scripts/CeladonMansionRoofHouse.asm",
+        "scripts/SilphCo7F.asm",
+        "scripts/MtMoonPokecenter.asm",
+    ):
+        joined = _joined(_read(pokered / relative))
+        pairs = re.findall(r"lb bc, ([A-Z0-9_]+), (\d+)\ncall GivePokemon", joined)
+        if not pairs:
+            raise ValueError("npc gift missing in " + relative)
+        map_name = map_from_stem(Path(relative).stem, by_norm)
+        for const, gift_level in pairs:
+            if const not in by_const:
+                raise ValueError("gift species %s in %s" % (const, relative))
+            methods.append(_gift(by_const, const, "gift:npc:%s:%s" % (map_name, gift_level), relative))
+    dojo = _read(pokered / "scripts/FightingDojo.asm")
+    for const, label in (("HITMONLEE", "FightingDojoHitmonleePokeBallText"), ("HITMONCHAN", "FightingDojoHitmonchanPokeBallText")):
+        section = _joined(dojo.split(label + ":", 1)[1].split("\nFightingDojo", 1)[0])
+        gift_level = re.search(r"ld c, (\d+)\ncall GivePokemon", section)
+        if not gift_level or const not in dojo:
+            raise ValueError("dojo gift missing " + const)
+        methods.append(_gift(by_const, const, "gift:npc:FIGHTING_DOJO:%s" % gift_level.group(1), "scripts/FightingDojo.asm"))
     lab = _read(pokered / "engine/events/cinnabar_lab.asm")
-    fossil_species = re.findall(r"ld b, ([A-Z0-9_]+)", lab)
-    fossil_species = [name for name in fossil_species if name in by_const]
+    fossil_species = [name for name in re.findall(r"ld b, ([A-Z0-9_]+)", lab) if name in by_const]
     if fossil_species != ["AERODACTYL", "OMANYTE", "KABUTO"]:
         raise ValueError("fossil species changed: %s" % fossil_species)
+    fossil_room = _joined(_read(pokered / "scripts/CinnabarLabFossilRoom.asm"))
+    fossil_level = re.search(r"ld c, (\d+)\ncall GivePokemon", fossil_room)
+    if not fossil_level:
+        raise ValueError("fossil level missing")
     fossil_item = {"AERODACTYL": "OLD_AMBER", "OMANYTE": "HELIX_FOSSIL", "KABUTO": "DOME_FOSSIL"}
     for const in fossil_species:
-        methods.append(_gift(by_const, const, "gift:fossil:%s:30" % fossil_item[const], "engine/events/cinnabar_lab.asm"))
+        methods.append(_gift(by_const, const, "gift:fossil:%s:%s" % (fossil_item[const], fossil_level.group(1)), "scripts/CinnabarLabFossilRoom.asm"))
     prizes = "\n".join(blue_lines(_read(pokered / "data/events/prizes.asm")))
     levels = "\n".join(blue_lines(_read(pokered / "data/events/prize_mon_levels.asm")))
     level_of = {}
@@ -406,7 +433,7 @@ def pokered_methods(pokered, species, by_const):
     rows.extend(parse_wild(pokered, by_const, map_names, by_norm))
     rows.extend(parse_rods(pokered, by_const, by_norm))
     rows.extend(parse_statics(pokered, by_const, by_norm))
-    rows.extend(parse_gifts(pokered, by_const))
+    rows.extend(parse_gifts(pokered, by_const, by_norm))
     rows.extend(parse_trades(pokered, by_const))
     rows.extend(parse_evolutions(pokered, by_const))
     grouped = {row["key"]: [] for row in species}
@@ -542,6 +569,8 @@ def game_methods(root, species, by_norm, by_const):
         for row in fishing["groups"][group]:
             add(row["species"], "wild:super_rod:%s:%s" % (map_name, row["level"]), "Source/data/fieldGear.json")
     encounters = _read(root / "Source/domain/sourceEncounters.lua")
+    if "capture = not restless" not in encounters:
+        raise ValueError("restless capture rule changed")
     table = encounters.split("function SourceEncounters.positions", 1)[0]
     for chunk in re.split(r"\n    \[", table)[1:]:
         zone = re.search(r'zone_id = "pokered:([A-Z0-9_]+)"', chunk)
@@ -549,6 +578,8 @@ def game_methods(root, species, by_norm, by_const):
         level = re.search(r"level = (\d+)", chunk)
         if not (zone and species_key and level):
             raise ValueError("static encounter row is missing zone, species, or level")
+        if species_key.group(1) == "marowak" and zone.group(1) == "POKEMON_TOWER_6F":
+            continue
         add(species_key.group(1), "wild:static:%s:%s" % (zone.group(1), level.group(1)), "Source/domain/sourceEncounters.lua")
     story = _read(root / "Source/game/story.lua")
     level = int(re.search(r"STARTER_LEVEL <const> = (\d+)", story).group(1))
@@ -609,12 +640,18 @@ def _sorted(methods):
     return tuple(sorted(methods))
 
 
-def playthrough(methods_by_key):
-    """Species a Blue cartridge can reach without a second cartridge.
+def link_cable_sold(root):
+    items = _read(root / "Source/data/items.lua")
+    return "linkCable" in items and re.search(r'celadonMart4FClerkText = \{[^}]*"linkCable"', items) is not None
 
-    trade:link and event:unreleased do not count. Evolution counts when a
-    previous form is reachable. Trade evolution counts on the same terms
-    because the installed mart sells LINK CABLE.
+
+def playthrough(methods_by_key, allow_trade_evolution):
+    """Species one cartridge can reach.
+
+    trade:link and event:unreleased do not count. A level or stone evolution
+    counts when a previous form is reachable. Trade evolution counts only when
+    allow_trade_evolution is set. Pokered has no Link Cable item, so that flag
+    stays false there. The installed game sells LINK CABLE at Celadon Mart.
     """
     direct = {}
     evo = {}
@@ -625,6 +662,8 @@ def playthrough(methods_by_key):
             if not item.startswith("evolution:"):
                 continue
             _kind, trigger, rest = item.split(":", 2)
+            if trigger == "trade" and not allow_trade_evolution:
+                continue
             prevo = rest.split(":", 1)[0]
             evo[key].append(prevo)
     reachable = {key for key, rows in direct.items() if rows}
@@ -650,8 +689,8 @@ def compare(root=None, pokered=None):
     _maps, by_norm = load_map_constants(pokered)
     expected, expected_sources = pokered_methods(pokered, species, by_const)
     actual, actual_sources = game_methods(root, species, by_norm, by_const)
-    expected_reach = playthrough(expected)
-    actual_reach = playthrough(actual)
+    expected_reach = playthrough(expected, allow_trade_evolution=False)
+    actual_reach = playthrough(actual, allow_trade_evolution=link_cable_sold(root))
     rows = []
     for row in species:
         key = row["key"]
@@ -662,6 +701,7 @@ def compare(root=None, pokered=None):
             defect = {
                 "species": key,
                 "dex": row["dex"],
+                "kind": "method_mismatch",
                 "pokered_only": [item for item in pokered_ids if item not in game_ids],
                 "game_only": [item for item in game_ids if item not in pokered_ids],
             }
@@ -669,9 +709,19 @@ def compare(root=None, pokered=None):
             defect = {
                 "species": key,
                 "dex": row["dex"],
+                "kind": "unprovided",
                 "pokered_only": [],
                 "game_only": [],
                 "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
+            }
+        elif key not in expected_reach:
+            defect = {
+                "species": key,
+                "dex": row["dex"],
+                "kind": "link_cable",
+                "pokered_only": [],
+                "game_only": [],
+                "reason": "pokered trade evolution needs a second cartridge; the installed mart sells LINK CABLE",
             }
         rows.append({
             "dex": row["dex"],
@@ -773,6 +823,8 @@ def row_updates(report):
     for row in report["species"]:
         if not row["method_match"]:
             note = "English Blue obtainability differs from pokered %s. See the species evidence defect." % REVISION[:12]
+        elif row["defect"] and row["defect"].get("kind") == "link_cable":
+            note = "Methods match pokered %s. Pokered needs a second cartridge. The installed mart sells LINK CABLE." % REVISION[:12]
         elif not row["game_playthrough"]:
             note = "Methods match pokered %s. A single Blue cartridge does not provide this species." % REVISION[:12]
         else:
@@ -821,13 +873,11 @@ def apply_fragment(matrix, fragment):
     patch = fragment["system_update"]
     if patch.get("promote") is not False:
         raise ValueError("species evidence must not promote acceptance")
-    system = by_id[patch["id"]]
-    for name in ("campaign_path", "regional_fidelity", "full_mechanics"):
-        facet = system[name]
-        for evidence_id in patch["evidence_add"]:
-            if evidence_id not in facet["evidence"]:
-                facet["evidence"].append(evidence_id)
-        facet["notes"] = patch["notes"]
+    facet = by_id[patch["id"]]["campaign_path"]
+    for evidence_id in patch["evidence_add"]:
+        if evidence_id not in facet["evidence"]:
+            facet["evidence"].append(evidence_id)
+    facet["notes"] = patch["notes"]
     for pending in fragment.get("pending_species_proofs") or []:
         if pending.get("promote") is not False:
             raise ValueError("pending species proof %s must not promote" % pending["id"])

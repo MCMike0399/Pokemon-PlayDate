@@ -3,6 +3,7 @@
     {
       "dex": 23,
       "game_only": [],
+      "kind": "unprovided",
       "pokered_only": [],
       "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
       "species": "ekans"
@@ -10,6 +11,7 @@
     {
       "dex": 24,
       "game_only": [],
+      "kind": "unprovided",
       "pokered_only": [],
       "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
       "species": "arbok"
@@ -17,6 +19,7 @@
     {
       "dex": 43,
       "game_only": [],
+      "kind": "unprovided",
       "pokered_only": [],
       "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
       "species": "oddish"
@@ -24,6 +27,7 @@
     {
       "dex": 44,
       "game_only": [],
+      "kind": "unprovided",
       "pokered_only": [],
       "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
       "species": "gloom"
@@ -31,6 +35,7 @@
     {
       "dex": 45,
       "game_only": [],
+      "kind": "unprovided",
       "pokered_only": [],
       "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
       "species": "vileplume"
@@ -38,6 +43,7 @@
     {
       "dex": 56,
       "game_only": [],
+      "kind": "unprovided",
       "pokered_only": [],
       "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
       "species": "mankey"
@@ -45,6 +51,7 @@
     {
       "dex": 57,
       "game_only": [],
+      "kind": "unprovided",
       "pokered_only": [],
       "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
       "species": "primeape"
@@ -52,6 +59,7 @@
     {
       "dex": 58,
       "game_only": [],
+      "kind": "unprovided",
       "pokered_only": [],
       "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
       "species": "growlithe"
@@ -59,13 +67,47 @@
     {
       "dex": 59,
       "game_only": [],
+      "kind": "unprovided",
       "pokered_only": [],
       "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
       "species": "arcanine"
     },
     {
+      "dex": 65,
+      "game_only": [],
+      "kind": "link_cable",
+      "pokered_only": [],
+      "reason": "pokered trade evolution needs a second cartridge; the installed mart sells LINK CABLE",
+      "species": "alakazam"
+    },
+    {
+      "dex": 68,
+      "game_only": [],
+      "kind": "link_cable",
+      "pokered_only": [],
+      "reason": "pokered trade evolution needs a second cartridge; the installed mart sells LINK CABLE",
+      "species": "machamp"
+    },
+    {
+      "dex": 76,
+      "game_only": [],
+      "kind": "link_cable",
+      "pokered_only": [],
+      "reason": "pokered trade evolution needs a second cartridge; the installed mart sells LINK CABLE",
+      "species": "golem"
+    },
+    {
+      "dex": 94,
+      "game_only": [],
+      "kind": "link_cable",
+      "pokered_only": [],
+      "reason": "pokered trade evolution needs a second cartridge; the installed mart sells LINK CABLE",
+      "species": "gengar"
+    },
+    {
       "dex": 123,
       "game_only": [],
+      "kind": "unprovided",
       "pokered_only": [],
       "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
       "species": "scyther"
@@ -73,6 +115,7 @@
     {
       "dex": 125,
       "game_only": [],
+      "kind": "unprovided",
       "pokered_only": [],
       "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
       "species": "electabuzz"
@@ -82,6 +125,7 @@
       "game_only": [
         "gift:event:CERULEAN_CAVE_1F:5"
       ],
+      "kind": "method_mismatch",
       "pokered_only": [
         "event:unreleased"
       ],
@@ -89,7 +133,7 @@
     }
   ],
   "kind": "pokedex-availability",
-  "matches": 139,
+  "matches": 135,
   "method_matches": 150,
   "schema": 1,
   "source_revision": "af519899719f0754965776faac0e836a3b906e6d",

@@ -6,9 +6,13 @@ import unittest
 from tools.tests.test_pokedex_evidence_sources import (
     EVIDENCE_DIR,
     FRAGMENT_NAME,
+    ROOT,
+    apply_fragment,
     closure_report,
     compare,
 )
+
+LINK_CABLE = ["alakazam", "gengar", "golem", "machamp"]
 
 UNPROVIDED = [
     "ekans",
@@ -73,6 +77,7 @@ class SpeciesAvailabilityTests(unittest.TestCase):
         self.assertEqual(list(range(1, 152)), [row["dex"] for row in rows])
         self.assertEqual(150, sum(1 for row in rows if row["method_match"]))
         self.assertEqual(UNPROVIDED, [row["species"] for row in rows if not row["game_playthrough"]])
+        self.assertNotIn("wild:static:POKEMON_TOWER_6F:30", self.by_species["marowak"]["pokered"])
         mew = self.by_species["mew"]
         self.assertEqual(["event:unreleased"], mew["pokered"])
         self.assertEqual(["gift:event:CERULEAN_CAVE_1F:5"], mew["game"])
@@ -83,7 +88,12 @@ class SpeciesAvailabilityTests(unittest.TestCase):
                 if row["species"] == "mew":
                     continue
                 self.assertEqual(row["pokered"], row["game"])
-                self.assertEqual(row["pokered_playthrough"], row["game_playthrough"])
+                if row["species"] in LINK_CABLE:
+                    self.assertFalse(row["pokered_playthrough"])
+                    self.assertTrue(row["game_playthrough"])
+                    self.assertEqual("link_cable", row["defect"]["kind"])
+                else:
+                    self.assertEqual(row["pokered_playthrough"], row["game_playthrough"])
 
     def test_pinned_sources_match_both_sides(self):
         for species, methods in PINS.items():
@@ -127,6 +137,15 @@ class SpeciesAvailabilityTests(unittest.TestCase):
         self.assertEqual(0, report["opened"])
         self.assertEqual(report["m1_pc_dex_before"], report["m1_pc_dex_after"])
         self.assertEqual([], report["closed_subjects"])
+        current = json.loads((ROOT / "docs/validation/coverage-current.json").read_text(encoding="utf-8"))
+        fragment = json.loads((EVIDENCE_DIR / FRAGMENT_NAME).read_text(encoding="utf-8"))
+        applied = apply_fragment(current, fragment)
+        original = next(row for row in current["rows"] if row["id"] == "system:pokedex-availability")
+        system = next(row for row in applied["rows"] if row["id"] == "system:pokedex-availability")
+        self.assertEqual(original["regional_fidelity"], system["regional_fidelity"])
+        self.assertEqual(original["full_mechanics"], system["full_mechanics"])
+        self.assertEqual(original["campaign_path"]["verification"], system["campaign_path"]["verification"])
+        self.assertEqual([], applied["accepted_milestone_rows"])
 
 
 if __name__ == "__main__":

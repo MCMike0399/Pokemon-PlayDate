@@ -10,25 +10,25 @@
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/aerodactyl.json",
       "scope": "English Blue obtainability for AERODACTYL at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "016bd27e343dd187d3024c55fd2268def484e7f289959b03ce003abe535c1ed4"
+      "sha256": "127d19cce099ce36ecca17e6fbfe0a79ac0b8e1b5bc4d6d907614bb060d11f28"
     },
     "m1-dex-alakazam": {
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/alakazam.json",
       "scope": "English Blue obtainability for ALAKAZAM at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "67657f87c749649a2bd295ec30c60182394727a1b262809445a50c413cb7d4c6"
+      "sha256": "5fc60847e72b4d2f9df8ad806a24e5ff1fd85bf0cb376207d7775cf3b04d3d46"
     },
     "m1-dex-arbok": {
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/arbok.json",
       "scope": "English Blue obtainability for ARBOK at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "4db31581cef231d5821063a0602cc937c4f1501b58e7849ca621e5b69c95aafb"
+      "sha256": "a441455d4521d816b671e36d6df1dd624a10fa9dd0372418615415c7bfb8fa2d"
     },
     "m1-dex-arcanine": {
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/arcanine.json",
       "scope": "English Blue obtainability for ARCANINE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "2300da6cdcf5fbec18f4c548bb656cebccd34d616f33131de26ae299a8940e18"
+      "sha256": "8a535c000dc8dade2badc66905691b63beab694960e447c878f13e6fd3abf6d5"
     },
     "m1-dex-articuno": {
       "kind": "host",
@@ -190,13 +190,13 @@
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/ekans.json",
       "scope": "English Blue obtainability for EKANS at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "cdbc05a71ee3831f056124eb652adc715db3345978b5841e96aafadb1539d746"
+      "sha256": "0afc232411c8cbd02436aee86b213492fe273fe704d46d58ebd4941f71d459e3"
     },
     "m1-dex-electabuzz": {
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/electabuzz.json",
       "scope": "English Blue obtainability for ELECTABUZZ at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "7b9436cdffb026e3cdae14d101d27149526303de1bfad19829c8424656d8786d"
+      "sha256": "bf39c2064906f55f3d3559f900b7250e0e7635387717bf1b1296fcc38bbb9194"
     },
     "m1-dex-electrode": {
       "kind": "host",
@@ -244,7 +244,7 @@
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/gengar.json",
       "scope": "English Blue obtainability for GENGAR at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "613950741fa217a96e6ab574f2d689ffa23f008b88cada30aab73b687beda76d"
+      "sha256": "7748292cfaed52d21bf6731513919883a6e9c8d86c07575577dc6429f8ade7bc"
     },
     "m1-dex-geodude": {
       "kind": "host",
@@ -256,7 +256,7 @@
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/gloom.json",
       "scope": "English Blue obtainability for GLOOM at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "85d2d10dda4f33c0e7d6fba26399ae295410bea20d6fcdbcefbc1c060b922079"
+      "sha256": "ce28838693efe2f8bc15ff573e9b0288a5c9fd4d7fe7e0fe74a45dbd3ffd93f6"
     },
     "m1-dex-golbat": {
       "kind": "host",
@@ -280,7 +280,7 @@
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/golem.json",
       "scope": "English Blue obtainability for GOLEM at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "158d7d2fde3aa20cb6c3c10bdc3b02305d459e041234ba575f5604406e20ba27"
+      "sha256": "5c269fce39f349c1792aae5fed1d2b7098c7deb55bb52aebc882149383a9d4ad"
     },
     "m1-dex-graveler": {
       "kind": "host",
@@ -298,7 +298,7 @@
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/growlithe.json",
       "scope": "English Blue obtainability for GROWLITHE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "89c7b0bbf982afb8506daeba975534b176d64d64e050eede7b09d8735c489d1a"
+      "sha256": "333b6050dcff484543cc5aa651e05a47a8c87bea303c0a10740e424016cecd10"
     },
     "m1-dex-gyarados": {
       "kind": "host",
@@ -364,7 +364,7 @@
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/kabuto.json",
       "scope": "English Blue obtainability for KABUTO at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "d2ad0b4bdb7869f7cbca59227ad87cd57671b8311f38f77e21f28236688a7270"
+      "sha256": "662091424883dd3095b61ed77827ba9dacf4f25f5758ac6f00eb4c2cb4f5ca8c"
     },
     "m1-dex-kabutops": {
       "kind": "host",
@@ -424,7 +424,7 @@
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/machamp.json",
       "scope": "English Blue obtainability for MACHAMP at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "9cb052c4b75a96257cc8f5d7d6f904b0c5d8f4523d0e473e62c87bf3b6ef455e"
+      "sha256": "736e7cce2b5a4fd12cfcd03d4693c418471c5ec7e57e92cf659c4bc893c9ab0d"
     },
     "m1-dex-machoke": {
       "kind": "host",
@@ -466,13 +466,13 @@
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/mankey.json",
       "scope": "English Blue obtainability for MANKEY at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "255e848d0cc9910238b7d14b3354ae70a3b2ade19f57d897c74c25d3a73efa15"
+      "sha256": "8390c4acdb03fd9d36a148ed2eceb1d1775be1552b04c16adf3ce3dbd381ec83"
     },
     "m1-dex-marowak": {
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/marowak.json",
       "scope": "English Blue obtainability for MAROWAK at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "90cde0b616002fa6bc5289e266673f228b1e379abfb349e2cb1c243639120e1a"
+      "sha256": "59304e8562c240d3280f71b0dadd1b8896f425f8e0f624577ec6168c8b4deb5a"
     },
     "m1-dex-meowth": {
       "kind": "host",
@@ -490,7 +490,7 @@
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/mew.json",
       "scope": "English Blue obtainability for MEW at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "bc2e20461f267f5220d0f9515662c6b396caace19fc9c8397fcf73eda7714648"
+      "sha256": "3aaae44a5a29b65bebd0006bfd5147bd208fc441e21e50a7e826e52af120085a"
     },
     "m1-dex-mewtwo": {
       "kind": "host",
@@ -562,13 +562,13 @@
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/oddish.json",
       "scope": "English Blue obtainability for ODDISH at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "ca2893b84a3913de3380a539f217a9ca706c350689421c6b2c5f55886bc04069"
+      "sha256": "74c3e36beed2b143d060bffb8d9195ed3626d90f8db4c3a8f8c9746e7f0ff9ac"
     },
     "m1-dex-omanyte": {
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/omanyte.json",
       "scope": "English Blue obtainability for OMANYTE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "7465df9286fcf52d67a038400b4e2615b92703b9d6e112bf3b70adcec0a28063"
+      "sha256": "1216f33869f22eb57fe3384d5eadb98f02363dc0f39fc2ffd66e21c4bac20a13"
     },
     "m1-dex-omastar": {
       "kind": "host",
@@ -634,7 +634,7 @@
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/pokedex-availability.json",
       "scope": "Host proof of English Blue obtainability for all 151 species. Defects are the species the installed data does not match or does not provide.",
-      "sha256": "f31d9dd1dc73af1746c2977098700654cfc82db850b4caa04671ed9ade642453"
+      "sha256": "9440f5d95b2b4f7f62f01f801de0714266f9a0ede9e9328b04800d06246887ef"
     },
     "m1-dex-poliwag": {
       "kind": "host",
@@ -670,7 +670,7 @@
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/primeape.json",
       "scope": "English Blue obtainability for PRIMEAPE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "d8c3630b2236de24d6eafe5acb284efe0df45cb9ac82f7a8b6f45b185f1fed6b"
+      "sha256": "f4fca7ddc209f6e6de9f398ba26e53d506dd5722f50babe454b32a0caba550c7"
     },
     "m1-dex-psyduck": {
       "kind": "host",
@@ -730,7 +730,7 @@
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/scyther.json",
       "scope": "English Blue obtainability for SCYTHER at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "07621f8656929603f46bf4f7b4c9d1cd6a596f1c34868c781856b505ebdefacd"
+      "sha256": "106db076f5dabf9474dac5d315f09a04cba5b62e06dd672a0d37bd32441d1541"
     },
     "m1-dex-seadra": {
       "kind": "host",
@@ -856,7 +856,7 @@
       "kind": "host",
       "path": "docs/validation/pokedex-evidence/vileplume.json",
       "scope": "English Blue obtainability for VILEPLUME at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
-      "sha256": "b48d2dda418f28fe835d7ec747862bb25dc7eef274e1e7d8c22e49cf23b4740b"
+      "sha256": "b169d618316629ab7bf7123334c14b38607b391d20be5971a6652265a83ecdf5"
     },
     "m1-dex-voltorb": {
       "kind": "host",
@@ -3247,7 +3247,7 @@
       ],
       "facet": "campaign_path",
       "id": "species:alakazam",
-      "notes": "English Blue obtainability matches pokered af519899719f."
+      "notes": "Methods match pokered af519899719f. Pokered needs a second cartridge. The installed mart sells LINK CABLE."
     },
     {
       "evidence_add": [
@@ -3271,7 +3271,7 @@
       ],
       "facet": "campaign_path",
       "id": "species:machamp",
-      "notes": "English Blue obtainability matches pokered af519899719f."
+      "notes": "Methods match pokered af519899719f. Pokered needs a second cartridge. The installed mart sells LINK CABLE."
     },
     {
       "evidence_add": [
@@ -3335,7 +3335,7 @@
       ],
       "facet": "campaign_path",
       "id": "species:golem",
-      "notes": "English Blue obtainability matches pokered af519899719f."
+      "notes": "Methods match pokered af519899719f. Pokered needs a second cartridge. The installed mart sells LINK CABLE."
     },
     {
       "evidence_add": [
@@ -3479,7 +3479,7 @@
       ],
       "facet": "campaign_path",
       "id": "species:gengar",
-      "notes": "English Blue obtainability matches pokered af519899719f."
+      "notes": "Methods match pokered af519899719f. Pokered needs a second cartridge. The installed mart sells LINK CABLE."
     },
     {
       "evidence_add": [

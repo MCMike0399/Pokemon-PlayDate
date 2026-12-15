@@ -17,7 +17,7 @@
   ],
   "pokered_playthrough": true,
   "pokered_sources": {
-    "gift:fossil:OLD_AMBER:30": "engine/events/cinnabar_lab.asm"
+    "gift:fossil:OLD_AMBER:30": "scripts/CinnabarLabFossilRoom.asm"
   },
   "schema": 1,
   "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
