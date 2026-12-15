@@ -81,3 +81,45 @@ class SmokeParcelConcurrencyTests(unittest.TestCase):
         self.assertEqual((paths["a"] / "a.marker").read_text(), "a")
         self.assertEqual((paths["b"] / "b.marker").read_text(), "b")
         self.assertEqual(sentinel.read_text(), "keep")
+
+    def test_overlapping_publishes_keep_both_bundles(self):
+        home = Path(tempfile.mkdtemp(prefix="smoke-publish-"))
+        self.addCleanup(shutil.rmtree, home, True)
+        env_root = home / "Developer/Pokemon-PlayDate-env"
+        env_root.mkdir(parents=True)
+        count = 8
+        barrier = threading.Barrier(count)
+        errors = []
+
+        def run(slot):
+            try:
+                path = env_root / ("built-%d" % slot)
+                path.mkdir()
+                (path / "marker").write_text(str(slot))
+                barrier.wait(10)
+                env = os.environ.copy()
+                env["HOME"] = str(home)
+                subprocess.run(
+                    ["bash", str(ROOT / "tools/cloud/smoke.sh"), "--publish-parcel", str(path)],
+                    cwd=ROOT,
+                    env=env,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+            except Exception as error:
+                errors.append(error)
+
+        threads = [threading.Thread(target=run, args=(slot,)) for slot in range(count)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+
+        self.assertFalse(errors, errors)
+        for slot in range(count):
+            marker = env_root / ("built-%d" % slot) / "marker"
+            self.assertEqual(marker.read_text(), str(slot))
+        link = env_root / "parcel-bundle"
+        self.assertTrue(link.is_symlink())
+        self.assertEqual((link / "marker").read_text(), link.resolve().name.removeprefix("built-"))

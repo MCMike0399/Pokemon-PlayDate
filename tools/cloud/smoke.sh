@@ -7,6 +7,8 @@ fail() {
   exit 1
 }
 
+note() { printf 'cloud-smoke: %s\n' "$*"; }
+
 smoke_parcel_dir() {
   local root="${HOME}/Developer/Pokemon-PlayDate-env/parcel-runs"
   mkdir -p "${root}"
@@ -22,12 +24,18 @@ publish_parcel_link() {
     note "parcel directory already exists and was left in place: ${link}"
     return 0
   fi
-  ln -sfn "${built}" "${link}.next"
-  mv -Tf "${link}.next" "${link}"
+  local next
+  next="$(mktemp -u "${env_root}/parcel-bundle.next.XXXXXX")"
+  ln -sfn "${built}" "${next}"
+  mv -Tf "${next}" "${link}"
 }
 
 if [[ "${1:-}" == "--parcel-dir" ]]; then
   smoke_parcel_dir
+  exit 0
+fi
+if [[ "${1:-}" == "--publish-parcel" ]]; then
+  publish_parcel_link "${2:?parcel directory}"
   exit 0
 fi
 
@@ -50,7 +58,6 @@ xprop -root _NET_SUPPORTED 2>/dev/null | grep -q '_NET_ACTIVE_WINDOW' \
 
 # Later steps still run after a known red step so the report covers each one.
 failed=0
-note() { printf 'cloud-smoke: %s\n' "$*"; }
 bad() { printf 'cloud-smoke: %s\n' "$*" >&2; failed=1; }
 
 compile_log="$(mktemp)"

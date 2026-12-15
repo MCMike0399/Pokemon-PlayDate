@@ -26,6 +26,8 @@ def _ini_pool():
     path = Path.home() / ".config/Playdate Simulator/Playdate Simulator.ini"
     found = ""
     for line in path.read_text().splitlines():
+        if line.startswith("["):
+            break
         key, _, _value = line.partition("=")
         if key == "MallocPoolSize":
             found = line
