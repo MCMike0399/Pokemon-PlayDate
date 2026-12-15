@@ -1,5 +1,12 @@
 # Production qualification
 
+| Date | Commit | main.pdz sha256 | door.map.end peak KiB | Smoke |
+| --- | --- | --- | --- | --- |
+| 2026-12-15 | `746aa47bb15cf9681751c7cab9bb67fcfb22c0cc` on `c83f7484` | `00a2bd062f47bd02f9d937292723769cc3c3090c384c11419e7c814f62eac5ee` | 7871.912 | pass, then skip on an unchanged tree |
+| 2026-12-15 | `621f3c2b140d2761aaf0b590c8843c164402498c` | `343b30905b1e144163fa04f63c2e0570544327949db75882ec2fecab3876c4e3` | 7870.704 | `smoke.sh --force` pass |
+
+The `621f3c2b` row is the requalification after `Source/battle/moves.lua` changed in #32. Three `make compile` runs wrote the same `main.pdz` bytes. `bash tools/cloud/smoke.sh --force` compiled again and left that hash unchanged. The door unittest ran once, on `DISPLAY=:99` with openbox, and recorded three `door.map.end` samples: 7081.785, 7086.917, 7870.704 KiB. The test asserts each sample is under 9216 KiB. The peak is the third sample, taken after the walk reached the grass door. The two earlier peaks on the `746aa47b` tree were 7870.662 and 7871.912 KiB, so this peak sits inside that 1.3 KiB spread. The counter is the production trace heap at phase `door.map.end`, inside the 16645684-byte pool. The walk finished. It did not hit the guard.
+
 Recorded 2026-12-15. The bundle below was built from commit `746aa47bb15cf9681751c7cab9bb67fcfb22c0cc`, rebased onto `origin/integration/finish-game` at `c83f748416d6905cfc5ffb5cd47caf1b3ada2898`. SDK `3.1.2` at `~/Developer/PlaydateSDK`. `PokemonPoC.pdx` has no `dev` directory (4962 files). Tooling edits after that commit do not change `Source`.
 
 ## Build
