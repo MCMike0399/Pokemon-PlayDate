@@ -15,28 +15,38 @@ Base `b456876fe9072c62ffa2ff7d71d03d6419543067`. Each row has an owner lane, a f
 | oak-pc | M1-PC-DEX | `PCState:top` offers `PROF.OAK'S PC` and the other branch shows `That PC service is not available yet.` | none on this base | not accepted | `Source/game/pcState.lua:59` |
 | guard-spec-dire-hit | M1-ITEM | `Battle:useItem` leaves Guard Spec. and Dire Hit unsupported. Celadon Mart 5F sells both. | none on this base | not accepted | `Source/battle/battle.lua:2250`, `Source/data/items.lua:47`, `Source/data/items.lua:142` |
 | item-effects-unsupported | M1-ITEM | 94 of 125 item definitions in `Source/data/items.lua` set `effect` to `unsupported`. Counted on this base. | none on this base | not accepted | `Source/data/items.lua` |
-| kanto-provenance | W0-4c | `kanto_declarations` raises `Kanto transform dependency changed` when a dependency hash differs from `tools/integration/kanto-first-entry/qualified/provenance.json`. Five hashes differ on this base: `game/kantoScenes.lua`, `game/ceruleanRoutes.lua`, `game/sourceEvents.lua`, `data/ceruleanContent.lua`, `world/sourceMaps.lua`. | none on this base | not accepted | `tools/generate_region_registrations.py:110` |
+| sky-attack | M1-MOVE-BEHAVIOR | Sky Attack charge exists and the mechanics inventory still records verdict `unimplemented`. | none | not accepted | `Source/battle/battle.lua:1516`, `Source/battle/conditions.lua:660` |
+| overgrow | M1-ABILITY | Ability 65 Overgrow is reachable and unimplemented. | none | not accepted | `Source/data/specimenData.lua:235` |
+| light-ball | M1-HELD | Light Ball held effect is partial. | none | not accepted | `Source/battle/effects.lua:503` |
 | device-latency-2026-11-08 | M3-LAT | `docs/validation/progress.md:1797` records hardware build `634097fd` with `boot_accepted` false and `device_gate_passed` false. Title 13239 ms, Continue 2633 ms, Save 3434 ms, door 3990 ms, battle start 24 ms, heap peak 6270.05 KiB. | none | not accepted. This lane did not flash a device. | `docs/validation/progress.md:1797` |
 | catalog-memory-247d60a9 | M1-HARNESS | On `247d60a9`, the contracts command scored `battle-rewards-v1` at 21 passed and 6 failed, then died in the next suite. `docs/validation/lane-k-inherited-reds.md` on `cursor/lane-k-qa`. | none recorded | not accepted. This lane did not re-run the Simulator. | `docs/validation/lane-k-inherited-reds.md:7` |
 | mewtwo-catch-diagnostic | M2-E | `a968d48f` says the Charmander walker stopped because the ended-phase kind did not match, so a Master Ball catch did not reach a save. The commit is not an ancestor of this base. It edits `tools/tests/test_lane_i_charmander.py` only. | `a968d48f` on `cursor/lane-i-device-perf` only | not accepted on this base | commit `a968d48f` |
+
+## Closed defects
+
+| Id | Owner | Failing check | Fixing commit | Independent acceptance | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| kanto-provenance | W0-4c | `kanto_declarations` no longer fails. `make compile` exits 0 on `323247d27b179a59ea7a3980e4ce6204c9a9868c`. | `323247d27b179a59ea7a3980e4ce6204c9a9868c` | accepted by `make compile` | `tools/generate_region_registrations.py:110` |
 
 ## Counts by owner
 
 | Owner | Defects |
 | --- | ---: |
+| M1-ABILITY | 1 |
 | M1-BATUI | 1 |
 | M1-FRONT | 1 |
 | M1-HALL | 2 |
+| M1-HELD | 1 |
 | M1-SAVE-A | 1 |
 | M1-RESIDENCY | 1 |
 | M1-PC-DEX | 1 |
 | M1-ITEM | 2 |
 | M1-HARNESS | 1 |
+| M1-MOVE-BEHAVIOR | 1 |
 | M2-E | 1 |
-| W0-4c | 1 |
 | M3-LAT | 1 |
 
-13 defects.
+15 defects.
 
 ## Regression cases
 

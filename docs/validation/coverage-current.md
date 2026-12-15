@@ -1,59 +1,54 @@
 # Coverage release punch list
 
-Release fails. Findings: 3234.
+Release fails. Findings: 3636.
 
 ## Totals by check
 
 | Check | Findings |
 | --- | ---: |
-| missing_inventory | 2356 |
+| missing_inventory | 1 |
 | unresolved_dependency | 0 |
-| reachable_unimplemented | 266 |
+| reachable_unimplemented | 248 |
 | unexplained_exclusion | 4 |
-| missing_acceptance | 595 |
+| missing_acceptance | 3368 |
 | stale_acceptance | 0 |
 | structural_assert | 0 |
 | unassigned_deficiency | 0 |
-| open_defect | 13 |
+| open_defect | 15 |
 
 ## Totals by lane
 
 | Lane | Findings |
 | --- | ---: |
-| W0-4c | 1 |
 | M1-SAVE-A | 4 |
 | M1-SAVE-B | 3 |
 | M1-BATRULE | 6 |
-| M1-ITEM | 52 |
-| M1-HELD | 112 |
-| M1-MOVE-BEHAVIOR | 81 |
-| M1-ABILITY | 118 |
+| M1-ITEM | 161 |
+| M1-HELD | 8 |
+| M1-MOVE-BEHAVIOR | 232 |
+| M1-ABILITY | 145 |
 | M1-BATUI | 1 |
 | M1-PARTY-A | 3 |
 | M1-PC-DEX | 306 |
 | M1-FRONT | 1 |
-| M1-LEAGUE | 50 |
+| M1-LEAGUE | 58 |
 | M1-HALL | 2 |
 | M1-RESIDENCY | 4 |
 | M1-HARNESS | 4 |
-| M2-A | 1529 |
-| M2-B | 314 |
-| M2-C1 | 100 |
-| M2-C2 | 127 |
-| M2-C3 | 20 |
-| M2-D1 | 98 |
-| M2-E | 35 |
-| M2-F1 | 14 |
-| M2-F2 | 195 |
+| M2-A | 1670 |
+| M2-B | 336 |
+| M2-C1 | 108 |
+| M2-C2 | 139 |
+| M2-C3 | 21 |
+| M2-D1 | 105 |
+| M2-E | 39 |
+| M2-F1 | 15 |
+| M2-F2 | 211 |
 | M2-F3 | 44 |
 | M3-MEAS | 1 |
 | M4-FREEZE | 3 |
 | M4-NAT | 3 |
 | M4-REG | 3 |
-
-## W0-4c
-
-- `open_defect` `kanto-provenance`. `kanto_declarations` raises `Kanto transform dependency changed` when a dependency hash differs from `tools/integration/kanto-first-entry/qualified/provenance.json`. Five hashes differ on this base: `game/kantoScenes.lua`, `game/ceruleanRoutes.lua`, `game/sourceEvents.lua`, `data/ceruleanContent.lua`, `world/sourceMaps.lua`. Evidence is `tools/generate_region_registrations.py:110`.
 
 ## M1-SAVE-A
 
@@ -81,35 +76,143 @@ Release fails. Findings: 3234.
 
 - `missing_acceptance` `item:antidote full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `item:awakening full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:bicycle`. Reachable BICYCLE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:bikeVoucher`. Reachable BIKE VOUCHER has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `item:burnHeal full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:calcium`. Reachable CALCIUM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:carbos`. Reachable CARBOS has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:cardKey`. Reachable CARD KEY has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:coinCase`. Reachable COIN CASE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:direHit`. Reachable DIRE HIT has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:domeFossil`. Reachable DOME FOSSIL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:elixir`. Reachable ELIXER has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `item:escapeRope full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:ether`. Reachable ETHER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:expAll`. Reachable EXP.ALL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:fireStone`. Reachable FIRE STONE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:freshWater`. Reachable FRESH WATER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:fullHeal`. Reachable FULL HEAL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:fullRestore`. Reachable FULL RESTORE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:goldTeeth`. Reachable GOLD TEETH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:goodRod`. Reachable GOOD ROD has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:greatBall`. Reachable GREAT BALL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:guardSpec`. Reachable GUARD SPEC. has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:heartScale`. Reachable HEART SCALE has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `item:helixFossil`. Reachable HELIX FOSSIL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:hm01`. Reachable HM01 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:hm02`. Reachable HM02 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:hm03`. Reachable HM03 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:hm04`. Reachable HM04 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:hm05`. Reachable HM05 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:hpUp`. Reachable HP UP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:hyperPotion`. Reachable HYPER POTION has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:iceHeal`. Reachable ICE HEAL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:iron`. Reachable IRON has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:ironBall`. Reachable IRON BALL has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `item:itemfinder`. Reachable ITEMFINDER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:kingsRock`. Reachable KING'S ROCK has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `item:leafStone`. Reachable LEAF STONE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:leftovers`. Reachable LEFTOVERS has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `item:lemonade`. Reachable LEMONADE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:liftKey`. Reachable LIFT KEY has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `item:lightBall full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:linkCable`. Reachable LINK CABLE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:masterBall`. Reachable MASTER BALL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:maxElixir`. Reachable MAX ELIXER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:maxEther`. Reachable MAX ETHER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:maxPotion`. Reachable MAX POTION has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:maxRepel`. Reachable MAX REPEL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:maxRevive`. Reachable MAX REVIVE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:moonStone`. Reachable MOON STONE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:nugget`. Reachable NUGGET has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `item:oaksParcel full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:oldAmber`. Reachable OLD AMBER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:oldRod`. Reachable OLD ROD has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `item:parlyzHeal full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `item:pokeBall full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:pokeDoll`. Reachable POKE DOLL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:pokeFlute`. Reachable POKE FLUTE has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `item:potion full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:ppUp`. Reachable PP UP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:prismScale`. Reachable PRISM SCALE has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `item:protein`. Reachable PROTEIN has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:rareCandy`. Reachable RARE CANDY has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:repel`. Reachable REPEL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:revive`. Reachable REVIVE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:secretKey`. Reachable SECRET KEY has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:silphScope`. Reachable SILPH SCOPE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:sodaPop`. Reachable SODA POP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:ssTicket`. Reachable S.S.TICKET has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:sunStone`. Reachable SUN STONE has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `item:superPotion`. Reachable SUPER POTION has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:superRepel`. Reachable SUPER REPEL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:superRod`. Reachable SUPER ROD has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:thunderStone`. Reachable THUNDERSTONE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm01`. Reachable TM01 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm02`. Reachable TM02 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm03`. Reachable TM03 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm04`. Reachable TM04 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm05`. Reachable TM05 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm06`. Reachable TM06 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm07`. Reachable TM07 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm08`. Reachable TM08 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm09`. Reachable TM09 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm10`. Reachable TM10 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm11`. Reachable TM11 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm12`. Reachable TM12 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm13`. Reachable TM13 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm14`. Reachable TM14 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm15`. Reachable TM15 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm16`. Reachable TM16 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm17`. Reachable TM17 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm18`. Reachable TM18 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm19`. Reachable TM19 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm20`. Reachable TM20 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm21`. Reachable TM21 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm22`. Reachable TM22 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm23`. Reachable TM23 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm24`. Reachable TM24 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm25`. Reachable TM25 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm26`. Reachable TM26 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm27`. Reachable TM27 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm28`. Reachable TM28 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm29`. Reachable TM29 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm30`. Reachable TM30 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm31`. Reachable TM31 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm32`. Reachable TM32 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm33`. Reachable TM33 has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `item:tm34 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:tm35`. Reachable TM35 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm36`. Reachable TM36 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm37`. Reachable TM37 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm38`. Reachable TM38 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm39`. Reachable TM39 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm40`. Reachable TM40 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm41`. Reachable TM41 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm42`. Reachable TM42 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm43`. Reachable TM43 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm44`. Reachable TM44 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm45`. Reachable TM45 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm46`. Reachable TM46 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm47`. Reachable TM47 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm48`. Reachable TM48 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm49`. Reachable TM49 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm50`. Reachable TM50 has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `item:townMap full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
-- `missing_inventory` `item:celadonMart2FClerk1Text`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:celadonMart2FClerk2Text`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:celadonMart4FClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:celadonMart5FClerk1Text`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:celadonMart5FClerk2Text`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:ceruleanMartClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:cinnabarMartClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:fuchsiaMartClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:indigoPlateauLobbyClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:lavenderMartClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:pewterMartClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:saffronMartClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:vermilionMartClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:viridianMartClerkText`. The mechanics entry has no coverage row.
+- `missing_acceptance` `item:ultraBall`. Reachable ULTRA BALL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:waterStone`. Reachable WATER STONE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:xAccuracy`. Reachable X ACCURACY has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:xAttack`. Reachable X ATTACK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:xDefend`. Reachable X DEFEND has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:xSpecial`. Reachable X SPECIAL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:xSpeed`. Reachable X SPEED has no behavioral evidence. full_mechanics verification is unreviewed.
 - `open_defect` `guard-spec-dire-hit`. `Battle:useItem` leaves Guard Spec. and Dire Hit unsupported. Celadon Mart 5F sells both. Evidence is `Source/battle/battle.lua:2250`, `Source/data/items.lua:47`, `Source/data/items.lua:142`.
 - `open_defect` `item-effects-unsupported`. 94 of 125 item definitions in `Source/data/items.lua` set `effect` to `unsupported`. Counted on this base. Evidence is `Source/data/items.lua`.
 - `reachable_unimplemented` `item:calcium`. Reachable CALCIUM verdict is unimplemented.
 - `reachable_unimplemented` `item:carbos`. Reachable CARBOS verdict is unimplemented.
 - `reachable_unimplemented` `item:direHit`. Reachable DIRE HIT verdict is unimplemented.
 - `reachable_unimplemented` `item:escapeRope`. Reachable ESCAPE ROPE verdict is unimplemented.
+- `reachable_unimplemented` `item:expAll`. Reachable EXP.ALL verdict is unimplemented.
 - `reachable_unimplemented` `item:greatBall`. Reachable GREAT BALL verdict is partial.
 - `reachable_unimplemented` `item:guardSpec`. Reachable GUARD SPEC. verdict is unimplemented.
 - `reachable_unimplemented` `item:heartScale`. Reachable HEART SCALE verdict is unimplemented.
@@ -119,6 +222,7 @@ Release fails. Findings: 3234.
 - `reachable_unimplemented` `item:kingsRock`. Reachable KING'S ROCK verdict is unimplemented.
 - `reachable_unimplemented` `item:leftovers`. Reachable LEFTOVERS verdict is unimplemented.
 - `reachable_unimplemented` `item:lightBall`. Reachable LIGHT BALL verdict is partial.
+- `reachable_unimplemented` `item:masterBall`. Reachable MASTER BALL verdict is partial.
 - `reachable_unimplemented` `item:maxRepel`. Reachable MAX REPEL verdict is unimplemented.
 - `reachable_unimplemented` `item:nugget`. Reachable NUGGET verdict is unimplemented.
 - `reachable_unimplemented` `item:pokeBall`. Reachable POKE BALL verdict is partial.
@@ -135,162 +239,207 @@ Release fails. Findings: 3234.
 ## M1-HELD
 
 - `missing_acceptance` `held-native:236 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
-- `missing_inventory` `held_item:antidote`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:aspearBerry`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:awakening`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:balmMushroom`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:bigMushroom`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:bigPearl`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:blackSludge`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:burnHeal`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:calcium`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:carbos`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:cometShard`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:direHit`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:dragonScale`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:elixir`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:escapeRope`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:ether`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:everstone`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:fireStone`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:freshWater`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:fullHeal`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:fullRestore`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:greatBall`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:guardSpec`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:heartScale`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:hpUp`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:hyperPotion`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:iceHeal`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:iron`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:ironBall`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:laggingTail`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:leafStone`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:lemonade`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:leppaBerry`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:luckyEgg`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:luckyPunch`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:lumBerry`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:masterBall`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:maxElixir`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:maxEther`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:maxPotion`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:maxRepel`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:maxRevive`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:metalCoat`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:metalPowder`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:nugget`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:parlyzHeal`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:payapaBerry`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:pearl`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:poisonBarb`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:pokeBall`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:pokeDoll`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:potion`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:ppUp`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:prismScale`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:protein`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:quickClaw`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:quickPowder`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:rareCandy`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:rawstBerry`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:repel`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:revive`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:sharpBeak`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:shedShell`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:shucaBerry`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:silverPowder`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:smokeBall`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:sodaPop`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:softSand`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:starPiece`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:stardust`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:stick`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:sunStone`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:superPotion`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:superRepel`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:thickClub`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:thunderStone`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:tinyMushroom`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:toxicOrb`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:twistedSpoon`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:ultraBall`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:waterStone`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:xAccuracy`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:xAttack`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:xDefend`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:xSpecial`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:xSpeed`. The mechanics entry has no coverage row.
-- `reachable_unimplemented` `held_item:calcium`. Reachable CALCIUM verdict is unimplemented.
-- `reachable_unimplemented` `held_item:carbos`. Reachable CARBOS verdict is unimplemented.
-- `reachable_unimplemented` `held_item:direHit`. Reachable DIRE HIT verdict is unimplemented.
-- `reachable_unimplemented` `held_item:escapeRope`. Reachable ESCAPE ROPE verdict is unimplemented.
-- `reachable_unimplemented` `held_item:greatBall`. Reachable GREAT BALL verdict is partial.
-- `reachable_unimplemented` `held_item:guardSpec`. Reachable GUARD SPEC. verdict is unimplemented.
-- `reachable_unimplemented` `held_item:heartScale`. Reachable HEART SCALE verdict is unimplemented.
-- `reachable_unimplemented` `held_item:hpUp`. Reachable HP UP verdict is unimplemented.
-- `reachable_unimplemented` `held_item:iron`. Reachable IRON verdict is unimplemented.
-- `reachable_unimplemented` `held_item:ironBall`. Reachable IRON BALL verdict is unimplemented.
+- `missing_acceptance` `held_item:kingsRock`. Reachable KING'S ROCK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `held_item:leftovers`. Reachable LEFTOVERS has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `held_item:moonStone`. Reachable MOON STONE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `open_defect` `light-ball`. Light Ball held effect is partial. Evidence is `Source/battle/effects.lua:503`.
 - `reachable_unimplemented` `held_item:kingsRock`. Reachable KING'S ROCK verdict is unimplemented.
 - `reachable_unimplemented` `held_item:leftovers`. Reachable LEFTOVERS verdict is unimplemented.
 - `reachable_unimplemented` `held_item:lightBall`. Reachable LIGHT BALL verdict is partial.
-- `reachable_unimplemented` `held_item:maxRepel`. Reachable MAX REPEL verdict is unimplemented.
-- `reachable_unimplemented` `held_item:nugget`. Reachable NUGGET verdict is unimplemented.
-- `reachable_unimplemented` `held_item:pokeBall`. Reachable POKE BALL verdict is partial.
-- `reachable_unimplemented` `held_item:pokeDoll`. Reachable POKE DOLL verdict is unimplemented.
-- `reachable_unimplemented` `held_item:ppUp`. Reachable PP UP verdict is unimplemented.
-- `reachable_unimplemented` `held_item:prismScale`. Reachable PRISM SCALE verdict is unimplemented.
-- `reachable_unimplemented` `held_item:protein`. Reachable PROTEIN verdict is unimplemented.
-- `reachable_unimplemented` `held_item:rareCandy`. Reachable RARE CANDY verdict is unimplemented.
-- `reachable_unimplemented` `held_item:repel`. Reachable REPEL verdict is unimplemented.
-- `reachable_unimplemented` `held_item:sunStone`. Reachable SUN STONE verdict is unimplemented.
-- `reachable_unimplemented` `held_item:superRepel`. Reachable SUPER REPEL verdict is unimplemented.
-- `reachable_unimplemented` `held_item:ultraBall`. Reachable ULTRA BALL verdict is partial.
 
 ## M1-MOVE-BEHAVIOR
 
+- `missing_acceptance` `move:absorb`. Reachable ABSORB has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:acid`. Reachable ACID has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:acidArmor`. Reachable ACID ARMOR has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:agility`. Reachable AGILITY has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:airCutter full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:amnesia`. Reachable AMNESIA has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:assurance full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:auroraBeam`. Reachable AURORA BEAM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:barrage`. Reachable BARRAGE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:barrier`. Reachable BARRIER has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:bide full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:bind`. Reachable BIND has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:bite`. Reachable BITE has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:blazeKick full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:blizzard`. Reachable BLIZZARD has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:bodySlam`. Reachable BODY SLAM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:boneClub`. Reachable BONE CLUB has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:bonemerang`. Reachable BONEMERANG has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:bubble`. Reachable BUBBLE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:bubbleBeam`. Reachable BUBBLE BEAM has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:captivate full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
 - `missing_acceptance` `move:chipAway full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:clamp`. Reachable CLAMP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:cometPunch`. Reachable COMET PUNCH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:confuseRay`. Reachable CONFUSE RAY has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:confusion`. Reachable CONFUSION has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:constrict`. Reachable CONSTRICT has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:conversion`. Reachable CONVERSION has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:counter`. Reachable COUNTER has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:crabhammer full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `move:crossChop full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `move:crossPoison full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:cut`. Reachable CUT has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `move:defenseCurl`. Reachable DEFENSE CURL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:dig`. Reachable DIG has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `move:disable`. Reachable DISABLE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:dizzyPunch`. Reachable DIZZY PUNCH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:doubleEdge`. Reachable DOUBLE EDGE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:doubleKick`. Reachable DOUBLE KICK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:doubleSlap`. Reachable DOUBLE SLAP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:doubleTeam`. Reachable DOUBLE TEAM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:dragonRage`. Reachable DRAGON RAGE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:dreamEater`. Reachable DREAM EATER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:drillPeck`. Reachable DRILL PECK has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:drillRun full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:earthquake`. Reachable EARTHQUAKE has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `move:eggBomb`. Reachable EGG BOMB has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:electroBall full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:ember`. Reachable EMBER has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:endeavor full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:explosion`. Reachable EXPLOSION has no behavioral evidence. full_mechanics verification is source_only.
 - `missing_acceptance` `move:feint full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:fireBlast`. Reachable FIRE BLAST has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:firePunch`. Reachable FIRE PUNCH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:fireSpin`. Reachable FIRE SPIN has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:fissure`. Reachable FISSURE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:flamethrower`. Reachable FLAMETHROWER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:flash`. Reachable FLASH has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `move:fly`. Reachable FLY has no behavioral evidence. full_mechanics verification is source_only.
 - `missing_acceptance` `move:focusEnergy full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:furyAttack`. Reachable FURY ATTACK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:furySwipes`. Reachable FURY SWIPES has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:glare`. Reachable GLARE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:growl`. Reachable GROWL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:growth`. Reachable GROWTH has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `move:guillotine`. Reachable GUILLOTINE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:gust`. Reachable GUST has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `move:harden`. Reachable HARDEN has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:haze`. Reachable HAZE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:headbutt`. Reachable HEADBUTT has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:highJumpKick`. Reachable HIGH JUMP KICK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:hornAttack`. Reachable HORN ATTACK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:hornDrill`. Reachable HORN DRILL has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:hurricane full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:hydroPump`. Reachable HYDRO PUMP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:hyperBeam`. Reachable HYPER BEAM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:hyperFang`. Reachable HYPER FANG has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:hypnosis`. Reachable HYPNOSIS has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:iceBeam`. Reachable ICE BEAM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:icePunch`. Reachable ICE PUNCH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:jumpKick`. Reachable JUMP KICK has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:karateChop full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:kinesis`. Reachable KINESIS has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:leafBlade full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:leechLife`. Reachable LEECH LIFE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:leechSeed`. Reachable LEECH SEED has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:leer`. Reachable LEER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:lick`. Reachable LICK has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:lightScreen full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:lovelyKiss`. Reachable LOVELY KISS has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:lowKick`. Reachable LOW KICK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:meditate`. Reachable MEDITATE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:megaDrain`. Reachable MEGA DRAIN has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:megaKick`. Reachable MEGA KICK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:megaPunch`. Reachable MEGA PUNCH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:metronome`. Reachable METRONOME has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:mimic`. Reachable MIMIC has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:minimize`. Reachable MINIMIZE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:mirrorMove`. Reachable MIRROR MOVE has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `move:mist`. Reachable MIST has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:nightShade`. Reachable NIGHT SHADE has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:nightSlash full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:payDay`. Reachable PAY DAY has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:peck`. Reachable PECK has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:petalDance full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:pinMissile`. Reachable PIN MISSILE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:poisonGas`. Reachable POISON GAS has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:poisonPowder`. Reachable POISON POWDER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:poisonSting`. Reachable POISON STING has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:pound`. Reachable POUND has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:protect full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:psybeam`. Reachable PSYBEAM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:psychic`. Reachable PSYCHIC has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:psychoCut full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:psywave`. Reachable PSYWAVE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:quickAttack`. Reachable QUICK ATTACK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:rage`. Reachable RAGE has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:ragePowder full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
 - `missing_acceptance` `move:rainDance full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
 - `missing_acceptance` `move:razorLeaf full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
 - `missing_acceptance` `move:razorWind full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:recover`. Reachable RECOVER has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:reflect full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:rest`. Reachable REST has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:roar full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:rockSlide`. Reachable ROCK SLIDE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:rockThrow`. Reachable ROCK THROW has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:rollingKick`. Reachable ROLLING KICK has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:safeguard full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:sandAttack`. Reachable SAND ATTACK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:scratch`. Reachable SCRATCH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:screech`. Reachable SCREECH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:seismicToss`. Reachable SEISMIC TOSS has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:selfDestruct`. Reachable SELF DESTRUCT has no behavioral evidence. full_mechanics verification is source_only.
 - `missing_acceptance` `move:shadowClaw full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:sharpen`. Reachable SHARPEN has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:sing`. Reachable SING has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:skullBash full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
 - `missing_acceptance` `move:skyAttack full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:slam`. Reachable SLAM has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:slash full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:sleepPowder`. Reachable SLEEP POWDER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:sludge`. Reachable SLUDGE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:smog`. Reachable SMOG has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:smokescreen`. Reachable SMOKESCREEN has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:softBoiled`. Reachable SOFT BOILED has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:solarBeam full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:sonicBoom`. Reachable SONIC BOOM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:spikeCannon`. Reachable SPIKE CANNON has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:splash`. Reachable SPLASH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:spore`. Reachable SPORE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:stomp`. Reachable STOMP has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:stoneEdge full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:strength`. Reachable STRENGTH has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `move:stringShot`. Reachable STRING SHOT has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:struggle`. Reachable STRUGGLE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:stunSpore`. Reachable STUN SPORE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:submission`. Reachable SUBMISSION has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:substitute full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
 - `missing_acceptance` `move:suckerPunch full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:superFang`. Reachable SUPER FANG has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:supersonic`. Reachable SUPERSONIC has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:surf`. Reachable SURF has no behavioral evidence. full_mechanics verification is source_only.
 - `missing_acceptance` `move:sweetScent full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:swift`. Reachable SWIFT has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:swordsDance`. Reachable SWORDS DANCE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:tackle`. Reachable TACKLE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:tailWhip`. Reachable TAIL WHIP has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:tailwind full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:takeDown`. Reachable TAKE DOWN has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:teleport`. Reachable TELEPORT has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:thrash`. Reachable THRASH has no behavioral evidence. full_mechanics verification is source_only.
 - `missing_acceptance` `move:thunder full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:thunderPunch`. Reachable THUNDER PUNCH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:thunderShock`. Reachable THUNDER SHOCK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:thunderWave`. Reachable THUNDER WAVE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:thunderbolt`. Reachable THUNDERBOLT has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:toxic`. Reachable TOXIC has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:transform`. Reachable TRANSFORM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:triAttack`. Reachable TRI ATTACK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:twineedle`. Reachable TWINEEDLE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:viceGrip`. Reachable VICE GRIP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:vineWhip`. Reachable VINE WHIP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:waterGun`. Reachable WATER GUN has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:waterfall`. Reachable WATERFALL has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:whirlwind full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:wingAttack`. Reachable WING ATTACK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:withdraw`. Reachable WITHDRAW has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:worrySeed full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:wrap`. Reachable WRAP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `open_defect` `sky-attack`. Sky Attack charge exists and the mechanics inventory still records verdict `unimplemented`. Evidence is `Source/battle/battle.lua:1516`, `Source/battle/conditions.lua:660`.
 - `reachable_unimplemented` `move:bide`. Reachable BIDE verdict is partial.
 - `reachable_unimplemented` `move:bind`. Reachable BIND verdict is partial.
 - `reachable_unimplemented` `move:blizzard`. Reachable BLIZZARD verdict is unimplemented.
@@ -311,6 +460,7 @@ Release fails. Findings: 3234.
 - `reachable_unimplemented` `move:leechSeed`. Reachable LEECH SEED verdict is partial.
 - `reachable_unimplemented` `move:lowKick`. Reachable LOW KICK verdict is partial.
 - `reachable_unimplemented` `move:metronome`. Reachable METRONOME verdict is partial.
+- `reachable_unimplemented` `move:mimic`. Reachable MIMIC verdict is partial.
 - `reachable_unimplemented` `move:minimize`. Reachable MINIMIZE verdict is partial.
 - `reachable_unimplemented` `move:mirrorMove`. Reachable MIRROR MOVE verdict is partial.
 - `reachable_unimplemented` `move:petalDance`. Reachable PETAL DANCE verdict is partial.
@@ -322,6 +472,7 @@ Release fails. Findings: 3234.
 - `reachable_unimplemented` `move:skyAttack`. Reachable SKY ATTACK verdict is unimplemented.
 - `reachable_unimplemented` `move:solarBeam`. Reachable SOLAR BEAM verdict is partial.
 - `reachable_unimplemented` `move:splash`. Reachable SPLASH verdict is unimplemented.
+- `reachable_unimplemented` `move:struggle`. Reachable STRUGGLE verdict is unimplemented.
 - `reachable_unimplemented` `move:substitute`. Reachable SUBSTITUTE verdict is partial.
 - `reachable_unimplemented` `move:superFang`. Reachable SUPER FANG verdict is unimplemented.
 - `reachable_unimplemented` `move:teleport`. Reachable TELEPORT verdict is unimplemented.
@@ -334,10 +485,18 @@ Release fails. Findings: 3234.
 ## M1-ABILITY
 
 - `missing_acceptance` `ability:1 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:10`. Reachable Volt Absorb has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:101 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:102`. Reachable Leaf Guard has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:104`. Reachable Mold Breaker has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:108 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:11 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:110`. Reachable Tinted Lens has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:111`. Reachable Filter has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:113`. Reachable Scrappy has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:12 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:120`. Reachable Reckless has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:13`. Reachable Cloud Nine has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:14 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:15 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:17 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
@@ -350,16 +509,29 @@ Release fails. Findings: 3234.
 - `missing_acceptance` `ability:28 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:29 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:30 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:31`. Reachable Lightning Rod has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:32`. Reachable Serene Grace has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:33 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:34`. Reachable Chlorophyll has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:35 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:36`. Reachable Trace has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:38 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:39 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:41 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:42`. Reachable Magnet Pull has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:43 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:46`. Reachable Pressure has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:47`. Reachable Thick Fat has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:48`. Reachable Early Bird has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:49`. Reachable Flame Body has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:5 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:50 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:51 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:52`. Reachable Hyper Cutter has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:53`. Reachable Pickup has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:56 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:6`. Reachable Damp has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:60`. Reachable Sticky Hold has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:61 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:62 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:64 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
@@ -368,6 +540,7 @@ Release fails. Findings: 3234.
 - `missing_acceptance` `ability:67 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:68 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:69 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:7`. Reachable Limber has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:71 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:72 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:75 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
@@ -376,11 +549,16 @@ Release fails. Findings: 3234.
 - `missing_acceptance` `ability:8 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:83 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:87 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:88`. Reachable Download has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:89`. Reachable Iron Fist has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:9 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:91`. Reachable Adaptability has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:92 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:93`. Reachable Hydration has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:97 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:98 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:99 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `open_defect` `overgrow`. Ability 65 Overgrow is reachable and unimplemented. Evidence is `Source/data/specimenData.lua:235`.
 - `reachable_unimplemented` `ability:1`. Reachable Stench verdict is unimplemented.
 - `reachable_unimplemented` `ability:10`. Reachable Volt Absorb verdict is unimplemented.
 - `reachable_unimplemented` `ability:101`. Reachable Technician verdict is partial.
@@ -777,48 +955,56 @@ Release fails. Findings: 3234.
 
 ## M1-LEAGUE
 
-- `missing_inventory` `pokered:AGATHAS_ROOM:objects:1`. trainer map_trainer on AGATHAS_ROOM has no coverage row.
-- `missing_inventory` `pokered:AGATHAS_ROOM:warps:1`. exit warp on AGATHAS_ROOM has no coverage row.
-- `missing_inventory` `pokered:AGATHAS_ROOM:warps:2`. exit warp on AGATHAS_ROOM has no coverage row.
-- `missing_inventory` `pokered:AGATHAS_ROOM:warps:3`. exit warp on AGATHAS_ROOM has no coverage row.
-- `missing_inventory` `pokered:AGATHAS_ROOM:warps:4`. exit warp on AGATHAS_ROOM has no coverage row.
-- `missing_inventory` `pokered:BRUNOS_ROOM:objects:1`. trainer map_trainer on BRUNOS_ROOM has no coverage row.
-- `missing_inventory` `pokered:BRUNOS_ROOM:warps:1`. exit warp on BRUNOS_ROOM has no coverage row.
-- `missing_inventory` `pokered:BRUNOS_ROOM:warps:2`. exit warp on BRUNOS_ROOM has no coverage row.
-- `missing_inventory` `pokered:BRUNOS_ROOM:warps:3`. exit warp on BRUNOS_ROOM has no coverage row.
-- `missing_inventory` `pokered:BRUNOS_ROOM:warps:4`. exit warp on BRUNOS_ROOM has no coverage row.
-- `missing_inventory` `pokered:CHAMPIONS_ROOM:objects:1`. trainer scripted on CHAMPIONS_ROOM has no coverage row.
-- `missing_inventory` `pokered:CHAMPIONS_ROOM:objects:2`. optional_interaction dialog on CHAMPIONS_ROOM has no coverage row.
-- `missing_inventory` `pokered:CHAMPIONS_ROOM:warps:1`. exit warp on CHAMPIONS_ROOM has no coverage row.
-- `missing_inventory` `pokered:CHAMPIONS_ROOM:warps:2`. exit warp on CHAMPIONS_ROOM has no coverage row.
-- `missing_inventory` `pokered:CHAMPIONS_ROOM:warps:3`. exit warp on CHAMPIONS_ROOM has no coverage row.
-- `missing_inventory` `pokered:CHAMPIONS_ROOM:warps:4`. exit warp on CHAMPIONS_ROOM has no coverage row.
-- `missing_inventory` `pokered:HALL_OF_FAME:objects:1`. optional_interaction dialog on HALL_OF_FAME has no coverage row.
-- `missing_inventory` `pokered:HALL_OF_FAME:warps:1`. exit warp on HALL_OF_FAME has no coverage row.
-- `missing_inventory` `pokered:HALL_OF_FAME:warps:2`. exit warp on HALL_OF_FAME has no coverage row.
-- `missing_inventory` `pokered:INDIGO_PLATEAU:connection:south`. exit connection on INDIGO_PLATEAU has no coverage row.
-- `missing_inventory` `pokered:INDIGO_PLATEAU:hidden:1`. sign plaque on INDIGO_PLATEAU has no coverage row.
-- `missing_inventory` `pokered:INDIGO_PLATEAU:hidden:2`. sign plaque on INDIGO_PLATEAU has no coverage row.
-- `missing_inventory` `pokered:INDIGO_PLATEAU:transport:fly`. transport_state fly on INDIGO_PLATEAU has no coverage row.
-- `missing_inventory` `pokered:INDIGO_PLATEAU:warps:1`. exit warp on INDIGO_PLATEAU has no coverage row.
-- `missing_inventory` `pokered:INDIGO_PLATEAU:warps:2`. exit warp on INDIGO_PLATEAU has no coverage row.
-- `missing_inventory` `pokered:INDIGO_PLATEAU_LOBBY:hidden:1`. optional_interaction pc on INDIGO_PLATEAU_LOBBY has no coverage row.
-- `missing_inventory` `pokered:INDIGO_PLATEAU_LOBBY:objects:1`. optional_interaction pokemon_center on INDIGO_PLATEAU_LOBBY has no coverage row.
-- `missing_inventory` `pokered:INDIGO_PLATEAU_LOBBY:objects:2`. optional_interaction dialog on INDIGO_PLATEAU_LOBBY has no coverage row.
-- `missing_inventory` `pokered:INDIGO_PLATEAU_LOBBY:objects:3`. optional_interaction dialog on INDIGO_PLATEAU_LOBBY has no coverage row.
-- `missing_inventory` `pokered:INDIGO_PLATEAU_LOBBY:objects:4`. optional_interaction mart on INDIGO_PLATEAU_LOBBY has no coverage row.
-- `missing_inventory` `pokered:INDIGO_PLATEAU_LOBBY:warps:1`. exit warp on INDIGO_PLATEAU_LOBBY has no coverage row.
-- `missing_inventory` `pokered:INDIGO_PLATEAU_LOBBY:warps:2`. exit warp on INDIGO_PLATEAU_LOBBY has no coverage row.
-- `missing_inventory` `pokered:INDIGO_PLATEAU_LOBBY:warps:3`. exit warp on INDIGO_PLATEAU_LOBBY has no coverage row.
-- `missing_inventory` `pokered:LANCES_ROOM:objects:1`. trainer map_trainer on LANCES_ROOM has no coverage row.
-- `missing_inventory` `pokered:LANCES_ROOM:warps:1`. exit warp on LANCES_ROOM has no coverage row.
-- `missing_inventory` `pokered:LANCES_ROOM:warps:2`. exit warp on LANCES_ROOM has no coverage row.
-- `missing_inventory` `pokered:LANCES_ROOM:warps:3`. exit warp on LANCES_ROOM has no coverage row.
-- `missing_inventory` `pokered:LORELEIS_ROOM:objects:1`. trainer map_trainer on LORELEIS_ROOM has no coverage row.
-- `missing_inventory` `pokered:LORELEIS_ROOM:warps:1`. exit warp on LORELEIS_ROOM has no coverage row.
-- `missing_inventory` `pokered:LORELEIS_ROOM:warps:2`. exit warp on LORELEIS_ROOM has no coverage row.
-- `missing_inventory` `pokered:LORELEIS_ROOM:warps:3`. exit warp on LORELEIS_ROOM has no coverage row.
-- `missing_inventory` `pokered:LORELEIS_ROOM:warps:4`. exit warp on LORELEIS_ROOM has no coverage row.
+- `missing_acceptance` `pokered:AGATHAS_ROOM`. Covered by map:AGATHAS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:AGATHAS_ROOM:objects:1`. Covered by map:AGATHAS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:AGATHAS_ROOM:warps:1`. Covered by map:AGATHAS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:AGATHAS_ROOM:warps:2`. Covered by map:AGATHAS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:AGATHAS_ROOM:warps:3`. Covered by map:AGATHAS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:AGATHAS_ROOM:warps:4`. Covered by map:AGATHAS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BRUNOS_ROOM`. Covered by map:BRUNOS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BRUNOS_ROOM:objects:1`. Covered by map:BRUNOS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BRUNOS_ROOM:warps:1`. Covered by map:BRUNOS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BRUNOS_ROOM:warps:2`. Covered by map:BRUNOS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BRUNOS_ROOM:warps:3`. Covered by map:BRUNOS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BRUNOS_ROOM:warps:4`. Covered by map:BRUNOS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CHAMPIONS_ROOM`. Covered by map:CHAMPIONS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CHAMPIONS_ROOM:objects:1`. Covered by map:CHAMPIONS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CHAMPIONS_ROOM:objects:2`. Covered by map:CHAMPIONS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CHAMPIONS_ROOM:warps:1`. Covered by map:CHAMPIONS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CHAMPIONS_ROOM:warps:2`. Covered by map:CHAMPIONS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CHAMPIONS_ROOM:warps:3`. Covered by map:CHAMPIONS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CHAMPIONS_ROOM:warps:4`. Covered by map:CHAMPIONS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:HALL_OF_FAME`. Covered by map:HALL_OF_FAME. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:HALL_OF_FAME:objects:1`. Covered by map:HALL_OF_FAME. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:HALL_OF_FAME:warps:1`. Covered by map:HALL_OF_FAME. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:HALL_OF_FAME:warps:2`. Covered by map:HALL_OF_FAME. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:INDIGO_PLATEAU`. Covered by map:INDIGO_PLATEAU. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:INDIGO_PLATEAU:connection:south`. Covered by map:INDIGO_PLATEAU. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:INDIGO_PLATEAU:hidden:1`. Covered by map:INDIGO_PLATEAU. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:INDIGO_PLATEAU:hidden:2`. Covered by map:INDIGO_PLATEAU. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:INDIGO_PLATEAU:transport:fly`. Covered by map:INDIGO_PLATEAU. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:INDIGO_PLATEAU:warps:1`. Covered by map:INDIGO_PLATEAU. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:INDIGO_PLATEAU:warps:2`. Covered by map:INDIGO_PLATEAU. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:INDIGO_PLATEAU_LOBBY`. Covered by map:INDIGO_PLATEAU_LOBBY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:INDIGO_PLATEAU_LOBBY:hidden:1`. Covered by map:INDIGO_PLATEAU_LOBBY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:INDIGO_PLATEAU_LOBBY:objects:1`. Covered by map:INDIGO_PLATEAU_LOBBY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:INDIGO_PLATEAU_LOBBY:objects:2`. Covered by map:INDIGO_PLATEAU_LOBBY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:INDIGO_PLATEAU_LOBBY:objects:3`. Covered by map:INDIGO_PLATEAU_LOBBY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:INDIGO_PLATEAU_LOBBY:objects:4`. Covered by map:INDIGO_PLATEAU_LOBBY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:INDIGO_PLATEAU_LOBBY:warps:1`. Covered by map:INDIGO_PLATEAU_LOBBY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:INDIGO_PLATEAU_LOBBY:warps:2`. Covered by map:INDIGO_PLATEAU_LOBBY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:INDIGO_PLATEAU_LOBBY:warps:3`. Covered by map:INDIGO_PLATEAU_LOBBY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LANCES_ROOM`. Covered by map:LANCES_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LANCES_ROOM:objects:1`. Covered by map:LANCES_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LANCES_ROOM:warps:1`. Covered by map:LANCES_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LANCES_ROOM:warps:2`. Covered by map:LANCES_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LANCES_ROOM:warps:3`. Covered by map:LANCES_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LORELEIS_ROOM`. Covered by map:LORELEIS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LORELEIS_ROOM:objects:1`. Covered by map:LORELEIS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LORELEIS_ROOM:warps:1`. Covered by map:LORELEIS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LORELEIS_ROOM:warps:2`. Covered by map:LORELEIS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LORELEIS_ROOM:warps:3`. Covered by map:LORELEIS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LORELEIS_ROOM:warps:4`. Covered by map:LORELEIS_ROOM. full_mechanics verification is unreviewed.
 - `reachable_unimplemented` `map:AGATHAS_ROOM`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:BRUNOS_ROOM`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:CHAMPIONS_ROOM`. Playable map campaign implementation is indexed.
@@ -980,6 +1166,1487 @@ Release fails. Findings: 3234.
 - `missing_acceptance` `map:VIRIDIAN_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:VIRIDIAN_POKECENTER full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `map:VIRIDIAN_POKECENTER regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+- `missing_acceptance` `pokered:BIKE_SHOP`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:hidden:1`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:hidden:2`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:hidden:3`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:hidden:4`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:hidden:5`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:hidden:6`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:objects:2`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:objects:3`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:warps:1`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:warps:2`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BILLS_HOUSE`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BILLS_HOUSE:hidden:1`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BILLS_HOUSE:objects:1`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BILLS_HOUSE:objects:3`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BILLS_HOUSE:warps:1`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BILLS_HOUSE:warps:2`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BLUES_HOUSE`. Covered by map:BLUES_HOUSE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:BLUES_HOUSE:hidden:1`. Covered by map:BLUES_HOUSE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:BLUES_HOUSE:hidden:2`. Covered by map:BLUES_HOUSE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:BLUES_HOUSE:hidden:3`. Covered by map:BLUES_HOUSE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:BLUES_HOUSE:objects:2`. Covered by map:BLUES_HOUSE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:BLUES_HOUSE:objects:3`. Covered by map:BLUES_HOUSE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:BLUES_HOUSE:warps:1`. Covered by map:BLUES_HOUSE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:BLUES_HOUSE:warps:2`. Covered by map:BLUES_HOUSE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE:objects:1`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE:objects:2`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE:objects:3`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE:warps:1`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE:warps:2`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:1`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:2`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:3`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:4`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:5`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:6`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:7`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:8`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:9`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:connection:east`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:connection:west`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:hidden:1`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:1`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:2`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:3`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:4`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:6`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:7`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:8`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:9`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:transport:fly`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:1`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:10`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:11`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:12`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:13`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:2`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:3`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:4`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:5`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:6`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:7`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:8`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:9`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:hidden:1`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:hidden:2`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:objects:1`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:objects:2`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:objects:3`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:objects:4`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:objects:5`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:objects:6`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:objects:7`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:objects:8`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:script:52:TM_MEGA_DRAIN`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:warps:1`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:warps:2`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_POKECENTER`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_POKECENTER:hidden:1`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_POKECENTER:hidden:2`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_POKECENTER:objects:1`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_POKECENTER:objects:2`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_POKECENTER:objects:3`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_POKECENTER:warps:1`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_POKECENTER:warps:2`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_BADGE_HOUSE`. Covered by map:CERULEAN_BADGE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_BADGE_HOUSE:objects:1`. Covered by map:CERULEAN_BADGE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_BADGE_HOUSE:warps:1`. Covered by map:CERULEAN_BADGE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_BADGE_HOUSE:warps:2`. Covered by map:CERULEAN_BADGE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_BADGE_HOUSE:warps:3`. Covered by map:CERULEAN_BADGE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:1`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:2`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:3`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:4`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:5`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:6`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:connection:east`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:connection:north`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:connection:south`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:connection:west`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:hidden:1`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:1`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:10`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:11`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:2`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:3`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:4`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:5`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:6`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:7`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:8`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:9`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:script:305:TM_DIG`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:transport:fly`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:1`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:10`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:2`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:3`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:4`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:5`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:6`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:7`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:8`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:9`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:hidden:1`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:hidden:2`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:objects:1`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:objects:2`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:objects:3`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:objects:4`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:script:52:TM_BUBBLEBEAM`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:warps:1`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:warps:2`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_MART`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_MART:objects:1`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_MART:objects:2`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_MART:objects:3`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_MART:warps:1`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_MART:warps:2`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_POKECENTER`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_POKECENTER:hidden:1`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_POKECENTER:hidden:2`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_POKECENTER:objects:1`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_POKECENTER:objects:2`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_POKECENTER:objects:3`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_POKECENTER:warps:1`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_POKECENTER:warps:2`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRADE_HOUSE`. Covered by map:CERULEAN_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRADE_HOUSE:objects:1`. Covered by map:CERULEAN_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRADE_HOUSE:warps:1`. Covered by map:CERULEAN_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRADE_HOUSE:warps:2`. Covered by map:CERULEAN_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:background_events:1`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:objects:1`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:objects:2`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:warps:1`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:warps:2`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:warps:3`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE`. Covered by map:DIGLETTS_CAVE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE:warps:1`. Covered by map:DIGLETTS_CAVE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE:warps:2`. Covered by map:DIGLETTS_CAVE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_11`. Covered by map:DIGLETTS_CAVE_ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_11:objects:1`. Covered by map:DIGLETTS_CAVE_ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_11:warps:1`. Covered by map:DIGLETTS_CAVE_ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_11:warps:2`. Covered by map:DIGLETTS_CAVE_ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_11:warps:3`. Covered by map:DIGLETTS_CAVE_ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_2`. Covered by map:DIGLETTS_CAVE_ROUTE_2. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_2:objects:1`. Covered by map:DIGLETTS_CAVE_ROUTE_2. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_2:warps:1`. Covered by map:DIGLETTS_CAVE_ROUTE_2. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_2:warps:2`. Covered by map:DIGLETTS_CAVE_ROUTE_2. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_2:warps:3`. Covered by map:DIGLETTS_CAVE_ROUTE_2. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:1`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:2`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:3`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:warps:1`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:warps:2`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:1`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:10`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:11`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:12`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:13`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:14`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:2`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:3`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:4`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:5`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:6`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:7`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:8`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:9`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:connection:east`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:connection:south`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:connection:west`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:1`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:10`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:2`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:3`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:4`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:5`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:6`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:7`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:8`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:9`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:transport:fly`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:1`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:2`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:3`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:4`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:5`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:6`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:7`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:8`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:9`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GOOD_ROD_HOUSE`. Covered by map:FUCHSIA_GOOD_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:1`. Covered by map:FUCHSIA_GOOD_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:2`. Covered by map:FUCHSIA_GOOD_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:3`. Covered by map:FUCHSIA_GOOD_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:hidden:1`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:hidden:2`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:1`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:2`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:3`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:4`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:5`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:6`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:7`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:8`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:script:54:TM_TOXIC`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:warps:1`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:warps:2`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MART`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MART:objects:1`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MART:objects:2`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MART:objects:3`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MART:warps:1`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MART:warps:2`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM:objects:1`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM:objects:2`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM:objects:3`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM:warps:1`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM:warps:2`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_POKECENTER`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:hidden:1`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:hidden:2`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:objects:1`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:objects:2`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:objects:3`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:warps:1`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:warps:2`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_CUBONE_HOUSE`. Covered by map:LAVENDER_CUBONE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_CUBONE_HOUSE:objects:1`. Covered by map:LAVENDER_CUBONE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_CUBONE_HOUSE:objects:2`. Covered by map:LAVENDER_CUBONE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_CUBONE_HOUSE:warps:1`. Covered by map:LAVENDER_CUBONE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_CUBONE_HOUSE:warps:2`. Covered by map:LAVENDER_CUBONE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_MART`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_MART:objects:1`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_MART:objects:2`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_MART:objects:3`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_MART:warps:1`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_MART:warps:2`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_POKECENTER`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_POKECENTER:hidden:1`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_POKECENTER:hidden:2`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_POKECENTER:objects:1`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_POKECENTER:objects:2`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_POKECENTER:objects:3`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_POKECENTER:warps:1`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_POKECENTER:warps:2`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:1`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:2`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:3`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:4`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:5`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:6`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:connection:north`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:connection:south`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:connection:west`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:objects:1`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:objects:2`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:objects:3`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:transport:fly`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:1`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:2`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:3`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:4`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:5`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:6`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:hidden:1`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:hidden:2`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:hidden:3`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:objects:1`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:objects:2`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:objects:3`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:objects:4`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:objects:6`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:warps:1`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:warps:2`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MT_MOON_1F`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:background_events:1`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:objects:1`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:objects:10`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:objects:11`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:objects:12`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:objects:13`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:objects:2`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:objects:3`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:objects:4`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:objects:5`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:objects:6`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:objects:7`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:objects:8`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:objects:9`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:warps:1`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:warps:2`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:warps:3`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:warps:4`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_1F:warps:5`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B1F`. Covered by map:MT_MOON_B1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B1F:warps:1`. Covered by map:MT_MOON_B1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B1F:warps:2`. Covered by map:MT_MOON_B1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B1F:warps:3`. Covered by map:MT_MOON_B1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B1F:warps:4`. Covered by map:MT_MOON_B1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B1F:warps:5`. Covered by map:MT_MOON_B1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B1F:warps:6`. Covered by map:MT_MOON_B1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B1F:warps:7`. Covered by map:MT_MOON_B1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B1F:warps:8`. Covered by map:MT_MOON_B1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B2F`. Covered by map:MT_MOON_B2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B2F:hidden:1`. Covered by map:MT_MOON_B2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B2F:hidden:2`. Covered by map:MT_MOON_B2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B2F:objects:1`. Covered by map:MT_MOON_B2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B2F:objects:2`. Covered by map:MT_MOON_B2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B2F:objects:3`. Covered by map:MT_MOON_B2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B2F:objects:4`. Covered by map:MT_MOON_B2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B2F:objects:5`. Covered by map:MT_MOON_B2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B2F:objects:6`. Covered by map:MT_MOON_B2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B2F:objects:7`. Covered by map:MT_MOON_B2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B2F:objects:8`. Covered by map:MT_MOON_B2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B2F:objects:9`. Covered by map:MT_MOON_B2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B2F:warps:1`. Covered by map:MT_MOON_B2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B2F:warps:2`. Covered by map:MT_MOON_B2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B2F:warps:3`. Covered by map:MT_MOON_B2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_B2F:warps:4`. Covered by map:MT_MOON_B2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:MT_MOON_POKECENTER`. Covered by map:MT_MOON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MT_MOON_POKECENTER:hidden:1`. Covered by map:MT_MOON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MT_MOON_POKECENTER:hidden:2`. Covered by map:MT_MOON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MT_MOON_POKECENTER:objects:1`. Covered by map:MT_MOON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MT_MOON_POKECENTER:objects:2`. Covered by map:MT_MOON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MT_MOON_POKECENTER:objects:3`. Covered by map:MT_MOON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MT_MOON_POKECENTER:objects:5`. Covered by map:MT_MOON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MT_MOON_POKECENTER:warps:1`. Covered by map:MT_MOON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MT_MOON_POKECENTER:warps:2`. Covered by map:MT_MOON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_1F`. Covered by map:MUSEUM_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_1F:hidden:1`. Covered by map:MUSEUM_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_1F:hidden:2`. Covered by map:MUSEUM_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_1F:objects:1`. Covered by map:MUSEUM_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_1F:objects:2`. Covered by map:MUSEUM_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_1F:objects:4`. Covered by map:MUSEUM_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_1F:objects:5`. Covered by map:MUSEUM_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_1F:warps:1`. Covered by map:MUSEUM_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_1F:warps:2`. Covered by map:MUSEUM_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_1F:warps:3`. Covered by map:MUSEUM_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_1F:warps:4`. Covered by map:MUSEUM_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_1F:warps:5`. Covered by map:MUSEUM_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_2F`. Covered by map:MUSEUM_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_2F:background_events:1`. Covered by map:MUSEUM_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_2F:background_events:2`. Covered by map:MUSEUM_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_2F:objects:1`. Covered by map:MUSEUM_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_2F:objects:2`. Covered by map:MUSEUM_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_2F:objects:3`. Covered by map:MUSEUM_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_2F:objects:4`. Covered by map:MUSEUM_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_2F:objects:5`. Covered by map:MUSEUM_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_2F:warps:1`. Covered by map:MUSEUM_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:OAKS_LAB`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:OAKS_LAB:hidden:1`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:OAKS_LAB:hidden:2`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:OAKS_LAB:hidden:3`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:OAKS_LAB:hidden:4`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:OAKS_LAB:objects:1`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:OAKS_LAB:objects:10`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:OAKS_LAB:objects:11`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:OAKS_LAB:objects:6`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:OAKS_LAB:objects:7`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:OAKS_LAB:objects:8`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:OAKS_LAB:objects:9`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:OAKS_LAB:warps:1`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:OAKS_LAB:warps:2`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PALLET_TOWN`. Covered by map:PALLET_TOWN. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PALLET_TOWN:background_events:1`. Covered by map:PALLET_TOWN. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PALLET_TOWN:background_events:2`. Covered by map:PALLET_TOWN. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PALLET_TOWN:background_events:3`. Covered by map:PALLET_TOWN. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PALLET_TOWN:background_events:4`. Covered by map:PALLET_TOWN. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PALLET_TOWN:connection:north`. Covered by map:PALLET_TOWN. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PALLET_TOWN:connection:south`. Covered by map:PALLET_TOWN. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PALLET_TOWN:objects:1`. Covered by map:PALLET_TOWN. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PALLET_TOWN:objects:2`. Covered by map:PALLET_TOWN. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PALLET_TOWN:objects:3`. Covered by map:PALLET_TOWN. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PALLET_TOWN:transport:fly`. Covered by map:PALLET_TOWN. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PALLET_TOWN:warps:1`. Covered by map:PALLET_TOWN. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PALLET_TOWN:warps:2`. Covered by map:PALLET_TOWN. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PALLET_TOWN:warps:3`. Covered by map:PALLET_TOWN. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:background_events:1`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:background_events:2`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:background_events:3`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:background_events:4`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:background_events:5`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:background_events:6`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:background_events:7`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:connection:east`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:connection:south`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:objects:1`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:objects:2`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:objects:3`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:objects:4`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:objects:5`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:transport:fly`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:warps:1`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:warps:2`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:warps:3`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:warps:4`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:warps:5`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:warps:6`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_CITY:warps:7`. Covered by map:PEWTER_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_GYM`. Covered by map:PEWTER_GYM. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_GYM:hidden:1`. Covered by map:PEWTER_GYM. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_GYM:hidden:2`. Covered by map:PEWTER_GYM. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_GYM:objects:1`. Covered by map:PEWTER_GYM. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_GYM:objects:2`. Covered by map:PEWTER_GYM. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_GYM:objects:3`. Covered by map:PEWTER_GYM. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_GYM:script:52:TM_BIDE`. Covered by map:PEWTER_GYM. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_GYM:warps:1`. Covered by map:PEWTER_GYM. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_GYM:warps:2`. Covered by map:PEWTER_GYM. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_MART`. Covered by map:PEWTER_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_MART:objects:1`. Covered by map:PEWTER_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_MART:objects:2`. Covered by map:PEWTER_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_MART:objects:3`. Covered by map:PEWTER_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_MART:warps:1`. Covered by map:PEWTER_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_MART:warps:2`. Covered by map:PEWTER_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_NIDORAN_HOUSE`. Covered by map:PEWTER_NIDORAN_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:PEWTER_NIDORAN_HOUSE:objects:1`. Covered by map:PEWTER_NIDORAN_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:PEWTER_NIDORAN_HOUSE:objects:2`. Covered by map:PEWTER_NIDORAN_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:PEWTER_NIDORAN_HOUSE:objects:3`. Covered by map:PEWTER_NIDORAN_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:PEWTER_NIDORAN_HOUSE:warps:1`. Covered by map:PEWTER_NIDORAN_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:PEWTER_NIDORAN_HOUSE:warps:2`. Covered by map:PEWTER_NIDORAN_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:PEWTER_POKECENTER`. Covered by map:PEWTER_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_POKECENTER:hidden:1`. Covered by map:PEWTER_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_POKECENTER:hidden:2`. Covered by map:PEWTER_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_POKECENTER:objects:1`. Covered by map:PEWTER_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_POKECENTER:objects:2`. Covered by map:PEWTER_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_POKECENTER:objects:3`. Covered by map:PEWTER_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_POKECENTER:warps:1`. Covered by map:PEWTER_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_POKECENTER:warps:2`. Covered by map:PEWTER_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:PEWTER_SPEECH_HOUSE`. Covered by map:PEWTER_SPEECH_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:PEWTER_SPEECH_HOUSE:objects:1`. Covered by map:PEWTER_SPEECH_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:PEWTER_SPEECH_HOUSE:objects:2`. Covered by map:PEWTER_SPEECH_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:PEWTER_SPEECH_HOUSE:warps:1`. Covered by map:PEWTER_SPEECH_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:PEWTER_SPEECH_HOUSE:warps:2`. Covered by map:PEWTER_SPEECH_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_FAN_CLUB`. Covered by map:POKEMON_FAN_CLUB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_FAN_CLUB:background_events:1`. Covered by map:POKEMON_FAN_CLUB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_FAN_CLUB:background_events:2`. Covered by map:POKEMON_FAN_CLUB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_FAN_CLUB:objects:1`. Covered by map:POKEMON_FAN_CLUB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_FAN_CLUB:objects:2`. Covered by map:POKEMON_FAN_CLUB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_FAN_CLUB:objects:3`. Covered by map:POKEMON_FAN_CLUB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_FAN_CLUB:objects:4`. Covered by map:POKEMON_FAN_CLUB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_FAN_CLUB:warps:1`. Covered by map:POKEMON_FAN_CLUB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_FAN_CLUB:warps:2`. Covered by map:POKEMON_FAN_CLUB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_1F`. Covered by map:POKEMON_TOWER_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_1F:objects:2`. Covered by map:POKEMON_TOWER_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_1F:objects:3`. Covered by map:POKEMON_TOWER_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_1F:objects:4`. Covered by map:POKEMON_TOWER_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_1F:objects:5`. Covered by map:POKEMON_TOWER_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_1F:warps:1`. Covered by map:POKEMON_TOWER_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_1F:warps:2`. Covered by map:POKEMON_TOWER_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_1F:warps:3`. Covered by map:POKEMON_TOWER_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_2F`. Covered by map:POKEMON_TOWER_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_2F:objects:1`. Covered by map:POKEMON_TOWER_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_2F:objects:2`. Covered by map:POKEMON_TOWER_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_2F:warps:1`. Covered by map:POKEMON_TOWER_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_2F:warps:2`. Covered by map:POKEMON_TOWER_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_3F`. Covered by map:POKEMON_TOWER_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_3F:objects:1`. Covered by map:POKEMON_TOWER_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_3F:objects:2`. Covered by map:POKEMON_TOWER_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_3F:objects:3`. Covered by map:POKEMON_TOWER_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_3F:objects:4`. Covered by map:POKEMON_TOWER_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_3F:warps:1`. Covered by map:POKEMON_TOWER_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_3F:warps:2`. Covered by map:POKEMON_TOWER_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_4F`. Covered by map:POKEMON_TOWER_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_4F:objects:1`. Covered by map:POKEMON_TOWER_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_4F:objects:2`. Covered by map:POKEMON_TOWER_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_4F:objects:3`. Covered by map:POKEMON_TOWER_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_4F:objects:4`. Covered by map:POKEMON_TOWER_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_4F:objects:5`. Covered by map:POKEMON_TOWER_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_4F:objects:6`. Covered by map:POKEMON_TOWER_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_4F:warps:1`. Covered by map:POKEMON_TOWER_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_4F:warps:2`. Covered by map:POKEMON_TOWER_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_5F`. Covered by map:POKEMON_TOWER_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_5F:hidden:1`. Covered by map:POKEMON_TOWER_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_5F:objects:1`. Covered by map:POKEMON_TOWER_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_5F:objects:2`. Covered by map:POKEMON_TOWER_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_5F:objects:3`. Covered by map:POKEMON_TOWER_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_5F:objects:4`. Covered by map:POKEMON_TOWER_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_5F:objects:5`. Covered by map:POKEMON_TOWER_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_5F:objects:6`. Covered by map:POKEMON_TOWER_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_5F:warps:1`. Covered by map:POKEMON_TOWER_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_5F:warps:2`. Covered by map:POKEMON_TOWER_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_6F`. Covered by map:POKEMON_TOWER_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_6F:objects:1`. Covered by map:POKEMON_TOWER_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_6F:objects:2`. Covered by map:POKEMON_TOWER_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_6F:objects:3`. Covered by map:POKEMON_TOWER_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_6F:objects:4`. Covered by map:POKEMON_TOWER_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_6F:objects:5`. Covered by map:POKEMON_TOWER_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_6F:script:battle:PokemonTower6FDefaultScript`. Covered by map:POKEMON_TOWER_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_6F:warps:1`. Covered by map:POKEMON_TOWER_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_6F:warps:2`. Covered by map:POKEMON_TOWER_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_7F`. Covered by map:POKEMON_TOWER_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_7F:objects:1`. Covered by map:POKEMON_TOWER_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_7F:objects:2`. Covered by map:POKEMON_TOWER_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_7F:objects:3`. Covered by map:POKEMON_TOWER_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_7F:objects:4`. Covered by map:POKEMON_TOWER_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_TOWER_7F:warps:1`. Covered by map:POKEMON_TOWER_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:REDS_HOUSE_1F`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_1F:background_events:1`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_1F:objects:1`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_1F:warps:1`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_1F:warps:2`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_1F:warps:3`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_2F`. Covered by map:REDS_HOUSE_2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_2F:hidden:1`. Covered by map:REDS_HOUSE_2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_2F:hidden:2`. Covered by map:REDS_HOUSE_2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_2F:warps:1`. Covered by map:REDS_HOUSE_2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F:hidden:1`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F:objects:1`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F:objects:2`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F:objects:3`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F:objects:4`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F:objects:5`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F:objects:6`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F:objects:7`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F:warps:1`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F:warps:2`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F:warps:3`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F:warps:4`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F:warps:5`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B2F`. Covered by map:ROCKET_HIDEOUT_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B2F:objects:1`. Covered by map:ROCKET_HIDEOUT_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B2F:objects:2`. Covered by map:ROCKET_HIDEOUT_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B2F:objects:3`. Covered by map:ROCKET_HIDEOUT_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B2F:objects:4`. Covered by map:ROCKET_HIDEOUT_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B2F:objects:5`. Covered by map:ROCKET_HIDEOUT_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B2F:puzzle:arrow_tiles`. Covered by map:ROCKET_HIDEOUT_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B2F:warps:1`. Covered by map:ROCKET_HIDEOUT_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B2F:warps:2`. Covered by map:ROCKET_HIDEOUT_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B2F:warps:3`. Covered by map:ROCKET_HIDEOUT_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B2F:warps:4`. Covered by map:ROCKET_HIDEOUT_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B2F:warps:5`. Covered by map:ROCKET_HIDEOUT_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B3F`. Covered by map:ROCKET_HIDEOUT_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B3F:hidden:1`. Covered by map:ROCKET_HIDEOUT_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B3F:objects:1`. Covered by map:ROCKET_HIDEOUT_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B3F:objects:2`. Covered by map:ROCKET_HIDEOUT_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B3F:objects:3`. Covered by map:ROCKET_HIDEOUT_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B3F:objects:4`. Covered by map:ROCKET_HIDEOUT_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B3F:puzzle:arrow_tiles`. Covered by map:ROCKET_HIDEOUT_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B3F:warps:1`. Covered by map:ROCKET_HIDEOUT_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B3F:warps:2`. Covered by map:ROCKET_HIDEOUT_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B4F`. Covered by map:ROCKET_HIDEOUT_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B4F:hidden:1`. Covered by map:ROCKET_HIDEOUT_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B4F:objects:1`. Covered by map:ROCKET_HIDEOUT_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B4F:objects:2`. Covered by map:ROCKET_HIDEOUT_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B4F:objects:3`. Covered by map:ROCKET_HIDEOUT_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B4F:objects:4`. Covered by map:ROCKET_HIDEOUT_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B4F:objects:5`. Covered by map:ROCKET_HIDEOUT_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B4F:objects:6`. Covered by map:ROCKET_HIDEOUT_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B4F:objects:7`. Covered by map:ROCKET_HIDEOUT_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B4F:objects:8`. Covered by map:ROCKET_HIDEOUT_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B4F:objects:9`. Covered by map:ROCKET_HIDEOUT_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B4F:warps:1`. Covered by map:ROCKET_HIDEOUT_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B4F:warps:2`. Covered by map:ROCKET_HIDEOUT_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_B4F:warps:3`. Covered by map:ROCKET_HIDEOUT_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_ELEVATOR`. Covered by map:ROCKET_HIDEOUT_ELEVATOR. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_ELEVATOR:background_events:1`. Covered by map:ROCKET_HIDEOUT_ELEVATOR. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_ELEVATOR:transport:LIFT_KEY`. Covered by map:ROCKET_HIDEOUT_ELEVATOR. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_ELEVATOR:transport:elevator`. Covered by map:ROCKET_HIDEOUT_ELEVATOR. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_ELEVATOR:warps:1`. Covered by map:ROCKET_HIDEOUT_ELEVATOR. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCKET_HIDEOUT_ELEVATOR:warps:2`. Covered by map:ROCKET_HIDEOUT_ELEVATOR. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F:background_events:1`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F:objects:1`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F:objects:2`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F:objects:3`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F:objects:4`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F:objects:5`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F:objects:6`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F:objects:7`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F:warps:1`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F:warps:2`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F:warps:3`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F:warps:4`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F:warps:5`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F:warps:6`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F:warps:7`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_1F:warps:8`. Covered by map:ROCK_TUNNEL_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_B1F`. Covered by map:ROCK_TUNNEL_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_B1F:objects:1`. Covered by map:ROCK_TUNNEL_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_B1F:objects:2`. Covered by map:ROCK_TUNNEL_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_B1F:objects:3`. Covered by map:ROCK_TUNNEL_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_B1F:objects:4`. Covered by map:ROCK_TUNNEL_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_B1F:objects:5`. Covered by map:ROCK_TUNNEL_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_B1F:objects:6`. Covered by map:ROCK_TUNNEL_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_B1F:objects:7`. Covered by map:ROCK_TUNNEL_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_B1F:objects:8`. Covered by map:ROCK_TUNNEL_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_B1F:warps:1`. Covered by map:ROCK_TUNNEL_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_B1F:warps:2`. Covered by map:ROCK_TUNNEL_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_B1F:warps:3`. Covered by map:ROCK_TUNNEL_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_B1F:warps:4`. Covered by map:ROCK_TUNNEL_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_POKECENTER`. Covered by map:ROCK_TUNNEL_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_POKECENTER:hidden:1`. Covered by map:ROCK_TUNNEL_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_POKECENTER:hidden:2`. Covered by map:ROCK_TUNNEL_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_POKECENTER:objects:1`. Covered by map:ROCK_TUNNEL_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_POKECENTER:objects:2`. Covered by map:ROCK_TUNNEL_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_POKECENTER:objects:3`. Covered by map:ROCK_TUNNEL_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_POKECENTER:warps:1`. Covered by map:ROCK_TUNNEL_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROCK_TUNNEL_POKECENTER:warps:2`. Covered by map:ROCK_TUNNEL_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_1`. Covered by map:ROUTE_1. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_10`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:background_events:1`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:background_events:2`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:background_events:3`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:background_events:4`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:connection:south`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:connection:west`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:hidden:1`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:hidden:2`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:objects:1`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:objects:2`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:objects:3`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:objects:4`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:objects:5`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:objects:6`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:warps:1`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:warps:2`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:warps:3`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_10:warps:4`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:background_events:1`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:connection:east`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:connection:west`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:hidden:1`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:1`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:10`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:2`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:3`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:4`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:5`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:6`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:7`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:8`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:9`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:warps:1`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:warps:2`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:warps:3`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:warps:4`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:warps:5`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_1F`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:objects:1`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:warps:1`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:warps:2`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:warps:3`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:warps:4`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:warps:5`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_2F`. Covered by map:ROUTE_11_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_2F:background_events:1`. Covered by map:ROUTE_11_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_2F:background_events:2`. Covered by map:ROUTE_11_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_2F:warps:1`. Covered by map:ROUTE_11_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:background_events:1`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:background_events:2`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:connection:north`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:connection:south`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:connection:west`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:hidden:1`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:objects:1`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:objects:10`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:objects:2`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:objects:3`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:objects:4`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:objects:5`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:objects:6`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:objects:7`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:objects:8`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:objects:9`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:warps:1`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:warps:2`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:warps:3`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12:warps:4`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12_GATE_1F`. Covered by map:ROUTE_12_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12_GATE_1F:objects:1`. Covered by map:ROUTE_12_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12_GATE_1F:warps:1`. Covered by map:ROUTE_12_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12_GATE_1F:warps:2`. Covered by map:ROUTE_12_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12_GATE_1F:warps:3`. Covered by map:ROUTE_12_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12_GATE_1F:warps:4`. Covered by map:ROUTE_12_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12_GATE_1F:warps:5`. Covered by map:ROUTE_12_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12_GATE_2F`. Covered by map:ROUTE_12_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12_GATE_2F:background_events:1`. Covered by map:ROUTE_12_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12_GATE_2F:background_events:2`. Covered by map:ROUTE_12_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12_GATE_2F:warps:1`. Covered by map:ROUTE_12_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12_SUPER_ROD_HOUSE`. Covered by map:ROUTE_12_SUPER_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12_SUPER_ROD_HOUSE:warps:1`. Covered by map:ROUTE_12_SUPER_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12_SUPER_ROD_HOUSE:warps:2`. Covered by map:ROUTE_12_SUPER_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:background_events:1`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:background_events:2`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:background_events:3`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:connection:north`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:connection:west`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:hidden:1`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:hidden:2`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:objects:1`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:objects:10`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:objects:2`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:objects:3`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:objects:4`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:objects:5`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:objects:6`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:objects:7`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:objects:8`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_13:objects:9`. Covered by map:ROUTE_13. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_14`. Covered by map:ROUTE_14. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_14:background_events:1`. Covered by map:ROUTE_14. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_14:connection:east`. Covered by map:ROUTE_14. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_14:connection:west`. Covered by map:ROUTE_14. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_14:objects:1`. Covered by map:ROUTE_14. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_14:objects:10`. Covered by map:ROUTE_14. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_14:objects:2`. Covered by map:ROUTE_14. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_14:objects:3`. Covered by map:ROUTE_14. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_14:objects:4`. Covered by map:ROUTE_14. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_14:objects:5`. Covered by map:ROUTE_14. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_14:objects:6`. Covered by map:ROUTE_14. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_14:objects:7`. Covered by map:ROUTE_14. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_14:objects:8`. Covered by map:ROUTE_14. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_14:objects:9`. Covered by map:ROUTE_14. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:background_events:1`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:connection:east`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:connection:west`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:objects:1`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:objects:10`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:objects:11`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:objects:2`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:objects:3`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:objects:4`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:objects:5`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:objects:6`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:objects:7`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:objects:8`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:objects:9`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:warps:1`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:warps:2`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:warps:3`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15:warps:4`. Covered by map:ROUTE_15. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15_GATE_1F`. Covered by map:ROUTE_15_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15_GATE_1F:objects:1`. Covered by map:ROUTE_15_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15_GATE_1F:warps:1`. Covered by map:ROUTE_15_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15_GATE_1F:warps:2`. Covered by map:ROUTE_15_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15_GATE_1F:warps:3`. Covered by map:ROUTE_15_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15_GATE_1F:warps:4`. Covered by map:ROUTE_15_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15_GATE_1F:warps:5`. Covered by map:ROUTE_15_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15_GATE_2F`. Covered by map:ROUTE_15_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15_GATE_2F:background_events:1`. Covered by map:ROUTE_15_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15_GATE_2F:hidden:1`. Covered by map:ROUTE_15_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15_GATE_2F:warps:1`. Covered by map:ROUTE_15_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:background_events:1`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:background_events:2`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:connection:east`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:connection:south`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:objects:1`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:objects:2`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:objects:3`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:objects:4`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:objects:5`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:objects:6`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:objects:7`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:warps:1`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:warps:2`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:warps:3`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:warps:4`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:warps:5`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:warps:6`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:warps:7`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:warps:8`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16:warps:9`. Covered by map:ROUTE_16. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_1F`. Covered by map:ROUTE_16_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_1F:objects:1`. Covered by map:ROUTE_16_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_1F:objects:2`. Covered by map:ROUTE_16_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_1F:warps:1`. Covered by map:ROUTE_16_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_1F:warps:2`. Covered by map:ROUTE_16_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_1F:warps:3`. Covered by map:ROUTE_16_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_1F:warps:4`. Covered by map:ROUTE_16_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_1F:warps:5`. Covered by map:ROUTE_16_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_1F:warps:6`. Covered by map:ROUTE_16_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_1F:warps:7`. Covered by map:ROUTE_16_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_1F:warps:8`. Covered by map:ROUTE_16_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_1F:warps:9`. Covered by map:ROUTE_16_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_2F`. Covered by map:ROUTE_16_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_2F:background_events:1`. Covered by map:ROUTE_16_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_2F:background_events:2`. Covered by map:ROUTE_16_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_2F:objects:1`. Covered by map:ROUTE_16_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_2F:objects:2`. Covered by map:ROUTE_16_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_GATE_2F:warps:1`. Covered by map:ROUTE_16_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:background_events:1`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:background_events:2`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:background_events:3`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:background_events:4`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:background_events:5`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:background_events:6`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:connection:north`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:connection:south`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:hidden:1`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:hidden:2`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:hidden:3`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:hidden:4`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:hidden:5`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:objects:1`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:objects:10`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:objects:2`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:objects:3`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:objects:4`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:objects:5`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:objects:6`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:objects:7`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:objects:8`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_17:objects:9`. Covered by map:ROUTE_17. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18`. Covered by map:ROUTE_18. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18:background_events:1`. Covered by map:ROUTE_18. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18:background_events:2`. Covered by map:ROUTE_18. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18:connection:east`. Covered by map:ROUTE_18. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18:connection:north`. Covered by map:ROUTE_18. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18:objects:1`. Covered by map:ROUTE_18. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18:objects:2`. Covered by map:ROUTE_18. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18:objects:3`. Covered by map:ROUTE_18. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18:warps:1`. Covered by map:ROUTE_18. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18:warps:2`. Covered by map:ROUTE_18. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18:warps:3`. Covered by map:ROUTE_18. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18:warps:4`. Covered by map:ROUTE_18. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18_GATE_1F`. Covered by map:ROUTE_18_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18_GATE_1F:objects:1`. Covered by map:ROUTE_18_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18_GATE_1F:warps:1`. Covered by map:ROUTE_18_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18_GATE_1F:warps:2`. Covered by map:ROUTE_18_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18_GATE_1F:warps:3`. Covered by map:ROUTE_18_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18_GATE_1F:warps:4`. Covered by map:ROUTE_18_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18_GATE_1F:warps:5`. Covered by map:ROUTE_18_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18_GATE_2F`. Covered by map:ROUTE_18_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18_GATE_2F:background_events:1`. Covered by map:ROUTE_18_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18_GATE_2F:background_events:2`. Covered by map:ROUTE_18_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18_GATE_2F:warps:1`. Covered by map:ROUTE_18_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_1:background_events:1`. Covered by map:ROUTE_1. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_1:connection:north`. Covered by map:ROUTE_1. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_1:connection:south`. Covered by map:ROUTE_1. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_1:objects:2`. Covered by map:ROUTE_1. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_24`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:connection:east`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:connection:south`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:objects:1`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:objects:2`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:objects:3`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:objects:4`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:objects:5`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:objects:6`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:objects:7`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:objects:8`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:script:115:NUGGET`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:background_events:1`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:connection:west`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:hidden:1`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:hidden:2`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:1`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:10`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:2`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:3`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:4`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:5`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:6`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:7`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:8`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:9`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:warps:1`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2:background_events:1`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:background_events:2`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:connection:north`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:connection:south`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:objects:1`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:objects:2`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:warps:1`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:warps:2`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:warps:3`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:warps:4`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:warps:5`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:warps:6`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2_GATE`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_GATE:objects:2`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_GATE:warps:1`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_GATE:warps:2`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_GATE:warps:3`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_GATE:warps:4`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_TRADE_HOUSE`. Covered by map:ROUTE_2_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_TRADE_HOUSE:objects:1`. Covered by map:ROUTE_2_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_TRADE_HOUSE:warps:1`. Covered by map:ROUTE_2_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_TRADE_HOUSE:warps:2`. Covered by map:ROUTE_2_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:background_events:1`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:connection:north`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:connection:west`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:1`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:2`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:3`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:4`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:5`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:6`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:7`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:8`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:9`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:background_events:1`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:background_events:2`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:background_events:3`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:connection:east`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:connection:south`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:hidden:1`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:objects:1`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:objects:2`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:objects:3`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:warps:1`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:warps:2`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:warps:3`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5:background_events:1`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5:connection:north`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5:connection:south`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5:warps:1`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5:warps:2`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5:warps:3`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5:warps:4`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5:warps:5`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5_GATE`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5_GATE:objects:1`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5_GATE:transport:saffron_drink`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5_GATE:warps:1`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5_GATE:warps:2`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5_GATE:warps:3`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5_GATE:warps:4`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:background_events:1`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:connection:north`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:connection:south`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:objects:1`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:objects:2`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:objects:3`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:objects:4`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:objects:5`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:objects:6`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:warps:1`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:warps:2`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:warps:3`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:warps:4`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6_GATE`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6_GATE:objects:1`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6_GATE:transport:saffron_drink`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6_GATE:warps:1`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6_GATE:warps:2`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6_GATE:warps:3`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6_GATE:warps:4`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7:background_events:1`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7:connection:east`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7:connection:west`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7:warps:1`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7:warps:2`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7:warps:3`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7:warps:4`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7:warps:5`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7_GATE`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7_GATE:objects:1`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7_GATE:transport:saffron_drink`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7_GATE:warps:1`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7_GATE:warps:2`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7_GATE:warps:3`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7_GATE:warps:4`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:background_events:1`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:connection:east`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:connection:west`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:1`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:2`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:3`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:4`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:5`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:6`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:7`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:8`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:9`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:warps:1`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:warps:2`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:warps:3`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:warps:4`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:warps:5`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8_GATE`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8_GATE:objects:1`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8_GATE:transport:saffron_drink`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8_GATE:warps:1`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8_GATE:warps:2`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8_GATE:warps:3`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8_GATE:warps:4`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:background_events:1`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:connection:east`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:connection:west`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:hidden:1`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:1`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:10`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:2`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:3`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:4`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:5`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:6`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:7`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:8`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:9`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER`. Covered by map:SAFARI_ZONE_CENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER:background_events:1`. Covered by map:SAFARI_ZONE_CENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER:background_events:2`. Covered by map:SAFARI_ZONE_CENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER:objects:1`. Covered by map:SAFARI_ZONE_CENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER:warps:1`. Covered by map:SAFARI_ZONE_CENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER:warps:2`. Covered by map:SAFARI_ZONE_CENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER:warps:3`. Covered by map:SAFARI_ZONE_CENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER:warps:4`. Covered by map:SAFARI_ZONE_CENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER:warps:5`. Covered by map:SAFARI_ZONE_CENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER:warps:6`. Covered by map:SAFARI_ZONE_CENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER:warps:7`. Covered by map:SAFARI_ZONE_CENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER:warps:8`. Covered by map:SAFARI_ZONE_CENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER:warps:9`. Covered by map:SAFARI_ZONE_CENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER_REST_HOUSE`. Covered by map:SAFARI_ZONE_CENTER_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER_REST_HOUSE:objects:1`. Covered by map:SAFARI_ZONE_CENTER_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER_REST_HOUSE:objects:2`. Covered by map:SAFARI_ZONE_CENTER_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER_REST_HOUSE:warps:1`. Covered by map:SAFARI_ZONE_CENTER_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_CENTER_REST_HOUSE:warps:2`. Covered by map:SAFARI_ZONE_CENTER_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST`. Covered by map:SAFARI_ZONE_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST:background_events:1`. Covered by map:SAFARI_ZONE_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST:background_events:2`. Covered by map:SAFARI_ZONE_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST:background_events:3`. Covered by map:SAFARI_ZONE_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST:objects:1`. Covered by map:SAFARI_ZONE_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST:objects:2`. Covered by map:SAFARI_ZONE_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST:objects:3`. Covered by map:SAFARI_ZONE_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST:objects:4`. Covered by map:SAFARI_ZONE_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST:warps:1`. Covered by map:SAFARI_ZONE_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST:warps:2`. Covered by map:SAFARI_ZONE_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST:warps:3`. Covered by map:SAFARI_ZONE_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST:warps:4`. Covered by map:SAFARI_ZONE_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST:warps:5`. Covered by map:SAFARI_ZONE_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST_REST_HOUSE`. Covered by map:SAFARI_ZONE_EAST_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:hidden:1`. Covered by map:SAFARI_ZONE_EAST_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:hidden:2`. Covered by map:SAFARI_ZONE_EAST_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:objects:1`. Covered by map:SAFARI_ZONE_EAST_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:objects:2`. Covered by map:SAFARI_ZONE_EAST_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:objects:3`. Covered by map:SAFARI_ZONE_EAST_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:warps:1`. Covered by map:SAFARI_ZONE_EAST_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:warps:2`. Covered by map:SAFARI_ZONE_EAST_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_GATE`. Covered by map:SAFARI_ZONE_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_GATE:hidden:1`. Covered by map:SAFARI_ZONE_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_GATE:objects:1`. Covered by map:SAFARI_ZONE_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_GATE:objects:2`. Covered by map:SAFARI_ZONE_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_GATE:transport:safari_steps`. Covered by map:SAFARI_ZONE_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_GATE:warps:1`. Covered by map:SAFARI_ZONE_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_GATE:warps:2`. Covered by map:SAFARI_ZONE_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_GATE:warps:3`. Covered by map:SAFARI_ZONE_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_GATE:warps:4`. Covered by map:SAFARI_ZONE_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH:background_events:1`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH:background_events:2`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH:background_events:3`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH:background_events:4`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH:background_events:5`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH:objects:1`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH:objects:2`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH:warps:1`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH:warps:2`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH:warps:3`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH:warps:4`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH:warps:5`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH:warps:6`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH:warps:7`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH:warps:8`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH:warps:9`. Covered by map:SAFARI_ZONE_NORTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE`. Covered by map:SAFARI_ZONE_NORTH_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:hidden:1`. Covered by map:SAFARI_ZONE_NORTH_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:hidden:2`. Covered by map:SAFARI_ZONE_NORTH_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:objects:1`. Covered by map:SAFARI_ZONE_NORTH_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:objects:2`. Covered by map:SAFARI_ZONE_NORTH_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:objects:3`. Covered by map:SAFARI_ZONE_NORTH_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:warps:1`. Covered by map:SAFARI_ZONE_NORTH_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:warps:2`. Covered by map:SAFARI_ZONE_NORTH_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_SECRET_HOUSE`. Covered by map:SAFARI_ZONE_SECRET_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_SECRET_HOUSE:warps:1`. Covered by map:SAFARI_ZONE_SECRET_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_SECRET_HOUSE:warps:2`. Covered by map:SAFARI_ZONE_SECRET_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:background_events:1`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:background_events:2`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:background_events:3`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:background_events:4`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:hidden:1`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:objects:1`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:objects:2`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:objects:3`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:objects:4`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:warps:1`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:warps:2`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:warps:3`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:warps:4`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:warps:5`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:warps:6`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:warps:7`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST:warps:8`. Covered by map:SAFARI_ZONE_WEST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST_REST_HOUSE`. Covered by map:SAFARI_ZONE_WEST_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:hidden:1`. Covered by map:SAFARI_ZONE_WEST_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:hidden:2`. Covered by map:SAFARI_ZONE_WEST_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:objects:1`. Covered by map:SAFARI_ZONE_WEST_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:objects:2`. Covered by map:SAFARI_ZONE_WEST_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:objects:3`. Covered by map:SAFARI_ZONE_WEST_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:warps:1`. Covered by map:SAFARI_ZONE_WEST_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:warps:2`. Covered by map:SAFARI_ZONE_WEST_REST_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:objects:1`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:objects:2`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:1`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:10`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:11`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:2`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:3`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:4`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:5`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:6`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:7`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:8`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:9`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:1`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:10`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:11`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:2`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:3`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:4`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:5`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:6`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:7`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:8`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:9`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:1`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:2`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:3`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:4`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:5`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:6`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:objects:1`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:objects:2`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:1`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:2`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:3`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:4`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:5`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:6`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:7`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:8`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:9`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:1`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:10`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:11`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:12`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:13`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:2`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:3`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:4`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:5`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:6`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:7`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:8`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:9`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:1`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:10`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:11`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:12`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:2`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:3`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:4`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:5`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:6`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:7`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:8`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:9`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_3F`. Covered by map:SS_ANNE_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_3F:objects:1`. Covered by map:SS_ANNE_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_3F:warps:1`. Covered by map:SS_ANNE_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_3F:warps:2`. Covered by map:SS_ANNE_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:1`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:2`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:3`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:4`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:5`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:6`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:hidden:1`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:1`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:10`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:11`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:2`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:3`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:4`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:5`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:6`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:7`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:8`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:9`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:1`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:10`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:2`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:3`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:4`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:5`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:6`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:7`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:8`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:9`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_BOW`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_BOW:objects:1`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_BOW:objects:2`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_BOW:objects:3`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_BOW:objects:4`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_BOW:objects:5`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_BOW:warps:1`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_BOW:warps:2`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_CAPTAINS_ROOM`. Covered by map:SS_ANNE_CAPTAINS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_CAPTAINS_ROOM:background_events:1`. Covered by map:SS_ANNE_CAPTAINS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_CAPTAINS_ROOM:background_events:2`. Covered by map:SS_ANNE_CAPTAINS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_CAPTAINS_ROOM:warps:1`. Covered by map:SS_ANNE_CAPTAINS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:hidden:1`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:hidden:2`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:hidden:3`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:1`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:2`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:3`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:4`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:5`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:6`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:7`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:warps:1`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_NORTH_SOUTH`. Covered by map:UNDERGROUND_PATH_NORTH_SOUTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:hidden:1`. Covered by map:UNDERGROUND_PATH_NORTH_SOUTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:hidden:2`. Covered by map:UNDERGROUND_PATH_NORTH_SOUTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:warps:1`. Covered by map:UNDERGROUND_PATH_NORTH_SOUTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:warps:2`. Covered by map:UNDERGROUND_PATH_NORTH_SOUTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_5`. Covered by map:UNDERGROUND_PATH_ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_5:warps:1`. Covered by map:UNDERGROUND_PATH_ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_5:warps:2`. Covered by map:UNDERGROUND_PATH_ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_5:warps:3`. Covered by map:UNDERGROUND_PATH_ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_6`. Covered by map:UNDERGROUND_PATH_ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_6:objects:1`. Covered by map:UNDERGROUND_PATH_ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_6:warps:1`. Covered by map:UNDERGROUND_PATH_ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_6:warps:2`. Covered by map:UNDERGROUND_PATH_ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_6:warps:3`. Covered by map:UNDERGROUND_PATH_ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_7`. Covered by map:UNDERGROUND_PATH_ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_7:objects:1`. Covered by map:UNDERGROUND_PATH_ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_7:warps:1`. Covered by map:UNDERGROUND_PATH_ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_7:warps:2`. Covered by map:UNDERGROUND_PATH_ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_7:warps:3`. Covered by map:UNDERGROUND_PATH_ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_8`. Covered by map:UNDERGROUND_PATH_ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_8:objects:1`. Covered by map:UNDERGROUND_PATH_ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_8:warps:1`. Covered by map:UNDERGROUND_PATH_ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_8:warps:2`. Covered by map:UNDERGROUND_PATH_ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_8:warps:3`. Covered by map:UNDERGROUND_PATH_ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_WEST_EAST`. Covered by map:UNDERGROUND_PATH_WEST_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_WEST_EAST:hidden:1`. Covered by map:UNDERGROUND_PATH_WEST_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_WEST_EAST:hidden:2`. Covered by map:UNDERGROUND_PATH_WEST_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_WEST_EAST:warps:1`. Covered by map:UNDERGROUND_PATH_WEST_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_WEST_EAST:warps:2`. Covered by map:UNDERGROUND_PATH_WEST_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:background_events:1`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:background_events:2`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:background_events:3`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:background_events:4`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:background_events:5`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:background_events:6`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:background_events:7`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:connection:east`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:connection:north`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:hidden:1`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:objects:1`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:objects:2`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:objects:3`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:objects:4`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:objects:5`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:objects:6`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:transport:fly`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:1`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:2`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:3`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:4`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:5`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:6`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:7`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:8`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:9`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_DOCK`. Covered by map:VERMILION_DOCK. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_DOCK:transport:ss_anne_left`. Covered by map:VERMILION_DOCK. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_DOCK:warps:1`. Covered by map:VERMILION_DOCK. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_DOCK:warps:2`. Covered by map:VERMILION_DOCK. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:1`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:10`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:11`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:12`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:13`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:14`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:15`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:16`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:17`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:18`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:2`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:3`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:4`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:5`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:6`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:7`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:8`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:9`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:objects:1`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:objects:2`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:objects:3`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:objects:4`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:objects:5`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:script:71:TM_THUNDERBOLT`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:warps:1`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:warps:2`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_MART`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_MART:objects:1`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_MART:objects:2`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_MART:objects:3`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_MART:warps:1`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_MART:warps:2`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_OLD_ROD_HOUSE`. Covered by map:VERMILION_OLD_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_OLD_ROD_HOUSE:warps:1`. Covered by map:VERMILION_OLD_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_OLD_ROD_HOUSE:warps:2`. Covered by map:VERMILION_OLD_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE:objects:1`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE:objects:2`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE:objects:3`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE:warps:1`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE:warps:2`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_POKECENTER`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_POKECENTER:hidden:1`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_POKECENTER:hidden:2`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_POKECENTER:objects:1`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_POKECENTER:objects:2`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_POKECENTER:objects:3`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_POKECENTER:warps:1`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_POKECENTER:warps:2`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_TRADE_HOUSE`. Covered by map:VERMILION_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_TRADE_HOUSE:warps:1`. Covered by map:VERMILION_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_TRADE_HOUSE:warps:2`. Covered by map:VERMILION_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:1`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:2`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:3`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:4`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:5`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:6`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:connection:north`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:connection:south`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:connection:west`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:hidden:1`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:1`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:2`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:3`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:4`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:5`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:7`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:script:battle:ViridianCityOldManStartCatchTrainingScript`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:transport:fly`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:warps:1`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:warps:2`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:warps:3`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:warps:4`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:warps:5`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:1`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:2`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:3`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:4`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:5`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:6`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:hidden:1`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:hidden:2`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:1`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:2`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:3`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:4`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:5`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:6`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:7`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:8`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:1`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:2`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:3`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:4`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:5`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:6`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:objects:1`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:objects:2`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:1`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:2`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:3`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:4`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:objects:1`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:objects:2`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:1`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:2`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:3`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:4`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_MART`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_MART:objects:1`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_MART:objects:2`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_MART:objects:3`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_MART:warps:1`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_MART:warps:2`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:1`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:2`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:3`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:4`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:warps:1`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:warps:2`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:hidden:1`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:hidden:2`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:objects:1`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:objects:2`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:objects:3`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:warps:1`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:warps:2`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:hidden:1`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:hidden:2`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:objects:1`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:objects:2`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:warps:1`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:warps:2`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:WARDENS_HOUSE`. Covered by map:WARDENS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:WARDENS_HOUSE:background_events:1`. Covered by map:WARDENS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:WARDENS_HOUSE:background_events:2`. Covered by map:WARDENS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:WARDENS_HOUSE:objects:2`. Covered by map:WARDENS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:WARDENS_HOUSE:objects:3`. Covered by map:WARDENS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:WARDENS_HOUSE:warps:1`. Covered by map:WARDENS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:WARDENS_HOUSE:warps:2`. Covered by map:WARDENS_HOUSE. full_mechanics verification is unreviewed.
 - `missing_acceptance` `system:gyms-obedience campaign_path`. campaign_path verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `system:gyms-obedience full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `system:gyms-obedience regional_fidelity`. regional_fidelity verification is sdk_scoped on partial implementation.
@@ -988,1346 +2655,6 @@ Release fails. Findings: 3234.
 - `missing_acceptance` `system:original-progression campaign_path`. campaign_path verification is native_scoped on partial implementation.
 - `missing_acceptance` `system:original-progression full_mechanics`. full_mechanics verification is native_scoped on partial implementation.
 - `missing_acceptance` `system:original-progression regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
-- `missing_inventory` `pokered:BIKE_SHOP:hidden:1`. sign display on BIKE_SHOP has no coverage row.
-- `missing_inventory` `pokered:BIKE_SHOP:hidden:2`. sign display on BIKE_SHOP has no coverage row.
-- `missing_inventory` `pokered:BIKE_SHOP:hidden:3`. sign display on BIKE_SHOP has no coverage row.
-- `missing_inventory` `pokered:BIKE_SHOP:hidden:4`. sign display on BIKE_SHOP has no coverage row.
-- `missing_inventory` `pokered:BIKE_SHOP:hidden:5`. sign display on BIKE_SHOP has no coverage row.
-- `missing_inventory` `pokered:BIKE_SHOP:hidden:6`. sign display on BIKE_SHOP has no coverage row.
-- `missing_inventory` `pokered:BIKE_SHOP:objects:2`. optional_interaction dialog on BIKE_SHOP has no coverage row.
-- `missing_inventory` `pokered:BIKE_SHOP:objects:3`. optional_interaction dialog on BIKE_SHOP has no coverage row.
-- `missing_inventory` `pokered:BIKE_SHOP:warps:1`. exit warp on BIKE_SHOP has no coverage row.
-- `missing_inventory` `pokered:BIKE_SHOP:warps:2`. exit warp on BIKE_SHOP has no coverage row.
-- `missing_inventory` `pokered:BILLS_HOUSE:hidden:1`. optional_interaction pc on BILLS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:BILLS_HOUSE:objects:1`. optional_interaction dialog on BILLS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:BILLS_HOUSE:objects:3`. optional_interaction dialog on BILLS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:BILLS_HOUSE:warps:1`. exit warp on BILLS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:BILLS_HOUSE:warps:2`. exit warp on BILLS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:BLUES_HOUSE:hidden:1`. sign bookcase on BLUES_HOUSE has no coverage row.
-- `missing_inventory` `pokered:BLUES_HOUSE:hidden:2`. sign bookcase on BLUES_HOUSE has no coverage row.
-- `missing_inventory` `pokered:BLUES_HOUSE:hidden:3`. sign bookcase on BLUES_HOUSE has no coverage row.
-- `missing_inventory` `pokered:BLUES_HOUSE:objects:2`. one_shot_reward ground_item on BLUES_HOUSE has no coverage row.
-- `missing_inventory` `pokered:BLUES_HOUSE:objects:3`. one_shot_reward ground_item on BLUES_HOUSE has no coverage row.
-- `missing_inventory` `pokered:BLUES_HOUSE:warps:1`. exit warp on BLUES_HOUSE has no coverage row.
-- `missing_inventory` `pokered:BLUES_HOUSE:warps:2`. exit warp on BLUES_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CELADON_CHIEF_HOUSE:objects:1`. optional_interaction dialog on CELADON_CHIEF_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CELADON_CHIEF_HOUSE:objects:2`. optional_interaction dialog on CELADON_CHIEF_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CELADON_CHIEF_HOUSE:objects:3`. optional_interaction dialog on CELADON_CHIEF_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CELADON_CHIEF_HOUSE:warps:1`. exit warp on CELADON_CHIEF_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CELADON_CHIEF_HOUSE:warps:2`. exit warp on CELADON_CHIEF_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:background_events:1`. sign bg_event on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:background_events:2`. sign bg_event on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:background_events:3`. sign bg_event on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:background_events:4`. sign bg_event on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:background_events:5`. sign bg_event on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:background_events:6`. sign bg_event on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:background_events:7`. sign bg_event on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:background_events:8`. sign bg_event on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:background_events:9`. sign bg_event on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:connection:east`. exit connection on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:connection:west`. exit connection on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:hidden:1`. hidden_item item on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:objects:1`. optional_interaction dialog on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:objects:2`. optional_interaction dialog on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:objects:3`. optional_interaction dialog on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:objects:4`. optional_interaction dialog on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:objects:6`. optional_interaction dialog on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:objects:7`. optional_interaction dialog on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:objects:8`. optional_interaction dialog on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:objects:9`. optional_interaction dialog on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:transport:fly`. transport_state fly on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:warps:1`. exit warp on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:warps:10`. exit warp on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:warps:11`. exit warp on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:warps:12`. exit warp on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:warps:13`. exit warp on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:warps:2`. exit warp on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:warps:3`. exit warp on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:warps:4`. exit warp on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:warps:5`. exit warp on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:warps:6`. exit warp on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:warps:7`. exit warp on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:warps:8`. exit warp on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:warps:9`. exit warp on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_GYM:hidden:1`. sign gym_statue on CELADON_GYM has no coverage row.
-- `missing_inventory` `pokered:CELADON_GYM:hidden:2`. sign gym_statue on CELADON_GYM has no coverage row.
-- `missing_inventory` `pokered:CELADON_GYM:objects:1`. trainer leader on CELADON_GYM has no coverage row.
-- `missing_inventory` `pokered:CELADON_GYM:objects:2`. trainer map_trainer on CELADON_GYM has no coverage row.
-- `missing_inventory` `pokered:CELADON_GYM:objects:3`. trainer map_trainer on CELADON_GYM has no coverage row.
-- `missing_inventory` `pokered:CELADON_GYM:objects:4`. trainer map_trainer on CELADON_GYM has no coverage row.
-- `missing_inventory` `pokered:CELADON_GYM:objects:5`. trainer map_trainer on CELADON_GYM has no coverage row.
-- `missing_inventory` `pokered:CELADON_GYM:objects:6`. trainer map_trainer on CELADON_GYM has no coverage row.
-- `missing_inventory` `pokered:CELADON_GYM:objects:7`. trainer map_trainer on CELADON_GYM has no coverage row.
-- `missing_inventory` `pokered:CELADON_GYM:objects:8`. trainer map_trainer on CELADON_GYM has no coverage row.
-- `missing_inventory` `pokered:CELADON_GYM:script:52:TM_MEGA_DRAIN`. one_shot_reward battle_reward on CELADON_GYM has no coverage row.
-- `missing_inventory` `pokered:CELADON_GYM:warps:1`. exit warp on CELADON_GYM has no coverage row.
-- `missing_inventory` `pokered:CELADON_GYM:warps:2`. exit warp on CELADON_GYM has no coverage row.
-- `missing_inventory` `pokered:CELADON_POKECENTER:hidden:1`. optional_interaction bench on CELADON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CELADON_POKECENTER:hidden:2`. optional_interaction pc on CELADON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CELADON_POKECENTER:objects:1`. optional_interaction pokemon_center on CELADON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CELADON_POKECENTER:objects:2`. optional_interaction dialog on CELADON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CELADON_POKECENTER:objects:3`. optional_interaction dialog on CELADON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CELADON_POKECENTER:warps:1`. exit warp on CELADON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CELADON_POKECENTER:warps:2`. exit warp on CELADON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_BADGE_HOUSE:objects:1`. optional_interaction dialog on CERULEAN_BADGE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_BADGE_HOUSE:warps:1`. exit warp on CERULEAN_BADGE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_BADGE_HOUSE:warps:2`. exit warp on CERULEAN_BADGE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_BADGE_HOUSE:warps:3`. exit warp on CERULEAN_BADGE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:background_events:1`. sign bg_event on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:background_events:2`. sign bg_event on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:background_events:3`. sign bg_event on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:background_events:4`. sign bg_event on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:background_events:5`. sign bg_event on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:background_events:6`. sign bg_event on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:connection:east`. exit connection on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:connection:north`. exit connection on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:connection:south`. exit connection on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:connection:west`. exit connection on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:hidden:1`. hidden_item item on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:objects:1`. trainer scripted on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:objects:10`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:objects:11`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:objects:2`. trainer map_trainer on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:objects:3`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:objects:4`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:objects:5`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:objects:6`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:objects:7`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:objects:8`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:objects:9`. optional_interaction dialog on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:script:305:TM_DIG`. one_shot_reward battle_reward on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:transport:fly`. transport_state fly on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:warps:1`. exit warp on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:warps:10`. exit warp on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:warps:2`. exit warp on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:warps:3`. exit warp on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:warps:4`. exit warp on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:warps:5`. exit warp on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:warps:6`. exit warp on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:warps:7`. exit warp on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:warps:8`. exit warp on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CITY:warps:9`. exit warp on CERULEAN_CITY has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_GYM:hidden:1`. sign gym_statue on CERULEAN_GYM has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_GYM:hidden:2`. sign gym_statue on CERULEAN_GYM has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_GYM:objects:1`. trainer leader on CERULEAN_GYM has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_GYM:objects:2`. trainer map_trainer on CERULEAN_GYM has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_GYM:objects:3`. trainer map_trainer on CERULEAN_GYM has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_GYM:objects:4`. optional_interaction dialog on CERULEAN_GYM has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_GYM:script:52:TM_BUBBLEBEAM`. one_shot_reward battle_reward on CERULEAN_GYM has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_GYM:warps:1`. exit warp on CERULEAN_GYM has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_GYM:warps:2`. exit warp on CERULEAN_GYM has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_MART:objects:1`. optional_interaction mart on CERULEAN_MART has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_MART:objects:2`. optional_interaction dialog on CERULEAN_MART has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_MART:objects:3`. optional_interaction dialog on CERULEAN_MART has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_MART:warps:1`. exit warp on CERULEAN_MART has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_MART:warps:2`. exit warp on CERULEAN_MART has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_POKECENTER:hidden:1`. optional_interaction bench on CERULEAN_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_POKECENTER:hidden:2`. optional_interaction pc on CERULEAN_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_POKECENTER:objects:1`. optional_interaction pokemon_center on CERULEAN_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_POKECENTER:objects:2`. optional_interaction dialog on CERULEAN_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_POKECENTER:objects:3`. optional_interaction dialog on CERULEAN_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_POKECENTER:warps:1`. exit warp on CERULEAN_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_POKECENTER:warps:2`. exit warp on CERULEAN_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_TRADE_HOUSE:objects:1`. optional_interaction dialog on CERULEAN_TRADE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_TRADE_HOUSE:warps:1`. exit warp on CERULEAN_TRADE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_TRADE_HOUSE:warps:2`. exit warp on CERULEAN_TRADE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_TRASHED_HOUSE:background_events:1`. sign bg_event on CERULEAN_TRASHED_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_TRASHED_HOUSE:objects:1`. optional_interaction fishing on CERULEAN_TRASHED_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_TRASHED_HOUSE:objects:2`. optional_interaction dialog on CERULEAN_TRASHED_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_TRASHED_HOUSE:warps:1`. exit warp on CERULEAN_TRASHED_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_TRASHED_HOUSE:warps:2`. exit warp on CERULEAN_TRASHED_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_TRASHED_HOUSE:warps:3`. exit warp on CERULEAN_TRASHED_HOUSE has no coverage row.
-- `missing_inventory` `pokered:DIGLETTS_CAVE:warps:1`. exit warp on DIGLETTS_CAVE has no coverage row.
-- `missing_inventory` `pokered:DIGLETTS_CAVE:warps:2`. exit warp on DIGLETTS_CAVE has no coverage row.
-- `missing_inventory` `pokered:DIGLETTS_CAVE_ROUTE_11:objects:1`. optional_interaction dialog on DIGLETTS_CAVE_ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:DIGLETTS_CAVE_ROUTE_11:warps:1`. exit warp on DIGLETTS_CAVE_ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:DIGLETTS_CAVE_ROUTE_11:warps:2`. exit warp on DIGLETTS_CAVE_ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:DIGLETTS_CAVE_ROUTE_11:warps:3`. exit warp on DIGLETTS_CAVE_ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:DIGLETTS_CAVE_ROUTE_2:objects:1`. optional_interaction fishing on DIGLETTS_CAVE_ROUTE_2 has no coverage row.
-- `missing_inventory` `pokered:DIGLETTS_CAVE_ROUTE_2:warps:1`. exit warp on DIGLETTS_CAVE_ROUTE_2 has no coverage row.
-- `missing_inventory` `pokered:DIGLETTS_CAVE_ROUTE_2:warps:2`. exit warp on DIGLETTS_CAVE_ROUTE_2 has no coverage row.
-- `missing_inventory` `pokered:DIGLETTS_CAVE_ROUTE_2:warps:3`. exit warp on DIGLETTS_CAVE_ROUTE_2 has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:1`. optional_interaction dialog on FUCHSIA_BILLS_GRANDPAS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:2`. optional_interaction dialog on FUCHSIA_BILLS_GRANDPAS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:3`. optional_interaction dialog on FUCHSIA_BILLS_GRANDPAS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:warps:1`. exit warp on FUCHSIA_BILLS_GRANDPAS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:warps:2`. exit warp on FUCHSIA_BILLS_GRANDPAS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:1`. sign bg_event on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:10`. sign bg_event on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:11`. sign bg_event on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:12`. sign bg_event on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:13`. sign bg_event on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:14`. sign bg_event on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:2`. sign bg_event on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:3`. sign bg_event on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:4`. sign bg_event on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:5`. sign bg_event on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:6`. sign bg_event on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:7`. sign bg_event on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:8`. sign bg_event on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:background_events:9`. sign bg_event on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:connection:east`. exit connection on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:connection:south`. exit connection on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:connection:west`. exit connection on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:objects:1`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:objects:10`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:objects:2`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:objects:3`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:objects:4`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:objects:5`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:objects:6`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:objects:7`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:objects:8`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:objects:9`. optional_interaction dialog on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:transport:fly`. transport_state fly on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:warps:1`. exit warp on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:warps:2`. exit warp on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:warps:3`. exit warp on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:warps:4`. exit warp on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:warps:5`. exit warp on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:warps:6`. exit warp on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:warps:7`. exit warp on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:warps:8`. exit warp on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_CITY:warps:9`. exit warp on FUCHSIA_CITY has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:1`. exit warp on FUCHSIA_GOOD_ROD_HOUSE has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:2`. exit warp on FUCHSIA_GOOD_ROD_HOUSE has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:3`. exit warp on FUCHSIA_GOOD_ROD_HOUSE has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GYM:hidden:1`. sign gym_statue on FUCHSIA_GYM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GYM:hidden:2`. sign gym_statue on FUCHSIA_GYM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GYM:objects:1`. trainer leader on FUCHSIA_GYM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GYM:objects:2`. trainer map_trainer on FUCHSIA_GYM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GYM:objects:3`. trainer map_trainer on FUCHSIA_GYM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GYM:objects:4`. trainer map_trainer on FUCHSIA_GYM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GYM:objects:5`. trainer map_trainer on FUCHSIA_GYM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GYM:objects:6`. trainer map_trainer on FUCHSIA_GYM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GYM:objects:7`. trainer map_trainer on FUCHSIA_GYM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GYM:objects:8`. optional_interaction dialog on FUCHSIA_GYM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GYM:script:54:TM_TOXIC`. one_shot_reward battle_reward on FUCHSIA_GYM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GYM:warps:1`. exit warp on FUCHSIA_GYM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GYM:warps:2`. exit warp on FUCHSIA_GYM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_MART:objects:1`. optional_interaction mart on FUCHSIA_MART has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_MART:objects:2`. optional_interaction dialog on FUCHSIA_MART has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_MART:objects:3`. optional_interaction dialog on FUCHSIA_MART has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_MART:warps:1`. exit warp on FUCHSIA_MART has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_MART:warps:2`. exit warp on FUCHSIA_MART has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_MEETING_ROOM:objects:1`. optional_interaction safari on FUCHSIA_MEETING_ROOM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_MEETING_ROOM:objects:2`. optional_interaction safari on FUCHSIA_MEETING_ROOM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_MEETING_ROOM:objects:3`. optional_interaction safari on FUCHSIA_MEETING_ROOM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_MEETING_ROOM:warps:1`. exit warp on FUCHSIA_MEETING_ROOM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_MEETING_ROOM:warps:2`. exit warp on FUCHSIA_MEETING_ROOM has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_POKECENTER:hidden:1`. optional_interaction pc on FUCHSIA_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_POKECENTER:hidden:2`. optional_interaction bench on FUCHSIA_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_POKECENTER:objects:1`. optional_interaction pokemon_center on FUCHSIA_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_POKECENTER:objects:2`. optional_interaction dialog on FUCHSIA_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_POKECENTER:objects:3`. optional_interaction dialog on FUCHSIA_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_POKECENTER:warps:1`. exit warp on FUCHSIA_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_POKECENTER:warps:2`. exit warp on FUCHSIA_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_CUBONE_HOUSE:objects:1`. optional_interaction dialog on LAVENDER_CUBONE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_CUBONE_HOUSE:objects:2`. optional_interaction dialog on LAVENDER_CUBONE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_CUBONE_HOUSE:warps:1`. exit warp on LAVENDER_CUBONE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_CUBONE_HOUSE:warps:2`. exit warp on LAVENDER_CUBONE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_MART:objects:1`. optional_interaction mart on LAVENDER_MART has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_MART:objects:2`. optional_interaction dialog on LAVENDER_MART has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_MART:objects:3`. optional_interaction dialog on LAVENDER_MART has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_MART:warps:1`. exit warp on LAVENDER_MART has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_MART:warps:2`. exit warp on LAVENDER_MART has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_POKECENTER:hidden:1`. optional_interaction bench on LAVENDER_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_POKECENTER:hidden:2`. optional_interaction pc on LAVENDER_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_POKECENTER:objects:1`. optional_interaction pokemon_center on LAVENDER_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_POKECENTER:objects:2`. optional_interaction dialog on LAVENDER_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_POKECENTER:objects:3`. optional_interaction dialog on LAVENDER_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_POKECENTER:warps:1`. exit warp on LAVENDER_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_POKECENTER:warps:2`. exit warp on LAVENDER_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:background_events:1`. sign bg_event on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:background_events:2`. sign bg_event on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:background_events:3`. sign bg_event on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:background_events:4`. sign bg_event on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:background_events:5`. sign bg_event on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:background_events:6`. sign bg_event on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:connection:north`. exit connection on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:connection:south`. exit connection on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:connection:west`. exit connection on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:objects:1`. optional_interaction dialog on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:objects:2`. optional_interaction dialog on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:objects:3`. optional_interaction dialog on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:transport:fly`. transport_state fly on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:warps:1`. exit warp on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:warps:2`. exit warp on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:warps:3`. exit warp on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:warps:4`. exit warp on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:warps:5`. exit warp on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:LAVENDER_TOWN:warps:6`. exit warp on LAVENDER_TOWN has no coverage row.
-- `missing_inventory` `pokered:MR_FUJIS_HOUSE:hidden:1`. sign magazine on MR_FUJIS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:MR_FUJIS_HOUSE:hidden:2`. sign magazine on MR_FUJIS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:MR_FUJIS_HOUSE:hidden:3`. sign magazine on MR_FUJIS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:MR_FUJIS_HOUSE:objects:1`. optional_interaction dialog on MR_FUJIS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:MR_FUJIS_HOUSE:objects:2`. optional_interaction dialog on MR_FUJIS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:MR_FUJIS_HOUSE:objects:3`. optional_interaction dialog on MR_FUJIS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:MR_FUJIS_HOUSE:objects:4`. optional_interaction dialog on MR_FUJIS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:MR_FUJIS_HOUSE:objects:6`. sign object on MR_FUJIS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:MR_FUJIS_HOUSE:warps:1`. exit warp on MR_FUJIS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:MR_FUJIS_HOUSE:warps:2`. exit warp on MR_FUJIS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:background_events:1`. sign bg_event on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:objects:1`. trainer map_trainer on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:objects:10`. one_shot_reward ground_item on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:objects:11`. one_shot_reward ground_item on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:objects:12`. one_shot_reward ground_item on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:objects:13`. one_shot_reward ground_item on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:objects:2`. trainer map_trainer on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:objects:3`. trainer map_trainer on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:objects:4`. trainer map_trainer on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:objects:5`. trainer map_trainer on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:objects:6`. trainer map_trainer on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:objects:7`. trainer map_trainer on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:objects:8`. one_shot_reward ground_item on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:objects:9`. one_shot_reward ground_item on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:warps:1`. exit warp on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:warps:2`. exit warp on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:warps:3`. exit warp on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:warps:4`. exit warp on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_1F:warps:5`. exit warp on MT_MOON_1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B1F:warps:1`. exit warp on MT_MOON_B1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B1F:warps:2`. exit warp on MT_MOON_B1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B1F:warps:3`. exit warp on MT_MOON_B1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B1F:warps:4`. exit warp on MT_MOON_B1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B1F:warps:5`. exit warp on MT_MOON_B1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B1F:warps:6`. exit warp on MT_MOON_B1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B1F:warps:7`. exit warp on MT_MOON_B1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B1F:warps:8`. exit warp on MT_MOON_B1F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B2F:hidden:1`. hidden_item item on MT_MOON_B2F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B2F:hidden:2`. hidden_item item on MT_MOON_B2F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B2F:objects:1`. trainer map_trainer on MT_MOON_B2F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B2F:objects:2`. trainer map_trainer on MT_MOON_B2F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B2F:objects:3`. trainer map_trainer on MT_MOON_B2F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B2F:objects:4`. trainer map_trainer on MT_MOON_B2F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B2F:objects:5`. trainer map_trainer on MT_MOON_B2F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B2F:objects:6`. one_shot_reward pickup on MT_MOON_B2F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B2F:objects:7`. one_shot_reward pickup on MT_MOON_B2F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B2F:objects:8`. one_shot_reward ground_item on MT_MOON_B2F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B2F:objects:9`. one_shot_reward ground_item on MT_MOON_B2F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B2F:warps:1`. exit warp on MT_MOON_B2F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B2F:warps:2`. exit warp on MT_MOON_B2F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B2F:warps:3`. exit warp on MT_MOON_B2F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_B2F:warps:4`. exit warp on MT_MOON_B2F has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_POKECENTER:hidden:1`. optional_interaction bench on MT_MOON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_POKECENTER:hidden:2`. optional_interaction pc on MT_MOON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_POKECENTER:objects:1`. optional_interaction pokemon_center on MT_MOON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_POKECENTER:objects:2`. optional_interaction dialog on MT_MOON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_POKECENTER:objects:3`. optional_interaction dialog on MT_MOON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_POKECENTER:objects:5`. sign object on MT_MOON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_POKECENTER:warps:1`. exit warp on MT_MOON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_POKECENTER:warps:2`. exit warp on MT_MOON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_1F:hidden:1`. sign exhibit on MUSEUM_1F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_1F:hidden:2`. sign exhibit on MUSEUM_1F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_1F:objects:1`. optional_interaction dialog on MUSEUM_1F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_1F:objects:2`. optional_interaction dialog on MUSEUM_1F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_1F:objects:4`. optional_interaction dialog on MUSEUM_1F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_1F:objects:5`. optional_interaction dialog on MUSEUM_1F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_1F:warps:1`. exit warp on MUSEUM_1F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_1F:warps:2`. exit warp on MUSEUM_1F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_1F:warps:3`. exit warp on MUSEUM_1F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_1F:warps:4`. exit warp on MUSEUM_1F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_1F:warps:5`. exit warp on MUSEUM_1F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_2F:background_events:1`. sign bg_event on MUSEUM_2F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_2F:background_events:2`. sign bg_event on MUSEUM_2F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_2F:objects:1`. optional_interaction dialog on MUSEUM_2F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_2F:objects:2`. optional_interaction dialog on MUSEUM_2F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_2F:objects:3`. optional_interaction dialog on MUSEUM_2F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_2F:objects:4`. optional_interaction dialog on MUSEUM_2F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_2F:objects:5`. optional_interaction dialog on MUSEUM_2F has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_2F:warps:1`. exit warp on MUSEUM_2F has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:hidden:1`. sign poster on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:hidden:2`. sign poster on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:hidden:3`. sign computer on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:hidden:4`. sign computer on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:objects:1`. trainer map_trainer on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:objects:10`. optional_interaction dialog on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:objects:11`. optional_interaction dialog on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:objects:6`. sign object on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:objects:7`. sign object on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:objects:8`. optional_interaction dialog on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:objects:9`. optional_interaction dialog on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:warps:1`. exit warp on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:warps:2`. exit warp on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:PALLET_TOWN:background_events:1`. sign bg_event on PALLET_TOWN has no coverage row.
-- `missing_inventory` `pokered:PALLET_TOWN:background_events:2`. sign bg_event on PALLET_TOWN has no coverage row.
-- `missing_inventory` `pokered:PALLET_TOWN:background_events:3`. sign bg_event on PALLET_TOWN has no coverage row.
-- `missing_inventory` `pokered:PALLET_TOWN:background_events:4`. sign bg_event on PALLET_TOWN has no coverage row.
-- `missing_inventory` `pokered:PALLET_TOWN:connection:north`. exit connection on PALLET_TOWN has no coverage row.
-- `missing_inventory` `pokered:PALLET_TOWN:connection:south`. exit connection on PALLET_TOWN has no coverage row.
-- `missing_inventory` `pokered:PALLET_TOWN:objects:1`. optional_interaction dialog on PALLET_TOWN has no coverage row.
-- `missing_inventory` `pokered:PALLET_TOWN:objects:2`. optional_interaction dialog on PALLET_TOWN has no coverage row.
-- `missing_inventory` `pokered:PALLET_TOWN:objects:3`. optional_interaction dialog on PALLET_TOWN has no coverage row.
-- `missing_inventory` `pokered:PALLET_TOWN:transport:fly`. transport_state fly on PALLET_TOWN has no coverage row.
-- `missing_inventory` `pokered:PALLET_TOWN:warps:1`. exit warp on PALLET_TOWN has no coverage row.
-- `missing_inventory` `pokered:PALLET_TOWN:warps:2`. exit warp on PALLET_TOWN has no coverage row.
-- `missing_inventory` `pokered:PALLET_TOWN:warps:3`. exit warp on PALLET_TOWN has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:background_events:1`. sign bg_event on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:background_events:2`. sign bg_event on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:background_events:3`. sign bg_event on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:background_events:4`. sign bg_event on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:background_events:5`. sign bg_event on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:background_events:6`. sign bg_event on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:background_events:7`. sign bg_event on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:connection:east`. exit connection on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:connection:south`. exit connection on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:objects:1`. optional_interaction dialog on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:objects:2`. optional_interaction dialog on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:objects:3`. optional_interaction dialog on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:objects:4`. optional_interaction dialog on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:objects:5`. optional_interaction dialog on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:transport:fly`. transport_state fly on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:warps:1`. exit warp on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:warps:2`. exit warp on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:warps:3`. exit warp on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:warps:4`. exit warp on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:warps:5`. exit warp on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:warps:6`. exit warp on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_CITY:warps:7`. exit warp on PEWTER_CITY has no coverage row.
-- `missing_inventory` `pokered:PEWTER_GYM:hidden:1`. sign gym_statue on PEWTER_GYM has no coverage row.
-- `missing_inventory` `pokered:PEWTER_GYM:hidden:2`. sign gym_statue on PEWTER_GYM has no coverage row.
-- `missing_inventory` `pokered:PEWTER_GYM:objects:1`. trainer leader on PEWTER_GYM has no coverage row.
-- `missing_inventory` `pokered:PEWTER_GYM:objects:2`. trainer map_trainer on PEWTER_GYM has no coverage row.
-- `missing_inventory` `pokered:PEWTER_GYM:objects:3`. optional_interaction dialog on PEWTER_GYM has no coverage row.
-- `missing_inventory` `pokered:PEWTER_GYM:script:52:TM_BIDE`. one_shot_reward battle_reward on PEWTER_GYM has no coverage row.
-- `missing_inventory` `pokered:PEWTER_GYM:warps:1`. exit warp on PEWTER_GYM has no coverage row.
-- `missing_inventory` `pokered:PEWTER_GYM:warps:2`. exit warp on PEWTER_GYM has no coverage row.
-- `missing_inventory` `pokered:PEWTER_MART:objects:1`. optional_interaction mart on PEWTER_MART has no coverage row.
-- `missing_inventory` `pokered:PEWTER_MART:objects:2`. optional_interaction dialog on PEWTER_MART has no coverage row.
-- `missing_inventory` `pokered:PEWTER_MART:objects:3`. optional_interaction dialog on PEWTER_MART has no coverage row.
-- `missing_inventory` `pokered:PEWTER_MART:warps:1`. exit warp on PEWTER_MART has no coverage row.
-- `missing_inventory` `pokered:PEWTER_MART:warps:2`. exit warp on PEWTER_MART has no coverage row.
-- `missing_inventory` `pokered:PEWTER_NIDORAN_HOUSE:objects:1`. optional_interaction dialog on PEWTER_NIDORAN_HOUSE has no coverage row.
-- `missing_inventory` `pokered:PEWTER_NIDORAN_HOUSE:objects:2`. optional_interaction dialog on PEWTER_NIDORAN_HOUSE has no coverage row.
-- `missing_inventory` `pokered:PEWTER_NIDORAN_HOUSE:objects:3`. optional_interaction dialog on PEWTER_NIDORAN_HOUSE has no coverage row.
-- `missing_inventory` `pokered:PEWTER_NIDORAN_HOUSE:warps:1`. exit warp on PEWTER_NIDORAN_HOUSE has no coverage row.
-- `missing_inventory` `pokered:PEWTER_NIDORAN_HOUSE:warps:2`. exit warp on PEWTER_NIDORAN_HOUSE has no coverage row.
-- `missing_inventory` `pokered:PEWTER_POKECENTER:hidden:1`. optional_interaction bench on PEWTER_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:PEWTER_POKECENTER:hidden:2`. optional_interaction pc on PEWTER_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:PEWTER_POKECENTER:objects:1`. optional_interaction pokemon_center on PEWTER_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:PEWTER_POKECENTER:objects:2`. optional_interaction dialog on PEWTER_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:PEWTER_POKECENTER:objects:3`. optional_interaction dialog on PEWTER_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:PEWTER_POKECENTER:warps:1`. exit warp on PEWTER_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:PEWTER_POKECENTER:warps:2`. exit warp on PEWTER_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:PEWTER_SPEECH_HOUSE:objects:1`. optional_interaction dialog on PEWTER_SPEECH_HOUSE has no coverage row.
-- `missing_inventory` `pokered:PEWTER_SPEECH_HOUSE:objects:2`. optional_interaction dialog on PEWTER_SPEECH_HOUSE has no coverage row.
-- `missing_inventory` `pokered:PEWTER_SPEECH_HOUSE:warps:1`. exit warp on PEWTER_SPEECH_HOUSE has no coverage row.
-- `missing_inventory` `pokered:PEWTER_SPEECH_HOUSE:warps:2`. exit warp on PEWTER_SPEECH_HOUSE has no coverage row.
-- `missing_inventory` `pokered:POKEMON_FAN_CLUB:background_events:1`. sign bg_event on POKEMON_FAN_CLUB has no coverage row.
-- `missing_inventory` `pokered:POKEMON_FAN_CLUB:background_events:2`. sign bg_event on POKEMON_FAN_CLUB has no coverage row.
-- `missing_inventory` `pokered:POKEMON_FAN_CLUB:objects:1`. optional_interaction dialog on POKEMON_FAN_CLUB has no coverage row.
-- `missing_inventory` `pokered:POKEMON_FAN_CLUB:objects:2`. optional_interaction dialog on POKEMON_FAN_CLUB has no coverage row.
-- `missing_inventory` `pokered:POKEMON_FAN_CLUB:objects:3`. optional_interaction dialog on POKEMON_FAN_CLUB has no coverage row.
-- `missing_inventory` `pokered:POKEMON_FAN_CLUB:objects:4`. optional_interaction dialog on POKEMON_FAN_CLUB has no coverage row.
-- `missing_inventory` `pokered:POKEMON_FAN_CLUB:warps:1`. exit warp on POKEMON_FAN_CLUB has no coverage row.
-- `missing_inventory` `pokered:POKEMON_FAN_CLUB:warps:2`. exit warp on POKEMON_FAN_CLUB has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_1F:objects:2`. optional_interaction dialog on POKEMON_TOWER_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_1F:objects:3`. optional_interaction dialog on POKEMON_TOWER_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_1F:objects:4`. optional_interaction dialog on POKEMON_TOWER_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_1F:objects:5`. optional_interaction dialog on POKEMON_TOWER_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_1F:warps:1`. exit warp on POKEMON_TOWER_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_1F:warps:2`. exit warp on POKEMON_TOWER_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_1F:warps:3`. exit warp on POKEMON_TOWER_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_2F:objects:1`. trainer scripted on POKEMON_TOWER_2F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_2F:objects:2`. optional_interaction dialog on POKEMON_TOWER_2F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_2F:warps:1`. exit warp on POKEMON_TOWER_2F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_2F:warps:2`. exit warp on POKEMON_TOWER_2F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_3F:objects:1`. trainer map_trainer on POKEMON_TOWER_3F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_3F:objects:2`. trainer map_trainer on POKEMON_TOWER_3F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_3F:objects:3`. trainer map_trainer on POKEMON_TOWER_3F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_3F:objects:4`. one_shot_reward ground_item on POKEMON_TOWER_3F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_3F:warps:1`. exit warp on POKEMON_TOWER_3F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_3F:warps:2`. exit warp on POKEMON_TOWER_3F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_4F:objects:1`. trainer map_trainer on POKEMON_TOWER_4F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_4F:objects:2`. trainer map_trainer on POKEMON_TOWER_4F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_4F:objects:3`. trainer map_trainer on POKEMON_TOWER_4F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_4F:objects:4`. one_shot_reward ground_item on POKEMON_TOWER_4F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_4F:objects:5`. one_shot_reward ground_item on POKEMON_TOWER_4F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_4F:objects:6`. one_shot_reward ground_item on POKEMON_TOWER_4F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_4F:warps:1`. exit warp on POKEMON_TOWER_4F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_4F:warps:2`. exit warp on POKEMON_TOWER_4F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_5F:hidden:1`. hidden_item item on POKEMON_TOWER_5F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_5F:objects:1`. optional_interaction dialog on POKEMON_TOWER_5F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_5F:objects:2`. trainer map_trainer on POKEMON_TOWER_5F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_5F:objects:3`. trainer map_trainer on POKEMON_TOWER_5F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_5F:objects:4`. trainer map_trainer on POKEMON_TOWER_5F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_5F:objects:5`. trainer map_trainer on POKEMON_TOWER_5F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_5F:objects:6`. one_shot_reward ground_item on POKEMON_TOWER_5F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_5F:warps:1`. exit warp on POKEMON_TOWER_5F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_5F:warps:2`. exit warp on POKEMON_TOWER_5F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_6F:objects:1`. trainer map_trainer on POKEMON_TOWER_6F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_6F:objects:2`. trainer map_trainer on POKEMON_TOWER_6F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_6F:objects:3`. trainer map_trainer on POKEMON_TOWER_6F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_6F:objects:4`. one_shot_reward ground_item on POKEMON_TOWER_6F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_6F:objects:5`. one_shot_reward ground_item on POKEMON_TOWER_6F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_6F:script:battle:PokemonTower6FDefaultScript`. trainer scripted on POKEMON_TOWER_6F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_6F:warps:1`. exit warp on POKEMON_TOWER_6F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_6F:warps:2`. exit warp on POKEMON_TOWER_6F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_7F:objects:1`. trainer map_trainer on POKEMON_TOWER_7F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_7F:objects:2`. trainer map_trainer on POKEMON_TOWER_7F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_7F:objects:3`. trainer map_trainer on POKEMON_TOWER_7F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_7F:objects:4`. optional_interaction dialog on POKEMON_TOWER_7F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_TOWER_7F:warps:1`. exit warp on POKEMON_TOWER_7F has no coverage row.
-- `missing_inventory` `pokered:REDS_HOUSE_1F:background_events:1`. sign bg_event on REDS_HOUSE_1F has no coverage row.
-- `missing_inventory` `pokered:REDS_HOUSE_1F:objects:1`. optional_interaction dialog on REDS_HOUSE_1F has no coverage row.
-- `missing_inventory` `pokered:REDS_HOUSE_1F:warps:1`. exit warp on REDS_HOUSE_1F has no coverage row.
-- `missing_inventory` `pokered:REDS_HOUSE_1F:warps:2`. exit warp on REDS_HOUSE_1F has no coverage row.
-- `missing_inventory` `pokered:REDS_HOUSE_1F:warps:3`. exit warp on REDS_HOUSE_1F has no coverage row.
-- `missing_inventory` `pokered:REDS_HOUSE_2F:hidden:1`. optional_interaction pc on REDS_HOUSE_2F has no coverage row.
-- `missing_inventory` `pokered:REDS_HOUSE_2F:hidden:2`. sign console on REDS_HOUSE_2F has no coverage row.
-- `missing_inventory` `pokered:REDS_HOUSE_2F:warps:1`. exit warp on REDS_HOUSE_2F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:hidden:1`. hidden_item item on ROCKET_HIDEOUT_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:objects:1`. trainer map_trainer on ROCKET_HIDEOUT_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:objects:2`. trainer map_trainer on ROCKET_HIDEOUT_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:objects:3`. trainer map_trainer on ROCKET_HIDEOUT_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:objects:4`. trainer map_trainer on ROCKET_HIDEOUT_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:objects:5`. trainer map_trainer on ROCKET_HIDEOUT_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:objects:6`. one_shot_reward ground_item on ROCKET_HIDEOUT_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:objects:7`. one_shot_reward ground_item on ROCKET_HIDEOUT_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:warps:1`. exit warp on ROCKET_HIDEOUT_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:warps:2`. exit warp on ROCKET_HIDEOUT_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:warps:3`. exit warp on ROCKET_HIDEOUT_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:warps:4`. exit warp on ROCKET_HIDEOUT_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B1F:warps:5`. exit warp on ROCKET_HIDEOUT_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:objects:1`. trainer map_trainer on ROCKET_HIDEOUT_B2F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:objects:2`. one_shot_reward ground_item on ROCKET_HIDEOUT_B2F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:objects:3`. one_shot_reward ground_item on ROCKET_HIDEOUT_B2F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:objects:4`. one_shot_reward ground_item on ROCKET_HIDEOUT_B2F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:objects:5`. one_shot_reward ground_item on ROCKET_HIDEOUT_B2F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:puzzle:arrow_tiles`. puzzle_state arrow_tiles on ROCKET_HIDEOUT_B2F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:warps:1`. exit warp on ROCKET_HIDEOUT_B2F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:warps:2`. exit warp on ROCKET_HIDEOUT_B2F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:warps:3`. exit warp on ROCKET_HIDEOUT_B2F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:warps:4`. exit warp on ROCKET_HIDEOUT_B2F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B2F:warps:5`. exit warp on ROCKET_HIDEOUT_B2F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B3F:hidden:1`. hidden_item item on ROCKET_HIDEOUT_B3F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B3F:objects:1`. trainer map_trainer on ROCKET_HIDEOUT_B3F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B3F:objects:2`. trainer map_trainer on ROCKET_HIDEOUT_B3F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B3F:objects:3`. one_shot_reward ground_item on ROCKET_HIDEOUT_B3F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B3F:objects:4`. one_shot_reward ground_item on ROCKET_HIDEOUT_B3F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B3F:puzzle:arrow_tiles`. puzzle_state arrow_tiles on ROCKET_HIDEOUT_B3F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B3F:warps:1`. exit warp on ROCKET_HIDEOUT_B3F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B3F:warps:2`. exit warp on ROCKET_HIDEOUT_B3F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:hidden:1`. hidden_item item on ROCKET_HIDEOUT_B4F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:1`. trainer leader on ROCKET_HIDEOUT_B4F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:2`. trainer map_trainer on ROCKET_HIDEOUT_B4F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:3`. trainer map_trainer on ROCKET_HIDEOUT_B4F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:4`. trainer map_trainer on ROCKET_HIDEOUT_B4F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:5`. one_shot_reward ground_item on ROCKET_HIDEOUT_B4F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:6`. one_shot_reward ground_item on ROCKET_HIDEOUT_B4F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:7`. one_shot_reward ground_item on ROCKET_HIDEOUT_B4F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:8`. one_shot_reward ground_item on ROCKET_HIDEOUT_B4F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:objects:9`. one_shot_reward ground_item on ROCKET_HIDEOUT_B4F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:warps:1`. exit warp on ROCKET_HIDEOUT_B4F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:warps:2`. exit warp on ROCKET_HIDEOUT_B4F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_B4F:warps:3`. exit warp on ROCKET_HIDEOUT_B4F has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_ELEVATOR:background_events:1`. sign bg_event on ROCKET_HIDEOUT_ELEVATOR has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_ELEVATOR:transport:LIFT_KEY`. transport_state key_gate on ROCKET_HIDEOUT_ELEVATOR has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_ELEVATOR:transport:elevator`. transport_state elevator on ROCKET_HIDEOUT_ELEVATOR has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_ELEVATOR:warps:1`. exit warp on ROCKET_HIDEOUT_ELEVATOR has no coverage row.
-- `missing_inventory` `pokered:ROCKET_HIDEOUT_ELEVATOR:warps:2`. exit warp on ROCKET_HIDEOUT_ELEVATOR has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_1F:background_events:1`. sign bg_event on ROCK_TUNNEL_1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_1F:objects:1`. trainer map_trainer on ROCK_TUNNEL_1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_1F:objects:2`. trainer map_trainer on ROCK_TUNNEL_1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_1F:objects:3`. trainer map_trainer on ROCK_TUNNEL_1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_1F:objects:4`. trainer map_trainer on ROCK_TUNNEL_1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_1F:objects:5`. trainer map_trainer on ROCK_TUNNEL_1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_1F:objects:6`. trainer map_trainer on ROCK_TUNNEL_1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_1F:objects:7`. trainer map_trainer on ROCK_TUNNEL_1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_1F:warps:1`. exit warp on ROCK_TUNNEL_1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_1F:warps:2`. exit warp on ROCK_TUNNEL_1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_1F:warps:3`. exit warp on ROCK_TUNNEL_1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_1F:warps:4`. exit warp on ROCK_TUNNEL_1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_1F:warps:5`. exit warp on ROCK_TUNNEL_1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_1F:warps:6`. exit warp on ROCK_TUNNEL_1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_1F:warps:7`. exit warp on ROCK_TUNNEL_1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_1F:warps:8`. exit warp on ROCK_TUNNEL_1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:objects:1`. trainer map_trainer on ROCK_TUNNEL_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:objects:2`. trainer map_trainer on ROCK_TUNNEL_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:objects:3`. trainer map_trainer on ROCK_TUNNEL_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:objects:4`. trainer map_trainer on ROCK_TUNNEL_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:objects:5`. trainer map_trainer on ROCK_TUNNEL_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:objects:6`. trainer map_trainer on ROCK_TUNNEL_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:objects:7`. trainer map_trainer on ROCK_TUNNEL_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:objects:8`. trainer map_trainer on ROCK_TUNNEL_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:warps:1`. exit warp on ROCK_TUNNEL_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:warps:2`. exit warp on ROCK_TUNNEL_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:warps:3`. exit warp on ROCK_TUNNEL_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_B1F:warps:4`. exit warp on ROCK_TUNNEL_B1F has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_POKECENTER:hidden:1`. optional_interaction bench on ROCK_TUNNEL_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_POKECENTER:hidden:2`. optional_interaction pc on ROCK_TUNNEL_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_POKECENTER:objects:1`. optional_interaction pokemon_center on ROCK_TUNNEL_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_POKECENTER:objects:2`. optional_interaction dialog on ROCK_TUNNEL_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_POKECENTER:objects:3`. optional_interaction dialog on ROCK_TUNNEL_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_POKECENTER:warps:1`. exit warp on ROCK_TUNNEL_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:ROCK_TUNNEL_POKECENTER:warps:2`. exit warp on ROCK_TUNNEL_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:background_events:1`. sign bg_event on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:background_events:2`. sign bg_event on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:background_events:3`. sign bg_event on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:background_events:4`. sign bg_event on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:connection:south`. exit connection on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:connection:west`. exit connection on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:hidden:1`. hidden_item item on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:hidden:2`. hidden_item item on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:objects:1`. trainer map_trainer on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:objects:2`. trainer map_trainer on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:objects:3`. trainer map_trainer on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:objects:4`. trainer map_trainer on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:objects:5`. trainer map_trainer on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:objects:6`. trainer map_trainer on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:warps:1`. exit warp on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:warps:2`. exit warp on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:warps:3`. exit warp on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_10:warps:4`. exit warp on ROUTE_10 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:background_events:1`. sign bg_event on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:connection:east`. exit connection on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:connection:west`. exit connection on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:hidden:1`. hidden_item item on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:objects:1`. trainer map_trainer on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:objects:10`. trainer map_trainer on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:objects:2`. trainer map_trainer on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:objects:3`. trainer map_trainer on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:objects:4`. trainer map_trainer on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:objects:5`. trainer map_trainer on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:objects:6`. trainer map_trainer on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:objects:7`. trainer map_trainer on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:objects:8`. trainer map_trainer on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:objects:9`. trainer map_trainer on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:warps:1`. exit warp on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:warps:2`. exit warp on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:warps:3`. exit warp on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:warps:4`. exit warp on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11:warps:5`. exit warp on ROUTE_11 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11_GATE_1F:objects:1`. optional_interaction dialog on ROUTE_11_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11_GATE_1F:warps:1`. exit warp on ROUTE_11_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11_GATE_1F:warps:2`. exit warp on ROUTE_11_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11_GATE_1F:warps:3`. exit warp on ROUTE_11_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11_GATE_1F:warps:4`. exit warp on ROUTE_11_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11_GATE_1F:warps:5`. exit warp on ROUTE_11_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11_GATE_2F:background_events:1`. sign bg_event on ROUTE_11_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11_GATE_2F:background_events:2`. sign bg_event on ROUTE_11_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11_GATE_2F:warps:1`. exit warp on ROUTE_11_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:background_events:1`. sign bg_event on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:background_events:2`. sign bg_event on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:connection:north`. exit connection on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:connection:south`. exit connection on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:connection:west`. exit connection on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:hidden:1`. hidden_item item on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:objects:1`. trainer static_pokemon on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:objects:10`. one_shot_reward ground_item on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:objects:2`. trainer map_trainer on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:objects:3`. trainer map_trainer on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:objects:4`. trainer map_trainer on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:objects:5`. trainer map_trainer on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:objects:6`. trainer map_trainer on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:objects:7`. trainer map_trainer on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:objects:8`. trainer map_trainer on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:objects:9`. one_shot_reward ground_item on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:warps:1`. exit warp on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:warps:2`. exit warp on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:warps:3`. exit warp on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12:warps:4`. exit warp on ROUTE_12 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12_GATE_1F:objects:1`. optional_interaction dialog on ROUTE_12_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12_GATE_1F:warps:1`. exit warp on ROUTE_12_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12_GATE_1F:warps:2`. exit warp on ROUTE_12_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12_GATE_1F:warps:3`. exit warp on ROUTE_12_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12_GATE_1F:warps:4`. exit warp on ROUTE_12_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12_GATE_1F:warps:5`. exit warp on ROUTE_12_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12_GATE_2F:background_events:1`. sign bg_event on ROUTE_12_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12_GATE_2F:background_events:2`. sign bg_event on ROUTE_12_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12_GATE_2F:warps:1`. exit warp on ROUTE_12_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12_SUPER_ROD_HOUSE:warps:1`. exit warp on ROUTE_12_SUPER_ROD_HOUSE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12_SUPER_ROD_HOUSE:warps:2`. exit warp on ROUTE_12_SUPER_ROD_HOUSE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:background_events:1`. sign bg_event on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:background_events:2`. sign bg_event on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:background_events:3`. sign bg_event on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:connection:north`. exit connection on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:connection:west`. exit connection on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:hidden:1`. hidden_item item on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:hidden:2`. hidden_item item on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:objects:1`. trainer map_trainer on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:objects:10`. trainer map_trainer on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:objects:2`. trainer map_trainer on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:objects:3`. trainer map_trainer on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:objects:4`. trainer map_trainer on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:objects:5`. trainer map_trainer on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:objects:6`. trainer map_trainer on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:objects:7`. trainer map_trainer on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:objects:8`. trainer map_trainer on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_13:objects:9`. trainer map_trainer on ROUTE_13 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_14:background_events:1`. sign bg_event on ROUTE_14 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_14:connection:east`. exit connection on ROUTE_14 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_14:connection:west`. exit connection on ROUTE_14 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_14:objects:1`. trainer map_trainer on ROUTE_14 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_14:objects:10`. trainer map_trainer on ROUTE_14 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_14:objects:2`. trainer map_trainer on ROUTE_14 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_14:objects:3`. trainer map_trainer on ROUTE_14 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_14:objects:4`. trainer map_trainer on ROUTE_14 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_14:objects:5`. trainer map_trainer on ROUTE_14 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_14:objects:6`. trainer map_trainer on ROUTE_14 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_14:objects:7`. trainer map_trainer on ROUTE_14 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_14:objects:8`. trainer map_trainer on ROUTE_14 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_14:objects:9`. trainer map_trainer on ROUTE_14 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:background_events:1`. sign bg_event on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:connection:east`. exit connection on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:connection:west`. exit connection on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:objects:1`. trainer map_trainer on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:objects:10`. trainer map_trainer on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:objects:11`. one_shot_reward ground_item on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:objects:2`. trainer map_trainer on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:objects:3`. trainer map_trainer on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:objects:4`. trainer map_trainer on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:objects:5`. trainer map_trainer on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:objects:6`. trainer map_trainer on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:objects:7`. trainer map_trainer on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:objects:8`. trainer map_trainer on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:objects:9`. trainer map_trainer on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:warps:1`. exit warp on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:warps:2`. exit warp on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:warps:3`. exit warp on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15:warps:4`. exit warp on ROUTE_15 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15_GATE_1F:objects:1`. optional_interaction dialog on ROUTE_15_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15_GATE_1F:warps:1`. exit warp on ROUTE_15_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15_GATE_1F:warps:2`. exit warp on ROUTE_15_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15_GATE_1F:warps:3`. exit warp on ROUTE_15_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15_GATE_1F:warps:4`. exit warp on ROUTE_15_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15_GATE_1F:warps:5`. exit warp on ROUTE_15_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15_GATE_2F:background_events:1`. sign bg_event on ROUTE_15_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15_GATE_2F:hidden:1`. sign binoculars on ROUTE_15_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15_GATE_2F:warps:1`. exit warp on ROUTE_15_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:background_events:1`. sign bg_event on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:background_events:2`. sign bg_event on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:connection:east`. exit connection on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:connection:south`. exit connection on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:objects:1`. trainer map_trainer on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:objects:2`. trainer map_trainer on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:objects:3`. trainer map_trainer on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:objects:4`. trainer map_trainer on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:objects:5`. trainer map_trainer on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:objects:6`. trainer map_trainer on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:objects:7`. trainer static_pokemon on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:warps:1`. exit warp on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:warps:2`. exit warp on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:warps:3`. exit warp on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:warps:4`. exit warp on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:warps:5`. exit warp on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:warps:6`. exit warp on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:warps:7`. exit warp on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:warps:8`. exit warp on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16:warps:9`. exit warp on ROUTE_16 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_GATE_1F:objects:1`. optional_interaction dialog on ROUTE_16_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_GATE_1F:objects:2`. optional_interaction dialog on ROUTE_16_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:1`. exit warp on ROUTE_16_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:2`. exit warp on ROUTE_16_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:3`. exit warp on ROUTE_16_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:4`. exit warp on ROUTE_16_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:5`. exit warp on ROUTE_16_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:6`. exit warp on ROUTE_16_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:7`. exit warp on ROUTE_16_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:8`. exit warp on ROUTE_16_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_GATE_1F:warps:9`. exit warp on ROUTE_16_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_GATE_2F:background_events:1`. sign bg_event on ROUTE_16_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_GATE_2F:background_events:2`. sign bg_event on ROUTE_16_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_GATE_2F:objects:1`. optional_interaction dialog on ROUTE_16_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_GATE_2F:objects:2`. optional_interaction dialog on ROUTE_16_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_GATE_2F:warps:1`. exit warp on ROUTE_16_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:background_events:1`. sign bg_event on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:background_events:2`. sign bg_event on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:background_events:3`. sign bg_event on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:background_events:4`. sign bg_event on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:background_events:5`. sign bg_event on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:background_events:6`. sign bg_event on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:connection:north`. exit connection on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:connection:south`. exit connection on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:hidden:1`. hidden_item item on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:hidden:2`. hidden_item item on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:hidden:3`. hidden_item item on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:hidden:4`. hidden_item item on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:hidden:5`. hidden_item item on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:objects:1`. trainer map_trainer on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:objects:10`. trainer map_trainer on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:objects:2`. trainer map_trainer on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:objects:3`. trainer map_trainer on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:objects:4`. trainer map_trainer on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:objects:5`. trainer map_trainer on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:objects:6`. trainer map_trainer on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:objects:7`. trainer map_trainer on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:objects:8`. trainer map_trainer on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_17:objects:9`. trainer map_trainer on ROUTE_17 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18:background_events:1`. sign bg_event on ROUTE_18 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18:background_events:2`. sign bg_event on ROUTE_18 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18:connection:east`. exit connection on ROUTE_18 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18:connection:north`. exit connection on ROUTE_18 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18:objects:1`. trainer map_trainer on ROUTE_18 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18:objects:2`. trainer map_trainer on ROUTE_18 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18:objects:3`. trainer map_trainer on ROUTE_18 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18:warps:1`. exit warp on ROUTE_18 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18:warps:2`. exit warp on ROUTE_18 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18:warps:3`. exit warp on ROUTE_18 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18:warps:4`. exit warp on ROUTE_18 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18_GATE_1F:objects:1`. optional_interaction dialog on ROUTE_18_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18_GATE_1F:warps:1`. exit warp on ROUTE_18_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18_GATE_1F:warps:2`. exit warp on ROUTE_18_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18_GATE_1F:warps:3`. exit warp on ROUTE_18_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18_GATE_1F:warps:4`. exit warp on ROUTE_18_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18_GATE_1F:warps:5`. exit warp on ROUTE_18_GATE_1F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18_GATE_2F:background_events:1`. sign bg_event on ROUTE_18_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18_GATE_2F:background_events:2`. sign bg_event on ROUTE_18_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18_GATE_2F:warps:1`. exit warp on ROUTE_18_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_1:background_events:1`. sign bg_event on ROUTE_1 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_1:connection:north`. exit connection on ROUTE_1 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_1:connection:south`. exit connection on ROUTE_1 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_1:objects:2`. optional_interaction dialog on ROUTE_1 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_24:connection:east`. exit connection on ROUTE_24 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_24:connection:south`. exit connection on ROUTE_24 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_24:objects:1`. trainer map_trainer on ROUTE_24 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_24:objects:2`. trainer map_trainer on ROUTE_24 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_24:objects:3`. trainer map_trainer on ROUTE_24 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_24:objects:4`. trainer map_trainer on ROUTE_24 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_24:objects:5`. trainer map_trainer on ROUTE_24 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_24:objects:6`. trainer map_trainer on ROUTE_24 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_24:objects:7`. trainer map_trainer on ROUTE_24 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_24:objects:8`. one_shot_reward ground_item on ROUTE_24 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_24:script:115:NUGGET`. one_shot_reward battle_reward on ROUTE_24 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_25:background_events:1`. sign bg_event on ROUTE_25 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_25:connection:west`. exit connection on ROUTE_25 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_25:hidden:1`. hidden_item item on ROUTE_25 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_25:hidden:2`. hidden_item item on ROUTE_25 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_25:objects:1`. trainer map_trainer on ROUTE_25 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_25:objects:10`. one_shot_reward ground_item on ROUTE_25 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_25:objects:2`. trainer map_trainer on ROUTE_25 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_25:objects:3`. trainer map_trainer on ROUTE_25 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_25:objects:4`. trainer map_trainer on ROUTE_25 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_25:objects:5`. trainer map_trainer on ROUTE_25 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_25:objects:6`. trainer map_trainer on ROUTE_25 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_25:objects:7`. trainer map_trainer on ROUTE_25 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_25:objects:8`. trainer map_trainer on ROUTE_25 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_25:objects:9`. trainer map_trainer on ROUTE_25 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_25:warps:1`. exit warp on ROUTE_25 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2:background_events:1`. sign bg_event on ROUTE_2 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2:background_events:2`. sign bg_event on ROUTE_2 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2:connection:north`. exit connection on ROUTE_2 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2:connection:south`. exit connection on ROUTE_2 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2:objects:1`. one_shot_reward ground_item on ROUTE_2 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2:objects:2`. one_shot_reward ground_item on ROUTE_2 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2:warps:1`. exit warp on ROUTE_2 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2:warps:2`. exit warp on ROUTE_2 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2:warps:3`. exit warp on ROUTE_2 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2:warps:4`. exit warp on ROUTE_2 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2:warps:5`. exit warp on ROUTE_2 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2:warps:6`. exit warp on ROUTE_2 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2_GATE:objects:2`. optional_interaction dialog on ROUTE_2_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2_GATE:warps:1`. exit warp on ROUTE_2_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2_GATE:warps:2`. exit warp on ROUTE_2_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2_GATE:warps:3`. exit warp on ROUTE_2_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2_GATE:warps:4`. exit warp on ROUTE_2_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2_TRADE_HOUSE:objects:1`. optional_interaction dialog on ROUTE_2_TRADE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2_TRADE_HOUSE:warps:1`. exit warp on ROUTE_2_TRADE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2_TRADE_HOUSE:warps:2`. exit warp on ROUTE_2_TRADE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_3:background_events:1`. sign bg_event on ROUTE_3 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_3:connection:north`. exit connection on ROUTE_3 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_3:connection:west`. exit connection on ROUTE_3 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_3:objects:1`. optional_interaction dialog on ROUTE_3 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_3:objects:2`. trainer map_trainer on ROUTE_3 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_3:objects:3`. trainer map_trainer on ROUTE_3 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_3:objects:4`. trainer map_trainer on ROUTE_3 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_3:objects:5`. trainer map_trainer on ROUTE_3 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_3:objects:6`. trainer map_trainer on ROUTE_3 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_3:objects:7`. trainer map_trainer on ROUTE_3 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_3:objects:8`. trainer map_trainer on ROUTE_3 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_3:objects:9`. trainer map_trainer on ROUTE_3 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_4:background_events:1`. sign bg_event on ROUTE_4 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_4:background_events:2`. sign bg_event on ROUTE_4 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_4:background_events:3`. sign bg_event on ROUTE_4 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_4:connection:east`. exit connection on ROUTE_4 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_4:connection:south`. exit connection on ROUTE_4 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_4:hidden:1`. hidden_item item on ROUTE_4 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_4:objects:1`. optional_interaction dialog on ROUTE_4 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_4:objects:2`. trainer map_trainer on ROUTE_4 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_4:objects:3`. one_shot_reward ground_item on ROUTE_4 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_4:warps:1`. exit warp on ROUTE_4 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_4:warps:2`. exit warp on ROUTE_4 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_4:warps:3`. exit warp on ROUTE_4 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_5:background_events:1`. sign bg_event on ROUTE_5 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_5:connection:north`. exit connection on ROUTE_5 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_5:connection:south`. exit connection on ROUTE_5 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_5:warps:1`. exit warp on ROUTE_5 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_5:warps:2`. exit warp on ROUTE_5 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_5:warps:3`. exit warp on ROUTE_5 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_5:warps:4`. exit warp on ROUTE_5 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_5:warps:5`. exit warp on ROUTE_5 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_5_GATE:objects:1`. optional_interaction dialog on ROUTE_5_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_5_GATE:transport:saffron_drink`. transport_state drink_gate on ROUTE_5_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_5_GATE:warps:1`. exit warp on ROUTE_5_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_5_GATE:warps:2`. exit warp on ROUTE_5_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_5_GATE:warps:3`. exit warp on ROUTE_5_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_5_GATE:warps:4`. exit warp on ROUTE_5_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6:background_events:1`. sign bg_event on ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6:connection:north`. exit connection on ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6:connection:south`. exit connection on ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6:objects:1`. trainer map_trainer on ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6:objects:2`. trainer map_trainer on ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6:objects:3`. trainer map_trainer on ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6:objects:4`. trainer map_trainer on ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6:objects:5`. trainer map_trainer on ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6:objects:6`. trainer map_trainer on ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6:warps:1`. exit warp on ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6:warps:2`. exit warp on ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6:warps:3`. exit warp on ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6:warps:4`. exit warp on ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6_GATE:objects:1`. optional_interaction dialog on ROUTE_6_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6_GATE:transport:saffron_drink`. transport_state drink_gate on ROUTE_6_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6_GATE:warps:1`. exit warp on ROUTE_6_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6_GATE:warps:2`. exit warp on ROUTE_6_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6_GATE:warps:3`. exit warp on ROUTE_6_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_6_GATE:warps:4`. exit warp on ROUTE_6_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_7:background_events:1`. sign bg_event on ROUTE_7 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_7:connection:east`. exit connection on ROUTE_7 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_7:connection:west`. exit connection on ROUTE_7 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_7:warps:1`. exit warp on ROUTE_7 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_7:warps:2`. exit warp on ROUTE_7 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_7:warps:3`. exit warp on ROUTE_7 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_7:warps:4`. exit warp on ROUTE_7 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_7:warps:5`. exit warp on ROUTE_7 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_7_GATE:objects:1`. optional_interaction dialog on ROUTE_7_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_7_GATE:transport:saffron_drink`. transport_state drink_gate on ROUTE_7_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_7_GATE:warps:1`. exit warp on ROUTE_7_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_7_GATE:warps:2`. exit warp on ROUTE_7_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_7_GATE:warps:3`. exit warp on ROUTE_7_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_7_GATE:warps:4`. exit warp on ROUTE_7_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:background_events:1`. sign bg_event on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:connection:east`. exit connection on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:connection:west`. exit connection on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:objects:1`. trainer map_trainer on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:objects:2`. trainer map_trainer on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:objects:3`. trainer map_trainer on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:objects:4`. trainer map_trainer on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:objects:5`. trainer map_trainer on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:objects:6`. trainer map_trainer on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:objects:7`. trainer map_trainer on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:objects:8`. trainer map_trainer on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:objects:9`. trainer map_trainer on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:warps:1`. exit warp on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:warps:2`. exit warp on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:warps:3`. exit warp on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:warps:4`. exit warp on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8:warps:5`. exit warp on ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8_GATE:objects:1`. optional_interaction dialog on ROUTE_8_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8_GATE:transport:saffron_drink`. transport_state drink_gate on ROUTE_8_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8_GATE:warps:1`. exit warp on ROUTE_8_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8_GATE:warps:2`. exit warp on ROUTE_8_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8_GATE:warps:3`. exit warp on ROUTE_8_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_8_GATE:warps:4`. exit warp on ROUTE_8_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_9:background_events:1`. sign bg_event on ROUTE_9 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_9:connection:east`. exit connection on ROUTE_9 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_9:connection:west`. exit connection on ROUTE_9 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_9:hidden:1`. hidden_item item on ROUTE_9 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_9:objects:1`. trainer map_trainer on ROUTE_9 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_9:objects:10`. one_shot_reward ground_item on ROUTE_9 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_9:objects:2`. trainer map_trainer on ROUTE_9 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_9:objects:3`. trainer map_trainer on ROUTE_9 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_9:objects:4`. trainer map_trainer on ROUTE_9 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_9:objects:5`. trainer map_trainer on ROUTE_9 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_9:objects:6`. trainer map_trainer on ROUTE_9 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_9:objects:7`. trainer map_trainer on ROUTE_9 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_9:objects:8`. trainer map_trainer on ROUTE_9 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_9:objects:9`. trainer map_trainer on ROUTE_9 has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:background_events:1`. sign bg_event on SAFARI_ZONE_CENTER has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:background_events:2`. sign bg_event on SAFARI_ZONE_CENTER has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:objects:1`. one_shot_reward ground_item on SAFARI_ZONE_CENTER has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:1`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:2`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:3`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:4`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:5`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:6`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:7`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:8`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_CENTER:warps:9`. exit warp on SAFARI_ZONE_CENTER has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_CENTER_REST_HOUSE:objects:1`. optional_interaction dialog on SAFARI_ZONE_CENTER_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_CENTER_REST_HOUSE:objects:2`. optional_interaction dialog on SAFARI_ZONE_CENTER_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_CENTER_REST_HOUSE:warps:1`. exit warp on SAFARI_ZONE_CENTER_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_CENTER_REST_HOUSE:warps:2`. exit warp on SAFARI_ZONE_CENTER_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST:background_events:1`. sign bg_event on SAFARI_ZONE_EAST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST:background_events:2`. sign bg_event on SAFARI_ZONE_EAST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST:background_events:3`. sign bg_event on SAFARI_ZONE_EAST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST:objects:1`. one_shot_reward ground_item on SAFARI_ZONE_EAST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST:objects:2`. one_shot_reward ground_item on SAFARI_ZONE_EAST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST:objects:3`. one_shot_reward ground_item on SAFARI_ZONE_EAST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST:objects:4`. one_shot_reward ground_item on SAFARI_ZONE_EAST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST:warps:1`. exit warp on SAFARI_ZONE_EAST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST:warps:2`. exit warp on SAFARI_ZONE_EAST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST:warps:3`. exit warp on SAFARI_ZONE_EAST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST:warps:4`. exit warp on SAFARI_ZONE_EAST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST:warps:5`. exit warp on SAFARI_ZONE_EAST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:hidden:1`. optional_interaction bench on SAFARI_ZONE_EAST_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:hidden:2`. optional_interaction pc on SAFARI_ZONE_EAST_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:objects:1`. optional_interaction dialog on SAFARI_ZONE_EAST_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:objects:2`. optional_interaction dialog on SAFARI_ZONE_EAST_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:objects:3`. optional_interaction dialog on SAFARI_ZONE_EAST_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:warps:1`. exit warp on SAFARI_ZONE_EAST_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_EAST_REST_HOUSE:warps:2`. exit warp on SAFARI_ZONE_EAST_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_GATE:hidden:1`. hidden_item item on SAFARI_ZONE_GATE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_GATE:objects:1`. optional_interaction safari on SAFARI_ZONE_GATE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_GATE:objects:2`. optional_interaction safari on SAFARI_ZONE_GATE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_GATE:transport:safari_steps`. transport_state safari on SAFARI_ZONE_GATE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_GATE:warps:1`. exit warp on SAFARI_ZONE_GATE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_GATE:warps:2`. exit warp on SAFARI_ZONE_GATE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_GATE:warps:3`. exit warp on SAFARI_ZONE_GATE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_GATE:warps:4`. exit warp on SAFARI_ZONE_GATE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:background_events:1`. sign bg_event on SAFARI_ZONE_NORTH has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:background_events:2`. sign bg_event on SAFARI_ZONE_NORTH has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:background_events:3`. sign bg_event on SAFARI_ZONE_NORTH has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:background_events:4`. sign bg_event on SAFARI_ZONE_NORTH has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:background_events:5`. sign bg_event on SAFARI_ZONE_NORTH has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:objects:1`. one_shot_reward ground_item on SAFARI_ZONE_NORTH has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:objects:2`. one_shot_reward ground_item on SAFARI_ZONE_NORTH has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:1`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:2`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:3`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:4`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:5`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:6`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:7`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:8`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH:warps:9`. exit warp on SAFARI_ZONE_NORTH has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:hidden:1`. optional_interaction bench on SAFARI_ZONE_NORTH_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:hidden:2`. optional_interaction pc on SAFARI_ZONE_NORTH_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:objects:1`. optional_interaction dialog on SAFARI_ZONE_NORTH_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:objects:2`. optional_interaction safari on SAFARI_ZONE_NORTH_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:objects:3`. optional_interaction dialog on SAFARI_ZONE_NORTH_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:warps:1`. exit warp on SAFARI_ZONE_NORTH_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_NORTH_REST_HOUSE:warps:2`. exit warp on SAFARI_ZONE_NORTH_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_SECRET_HOUSE:warps:1`. exit warp on SAFARI_ZONE_SECRET_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_SECRET_HOUSE:warps:2`. exit warp on SAFARI_ZONE_SECRET_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:background_events:1`. sign bg_event on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:background_events:2`. sign bg_event on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:background_events:3`. sign bg_event on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:background_events:4`. sign bg_event on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:hidden:1`. hidden_item item on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:objects:1`. one_shot_reward ground_item on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:objects:2`. one_shot_reward ground_item on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:objects:3`. one_shot_reward ground_item on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:objects:4`. one_shot_reward ground_item on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:warps:1`. exit warp on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:warps:2`. exit warp on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:warps:3`. exit warp on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:warps:4`. exit warp on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:warps:5`. exit warp on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:warps:6`. exit warp on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:warps:7`. exit warp on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST:warps:8`. exit warp on SAFARI_ZONE_WEST has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:hidden:1`. optional_interaction bench on SAFARI_ZONE_WEST_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:hidden:2`. optional_interaction pc on SAFARI_ZONE_WEST_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:objects:1`. optional_interaction dialog on SAFARI_ZONE_WEST_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:objects:2`. optional_interaction dialog on SAFARI_ZONE_WEST_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:objects:3`. optional_interaction dialog on SAFARI_ZONE_WEST_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:warps:1`. exit warp on SAFARI_ZONE_WEST_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:warps:2`. exit warp on SAFARI_ZONE_WEST_REST_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F:objects:1`. optional_interaction dialog on SS_ANNE_1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F:objects:2`. optional_interaction dialog on SS_ANNE_1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F:warps:1`. exit warp on SS_ANNE_1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F:warps:10`. exit warp on SS_ANNE_1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F:warps:11`. exit warp on SS_ANNE_1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F:warps:2`. exit warp on SS_ANNE_1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F:warps:3`. exit warp on SS_ANNE_1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F:warps:4`. exit warp on SS_ANNE_1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F:warps:5`. exit warp on SS_ANNE_1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F:warps:6`. exit warp on SS_ANNE_1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F:warps:7`. exit warp on SS_ANNE_1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F:warps:8`. exit warp on SS_ANNE_1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F:warps:9`. exit warp on SS_ANNE_1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:1`. trainer map_trainer on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:10`. one_shot_reward ground_item on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:11`. optional_interaction dialog on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:2`. trainer map_trainer on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:3`. trainer map_trainer on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:4`. trainer map_trainer on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:5`. optional_interaction dialog on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:6`. optional_interaction dialog on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:7`. optional_interaction dialog on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:8`. optional_interaction dialog on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:objects:9`. optional_interaction dialog on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:warps:1`. exit warp on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:warps:2`. exit warp on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:warps:3`. exit warp on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:warps:4`. exit warp on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:warps:5`. exit warp on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_1F_ROOMS:warps:6`. exit warp on SS_ANNE_1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F:objects:1`. optional_interaction dialog on SS_ANNE_2F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F:objects:2`. trainer scripted on SS_ANNE_2F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F:warps:1`. exit warp on SS_ANNE_2F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F:warps:2`. exit warp on SS_ANNE_2F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F:warps:3`. exit warp on SS_ANNE_2F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F:warps:4`. exit warp on SS_ANNE_2F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F:warps:5`. exit warp on SS_ANNE_2F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F:warps:6`. exit warp on SS_ANNE_2F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F:warps:7`. exit warp on SS_ANNE_2F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F:warps:8`. exit warp on SS_ANNE_2F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F:warps:9`. exit warp on SS_ANNE_2F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:1`. trainer map_trainer on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:10`. optional_interaction dialog on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:11`. optional_interaction dialog on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:12`. optional_interaction dialog on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:13`. optional_interaction dialog on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:2`. trainer map_trainer on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:3`. trainer map_trainer on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:4`. trainer map_trainer on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:5`. optional_interaction dialog on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:6`. one_shot_reward ground_item on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:7`. optional_interaction dialog on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:8`. optional_interaction dialog on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:objects:9`. one_shot_reward ground_item on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:1`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:10`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:11`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:12`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:2`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:3`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:4`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:5`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:6`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:7`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:8`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_2F_ROOMS:warps:9`. exit warp on SS_ANNE_2F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_3F:objects:1`. optional_interaction dialog on SS_ANNE_3F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_3F:warps:1`. exit warp on SS_ANNE_3F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_3F:warps:2`. exit warp on SS_ANNE_3F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F:warps:1`. exit warp on SS_ANNE_B1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F:warps:2`. exit warp on SS_ANNE_B1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F:warps:3`. exit warp on SS_ANNE_B1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F:warps:4`. exit warp on SS_ANNE_B1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F:warps:5`. exit warp on SS_ANNE_B1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F:warps:6`. exit warp on SS_ANNE_B1F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:hidden:1`. hidden_item item on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:1`. trainer map_trainer on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:10`. one_shot_reward ground_item on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:11`. one_shot_reward ground_item on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:2`. trainer map_trainer on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:3`. trainer map_trainer on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:4`. trainer map_trainer on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:5`. trainer map_trainer on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:6`. trainer map_trainer on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:7`. optional_interaction dialog on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:8`. optional_interaction dialog on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:objects:9`. one_shot_reward ground_item on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:1`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:10`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:2`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:3`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:4`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:5`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:6`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:7`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:8`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_B1F_ROOMS:warps:9`. exit warp on SS_ANNE_B1F_ROOMS has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_BOW:objects:1`. optional_interaction dialog on SS_ANNE_BOW has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_BOW:objects:2`. optional_interaction dialog on SS_ANNE_BOW has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_BOW:objects:3`. optional_interaction dialog on SS_ANNE_BOW has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_BOW:objects:4`. trainer map_trainer on SS_ANNE_BOW has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_BOW:objects:5`. trainer map_trainer on SS_ANNE_BOW has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_BOW:warps:1`. exit warp on SS_ANNE_BOW has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_BOW:warps:2`. exit warp on SS_ANNE_BOW has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_CAPTAINS_ROOM:background_events:1`. sign bg_event on SS_ANNE_CAPTAINS_ROOM has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_CAPTAINS_ROOM:background_events:2`. sign bg_event on SS_ANNE_CAPTAINS_ROOM has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_CAPTAINS_ROOM:warps:1`. exit warp on SS_ANNE_CAPTAINS_ROOM has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_KITCHEN:hidden:1`. sign trash on SS_ANNE_KITCHEN has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_KITCHEN:hidden:2`. sign trash on SS_ANNE_KITCHEN has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_KITCHEN:hidden:3`. hidden_item item on SS_ANNE_KITCHEN has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_KITCHEN:objects:1`. optional_interaction dialog on SS_ANNE_KITCHEN has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_KITCHEN:objects:2`. optional_interaction dialog on SS_ANNE_KITCHEN has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_KITCHEN:objects:3`. optional_interaction dialog on SS_ANNE_KITCHEN has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_KITCHEN:objects:4`. optional_interaction dialog on SS_ANNE_KITCHEN has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_KITCHEN:objects:5`. optional_interaction dialog on SS_ANNE_KITCHEN has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_KITCHEN:objects:6`. optional_interaction dialog on SS_ANNE_KITCHEN has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_KITCHEN:objects:7`. optional_interaction dialog on SS_ANNE_KITCHEN has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_KITCHEN:warps:1`. exit warp on SS_ANNE_KITCHEN has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:hidden:1`. hidden_item item on UNDERGROUND_PATH_NORTH_SOUTH has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:hidden:2`. hidden_item item on UNDERGROUND_PATH_NORTH_SOUTH has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:warps:1`. exit warp on UNDERGROUND_PATH_NORTH_SOUTH has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:warps:2`. exit warp on UNDERGROUND_PATH_NORTH_SOUTH has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_5:warps:1`. exit warp on UNDERGROUND_PATH_ROUTE_5 has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_5:warps:2`. exit warp on UNDERGROUND_PATH_ROUTE_5 has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_5:warps:3`. exit warp on UNDERGROUND_PATH_ROUTE_5 has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_6:objects:1`. optional_interaction dialog on UNDERGROUND_PATH_ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_6:warps:1`. exit warp on UNDERGROUND_PATH_ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_6:warps:2`. exit warp on UNDERGROUND_PATH_ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_6:warps:3`. exit warp on UNDERGROUND_PATH_ROUTE_6 has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_7:objects:1`. optional_interaction dialog on UNDERGROUND_PATH_ROUTE_7 has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_7:warps:1`. exit warp on UNDERGROUND_PATH_ROUTE_7 has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_7:warps:2`. exit warp on UNDERGROUND_PATH_ROUTE_7 has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_7:warps:3`. exit warp on UNDERGROUND_PATH_ROUTE_7 has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_8:objects:1`. optional_interaction dialog on UNDERGROUND_PATH_ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_8:warps:1`. exit warp on UNDERGROUND_PATH_ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_8:warps:2`. exit warp on UNDERGROUND_PATH_ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_8:warps:3`. exit warp on UNDERGROUND_PATH_ROUTE_8 has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_WEST_EAST:hidden:1`. hidden_item item on UNDERGROUND_PATH_WEST_EAST has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_WEST_EAST:hidden:2`. hidden_item item on UNDERGROUND_PATH_WEST_EAST has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_WEST_EAST:warps:1`. exit warp on UNDERGROUND_PATH_WEST_EAST has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_WEST_EAST:warps:2`. exit warp on UNDERGROUND_PATH_WEST_EAST has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:background_events:1`. sign bg_event on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:background_events:2`. sign bg_event on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:background_events:3`. sign bg_event on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:background_events:4`. sign bg_event on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:background_events:5`. sign bg_event on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:background_events:6`. sign bg_event on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:background_events:7`. sign bg_event on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:connection:east`. exit connection on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:connection:north`. exit connection on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:hidden:1`. hidden_item item on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:objects:1`. optional_interaction dialog on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:objects:2`. optional_interaction dialog on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:objects:3`. transport_state key_gate on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:objects:4`. optional_interaction dialog on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:objects:5`. optional_interaction dialog on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:objects:6`. optional_interaction dialog on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:transport:fly`. transport_state fly on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:warps:1`. exit warp on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:warps:2`. exit warp on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:warps:3`. exit warp on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:warps:4`. exit warp on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:warps:5`. exit warp on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:warps:6`. exit warp on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:warps:7`. exit warp on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:warps:8`. exit warp on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_CITY:warps:9`. exit warp on VERMILION_CITY has no coverage row.
-- `missing_inventory` `pokered:VERMILION_DOCK:transport:ss_anne_left`. transport_state ship on VERMILION_DOCK has no coverage row.
-- `missing_inventory` `pokered:VERMILION_DOCK:warps:1`. exit warp on VERMILION_DOCK has no coverage row.
-- `missing_inventory` `pokered:VERMILION_DOCK:warps:2`. exit warp on VERMILION_DOCK has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:1`. sign gym_statue on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:10`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:11`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:12`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:13`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:14`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:15`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:16`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:17`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:18`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:2`. sign gym_statue on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:3`. sign trash on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:4`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:5`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:6`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:7`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:8`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:hidden:9`. puzzle_state gym_trash on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:objects:1`. trainer leader on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:objects:2`. trainer map_trainer on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:objects:3`. trainer map_trainer on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:objects:4`. trainer map_trainer on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:objects:5`. optional_interaction dialog on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:script:71:TM_THUNDERBOLT`. one_shot_reward battle_reward on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:warps:1`. exit warp on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_GYM:warps:2`. exit warp on VERMILION_GYM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_MART:objects:1`. optional_interaction mart on VERMILION_MART has no coverage row.
-- `missing_inventory` `pokered:VERMILION_MART:objects:2`. optional_interaction dialog on VERMILION_MART has no coverage row.
-- `missing_inventory` `pokered:VERMILION_MART:objects:3`. optional_interaction dialog on VERMILION_MART has no coverage row.
-- `missing_inventory` `pokered:VERMILION_MART:warps:1`. exit warp on VERMILION_MART has no coverage row.
-- `missing_inventory` `pokered:VERMILION_MART:warps:2`. exit warp on VERMILION_MART has no coverage row.
-- `missing_inventory` `pokered:VERMILION_OLD_ROD_HOUSE:warps:1`. exit warp on VERMILION_OLD_ROD_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VERMILION_OLD_ROD_HOUSE:warps:2`. exit warp on VERMILION_OLD_ROD_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VERMILION_PIDGEY_HOUSE:objects:1`. optional_interaction dialog on VERMILION_PIDGEY_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VERMILION_PIDGEY_HOUSE:objects:2`. optional_interaction dialog on VERMILION_PIDGEY_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VERMILION_PIDGEY_HOUSE:objects:3`. sign object on VERMILION_PIDGEY_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VERMILION_PIDGEY_HOUSE:warps:1`. exit warp on VERMILION_PIDGEY_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VERMILION_PIDGEY_HOUSE:warps:2`. exit warp on VERMILION_PIDGEY_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VERMILION_POKECENTER:hidden:1`. optional_interaction pc on VERMILION_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:VERMILION_POKECENTER:hidden:2`. optional_interaction bench on VERMILION_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:VERMILION_POKECENTER:objects:1`. optional_interaction pokemon_center on VERMILION_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:VERMILION_POKECENTER:objects:2`. optional_interaction fishing on VERMILION_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:VERMILION_POKECENTER:objects:3`. optional_interaction dialog on VERMILION_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:VERMILION_POKECENTER:warps:1`. exit warp on VERMILION_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:VERMILION_POKECENTER:warps:2`. exit warp on VERMILION_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:VERMILION_TRADE_HOUSE:warps:1`. exit warp on VERMILION_TRADE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VERMILION_TRADE_HOUSE:warps:2`. exit warp on VERMILION_TRADE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:background_events:1`. sign bg_event on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:background_events:2`. sign bg_event on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:background_events:3`. sign bg_event on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:background_events:4`. sign bg_event on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:background_events:5`. sign bg_event on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:background_events:6`. sign bg_event on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:connection:north`. exit connection on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:connection:south`. exit connection on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:connection:west`. exit connection on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:hidden:1`. hidden_item item on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:objects:1`. optional_interaction dialog on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:objects:2`. optional_interaction dialog on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:objects:3`. optional_interaction dialog on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:objects:4`. optional_interaction dialog on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:objects:5`. optional_interaction dialog on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:objects:7`. optional_interaction dialog on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:script:battle:ViridianCityOldManStartCatchTrainingScript`. trainer scripted on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:transport:fly`. transport_state fly on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:warps:1`. exit warp on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:warps:2`. exit warp on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:warps:3`. exit warp on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:warps:4`. exit warp on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:warps:5`. exit warp on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:background_events:1`. sign bg_event on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:background_events:2`. sign bg_event on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:background_events:3`. sign bg_event on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:background_events:4`. sign bg_event on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:background_events:5`. sign bg_event on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:background_events:6`. sign bg_event on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:hidden:1`. hidden_item item on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:hidden:2`. hidden_item item on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:objects:1`. optional_interaction dialog on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:objects:2`. trainer map_trainer on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:objects:3`. trainer map_trainer on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:objects:4`. trainer map_trainer on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:objects:5`. one_shot_reward ground_item on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:objects:6`. one_shot_reward ground_item on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:objects:7`. one_shot_reward ground_item on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:objects:8`. optional_interaction dialog on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:warps:1`. exit warp on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:warps:2`. exit warp on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:warps:3`. exit warp on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:warps:4`. exit warp on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:warps:5`. exit warp on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST:warps:6`. exit warp on VIRIDIAN_FOREST has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST_NORTH_GATE:objects:1`. optional_interaction dialog on VIRIDIAN_FOREST_NORTH_GATE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST_NORTH_GATE:objects:2`. optional_interaction dialog on VIRIDIAN_FOREST_NORTH_GATE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:1`. exit warp on VIRIDIAN_FOREST_NORTH_GATE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:2`. exit warp on VIRIDIAN_FOREST_NORTH_GATE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:3`. exit warp on VIRIDIAN_FOREST_NORTH_GATE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:4`. exit warp on VIRIDIAN_FOREST_NORTH_GATE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:objects:1`. optional_interaction dialog on VIRIDIAN_FOREST_SOUTH_GATE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:objects:2`. optional_interaction dialog on VIRIDIAN_FOREST_SOUTH_GATE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:1`. exit warp on VIRIDIAN_FOREST_SOUTH_GATE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:2`. exit warp on VIRIDIAN_FOREST_SOUTH_GATE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:3`. exit warp on VIRIDIAN_FOREST_SOUTH_GATE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:4`. exit warp on VIRIDIAN_FOREST_SOUTH_GATE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_MART:objects:1`. optional_interaction mart on VIRIDIAN_MART has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_MART:objects:2`. optional_interaction dialog on VIRIDIAN_MART has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_MART:objects:3`. optional_interaction dialog on VIRIDIAN_MART has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_MART:warps:1`. exit warp on VIRIDIAN_MART has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_MART:warps:2`. exit warp on VIRIDIAN_MART has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:1`. optional_interaction dialog on VIRIDIAN_NICKNAME_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:2`. optional_interaction dialog on VIRIDIAN_NICKNAME_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:3`. optional_interaction dialog on VIRIDIAN_NICKNAME_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:4`. sign object on VIRIDIAN_NICKNAME_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_NICKNAME_HOUSE:warps:1`. exit warp on VIRIDIAN_NICKNAME_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_NICKNAME_HOUSE:warps:2`. exit warp on VIRIDIAN_NICKNAME_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_POKECENTER:hidden:1`. optional_interaction bench on VIRIDIAN_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_POKECENTER:hidden:2`. optional_interaction pc on VIRIDIAN_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_POKECENTER:objects:1`. optional_interaction pokemon_center on VIRIDIAN_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_POKECENTER:objects:2`. optional_interaction dialog on VIRIDIAN_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_POKECENTER:objects:3`. optional_interaction dialog on VIRIDIAN_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_POKECENTER:warps:1`. exit warp on VIRIDIAN_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_POKECENTER:warps:2`. exit warp on VIRIDIAN_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_SCHOOL_HOUSE:hidden:1`. sign notebook on VIRIDIAN_SCHOOL_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_SCHOOL_HOUSE:hidden:2`. sign blackboard on VIRIDIAN_SCHOOL_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_SCHOOL_HOUSE:objects:1`. optional_interaction dialog on VIRIDIAN_SCHOOL_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_SCHOOL_HOUSE:objects:2`. optional_interaction dialog on VIRIDIAN_SCHOOL_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_SCHOOL_HOUSE:warps:1`. exit warp on VIRIDIAN_SCHOOL_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_SCHOOL_HOUSE:warps:2`. exit warp on VIRIDIAN_SCHOOL_HOUSE has no coverage row.
-- `missing_inventory` `pokered:WARDENS_HOUSE:background_events:1`. sign bg_event on WARDENS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:WARDENS_HOUSE:background_events:2`. sign bg_event on WARDENS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:WARDENS_HOUSE:objects:2`. one_shot_reward ground_item on WARDENS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:WARDENS_HOUSE:objects:3`. puzzle_state boulder on WARDENS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:WARDENS_HOUSE:warps:1`. exit warp on WARDENS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:WARDENS_HOUSE:warps:2`. exit warp on WARDENS_HOUSE has no coverage row.
 - `reachable_unimplemented` `map:CERULEAN_BADGE_HOUSE`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:CERULEAN_TRADE_HOUSE`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:FUCHSIA_BILLS_GRANDPAS_HOUSE`. Playable map campaign implementation is partial.
@@ -2381,298 +2708,320 @@ Release fails. Findings: 3234.
 
 ## M2-B
 
-- `missing_inventory` `pokered:COPYCATS_HOUSE_1F:objects:1`. optional_interaction dialog on COPYCATS_HOUSE_1F has no coverage row.
-- `missing_inventory` `pokered:COPYCATS_HOUSE_1F:objects:2`. optional_interaction dialog on COPYCATS_HOUSE_1F has no coverage row.
-- `missing_inventory` `pokered:COPYCATS_HOUSE_1F:objects:3`. optional_interaction dialog on COPYCATS_HOUSE_1F has no coverage row.
-- `missing_inventory` `pokered:COPYCATS_HOUSE_1F:warps:1`. exit warp on COPYCATS_HOUSE_1F has no coverage row.
-- `missing_inventory` `pokered:COPYCATS_HOUSE_1F:warps:2`. exit warp on COPYCATS_HOUSE_1F has no coverage row.
-- `missing_inventory` `pokered:COPYCATS_HOUSE_1F:warps:3`. exit warp on COPYCATS_HOUSE_1F has no coverage row.
-- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:background_events:1`. sign bg_event on COPYCATS_HOUSE_2F has no coverage row.
-- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:background_events:2`. sign bg_event on COPYCATS_HOUSE_2F has no coverage row.
-- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:hidden:1`. hidden_item item on COPYCATS_HOUSE_2F has no coverage row.
-- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:objects:2`. optional_interaction dialog on COPYCATS_HOUSE_2F has no coverage row.
-- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:objects:3`. optional_interaction dialog on COPYCATS_HOUSE_2F has no coverage row.
-- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:objects:4`. optional_interaction dialog on COPYCATS_HOUSE_2F has no coverage row.
-- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:objects:5`. optional_interaction dialog on COPYCATS_HOUSE_2F has no coverage row.
-- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:warps:1`. exit warp on COPYCATS_HOUSE_2F has no coverage row.
-- `missing_inventory` `pokered:FIGHTING_DOJO:hidden:1`. sign scroll on FIGHTING_DOJO has no coverage row.
-- `missing_inventory` `pokered:FIGHTING_DOJO:hidden:2`. sign scroll on FIGHTING_DOJO has no coverage row.
-- `missing_inventory` `pokered:FIGHTING_DOJO:hidden:3`. sign scroll on FIGHTING_DOJO has no coverage row.
-- `missing_inventory` `pokered:FIGHTING_DOJO:hidden:4`. sign scroll on FIGHTING_DOJO has no coverage row.
-- `missing_inventory` `pokered:FIGHTING_DOJO:objects:1`. trainer map_trainer on FIGHTING_DOJO has no coverage row.
-- `missing_inventory` `pokered:FIGHTING_DOJO:objects:2`. trainer map_trainer on FIGHTING_DOJO has no coverage row.
-- `missing_inventory` `pokered:FIGHTING_DOJO:objects:3`. trainer map_trainer on FIGHTING_DOJO has no coverage row.
-- `missing_inventory` `pokered:FIGHTING_DOJO:objects:4`. trainer map_trainer on FIGHTING_DOJO has no coverage row.
-- `missing_inventory` `pokered:FIGHTING_DOJO:objects:5`. trainer map_trainer on FIGHTING_DOJO has no coverage row.
-- `missing_inventory` `pokered:FIGHTING_DOJO:warps:1`. exit warp on FIGHTING_DOJO has no coverage row.
-- `missing_inventory` `pokered:FIGHTING_DOJO:warps:2`. exit warp on FIGHTING_DOJO has no coverage row.
-- `missing_inventory` `pokered:MR_PSYCHICS_HOUSE:warps:1`. exit warp on MR_PSYCHICS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:MR_PSYCHICS_HOUSE:warps:2`. exit warp on MR_PSYCHICS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_FLY_HOUSE:objects:2`. optional_interaction dialog on ROUTE_16_FLY_HOUSE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_FLY_HOUSE:warps:1`. exit warp on ROUTE_16_FLY_HOUSE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_FLY_HOUSE:warps:2`. exit warp on ROUTE_16_FLY_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:background_events:1`. sign bg_event on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:background_events:10`. sign bg_event on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:background_events:2`. sign bg_event on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:background_events:3`. sign bg_event on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:background_events:4`. sign bg_event on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:background_events:5`. sign bg_event on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:background_events:6`. sign bg_event on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:background_events:7`. sign bg_event on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:background_events:8`. sign bg_event on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:background_events:9`. sign bg_event on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:connection:east`. exit connection on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:connection:north`. exit connection on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:connection:south`. exit connection on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:connection:west`. exit connection on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:objects:1`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:objects:10`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:objects:11`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:objects:12`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:objects:13`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:objects:14`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:objects:15`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:objects:2`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:objects:3`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:objects:4`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:objects:5`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:objects:6`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:objects:7`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:objects:8`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:objects:9`. optional_interaction dialog on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:transport:fly`. transport_state fly on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:warps:1`. exit warp on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:warps:2`. exit warp on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:warps:3`. exit warp on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:warps:4`. exit warp on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:warps:5`. exit warp on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:warps:6`. exit warp on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:warps:7`. exit warp on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_CITY:warps:8`. exit warp on SAFFRON_CITY has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:hidden:1`. sign gym_statue on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:objects:1`. trainer leader on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:objects:2`. trainer map_trainer on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:objects:3`. trainer map_trainer on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:objects:4`. trainer map_trainer on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:objects:5`. trainer map_trainer on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:objects:6`. trainer map_trainer on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:objects:7`. trainer map_trainer on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:objects:8`. trainer map_trainer on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:objects:9`. optional_interaction dialog on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:puzzle:same_map_warps`. puzzle_state warp_pads on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:script:52:TM_PSYWAVE`. one_shot_reward battle_reward on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:1`. exit warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:10`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:11`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:12`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:13`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:14`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:15`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:16`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:17`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:18`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:19`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:2`. exit warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:20`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:21`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:22`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:23`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:24`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:25`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:26`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:27`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:28`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:29`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:3`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:30`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:31`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:32`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:4`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:5`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:6`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:7`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:8`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_GYM:warps:9`. exit puzzle_warp on SAFFRON_GYM has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_MART:objects:1`. optional_interaction mart on SAFFRON_MART has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_MART:objects:2`. optional_interaction dialog on SAFFRON_MART has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_MART:objects:3`. optional_interaction dialog on SAFFRON_MART has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_MART:warps:1`. exit warp on SAFFRON_MART has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_MART:warps:2`. exit warp on SAFFRON_MART has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_PIDGEY_HOUSE:objects:1`. optional_interaction dialog on SAFFRON_PIDGEY_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_PIDGEY_HOUSE:objects:2`. optional_interaction dialog on SAFFRON_PIDGEY_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_PIDGEY_HOUSE:objects:3`. optional_interaction dialog on SAFFRON_PIDGEY_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_PIDGEY_HOUSE:objects:4`. sign object on SAFFRON_PIDGEY_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_PIDGEY_HOUSE:warps:1`. exit warp on SAFFRON_PIDGEY_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_PIDGEY_HOUSE:warps:2`. exit warp on SAFFRON_PIDGEY_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_POKECENTER:hidden:1`. optional_interaction bench on SAFFRON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_POKECENTER:hidden:2`. optional_interaction pc on SAFFRON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_POKECENTER:objects:1`. optional_interaction pokemon_center on SAFFRON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_POKECENTER:objects:2`. optional_interaction dialog on SAFFRON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_POKECENTER:objects:3`. optional_interaction dialog on SAFFRON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_POKECENTER:warps:1`. exit warp on SAFFRON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:SAFFRON_POKECENTER:warps:2`. exit warp on SAFFRON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_10F:objects:1`. trainer map_trainer on SILPH_CO_10F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_10F:objects:2`. trainer map_trainer on SILPH_CO_10F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_10F:objects:3`. optional_interaction dialog on SILPH_CO_10F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_10F:objects:4`. one_shot_reward ground_item on SILPH_CO_10F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_10F:objects:5`. one_shot_reward ground_item on SILPH_CO_10F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_10F:objects:6`. one_shot_reward ground_item on SILPH_CO_10F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_10F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_10F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_10F:warps:1`. exit warp on SILPH_CO_10F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_10F:warps:2`. exit warp on SILPH_CO_10F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_10F:warps:3`. exit warp on SILPH_CO_10F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_10F:warps:4`. exit warp on SILPH_CO_10F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_10F:warps:5`. exit warp on SILPH_CO_10F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_10F:warps:6`. exit warp on SILPH_CO_10F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_11F:hidden:1`. optional_interaction pc on SILPH_CO_11F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_11F:objects:2`. optional_interaction dialog on SILPH_CO_11F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_11F:objects:3`. trainer map_trainer on SILPH_CO_11F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_11F:objects:4`. trainer map_trainer on SILPH_CO_11F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_11F:objects:5`. trainer map_trainer on SILPH_CO_11F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_11F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_11F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_11F:warps:1`. exit warp on SILPH_CO_11F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_11F:warps:2`. exit warp on SILPH_CO_11F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_11F:warps:3`. exit warp on SILPH_CO_11F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_11F:warps:4`. exit warp on SILPH_CO_11F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_1F:warps:1`. exit warp on SILPH_CO_1F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_1F:warps:2`. exit warp on SILPH_CO_1F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_1F:warps:3`. exit warp on SILPH_CO_1F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_1F:warps:4`. exit warp on SILPH_CO_1F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_1F:warps:5`. exit warp on SILPH_CO_1F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_2F:objects:2`. trainer map_trainer on SILPH_CO_2F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_2F:objects:3`. trainer map_trainer on SILPH_CO_2F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_2F:objects:4`. trainer map_trainer on SILPH_CO_2F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_2F:objects:5`. trainer map_trainer on SILPH_CO_2F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_2F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_2F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_2F:transport:card_door:2`. transport_state card_key_door on SILPH_CO_2F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_2F:warps:1`. exit warp on SILPH_CO_2F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_2F:warps:2`. exit warp on SILPH_CO_2F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_2F:warps:3`. exit warp on SILPH_CO_2F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_2F:warps:4`. exit warp on SILPH_CO_2F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_2F:warps:5`. exit warp on SILPH_CO_2F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_2F:warps:6`. exit warp on SILPH_CO_2F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_2F:warps:7`. exit warp on SILPH_CO_2F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:objects:1`. optional_interaction dialog on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:objects:2`. trainer map_trainer on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:objects:3`. trainer map_trainer on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:objects:4`. one_shot_reward ground_item on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:puzzle:same_map_warps`. puzzle_state warp_pads on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:transport:card_door:2`. transport_state card_key_door on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:warps:1`. exit warp on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:warps:10`. exit puzzle_warp on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:warps:2`. exit warp on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:warps:3`. exit warp on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:warps:4`. exit puzzle_warp on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:warps:5`. exit warp on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:warps:6`. exit warp on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:warps:7`. exit warp on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:warps:8`. exit warp on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_3F:warps:9`. exit warp on SILPH_CO_3F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_4F:objects:1`. optional_interaction dialog on SILPH_CO_4F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_4F:objects:2`. trainer map_trainer on SILPH_CO_4F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_4F:objects:3`. trainer map_trainer on SILPH_CO_4F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_4F:objects:4`. trainer map_trainer on SILPH_CO_4F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_4F:objects:5`. one_shot_reward ground_item on SILPH_CO_4F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_4F:objects:6`. one_shot_reward ground_item on SILPH_CO_4F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_4F:objects:7`. one_shot_reward ground_item on SILPH_CO_4F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_4F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_4F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_4F:transport:card_door:2`. transport_state card_key_door on SILPH_CO_4F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_4F:warps:1`. exit warp on SILPH_CO_4F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_4F:warps:2`. exit warp on SILPH_CO_4F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_4F:warps:3`. exit warp on SILPH_CO_4F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_4F:warps:4`. exit warp on SILPH_CO_4F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_4F:warps:5`. exit warp on SILPH_CO_4F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_4F:warps:6`. exit warp on SILPH_CO_4F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_4F:warps:7`. exit warp on SILPH_CO_4F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:hidden:1`. hidden_item item on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:objects:1`. optional_interaction dialog on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:objects:10`. sign object on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:objects:11`. sign object on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:objects:2`. trainer map_trainer on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:objects:3`. trainer map_trainer on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:objects:4`. trainer map_trainer on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:objects:5`. trainer map_trainer on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:objects:6`. one_shot_reward ground_item on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:objects:7`. one_shot_reward ground_item on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:objects:8`. one_shot_reward ground_item on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:objects:9`. sign object on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:transport:card_door:2`. transport_state card_key_door on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:transport:card_door:3`. transport_state card_key_door on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:warps:1`. exit warp on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:warps:2`. exit warp on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:warps:3`. exit warp on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:warps:4`. exit warp on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:warps:5`. exit warp on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:warps:6`. exit warp on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_5F:warps:7`. exit warp on SILPH_CO_5F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_6F:objects:1`. optional_interaction dialog on SILPH_CO_6F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_6F:objects:10`. one_shot_reward ground_item on SILPH_CO_6F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_6F:objects:2`. optional_interaction dialog on SILPH_CO_6F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_6F:objects:3`. optional_interaction dialog on SILPH_CO_6F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_6F:objects:4`. optional_interaction dialog on SILPH_CO_6F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_6F:objects:5`. optional_interaction dialog on SILPH_CO_6F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_6F:objects:6`. trainer map_trainer on SILPH_CO_6F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_6F:objects:7`. trainer map_trainer on SILPH_CO_6F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_6F:objects:8`. trainer map_trainer on SILPH_CO_6F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_6F:objects:9`. one_shot_reward ground_item on SILPH_CO_6F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_6F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_6F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_6F:warps:1`. exit warp on SILPH_CO_6F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_6F:warps:2`. exit warp on SILPH_CO_6F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_6F:warps:3`. exit warp on SILPH_CO_6F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_6F:warps:4`. exit warp on SILPH_CO_6F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_6F:warps:5`. exit warp on SILPH_CO_6F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:objects:10`. one_shot_reward ground_item on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:objects:11`. one_shot_reward ground_item on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:objects:2`. optional_interaction dialog on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:objects:3`. optional_interaction dialog on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:objects:4`. optional_interaction dialog on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:objects:5`. trainer map_trainer on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:objects:6`. trainer map_trainer on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:objects:7`. trainer map_trainer on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:objects:8`. trainer map_trainer on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:objects:9`. trainer scripted on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:transport:card_door:2`. transport_state card_key_door on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:transport:card_door:3`. transport_state card_key_door on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:warps:1`. exit warp on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:warps:2`. exit warp on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:warps:3`. exit warp on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:warps:4`. exit warp on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:warps:5`. exit warp on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:warps:6`. exit warp on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_8F:objects:1`. optional_interaction dialog on SILPH_CO_8F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_8F:objects:2`. trainer map_trainer on SILPH_CO_8F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_8F:objects:3`. trainer map_trainer on SILPH_CO_8F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_8F:objects:4`. trainer map_trainer on SILPH_CO_8F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_8F:puzzle:same_map_warps`. puzzle_state warp_pads on SILPH_CO_8F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_8F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_8F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_8F:warps:1`. exit warp on SILPH_CO_8F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_8F:warps:2`. exit warp on SILPH_CO_8F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_8F:warps:3`. exit warp on SILPH_CO_8F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_8F:warps:4`. exit puzzle_warp on SILPH_CO_8F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_8F:warps:5`. exit warp on SILPH_CO_8F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_8F:warps:6`. exit warp on SILPH_CO_8F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_8F:warps:7`. exit puzzle_warp on SILPH_CO_8F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_9F:hidden:1`. hidden_item item on SILPH_CO_9F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_9F:objects:1`. optional_interaction pokemon_center on SILPH_CO_9F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_9F:objects:2`. trainer map_trainer on SILPH_CO_9F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_9F:objects:3`. trainer map_trainer on SILPH_CO_9F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_9F:objects:4`. trainer map_trainer on SILPH_CO_9F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_9F:transport:card_door:1`. transport_state card_key_door on SILPH_CO_9F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_9F:transport:card_door:2`. transport_state card_key_door on SILPH_CO_9F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_9F:transport:card_door:3`. transport_state card_key_door on SILPH_CO_9F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_9F:transport:card_door:4`. transport_state card_key_door on SILPH_CO_9F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_9F:warps:1`. exit warp on SILPH_CO_9F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_9F:warps:2`. exit warp on SILPH_CO_9F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_9F:warps:3`. exit warp on SILPH_CO_9F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_9F:warps:4`. exit warp on SILPH_CO_9F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_9F:warps:5`. exit warp on SILPH_CO_9F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_ELEVATOR:background_events:1`. sign bg_event on SILPH_CO_ELEVATOR has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_ELEVATOR:transport:elevator`. transport_state elevator on SILPH_CO_ELEVATOR has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_ELEVATOR:warps:1`. exit warp on SILPH_CO_ELEVATOR has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_ELEVATOR:warps:2`. exit warp on SILPH_CO_ELEVATOR has no coverage row.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:objects:1`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:objects:2`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:objects:3`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:warps:1`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:warps:2`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:warps:3`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:background_events:1`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:background_events:2`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:hidden:1`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:objects:2`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:objects:3`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:objects:4`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:objects:5`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:warps:1`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:hidden:1`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:hidden:2`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:hidden:3`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:hidden:4`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:1`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:2`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:3`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:4`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:5`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:warps:1`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:warps:2`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_PSYCHICS_HOUSE`. Covered by map:MR_PSYCHICS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_PSYCHICS_HOUSE:warps:1`. Covered by map:MR_PSYCHICS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_PSYCHICS_HOUSE:warps:2`. Covered by map:MR_PSYCHICS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_FLY_HOUSE`. Covered by map:ROUTE_16_FLY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_FLY_HOUSE:objects:2`. Covered by map:ROUTE_16_FLY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_FLY_HOUSE:warps:1`. Covered by map:ROUTE_16_FLY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_FLY_HOUSE:warps:2`. Covered by map:ROUTE_16_FLY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:1`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:10`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:2`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:3`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:4`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:5`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:6`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:7`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:8`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:9`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:connection:east`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:connection:north`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:connection:south`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:connection:west`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:1`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:10`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:11`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:12`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:13`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:14`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:15`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:2`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:3`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:4`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:5`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:6`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:7`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:8`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:9`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:transport:fly`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:warps:1`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:warps:2`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:warps:3`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:warps:4`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:warps:5`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:warps:6`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:warps:7`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:warps:8`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:hidden:1`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:1`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:2`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:3`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:4`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:5`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:6`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:7`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:8`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:9`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:puzzle:same_map_warps`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:script:52:TM_PSYWAVE`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:1`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:10`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:11`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:12`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:13`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:14`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:15`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:16`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:17`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:18`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:19`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:2`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:20`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:21`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:22`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:23`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:24`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:25`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:26`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:27`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:28`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:29`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:3`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:30`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:31`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:32`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:4`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:5`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:6`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:7`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:8`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:9`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_MART`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_MART:objects:1`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_MART:objects:2`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_MART:objects:3`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_MART:warps:1`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_MART:warps:2`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:objects:1`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:objects:2`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:objects:3`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:objects:4`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:warps:1`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:warps:2`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_POKECENTER`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_POKECENTER:hidden:1`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_POKECENTER:hidden:2`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_POKECENTER:objects:1`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_POKECENTER:objects:2`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_POKECENTER:objects:3`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_POKECENTER:warps:1`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_POKECENTER:warps:2`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_10F`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_10F:objects:1`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_10F:objects:2`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_10F:objects:3`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_10F:objects:4`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_10F:objects:5`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_10F:objects:6`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_10F:transport:card_door:1`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_10F:warps:1`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_10F:warps:2`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_10F:warps:3`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_10F:warps:4`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_10F:warps:5`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_10F:warps:6`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_11F`. Covered by map:SILPH_CO_11F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_11F:hidden:1`. Covered by map:SILPH_CO_11F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_11F:objects:2`. Covered by map:SILPH_CO_11F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_11F:objects:3`. Covered by map:SILPH_CO_11F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_11F:objects:4`. Covered by map:SILPH_CO_11F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_11F:objects:5`. Covered by map:SILPH_CO_11F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_11F:transport:card_door:1`. Covered by map:SILPH_CO_11F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_11F:warps:1`. Covered by map:SILPH_CO_11F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_11F:warps:2`. Covered by map:SILPH_CO_11F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_11F:warps:3`. Covered by map:SILPH_CO_11F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_11F:warps:4`. Covered by map:SILPH_CO_11F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_1F`. Covered by map:SILPH_CO_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_1F:warps:1`. Covered by map:SILPH_CO_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_1F:warps:2`. Covered by map:SILPH_CO_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_1F:warps:3`. Covered by map:SILPH_CO_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_1F:warps:4`. Covered by map:SILPH_CO_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_1F:warps:5`. Covered by map:SILPH_CO_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_2F`. Covered by map:SILPH_CO_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_2F:objects:2`. Covered by map:SILPH_CO_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_2F:objects:3`. Covered by map:SILPH_CO_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_2F:objects:4`. Covered by map:SILPH_CO_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_2F:objects:5`. Covered by map:SILPH_CO_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_2F:transport:card_door:1`. Covered by map:SILPH_CO_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_2F:transport:card_door:2`. Covered by map:SILPH_CO_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_2F:warps:1`. Covered by map:SILPH_CO_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_2F:warps:2`. Covered by map:SILPH_CO_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_2F:warps:3`. Covered by map:SILPH_CO_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_2F:warps:4`. Covered by map:SILPH_CO_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_2F:warps:5`. Covered by map:SILPH_CO_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_2F:warps:6`. Covered by map:SILPH_CO_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_2F:warps:7`. Covered by map:SILPH_CO_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:objects:1`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:objects:2`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:objects:3`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:objects:4`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:puzzle:same_map_warps`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:transport:card_door:1`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:transport:card_door:2`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:warps:1`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:warps:10`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:warps:2`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:warps:3`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:warps:4`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:warps:5`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:warps:6`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:warps:7`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:warps:8`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_3F:warps:9`. Covered by map:SILPH_CO_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F:objects:1`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F:objects:2`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F:objects:3`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F:objects:4`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F:objects:5`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F:objects:6`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F:objects:7`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F:transport:card_door:1`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F:transport:card_door:2`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F:warps:1`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F:warps:2`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F:warps:3`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F:warps:4`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F:warps:5`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F:warps:6`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_4F:warps:7`. Covered by map:SILPH_CO_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:hidden:1`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:objects:1`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:objects:10`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:objects:11`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:objects:2`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:objects:3`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:objects:4`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:objects:5`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:objects:6`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:objects:7`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:objects:8`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:objects:9`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:transport:card_door:1`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:transport:card_door:2`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:transport:card_door:3`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:warps:1`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:warps:2`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:warps:3`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:warps:4`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:warps:5`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:warps:6`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_5F:warps:7`. Covered by map:SILPH_CO_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F:objects:1`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F:objects:10`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F:objects:2`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F:objects:3`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F:objects:4`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F:objects:5`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F:objects:6`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F:objects:7`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F:objects:8`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F:objects:9`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F:transport:card_door:1`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F:warps:1`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F:warps:2`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F:warps:3`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F:warps:4`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_6F:warps:5`. Covered by map:SILPH_CO_6F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:objects:10`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:objects:11`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:objects:2`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:objects:3`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:objects:4`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:objects:5`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:objects:6`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:objects:7`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:objects:8`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:objects:9`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:transport:card_door:1`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:transport:card_door:2`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:transport:card_door:3`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:warps:1`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:warps:2`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:warps:3`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:warps:4`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:warps:5`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:warps:6`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_8F`. Covered by map:SILPH_CO_8F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_8F:objects:1`. Covered by map:SILPH_CO_8F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_8F:objects:2`. Covered by map:SILPH_CO_8F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_8F:objects:3`. Covered by map:SILPH_CO_8F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_8F:objects:4`. Covered by map:SILPH_CO_8F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_8F:puzzle:same_map_warps`. Covered by map:SILPH_CO_8F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_8F:transport:card_door:1`. Covered by map:SILPH_CO_8F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_8F:warps:1`. Covered by map:SILPH_CO_8F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_8F:warps:2`. Covered by map:SILPH_CO_8F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_8F:warps:3`. Covered by map:SILPH_CO_8F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_8F:warps:4`. Covered by map:SILPH_CO_8F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_8F:warps:5`. Covered by map:SILPH_CO_8F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_8F:warps:6`. Covered by map:SILPH_CO_8F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_8F:warps:7`. Covered by map:SILPH_CO_8F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_9F`. Covered by map:SILPH_CO_9F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_9F:hidden:1`. Covered by map:SILPH_CO_9F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_9F:objects:1`. Covered by map:SILPH_CO_9F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_9F:objects:2`. Covered by map:SILPH_CO_9F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_9F:objects:3`. Covered by map:SILPH_CO_9F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_9F:objects:4`. Covered by map:SILPH_CO_9F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_9F:transport:card_door:1`. Covered by map:SILPH_CO_9F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_9F:transport:card_door:2`. Covered by map:SILPH_CO_9F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_9F:transport:card_door:3`. Covered by map:SILPH_CO_9F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_9F:transport:card_door:4`. Covered by map:SILPH_CO_9F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_9F:warps:1`. Covered by map:SILPH_CO_9F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_9F:warps:2`. Covered by map:SILPH_CO_9F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_9F:warps:3`. Covered by map:SILPH_CO_9F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_9F:warps:4`. Covered by map:SILPH_CO_9F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_9F:warps:5`. Covered by map:SILPH_CO_9F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_ELEVATOR`. Covered by map:SILPH_CO_ELEVATOR. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_ELEVATOR:background_events:1`. Covered by map:SILPH_CO_ELEVATOR. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_ELEVATOR:transport:elevator`. Covered by map:SILPH_CO_ELEVATOR. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_ELEVATOR:warps:1`. Covered by map:SILPH_CO_ELEVATOR. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_ELEVATOR:warps:2`. Covered by map:SILPH_CO_ELEVATOR. full_mechanics verification is unreviewed.
 - `reachable_unimplemented` `map:COPYCATS_HOUSE_1F`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:COPYCATS_HOUSE_2F`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:FIGHTING_DOJO`. Playable map campaign implementation is indexed.
@@ -2698,98 +3047,106 @@ Release fails. Findings: 3234.
 
 ## M2-C1
 
-- `missing_inventory` `pokered:ROUTE_19:background_events:1`. sign bg_event on ROUTE_19 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_19:connection:north`. exit connection on ROUTE_19 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_19:connection:west`. exit connection on ROUTE_19 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_19:objects:1`. trainer map_trainer on ROUTE_19 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_19:objects:10`. trainer map_trainer on ROUTE_19 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_19:objects:2`. trainer map_trainer on ROUTE_19 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_19:objects:3`. trainer map_trainer on ROUTE_19 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_19:objects:4`. trainer map_trainer on ROUTE_19 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_19:objects:5`. trainer map_trainer on ROUTE_19 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_19:objects:6`. trainer map_trainer on ROUTE_19 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_19:objects:7`. trainer map_trainer on ROUTE_19 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_19:objects:8`. trainer map_trainer on ROUTE_19 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_19:objects:9`. trainer map_trainer on ROUTE_19 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_20:background_events:1`. sign bg_event on ROUTE_20 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_20:background_events:2`. sign bg_event on ROUTE_20 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_20:connection:east`. exit connection on ROUTE_20 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_20:connection:west`. exit connection on ROUTE_20 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_20:objects:1`. trainer map_trainer on ROUTE_20 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_20:objects:10`. trainer map_trainer on ROUTE_20 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_20:objects:2`. trainer map_trainer on ROUTE_20 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_20:objects:3`. trainer map_trainer on ROUTE_20 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_20:objects:4`. trainer map_trainer on ROUTE_20 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_20:objects:5`. trainer map_trainer on ROUTE_20 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_20:objects:6`. trainer map_trainer on ROUTE_20 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_20:objects:7`. trainer map_trainer on ROUTE_20 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_20:objects:8`. trainer map_trainer on ROUTE_20 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_20:objects:9`. trainer map_trainer on ROUTE_20 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_20:warps:1`. exit warp on ROUTE_20 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_20:warps:2`. exit warp on ROUTE_20 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_21:connection:north`. exit connection on ROUTE_21 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_21:connection:south`. exit connection on ROUTE_21 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_21:objects:1`. trainer map_trainer on ROUTE_21 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_21:objects:2`. trainer map_trainer on ROUTE_21 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_21:objects:3`. trainer map_trainer on ROUTE_21 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_21:objects:4`. trainer map_trainer on ROUTE_21 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_21:objects:5`. trainer map_trainer on ROUTE_21 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_21:objects:6`. trainer map_trainer on ROUTE_21 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_21:objects:7`. trainer map_trainer on ROUTE_21 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_21:objects:8`. trainer map_trainer on ROUTE_21 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_21:objects:9`. trainer map_trainer on ROUTE_21 has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:objects:1`. puzzle_state boulder on SEAFOAM_ISLANDS_1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:objects:2`. puzzle_state boulder on SEAFOAM_ISLANDS_1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:warps:1`. exit warp on SEAFOAM_ISLANDS_1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:warps:2`. exit warp on SEAFOAM_ISLANDS_1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:warps:3`. exit warp on SEAFOAM_ISLANDS_1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:warps:4`. exit warp on SEAFOAM_ISLANDS_1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:warps:5`. exit warp on SEAFOAM_ISLANDS_1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:warps:6`. exit warp on SEAFOAM_ISLANDS_1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_1F:warps:7`. exit warp on SEAFOAM_ISLANDS_1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:objects:1`. puzzle_state boulder on SEAFOAM_ISLANDS_B1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:objects:2`. puzzle_state boulder on SEAFOAM_ISLANDS_B1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:warps:1`. exit warp on SEAFOAM_ISLANDS_B1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:warps:2`. exit warp on SEAFOAM_ISLANDS_B1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:warps:3`. exit warp on SEAFOAM_ISLANDS_B1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:warps:4`. exit warp on SEAFOAM_ISLANDS_B1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:warps:5`. exit warp on SEAFOAM_ISLANDS_B1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:warps:6`. exit warp on SEAFOAM_ISLANDS_B1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B1F:warps:7`. exit warp on SEAFOAM_ISLANDS_B1F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:hidden:1`. hidden_item item on SEAFOAM_ISLANDS_B2F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:objects:1`. puzzle_state boulder on SEAFOAM_ISLANDS_B2F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:objects:2`. puzzle_state boulder on SEAFOAM_ISLANDS_B2F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:warps:1`. exit warp on SEAFOAM_ISLANDS_B2F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:warps:2`. exit warp on SEAFOAM_ISLANDS_B2F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:warps:3`. exit warp on SEAFOAM_ISLANDS_B2F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:warps:4`. exit warp on SEAFOAM_ISLANDS_B2F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:warps:5`. exit warp on SEAFOAM_ISLANDS_B2F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:warps:6`. exit warp on SEAFOAM_ISLANDS_B2F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B2F:warps:7`. exit warp on SEAFOAM_ISLANDS_B2F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:hidden:1`. hidden_item item on SEAFOAM_ISLANDS_B3F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:objects:1`. puzzle_state boulder on SEAFOAM_ISLANDS_B3F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:objects:2`. puzzle_state boulder on SEAFOAM_ISLANDS_B3F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:objects:3`. puzzle_state boulder on SEAFOAM_ISLANDS_B3F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:objects:4`. puzzle_state boulder on SEAFOAM_ISLANDS_B3F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:objects:5`. puzzle_state boulder on SEAFOAM_ISLANDS_B3F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:objects:6`. puzzle_state boulder on SEAFOAM_ISLANDS_B3F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:warps:1`. exit warp on SEAFOAM_ISLANDS_B3F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:warps:2`. exit warp on SEAFOAM_ISLANDS_B3F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:warps:3`. exit warp on SEAFOAM_ISLANDS_B3F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:warps:4`. exit warp on SEAFOAM_ISLANDS_B3F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:warps:5`. exit warp on SEAFOAM_ISLANDS_B3F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:warps:6`. exit warp on SEAFOAM_ISLANDS_B3F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B3F:warps:7`. exit warp on SEAFOAM_ISLANDS_B3F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:background_events:1`. sign bg_event on SEAFOAM_ISLANDS_B4F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:background_events:2`. sign bg_event on SEAFOAM_ISLANDS_B4F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:hidden:1`. hidden_item item on SEAFOAM_ISLANDS_B4F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:objects:1`. puzzle_state boulder on SEAFOAM_ISLANDS_B4F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:objects:2`. puzzle_state boulder on SEAFOAM_ISLANDS_B4F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:objects:3`. trainer static_pokemon on SEAFOAM_ISLANDS_B4F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:warps:1`. exit warp on SEAFOAM_ISLANDS_B4F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:warps:2`. exit warp on SEAFOAM_ISLANDS_B4F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:warps:3`. exit warp on SEAFOAM_ISLANDS_B4F has no coverage row.
-- `missing_inventory` `pokered:SEAFOAM_ISLANDS_B4F:warps:4`. exit warp on SEAFOAM_ISLANDS_B4F has no coverage row.
+- `missing_acceptance` `pokered:ROUTE_19`. Covered by map:ROUTE_19. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_19:background_events:1`. Covered by map:ROUTE_19. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_19:connection:north`. Covered by map:ROUTE_19. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_19:connection:west`. Covered by map:ROUTE_19. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_19:objects:1`. Covered by map:ROUTE_19. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_19:objects:10`. Covered by map:ROUTE_19. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_19:objects:2`. Covered by map:ROUTE_19. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_19:objects:3`. Covered by map:ROUTE_19. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_19:objects:4`. Covered by map:ROUTE_19. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_19:objects:5`. Covered by map:ROUTE_19. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_19:objects:6`. Covered by map:ROUTE_19. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_19:objects:7`. Covered by map:ROUTE_19. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_19:objects:8`. Covered by map:ROUTE_19. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_19:objects:9`. Covered by map:ROUTE_19. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20:background_events:1`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20:background_events:2`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20:connection:east`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20:connection:west`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20:objects:1`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20:objects:10`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20:objects:2`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20:objects:3`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20:objects:4`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20:objects:5`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20:objects:6`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20:objects:7`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20:objects:8`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20:objects:9`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20:warps:1`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_20:warps:2`. Covered by map:ROUTE_20. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_21`. Covered by map:ROUTE_21. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_21:connection:north`. Covered by map:ROUTE_21. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_21:connection:south`. Covered by map:ROUTE_21. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_21:objects:1`. Covered by map:ROUTE_21. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_21:objects:2`. Covered by map:ROUTE_21. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_21:objects:3`. Covered by map:ROUTE_21. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_21:objects:4`. Covered by map:ROUTE_21. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_21:objects:5`. Covered by map:ROUTE_21. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_21:objects:6`. Covered by map:ROUTE_21. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_21:objects:7`. Covered by map:ROUTE_21. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_21:objects:8`. Covered by map:ROUTE_21. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_21:objects:9`. Covered by map:ROUTE_21. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_1F`. Covered by map:SEAFOAM_ISLANDS_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_1F:objects:1`. Covered by map:SEAFOAM_ISLANDS_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_1F:objects:2`. Covered by map:SEAFOAM_ISLANDS_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_1F:warps:1`. Covered by map:SEAFOAM_ISLANDS_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_1F:warps:2`. Covered by map:SEAFOAM_ISLANDS_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_1F:warps:3`. Covered by map:SEAFOAM_ISLANDS_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_1F:warps:4`. Covered by map:SEAFOAM_ISLANDS_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_1F:warps:5`. Covered by map:SEAFOAM_ISLANDS_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_1F:warps:6`. Covered by map:SEAFOAM_ISLANDS_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_1F:warps:7`. Covered by map:SEAFOAM_ISLANDS_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B1F`. Covered by map:SEAFOAM_ISLANDS_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B1F:objects:1`. Covered by map:SEAFOAM_ISLANDS_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B1F:objects:2`. Covered by map:SEAFOAM_ISLANDS_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B1F:warps:1`. Covered by map:SEAFOAM_ISLANDS_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B1F:warps:2`. Covered by map:SEAFOAM_ISLANDS_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B1F:warps:3`. Covered by map:SEAFOAM_ISLANDS_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B1F:warps:4`. Covered by map:SEAFOAM_ISLANDS_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B1F:warps:5`. Covered by map:SEAFOAM_ISLANDS_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B1F:warps:6`. Covered by map:SEAFOAM_ISLANDS_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B1F:warps:7`. Covered by map:SEAFOAM_ISLANDS_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B2F`. Covered by map:SEAFOAM_ISLANDS_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B2F:hidden:1`. Covered by map:SEAFOAM_ISLANDS_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B2F:objects:1`. Covered by map:SEAFOAM_ISLANDS_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B2F:objects:2`. Covered by map:SEAFOAM_ISLANDS_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B2F:warps:1`. Covered by map:SEAFOAM_ISLANDS_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B2F:warps:2`. Covered by map:SEAFOAM_ISLANDS_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B2F:warps:3`. Covered by map:SEAFOAM_ISLANDS_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B2F:warps:4`. Covered by map:SEAFOAM_ISLANDS_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B2F:warps:5`. Covered by map:SEAFOAM_ISLANDS_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B2F:warps:6`. Covered by map:SEAFOAM_ISLANDS_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B2F:warps:7`. Covered by map:SEAFOAM_ISLANDS_B2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B3F`. Covered by map:SEAFOAM_ISLANDS_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B3F:hidden:1`. Covered by map:SEAFOAM_ISLANDS_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B3F:objects:1`. Covered by map:SEAFOAM_ISLANDS_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B3F:objects:2`. Covered by map:SEAFOAM_ISLANDS_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B3F:objects:3`. Covered by map:SEAFOAM_ISLANDS_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B3F:objects:4`. Covered by map:SEAFOAM_ISLANDS_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B3F:objects:5`. Covered by map:SEAFOAM_ISLANDS_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B3F:objects:6`. Covered by map:SEAFOAM_ISLANDS_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B3F:warps:1`. Covered by map:SEAFOAM_ISLANDS_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B3F:warps:2`. Covered by map:SEAFOAM_ISLANDS_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B3F:warps:3`. Covered by map:SEAFOAM_ISLANDS_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B3F:warps:4`. Covered by map:SEAFOAM_ISLANDS_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B3F:warps:5`. Covered by map:SEAFOAM_ISLANDS_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B3F:warps:6`. Covered by map:SEAFOAM_ISLANDS_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B3F:warps:7`. Covered by map:SEAFOAM_ISLANDS_B3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B4F`. Covered by map:SEAFOAM_ISLANDS_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B4F:background_events:1`. Covered by map:SEAFOAM_ISLANDS_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B4F:background_events:2`. Covered by map:SEAFOAM_ISLANDS_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B4F:hidden:1`. Covered by map:SEAFOAM_ISLANDS_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B4F:objects:1`. Covered by map:SEAFOAM_ISLANDS_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B4F:objects:2`. Covered by map:SEAFOAM_ISLANDS_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B4F:objects:3`. Covered by map:SEAFOAM_ISLANDS_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B4F:warps:1`. Covered by map:SEAFOAM_ISLANDS_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B4F:warps:2`. Covered by map:SEAFOAM_ISLANDS_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B4F:warps:3`. Covered by map:SEAFOAM_ISLANDS_B4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SEAFOAM_ISLANDS_B4F:warps:4`. Covered by map:SEAFOAM_ISLANDS_B4F. full_mechanics verification is unreviewed.
 - `reachable_unimplemented` `map:ROUTE_19`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:ROUTE_20`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:ROUTE_21`. Playable map campaign implementation is indexed.
@@ -2801,120 +3158,132 @@ Release fails. Findings: 3234.
 
 ## M2-C2
 
-- `missing_inventory` `pokered:CINNABAR_GYM:hidden:1`. sign gym_statue on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:hidden:2`. puzzle_state cinnabar_quiz on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:hidden:3`. puzzle_state cinnabar_quiz on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:hidden:4`. puzzle_state cinnabar_quiz on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:hidden:5`. puzzle_state cinnabar_quiz on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:hidden:6`. puzzle_state cinnabar_quiz on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:hidden:7`. puzzle_state cinnabar_quiz on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:objects:1`. trainer leader on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:objects:2`. trainer map_trainer on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:objects:3`. trainer map_trainer on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:objects:4`. trainer map_trainer on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:objects:5`. trainer map_trainer on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:objects:6`. trainer map_trainer on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:objects:7`. trainer map_trainer on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:objects:8`. trainer map_trainer on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:objects:9`. optional_interaction dialog on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:script:152:TM_FIRE_BLAST`. one_shot_reward battle_reward on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:warps:1`. exit warp on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_GYM:warps:2`. exit warp on CINNABAR_GYM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_ISLAND:background_events:1`. sign bg_event on CINNABAR_ISLAND has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_ISLAND:background_events:2`. sign bg_event on CINNABAR_ISLAND has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_ISLAND:background_events:3`. sign bg_event on CINNABAR_ISLAND has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_ISLAND:background_events:4`. sign bg_event on CINNABAR_ISLAND has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_ISLAND:background_events:5`. sign bg_event on CINNABAR_ISLAND has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_ISLAND:connection:east`. exit connection on CINNABAR_ISLAND has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_ISLAND:connection:north`. exit connection on CINNABAR_ISLAND has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_ISLAND:objects:1`. optional_interaction dialog on CINNABAR_ISLAND has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_ISLAND:objects:2`. optional_interaction dialog on CINNABAR_ISLAND has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_ISLAND:transport:SECRET_KEY`. transport_state key_gate on CINNABAR_ISLAND has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_ISLAND:transport:fly`. transport_state fly on CINNABAR_ISLAND has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_ISLAND:warps:1`. exit warp on CINNABAR_ISLAND has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_ISLAND:warps:2`. exit warp on CINNABAR_ISLAND has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_ISLAND:warps:3`. exit warp on CINNABAR_ISLAND has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_ISLAND:warps:4`. exit warp on CINNABAR_ISLAND has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_ISLAND:warps:5`. exit warp on CINNABAR_ISLAND has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB:background_events:1`. sign bg_event on CINNABAR_LAB has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB:background_events:2`. sign bg_event on CINNABAR_LAB has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB:background_events:3`. sign bg_event on CINNABAR_LAB has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB:background_events:4`. sign bg_event on CINNABAR_LAB has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB:objects:1`. optional_interaction fishing on CINNABAR_LAB has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB:warps:1`. exit warp on CINNABAR_LAB has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB:warps:2`. exit warp on CINNABAR_LAB has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB:warps:3`. exit warp on CINNABAR_LAB has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB:warps:4`. exit warp on CINNABAR_LAB has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB:warps:5`. exit warp on CINNABAR_LAB has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_FOSSIL_ROOM:hidden:1`. optional_interaction pc on CINNABAR_LAB_FOSSIL_ROOM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_FOSSIL_ROOM:hidden:2`. optional_interaction pc on CINNABAR_LAB_FOSSIL_ROOM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_FOSSIL_ROOM:warps:1`. exit warp on CINNABAR_LAB_FOSSIL_ROOM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_FOSSIL_ROOM:warps:2`. exit warp on CINNABAR_LAB_FOSSIL_ROOM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_METRONOME_ROOM:background_events:1`. sign bg_event on CINNABAR_LAB_METRONOME_ROOM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_METRONOME_ROOM:background_events:2`. sign bg_event on CINNABAR_LAB_METRONOME_ROOM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_METRONOME_ROOM:background_events:3`. sign bg_event on CINNABAR_LAB_METRONOME_ROOM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_METRONOME_ROOM:objects:2`. optional_interaction dialog on CINNABAR_LAB_METRONOME_ROOM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_METRONOME_ROOM:warps:1`. exit warp on CINNABAR_LAB_METRONOME_ROOM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_METRONOME_ROOM:warps:2`. exit warp on CINNABAR_LAB_METRONOME_ROOM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_TRADE_ROOM:objects:1`. optional_interaction dialog on CINNABAR_LAB_TRADE_ROOM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_TRADE_ROOM:warps:1`. exit warp on CINNABAR_LAB_TRADE_ROOM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_TRADE_ROOM:warps:2`. exit warp on CINNABAR_LAB_TRADE_ROOM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_MART:objects:1`. optional_interaction mart on CINNABAR_MART has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_MART:objects:2`. optional_interaction dialog on CINNABAR_MART has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_MART:objects:3`. optional_interaction dialog on CINNABAR_MART has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_MART:warps:1`. exit warp on CINNABAR_MART has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_MART:warps:2`. exit warp on CINNABAR_MART has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_POKECENTER:hidden:1`. optional_interaction bench on CINNABAR_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_POKECENTER:hidden:2`. optional_interaction pc on CINNABAR_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_POKECENTER:objects:1`. optional_interaction pokemon_center on CINNABAR_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_POKECENTER:objects:2`. optional_interaction dialog on CINNABAR_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_POKECENTER:objects:3`. optional_interaction dialog on CINNABAR_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_POKECENTER:warps:1`. exit warp on CINNABAR_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_POKECENTER:warps:2`. exit warp on CINNABAR_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_1F:hidden:1`. hidden_item item on POKEMON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_1F:hidden:2`. puzzle_state mansion_switch on POKEMON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_1F:objects:1`. trainer map_trainer on POKEMON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_1F:objects:2`. one_shot_reward ground_item on POKEMON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_1F:objects:3`. one_shot_reward ground_item on POKEMON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_1F:warps:1`. exit warp on POKEMON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_1F:warps:2`. exit warp on POKEMON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_1F:warps:3`. exit warp on POKEMON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_1F:warps:4`. exit warp on POKEMON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_1F:warps:5`. exit warp on POKEMON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_1F:warps:6`. exit warp on POKEMON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_1F:warps:7`. exit warp on POKEMON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_1F:warps:8`. exit warp on POKEMON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_2F:hidden:1`. puzzle_state mansion_switch on POKEMON_MANSION_2F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_2F:objects:1`. trainer map_trainer on POKEMON_MANSION_2F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_2F:objects:2`. one_shot_reward ground_item on POKEMON_MANSION_2F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_2F:objects:3`. sign object on POKEMON_MANSION_2F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_2F:objects:4`. sign object on POKEMON_MANSION_2F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_2F:warps:1`. exit warp on POKEMON_MANSION_2F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_2F:warps:2`. exit warp on POKEMON_MANSION_2F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_2F:warps:3`. exit warp on POKEMON_MANSION_2F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_2F:warps:4`. exit warp on POKEMON_MANSION_2F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_3F:hidden:1`. hidden_item item on POKEMON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_3F:hidden:2`. puzzle_state mansion_switch on POKEMON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_3F:objects:1`. trainer map_trainer on POKEMON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_3F:objects:2`. trainer map_trainer on POKEMON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_3F:objects:3`. one_shot_reward ground_item on POKEMON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_3F:objects:4`. one_shot_reward ground_item on POKEMON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_3F:objects:5`. sign object on POKEMON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_3F:warps:1`. exit warp on POKEMON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_3F:warps:2`. exit warp on POKEMON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_3F:warps:3`. exit warp on POKEMON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_B1F:hidden:1`. hidden_item item on POKEMON_MANSION_B1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_B1F:hidden:2`. puzzle_state mansion_switch on POKEMON_MANSION_B1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_B1F:hidden:3`. puzzle_state mansion_switch on POKEMON_MANSION_B1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_B1F:objects:1`. trainer map_trainer on POKEMON_MANSION_B1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_B1F:objects:2`. trainer map_trainer on POKEMON_MANSION_B1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_B1F:objects:3`. one_shot_reward ground_item on POKEMON_MANSION_B1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_B1F:objects:4`. one_shot_reward ground_item on POKEMON_MANSION_B1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_B1F:objects:5`. one_shot_reward ground_item on POKEMON_MANSION_B1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_B1F:objects:6`. one_shot_reward ground_item on POKEMON_MANSION_B1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_B1F:objects:7`. sign object on POKEMON_MANSION_B1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_B1F:objects:8`. one_shot_reward ground_item on POKEMON_MANSION_B1F has no coverage row.
-- `missing_inventory` `pokered:POKEMON_MANSION_B1F:warps:1`. exit warp on POKEMON_MANSION_B1F has no coverage row.
+- `missing_acceptance` `pokered:CINNABAR_GYM`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:hidden:1`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:hidden:2`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:hidden:3`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:hidden:4`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:hidden:5`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:hidden:6`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:hidden:7`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:objects:1`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:objects:2`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:objects:3`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:objects:4`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:objects:5`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:objects:6`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:objects:7`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:objects:8`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:objects:9`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:script:152:TM_FIRE_BLAST`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:warps:1`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_GYM:warps:2`. Covered by map:CINNABAR_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND:background_events:1`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND:background_events:2`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND:background_events:3`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND:background_events:4`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND:background_events:5`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND:connection:east`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND:connection:north`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND:objects:1`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND:objects:2`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND:transport:SECRET_KEY`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND:transport:fly`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND:warps:1`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND:warps:2`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND:warps:3`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND:warps:4`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_ISLAND:warps:5`. Covered by map:CINNABAR_ISLAND. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB`. Covered by map:CINNABAR_LAB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB:background_events:1`. Covered by map:CINNABAR_LAB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB:background_events:2`. Covered by map:CINNABAR_LAB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB:background_events:3`. Covered by map:CINNABAR_LAB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB:background_events:4`. Covered by map:CINNABAR_LAB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB:objects:1`. Covered by map:CINNABAR_LAB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB:warps:1`. Covered by map:CINNABAR_LAB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB:warps:2`. Covered by map:CINNABAR_LAB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB:warps:3`. Covered by map:CINNABAR_LAB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB:warps:4`. Covered by map:CINNABAR_LAB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB:warps:5`. Covered by map:CINNABAR_LAB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_FOSSIL_ROOM`. Covered by map:CINNABAR_LAB_FOSSIL_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_FOSSIL_ROOM:hidden:1`. Covered by map:CINNABAR_LAB_FOSSIL_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_FOSSIL_ROOM:hidden:2`. Covered by map:CINNABAR_LAB_FOSSIL_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_FOSSIL_ROOM:warps:1`. Covered by map:CINNABAR_LAB_FOSSIL_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_FOSSIL_ROOM:warps:2`. Covered by map:CINNABAR_LAB_FOSSIL_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_METRONOME_ROOM`. Covered by map:CINNABAR_LAB_METRONOME_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_METRONOME_ROOM:background_events:1`. Covered by map:CINNABAR_LAB_METRONOME_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_METRONOME_ROOM:background_events:2`. Covered by map:CINNABAR_LAB_METRONOME_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_METRONOME_ROOM:background_events:3`. Covered by map:CINNABAR_LAB_METRONOME_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_METRONOME_ROOM:objects:2`. Covered by map:CINNABAR_LAB_METRONOME_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_METRONOME_ROOM:warps:1`. Covered by map:CINNABAR_LAB_METRONOME_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_METRONOME_ROOM:warps:2`. Covered by map:CINNABAR_LAB_METRONOME_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_TRADE_ROOM`. Covered by map:CINNABAR_LAB_TRADE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_TRADE_ROOM:objects:1`. Covered by map:CINNABAR_LAB_TRADE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_TRADE_ROOM:warps:1`. Covered by map:CINNABAR_LAB_TRADE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_TRADE_ROOM:warps:2`. Covered by map:CINNABAR_LAB_TRADE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_MART`. Covered by map:CINNABAR_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_MART:objects:1`. Covered by map:CINNABAR_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_MART:objects:2`. Covered by map:CINNABAR_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_MART:objects:3`. Covered by map:CINNABAR_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_MART:warps:1`. Covered by map:CINNABAR_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_MART:warps:2`. Covered by map:CINNABAR_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_POKECENTER`. Covered by map:CINNABAR_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_POKECENTER:hidden:1`. Covered by map:CINNABAR_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_POKECENTER:hidden:2`. Covered by map:CINNABAR_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_POKECENTER:objects:1`. Covered by map:CINNABAR_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_POKECENTER:objects:2`. Covered by map:CINNABAR_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_POKECENTER:objects:3`. Covered by map:CINNABAR_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_POKECENTER:warps:1`. Covered by map:CINNABAR_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_POKECENTER:warps:2`. Covered by map:CINNABAR_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_1F`. Covered by map:POKEMON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_1F:hidden:1`. Covered by map:POKEMON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_1F:hidden:2`. Covered by map:POKEMON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_1F:objects:1`. Covered by map:POKEMON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_1F:objects:2`. Covered by map:POKEMON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_1F:objects:3`. Covered by map:POKEMON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_1F:warps:1`. Covered by map:POKEMON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_1F:warps:2`. Covered by map:POKEMON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_1F:warps:3`. Covered by map:POKEMON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_1F:warps:4`. Covered by map:POKEMON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_1F:warps:5`. Covered by map:POKEMON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_1F:warps:6`. Covered by map:POKEMON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_1F:warps:7`. Covered by map:POKEMON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_1F:warps:8`. Covered by map:POKEMON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_2F`. Covered by map:POKEMON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_2F:hidden:1`. Covered by map:POKEMON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_2F:objects:1`. Covered by map:POKEMON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_2F:objects:2`. Covered by map:POKEMON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_2F:objects:3`. Covered by map:POKEMON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_2F:objects:4`. Covered by map:POKEMON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_2F:warps:1`. Covered by map:POKEMON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_2F:warps:2`. Covered by map:POKEMON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_2F:warps:3`. Covered by map:POKEMON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_2F:warps:4`. Covered by map:POKEMON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_3F`. Covered by map:POKEMON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_3F:hidden:1`. Covered by map:POKEMON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_3F:hidden:2`. Covered by map:POKEMON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_3F:objects:1`. Covered by map:POKEMON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_3F:objects:2`. Covered by map:POKEMON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_3F:objects:3`. Covered by map:POKEMON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_3F:objects:4`. Covered by map:POKEMON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_3F:objects:5`. Covered by map:POKEMON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_3F:warps:1`. Covered by map:POKEMON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_3F:warps:2`. Covered by map:POKEMON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_3F:warps:3`. Covered by map:POKEMON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_B1F`. Covered by map:POKEMON_MANSION_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_B1F:hidden:1`. Covered by map:POKEMON_MANSION_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_B1F:hidden:2`. Covered by map:POKEMON_MANSION_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_B1F:hidden:3`. Covered by map:POKEMON_MANSION_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_B1F:objects:1`. Covered by map:POKEMON_MANSION_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_B1F:objects:2`. Covered by map:POKEMON_MANSION_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_B1F:objects:3`. Covered by map:POKEMON_MANSION_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_B1F:objects:4`. Covered by map:POKEMON_MANSION_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_B1F:objects:5`. Covered by map:POKEMON_MANSION_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_B1F:objects:6`. Covered by map:POKEMON_MANSION_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_B1F:objects:7`. Covered by map:POKEMON_MANSION_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_B1F:objects:8`. Covered by map:POKEMON_MANSION_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POKEMON_MANSION_B1F:warps:1`. Covered by map:POKEMON_MANSION_B1F. full_mechanics verification is unreviewed.
 - `reachable_unimplemented` `map:CINNABAR_GYM`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:CINNABAR_ISLAND`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:CINNABAR_LAB`. Playable map campaign implementation is indexed.
@@ -2931,121 +3300,129 @@ Release fails. Findings: 3234.
 
 ## M2-C3
 
-- `missing_inventory` `pokered:POWER_PLANT:hidden:1`. hidden_item item on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:hidden:2`. hidden_item item on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:objects:1`. trainer static_pokemon on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:objects:10`. one_shot_reward ground_item on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:objects:11`. one_shot_reward ground_item on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:objects:12`. one_shot_reward ground_item on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:objects:13`. one_shot_reward ground_item on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:objects:14`. one_shot_reward ground_item on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:objects:2`. trainer static_pokemon on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:objects:3`. trainer static_pokemon on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:objects:4`. trainer static_pokemon on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:objects:5`. trainer static_pokemon on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:objects:6`. trainer static_pokemon on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:objects:7`. trainer static_pokemon on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:objects:8`. trainer static_pokemon on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:objects:9`. trainer static_pokemon on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:warps:1`. exit warp on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:warps:2`. exit warp on POWER_PLANT has no coverage row.
-- `missing_inventory` `pokered:POWER_PLANT:warps:3`. exit warp on POWER_PLANT has no coverage row.
+- `missing_acceptance` `pokered:POWER_PLANT`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:hidden:1`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:hidden:2`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:objects:1`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:objects:10`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:objects:11`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:objects:12`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:objects:13`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:objects:14`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:objects:2`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:objects:3`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:objects:4`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:objects:5`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:objects:6`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:objects:7`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:objects:8`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:objects:9`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:warps:1`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:warps:2`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:POWER_PLANT:warps:3`. Covered by map:POWER_PLANT. full_mechanics verification is unreviewed.
 - `reachable_unimplemented` `map:POWER_PLANT`. Playable map campaign implementation is indexed.
 
 ## M2-D1
 
 - `missing_acceptance` `map:ROUTE_22 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_inventory` `pokered:ROUTE_22:background_events:1`. sign bg_event on ROUTE_22 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_22:connection:east`. exit connection on ROUTE_22 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_22:connection:north`. exit connection on ROUTE_22 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_22:objects:1`. trainer scripted on ROUTE_22 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_22:objects:2`. trainer scripted on ROUTE_22 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_22:warps:1`. exit warp on ROUTE_22 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_22_GATE:objects:1`. transport_state badge_gate on ROUTE_22_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_22_GATE:warps:1`. exit warp on ROUTE_22_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_22_GATE:warps:2`. exit warp on ROUTE_22_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_22_GATE:warps:3`. exit warp on ROUTE_22_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_22_GATE:warps:4`. exit warp on ROUTE_22_GATE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:background_events:1`. sign bg_event on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:connection:north`. exit connection on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:connection:south`. exit connection on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:hidden:1`. hidden_item item on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:hidden:2`. hidden_item item on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:hidden:3`. hidden_item item on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:objects:1`. transport_state badge_gate on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:objects:2`. transport_state badge_gate on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:objects:3`. transport_state badge_gate on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:objects:4`. transport_state badge_gate on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:objects:5`. transport_state badge_gate on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:objects:6`. transport_state badge_gate on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:objects:7`. transport_state badge_gate on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:warps:1`. exit warp on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:warps:2`. exit warp on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:warps:3`. exit warp on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_23:warps:4`. exit warp on ROUTE_23 has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_1F:objects:1`. trainer map_trainer on VICTORY_ROAD_1F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_1F:objects:2`. trainer map_trainer on VICTORY_ROAD_1F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_1F:objects:3`. one_shot_reward ground_item on VICTORY_ROAD_1F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_1F:objects:4`. one_shot_reward ground_item on VICTORY_ROAD_1F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_1F:objects:5`. puzzle_state boulder on VICTORY_ROAD_1F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_1F:objects:6`. puzzle_state boulder on VICTORY_ROAD_1F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_1F:objects:7`. puzzle_state boulder on VICTORY_ROAD_1F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_1F:warps:1`. exit warp on VICTORY_ROAD_1F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_1F:warps:2`. exit warp on VICTORY_ROAD_1F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_1F:warps:3`. exit warp on VICTORY_ROAD_1F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:hidden:1`. hidden_item item on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:hidden:2`. hidden_item item on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:1`. trainer map_trainer on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:10`. one_shot_reward ground_item on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:11`. puzzle_state boulder on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:12`. puzzle_state boulder on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:13`. puzzle_state boulder on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:2`. trainer map_trainer on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:3`. trainer map_trainer on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:4`. trainer map_trainer on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:5`. trainer map_trainer on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:6`. trainer static_pokemon on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:7`. one_shot_reward ground_item on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:8`. one_shot_reward ground_item on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:objects:9`. one_shot_reward ground_item on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:warps:1`. exit warp on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:warps:2`. exit warp on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:warps:3`. exit warp on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:warps:4`. exit warp on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:warps:5`. exit warp on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:warps:6`. exit warp on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_2F:warps:7`. exit warp on VICTORY_ROAD_2F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:1`. trainer map_trainer on VICTORY_ROAD_3F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:10`. puzzle_state boulder on VICTORY_ROAD_3F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:2`. trainer map_trainer on VICTORY_ROAD_3F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:3`. trainer map_trainer on VICTORY_ROAD_3F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:4`. trainer map_trainer on VICTORY_ROAD_3F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:5`. one_shot_reward ground_item on VICTORY_ROAD_3F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:6`. one_shot_reward ground_item on VICTORY_ROAD_3F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:7`. puzzle_state boulder on VICTORY_ROAD_3F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:8`. puzzle_state boulder on VICTORY_ROAD_3F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_3F:objects:9`. puzzle_state boulder on VICTORY_ROAD_3F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_3F:warps:1`. exit warp on VICTORY_ROAD_3F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_3F:warps:2`. exit warp on VICTORY_ROAD_3F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_3F:warps:3`. exit warp on VICTORY_ROAD_3F has no coverage row.
-- `missing_inventory` `pokered:VICTORY_ROAD_3F:warps:4`. exit warp on VICTORY_ROAD_3F has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:hidden:1`. sign gym_statue on VIRIDIAN_GYM has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:hidden:2`. sign gym_statue on VIRIDIAN_GYM has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:1`. trainer leader on VIRIDIAN_GYM has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:10`. optional_interaction dialog on VIRIDIAN_GYM has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:11`. one_shot_reward ground_item on VIRIDIAN_GYM has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:2`. trainer map_trainer on VIRIDIAN_GYM has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:3`. trainer map_trainer on VIRIDIAN_GYM has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:4`. trainer map_trainer on VIRIDIAN_GYM has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:5`. trainer map_trainer on VIRIDIAN_GYM has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:6`. trainer map_trainer on VIRIDIAN_GYM has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:7`. trainer map_trainer on VIRIDIAN_GYM has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:8`. trainer map_trainer on VIRIDIAN_GYM has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:objects:9`. trainer map_trainer on VIRIDIAN_GYM has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:puzzle:arrow_tiles`. puzzle_state arrow_tiles on VIRIDIAN_GYM has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:script:144:TM_FISSURE`. one_shot_reward battle_reward on VIRIDIAN_GYM has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:warps:1`. exit warp on VIRIDIAN_GYM has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_GYM:warps:2`. exit warp on VIRIDIAN_GYM has no coverage row.
+- `missing_acceptance` `pokered:ROUTE_22`. Covered by map:ROUTE_22. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_22:background_events:1`. Covered by map:ROUTE_22. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_22:connection:east`. Covered by map:ROUTE_22. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_22:connection:north`. Covered by map:ROUTE_22. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_22:objects:1`. Covered by map:ROUTE_22. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_22:objects:2`. Covered by map:ROUTE_22. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_22:warps:1`. Covered by map:ROUTE_22. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_22_GATE`. Covered by map:ROUTE_22_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_22_GATE:objects:1`. Covered by map:ROUTE_22_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_22_GATE:warps:1`. Covered by map:ROUTE_22_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_22_GATE:warps:2`. Covered by map:ROUTE_22_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_22_GATE:warps:3`. Covered by map:ROUTE_22_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_22_GATE:warps:4`. Covered by map:ROUTE_22_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:background_events:1`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:connection:north`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:connection:south`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:hidden:1`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:hidden:2`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:hidden:3`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:objects:1`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:objects:2`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:objects:3`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:objects:4`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:objects:5`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:objects:6`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:objects:7`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:warps:1`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:warps:2`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:warps:3`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_23:warps:4`. Covered by map:ROUTE_23. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_1F`. Covered by map:VICTORY_ROAD_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_1F:objects:1`. Covered by map:VICTORY_ROAD_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_1F:objects:2`. Covered by map:VICTORY_ROAD_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_1F:objects:3`. Covered by map:VICTORY_ROAD_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_1F:objects:4`. Covered by map:VICTORY_ROAD_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_1F:objects:5`. Covered by map:VICTORY_ROAD_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_1F:objects:6`. Covered by map:VICTORY_ROAD_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_1F:objects:7`. Covered by map:VICTORY_ROAD_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_1F:warps:1`. Covered by map:VICTORY_ROAD_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_1F:warps:2`. Covered by map:VICTORY_ROAD_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_1F:warps:3`. Covered by map:VICTORY_ROAD_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:hidden:1`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:hidden:2`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:objects:1`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:objects:10`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:objects:11`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:objects:12`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:objects:13`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:objects:2`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:objects:3`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:objects:4`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:objects:5`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:objects:6`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:objects:7`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:objects:8`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:objects:9`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:warps:1`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:warps:2`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:warps:3`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:warps:4`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:warps:5`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:warps:6`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_2F:warps:7`. Covered by map:VICTORY_ROAD_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_3F`. Covered by map:VICTORY_ROAD_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_3F:objects:1`. Covered by map:VICTORY_ROAD_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_3F:objects:10`. Covered by map:VICTORY_ROAD_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_3F:objects:2`. Covered by map:VICTORY_ROAD_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_3F:objects:3`. Covered by map:VICTORY_ROAD_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_3F:objects:4`. Covered by map:VICTORY_ROAD_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_3F:objects:5`. Covered by map:VICTORY_ROAD_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_3F:objects:6`. Covered by map:VICTORY_ROAD_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_3F:objects:7`. Covered by map:VICTORY_ROAD_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_3F:objects:8`. Covered by map:VICTORY_ROAD_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_3F:objects:9`. Covered by map:VICTORY_ROAD_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_3F:warps:1`. Covered by map:VICTORY_ROAD_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_3F:warps:2`. Covered by map:VICTORY_ROAD_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_3F:warps:3`. Covered by map:VICTORY_ROAD_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VICTORY_ROAD_3F:warps:4`. Covered by map:VICTORY_ROAD_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:hidden:1`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:hidden:2`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:objects:1`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:objects:10`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:objects:11`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:objects:2`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:objects:3`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:objects:4`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:objects:5`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:objects:6`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:objects:7`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:objects:8`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:objects:9`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:puzzle:arrow_tiles`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:script:144:TM_FISSURE`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:warps:1`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_GYM:warps:2`. Covered by map:VIRIDIAN_GYM. full_mechanics verification is unreviewed.
 - `reachable_unimplemented` `map:ROUTE_22_GATE`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:ROUTE_23`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:VICTORY_ROAD_1F`. Playable map campaign implementation is indexed.
@@ -3056,36 +3433,40 @@ Release fails. Findings: 3234.
 ## M2-E
 
 - `missing_acceptance` `map:NAME_RATERS_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_inventory` `pokered:CERULEAN_CAVE_1F:hidden:1`. hidden_item item on CERULEAN_CAVE_1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_1F:objects:1`. one_shot_reward ground_item on CERULEAN_CAVE_1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_1F:objects:2`. one_shot_reward ground_item on CERULEAN_CAVE_1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_1F:objects:3`. one_shot_reward ground_item on CERULEAN_CAVE_1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:1`. exit warp on CERULEAN_CAVE_1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:2`. exit warp on CERULEAN_CAVE_1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:3`. exit warp on CERULEAN_CAVE_1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:4`. exit warp on CERULEAN_CAVE_1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:5`. exit warp on CERULEAN_CAVE_1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:6`. exit warp on CERULEAN_CAVE_1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:7`. exit warp on CERULEAN_CAVE_1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:8`. exit warp on CERULEAN_CAVE_1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_1F:warps:9`. exit warp on CERULEAN_CAVE_1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_2F:objects:1`. one_shot_reward ground_item on CERULEAN_CAVE_2F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_2F:objects:2`. one_shot_reward ground_item on CERULEAN_CAVE_2F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_2F:objects:3`. one_shot_reward ground_item on CERULEAN_CAVE_2F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_2F:warps:1`. exit warp on CERULEAN_CAVE_2F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_2F:warps:2`. exit warp on CERULEAN_CAVE_2F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_2F:warps:3`. exit warp on CERULEAN_CAVE_2F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_2F:warps:4`. exit warp on CERULEAN_CAVE_2F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_2F:warps:5`. exit warp on CERULEAN_CAVE_2F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_2F:warps:6`. exit warp on CERULEAN_CAVE_2F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_B1F:hidden:1`. hidden_item item on CERULEAN_CAVE_B1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_B1F:objects:1`. trainer static_pokemon on CERULEAN_CAVE_B1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_B1F:objects:2`. one_shot_reward ground_item on CERULEAN_CAVE_B1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_B1F:objects:3`. one_shot_reward ground_item on CERULEAN_CAVE_B1F has no coverage row.
-- `missing_inventory` `pokered:CERULEAN_CAVE_B1F:warps:1`. exit warp on CERULEAN_CAVE_B1F has no coverage row.
-- `missing_inventory` `pokered:NAME_RATERS_HOUSE:objects:1`. optional_interaction dialog on NAME_RATERS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:NAME_RATERS_HOUSE:warps:1`. exit warp on NAME_RATERS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:NAME_RATERS_HOUSE:warps:2`. exit warp on NAME_RATERS_HOUSE has no coverage row.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_1F`. Covered by map:CERULEAN_CAVE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_1F:hidden:1`. Covered by map:CERULEAN_CAVE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_1F:objects:1`. Covered by map:CERULEAN_CAVE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_1F:objects:2`. Covered by map:CERULEAN_CAVE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_1F:objects:3`. Covered by map:CERULEAN_CAVE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_1F:warps:1`. Covered by map:CERULEAN_CAVE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_1F:warps:2`. Covered by map:CERULEAN_CAVE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_1F:warps:3`. Covered by map:CERULEAN_CAVE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_1F:warps:4`. Covered by map:CERULEAN_CAVE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_1F:warps:5`. Covered by map:CERULEAN_CAVE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_1F:warps:6`. Covered by map:CERULEAN_CAVE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_1F:warps:7`. Covered by map:CERULEAN_CAVE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_1F:warps:8`. Covered by map:CERULEAN_CAVE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_1F:warps:9`. Covered by map:CERULEAN_CAVE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_2F`. Covered by map:CERULEAN_CAVE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_2F:objects:1`. Covered by map:CERULEAN_CAVE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_2F:objects:2`. Covered by map:CERULEAN_CAVE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_2F:objects:3`. Covered by map:CERULEAN_CAVE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_2F:warps:1`. Covered by map:CERULEAN_CAVE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_2F:warps:2`. Covered by map:CERULEAN_CAVE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_2F:warps:3`. Covered by map:CERULEAN_CAVE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_2F:warps:4`. Covered by map:CERULEAN_CAVE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_2F:warps:5`. Covered by map:CERULEAN_CAVE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_2F:warps:6`. Covered by map:CERULEAN_CAVE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_B1F`. Covered by map:CERULEAN_CAVE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_B1F:hidden:1`. Covered by map:CERULEAN_CAVE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_B1F:objects:1`. Covered by map:CERULEAN_CAVE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_B1F:objects:2`. Covered by map:CERULEAN_CAVE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_B1F:objects:3`. Covered by map:CERULEAN_CAVE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CAVE_B1F:warps:1`. Covered by map:CERULEAN_CAVE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:NAME_RATERS_HOUSE`. Covered by map:NAME_RATERS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:NAME_RATERS_HOUSE:objects:1`. Covered by map:NAME_RATERS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:NAME_RATERS_HOUSE:warps:1`. Covered by map:NAME_RATERS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:NAME_RATERS_HOUSE:warps:2`. Covered by map:NAME_RATERS_HOUSE. full_mechanics verification is unreviewed.
 - `open_defect` `mewtwo-catch-diagnostic`. `a968d48f` says the Charmander walker stopped because the ended-phase kind did not match, so a Master Ball catch did not reach a save. The commit is not an ancestor of this base. It edits `tools/tests/test_lane_i_charmander.py` only. Evidence is commit `a968d48f`.
 - `reachable_unimplemented` `map:CERULEAN_CAVE_1F`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:CERULEAN_CAVE_2F`. Playable map campaign implementation is indexed.
@@ -3094,18 +3475,19 @@ Release fails. Findings: 3234.
 ## M2-F1
 
 - `missing_acceptance` `map:DAYCARE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_inventory` `pokered:CERULEAN_TRADE_HOUSE:objects:2`. gift npc_trade on CERULEAN_TRADE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_FOSSIL_ROOM:objects:2`. gift npc_trade on CINNABAR_LAB_FOSSIL_ROOM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_TRADE_ROOM:objects:2`. gift npc_trade on CINNABAR_LAB_TRADE_ROOM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_TRADE_ROOM:objects:3`. gift npc_trade on CINNABAR_LAB_TRADE_ROOM has no coverage row.
-- `missing_inventory` `pokered:DAYCARE:objects:1`. optional_interaction dialog on DAYCARE has no coverage row.
-- `missing_inventory` `pokered:DAYCARE:warps:1`. exit warp on DAYCARE has no coverage row.
-- `missing_inventory` `pokered:DAYCARE:warps:2`. exit warp on DAYCARE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11_GATE_2F:objects:1`. gift npc_trade on ROUTE_11_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_18_GATE_2F:objects:1`. gift npc_trade on ROUTE_18_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2_TRADE_HOUSE:objects:2`. gift npc_trade on ROUTE_2_TRADE_HOUSE has no coverage row.
-- `missing_inventory` `pokered:UNDERGROUND_PATH_ROUTE_5:objects:1`. gift npc_trade on UNDERGROUND_PATH_ROUTE_5 has no coverage row.
-- `missing_inventory` `pokered:VERMILION_TRADE_HOUSE:objects:1`. gift npc_trade on VERMILION_TRADE_HOUSE has no coverage row.
+- `missing_acceptance` `pokered:CERULEAN_TRADE_HOUSE:objects:2`. Covered by map:CERULEAN_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_FOSSIL_ROOM:objects:2`. Covered by map:CINNABAR_LAB_FOSSIL_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_TRADE_ROOM:objects:2`. Covered by map:CINNABAR_LAB_TRADE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_TRADE_ROOM:objects:3`. Covered by map:CINNABAR_LAB_TRADE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DAYCARE`. Covered by map:DAYCARE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DAYCARE:objects:1`. Covered by map:DAYCARE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DAYCARE:warps:1`. Covered by map:DAYCARE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DAYCARE:warps:2`. Covered by map:DAYCARE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_2F:objects:1`. Covered by map:ROUTE_11_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_18_GATE_2F:objects:1`. Covered by map:ROUTE_18_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_TRADE_HOUSE:objects:2`. Covered by map:ROUTE_2_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_5:objects:1`. Covered by map:UNDERGROUND_PATH_ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_TRADE_HOUSE:objects:1`. Covered by map:VERMILION_TRADE_HOUSE. full_mechanics verification is unreviewed.
 - `missing_inventory` `pokered:trade:3`. gift npc_trade on None has no coverage row.
 
 ## M2-F2
@@ -3126,232 +3508,248 @@ Release fails. Findings: 3234.
 - `missing_acceptance` `map:CELADON_MART_ROOF campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:GAME_CORNER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:GAME_CORNER_PRIZE_ROOM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_inventory` `pokered:CELADON_DINER:objects:1`. optional_interaction dialog on CELADON_DINER has no coverage row.
-- `missing_inventory` `pokered:CELADON_DINER:objects:2`. optional_interaction dialog on CELADON_DINER has no coverage row.
-- `missing_inventory` `pokered:CELADON_DINER:objects:3`. optional_interaction dialog on CELADON_DINER has no coverage row.
-- `missing_inventory` `pokered:CELADON_DINER:objects:4`. optional_interaction dialog on CELADON_DINER has no coverage row.
-- `missing_inventory` `pokered:CELADON_DINER:warps:1`. exit warp on CELADON_DINER has no coverage row.
-- `missing_inventory` `pokered:CELADON_DINER:warps:2`. exit warp on CELADON_DINER has no coverage row.
-- `missing_inventory` `pokered:CELADON_HOTEL:hidden:1`. optional_interaction pc on CELADON_HOTEL has no coverage row.
-- `missing_inventory` `pokered:CELADON_HOTEL:hidden:2`. optional_interaction bench on CELADON_HOTEL has no coverage row.
-- `missing_inventory` `pokered:CELADON_HOTEL:objects:1`. optional_interaction dialog on CELADON_HOTEL has no coverage row.
-- `missing_inventory` `pokered:CELADON_HOTEL:objects:2`. optional_interaction dialog on CELADON_HOTEL has no coverage row.
-- `missing_inventory` `pokered:CELADON_HOTEL:objects:3`. optional_interaction dialog on CELADON_HOTEL has no coverage row.
-- `missing_inventory` `pokered:CELADON_HOTEL:warps:1`. exit warp on CELADON_HOTEL has no coverage row.
-- `missing_inventory` `pokered:CELADON_HOTEL:warps:2`. exit warp on CELADON_HOTEL has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_1F:background_events:1`. sign bg_event on CELADON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_1F:objects:1`. optional_interaction dialog on CELADON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_1F:objects:2`. optional_interaction dialog on CELADON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_1F:objects:3`. optional_interaction dialog on CELADON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_1F:objects:4`. optional_interaction dialog on CELADON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_1F:warps:1`. exit warp on CELADON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_1F:warps:2`. exit warp on CELADON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_1F:warps:3`. exit warp on CELADON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_1F:warps:4`. exit warp on CELADON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_1F:warps:5`. exit warp on CELADON_MANSION_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_2F:background_events:1`. sign bg_event on CELADON_MANSION_2F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_2F:hidden:1`. optional_interaction pc on CELADON_MANSION_2F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_2F:warps:1`. exit warp on CELADON_MANSION_2F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_2F:warps:2`. exit warp on CELADON_MANSION_2F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_2F:warps:3`. exit warp on CELADON_MANSION_2F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_2F:warps:4`. exit warp on CELADON_MANSION_2F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_3F:background_events:1`. sign bg_event on CELADON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_3F:background_events:2`. sign bg_event on CELADON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_3F:background_events:3`. sign bg_event on CELADON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_3F:background_events:4`. sign bg_event on CELADON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_3F:objects:1`. optional_interaction bike_shop on CELADON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_3F:objects:2`. optional_interaction mart on CELADON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_3F:objects:3`. optional_interaction dialog on CELADON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_3F:objects:4`. optional_interaction dialog on CELADON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_3F:warps:1`. exit warp on CELADON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_3F:warps:2`. exit warp on CELADON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_3F:warps:3`. exit warp on CELADON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_3F:warps:4`. exit warp on CELADON_MANSION_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_ROOF:background_events:1`. sign bg_event on CELADON_MANSION_ROOF has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_ROOF:warps:1`. exit warp on CELADON_MANSION_ROOF has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_ROOF:warps:2`. exit warp on CELADON_MANSION_ROOF has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_ROOF:warps:3`. exit warp on CELADON_MANSION_ROOF has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_ROOF_HOUSE:hidden:1`. sign blackboard on CELADON_MANSION_ROOF_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_ROOF_HOUSE:hidden:2`. sign blackboard on CELADON_MANSION_ROOF_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_ROOF_HOUSE:hidden:3`. sign notebook on CELADON_MANSION_ROOF_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_ROOF_HOUSE:objects:1`. optional_interaction dialog on CELADON_MANSION_ROOF_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_ROOF_HOUSE:warps:1`. exit warp on CELADON_MANSION_ROOF_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_ROOF_HOUSE:warps:2`. exit warp on CELADON_MANSION_ROOF_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_1F:background_events:1`. sign bg_event on CELADON_MART_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_1F:background_events:2`. sign bg_event on CELADON_MART_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_1F:warps:1`. exit warp on CELADON_MART_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_1F:warps:2`. exit warp on CELADON_MART_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_1F:warps:3`. exit warp on CELADON_MART_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_1F:warps:4`. exit warp on CELADON_MART_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_1F:warps:5`. exit warp on CELADON_MART_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_1F:warps:6`. exit warp on CELADON_MART_1F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_2F:background_events:1`. sign bg_event on CELADON_MART_2F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_2F:objects:1`. optional_interaction mart on CELADON_MART_2F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_2F:objects:2`. optional_interaction mart on CELADON_MART_2F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_2F:objects:3`. optional_interaction dialog on CELADON_MART_2F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_2F:objects:4`. optional_interaction dialog on CELADON_MART_2F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_2F:warps:1`. exit warp on CELADON_MART_2F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_2F:warps:2`. exit warp on CELADON_MART_2F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_2F:warps:3`. exit warp on CELADON_MART_2F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:background_events:1`. sign bg_event on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:background_events:10`. sign bg_event on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:background_events:11`. sign bg_event on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:background_events:12`. sign bg_event on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:background_events:2`. sign bg_event on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:background_events:3`. sign bg_event on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:background_events:4`. sign bg_event on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:background_events:5`. sign bg_event on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:background_events:6`. sign bg_event on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:background_events:7`. sign bg_event on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:background_events:8`. sign bg_event on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:background_events:9`. sign bg_event on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:objects:2`. optional_interaction dialog on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:objects:3`. optional_interaction dialog on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:objects:4`. optional_interaction dialog on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:objects:5`. optional_interaction dialog on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:warps:1`. exit warp on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:warps:2`. exit warp on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:warps:3`. exit warp on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_4F:background_events:1`. sign bg_event on CELADON_MART_4F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_4F:objects:1`. optional_interaction mart on CELADON_MART_4F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_4F:objects:2`. optional_interaction dialog on CELADON_MART_4F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_4F:objects:3`. optional_interaction dialog on CELADON_MART_4F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_4F:warps:1`. exit warp on CELADON_MART_4F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_4F:warps:2`. exit warp on CELADON_MART_4F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_4F:warps:3`. exit warp on CELADON_MART_4F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_5F:background_events:1`. sign bg_event on CELADON_MART_5F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_5F:objects:1`. optional_interaction dialog on CELADON_MART_5F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_5F:objects:2`. optional_interaction dialog on CELADON_MART_5F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_5F:objects:3`. optional_interaction mart on CELADON_MART_5F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_5F:objects:4`. optional_interaction mart on CELADON_MART_5F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_5F:warps:1`. exit warp on CELADON_MART_5F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_5F:warps:2`. exit warp on CELADON_MART_5F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_5F:warps:3`. exit warp on CELADON_MART_5F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_ELEVATOR:background_events:1`. sign bg_event on CELADON_MART_ELEVATOR has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_ELEVATOR:transport:elevator`. transport_state elevator on CELADON_MART_ELEVATOR has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_ELEVATOR:warps:1`. exit warp on CELADON_MART_ELEVATOR has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_ELEVATOR:warps:2`. exit warp on CELADON_MART_ELEVATOR has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_ROOF:background_events:1`. sign bg_event on CELADON_MART_ROOF has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_ROOF:background_events:2`. sign bg_event on CELADON_MART_ROOF has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_ROOF:background_events:3`. sign bg_event on CELADON_MART_ROOF has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_ROOF:background_events:4`. sign bg_event on CELADON_MART_ROOF has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_ROOF:objects:1`. optional_interaction dialog on CELADON_MART_ROOF has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_ROOF:objects:2`. optional_interaction dialog on CELADON_MART_ROOF has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_ROOF:warps:1`. exit warp on CELADON_MART_ROOF has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:background_events:1`. sign bg_event on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:1`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:10`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:11`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:12`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:13`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:14`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:15`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:16`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:17`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:18`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:19`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:2`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:20`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:21`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:22`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:23`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:24`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:25`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:26`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:27`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:28`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:29`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:3`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:30`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:31`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:32`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:33`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:34`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:35`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:36`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:37`. hidden_coin coin on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:38`. hidden_coin coin on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:39`. hidden_coin coin on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:4`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:40`. hidden_coin coin on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:41`. hidden_coin coin on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:42`. hidden_coin coin on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:43`. hidden_coin coin on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:44`. hidden_coin coin on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:45`. hidden_coin coin on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:46`. hidden_coin coin on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:47`. hidden_coin coin on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:48`. hidden_coin coin on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:5`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:6`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:7`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:8`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:hidden:9`. optional_interaction slot_machine on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:objects:1`. optional_interaction dialog on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:objects:11`. trainer map_trainer on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:objects:2`. optional_interaction mart on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:objects:3`. optional_interaction dialog on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:objects:4`. optional_interaction dialog on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:objects:6`. optional_interaction dialog on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:objects:7`. optional_interaction dialog on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:objects:8`. optional_interaction dialog on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:warps:1`. exit warp on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:warps:2`. exit warp on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:warps:3`. exit warp on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER_PRIZE_ROOM:background_events:1`. sign bg_event on GAME_CORNER_PRIZE_ROOM has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER_PRIZE_ROOM:background_events:2`. sign bg_event on GAME_CORNER_PRIZE_ROOM has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER_PRIZE_ROOM:background_events:3`. sign bg_event on GAME_CORNER_PRIZE_ROOM has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER_PRIZE_ROOM:objects:1`. optional_interaction dialog on GAME_CORNER_PRIZE_ROOM has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER_PRIZE_ROOM:objects:2`. optional_interaction dialog on GAME_CORNER_PRIZE_ROOM has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER_PRIZE_ROOM:warps:1`. exit warp on GAME_CORNER_PRIZE_ROOM has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER_PRIZE_ROOM:warps:2`. exit warp on GAME_CORNER_PRIZE_ROOM has no coverage row.
+- `missing_acceptance` `pokered:CELADON_DINER`. Covered by map:CELADON_DINER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_DINER:objects:1`. Covered by map:CELADON_DINER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_DINER:objects:2`. Covered by map:CELADON_DINER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_DINER:objects:3`. Covered by map:CELADON_DINER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_DINER:objects:4`. Covered by map:CELADON_DINER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_DINER:warps:1`. Covered by map:CELADON_DINER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_DINER:warps:2`. Covered by map:CELADON_DINER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_HOTEL`. Covered by map:CELADON_HOTEL. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_HOTEL:hidden:1`. Covered by map:CELADON_HOTEL. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_HOTEL:hidden:2`. Covered by map:CELADON_HOTEL. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_HOTEL:objects:1`. Covered by map:CELADON_HOTEL. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_HOTEL:objects:2`. Covered by map:CELADON_HOTEL. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_HOTEL:objects:3`. Covered by map:CELADON_HOTEL. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_HOTEL:warps:1`. Covered by map:CELADON_HOTEL. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_HOTEL:warps:2`. Covered by map:CELADON_HOTEL. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_1F`. Covered by map:CELADON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_1F:background_events:1`. Covered by map:CELADON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_1F:objects:1`. Covered by map:CELADON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_1F:objects:2`. Covered by map:CELADON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_1F:objects:3`. Covered by map:CELADON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_1F:objects:4`. Covered by map:CELADON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_1F:warps:1`. Covered by map:CELADON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_1F:warps:2`. Covered by map:CELADON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_1F:warps:3`. Covered by map:CELADON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_1F:warps:4`. Covered by map:CELADON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_1F:warps:5`. Covered by map:CELADON_MANSION_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_2F`. Covered by map:CELADON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_2F:background_events:1`. Covered by map:CELADON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_2F:hidden:1`. Covered by map:CELADON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_2F:warps:1`. Covered by map:CELADON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_2F:warps:2`. Covered by map:CELADON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_2F:warps:3`. Covered by map:CELADON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_2F:warps:4`. Covered by map:CELADON_MANSION_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_3F`. Covered by map:CELADON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_3F:background_events:1`. Covered by map:CELADON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_3F:background_events:2`. Covered by map:CELADON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_3F:background_events:3`. Covered by map:CELADON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_3F:background_events:4`. Covered by map:CELADON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_3F:objects:1`. Covered by map:CELADON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_3F:objects:2`. Covered by map:CELADON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_3F:objects:3`. Covered by map:CELADON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_3F:objects:4`. Covered by map:CELADON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_3F:warps:1`. Covered by map:CELADON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_3F:warps:2`. Covered by map:CELADON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_3F:warps:3`. Covered by map:CELADON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_3F:warps:4`. Covered by map:CELADON_MANSION_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_ROOF`. Covered by map:CELADON_MANSION_ROOF. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_ROOF:background_events:1`. Covered by map:CELADON_MANSION_ROOF. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_ROOF:warps:1`. Covered by map:CELADON_MANSION_ROOF. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_ROOF:warps:2`. Covered by map:CELADON_MANSION_ROOF. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_ROOF:warps:3`. Covered by map:CELADON_MANSION_ROOF. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_ROOF_HOUSE`. Covered by map:CELADON_MANSION_ROOF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_ROOF_HOUSE:hidden:1`. Covered by map:CELADON_MANSION_ROOF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_ROOF_HOUSE:hidden:2`. Covered by map:CELADON_MANSION_ROOF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_ROOF_HOUSE:hidden:3`. Covered by map:CELADON_MANSION_ROOF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_ROOF_HOUSE:objects:1`. Covered by map:CELADON_MANSION_ROOF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_ROOF_HOUSE:warps:1`. Covered by map:CELADON_MANSION_ROOF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_ROOF_HOUSE:warps:2`. Covered by map:CELADON_MANSION_ROOF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_1F`. Covered by map:CELADON_MART_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_1F:background_events:1`. Covered by map:CELADON_MART_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_1F:background_events:2`. Covered by map:CELADON_MART_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_1F:warps:1`. Covered by map:CELADON_MART_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_1F:warps:2`. Covered by map:CELADON_MART_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_1F:warps:3`. Covered by map:CELADON_MART_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_1F:warps:4`. Covered by map:CELADON_MART_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_1F:warps:5`. Covered by map:CELADON_MART_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_1F:warps:6`. Covered by map:CELADON_MART_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_2F`. Covered by map:CELADON_MART_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_2F:background_events:1`. Covered by map:CELADON_MART_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_2F:objects:1`. Covered by map:CELADON_MART_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_2F:objects:2`. Covered by map:CELADON_MART_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_2F:objects:3`. Covered by map:CELADON_MART_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_2F:objects:4`. Covered by map:CELADON_MART_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_2F:warps:1`. Covered by map:CELADON_MART_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_2F:warps:2`. Covered by map:CELADON_MART_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_2F:warps:3`. Covered by map:CELADON_MART_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:background_events:1`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:background_events:10`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:background_events:11`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:background_events:12`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:background_events:2`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:background_events:3`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:background_events:4`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:background_events:5`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:background_events:6`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:background_events:7`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:background_events:8`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:background_events:9`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:objects:2`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:objects:3`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:objects:4`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:objects:5`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:warps:1`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:warps:2`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:warps:3`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_4F`. Covered by map:CELADON_MART_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_4F:background_events:1`. Covered by map:CELADON_MART_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_4F:objects:1`. Covered by map:CELADON_MART_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_4F:objects:2`. Covered by map:CELADON_MART_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_4F:objects:3`. Covered by map:CELADON_MART_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_4F:warps:1`. Covered by map:CELADON_MART_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_4F:warps:2`. Covered by map:CELADON_MART_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_4F:warps:3`. Covered by map:CELADON_MART_4F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_5F`. Covered by map:CELADON_MART_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_5F:background_events:1`. Covered by map:CELADON_MART_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_5F:objects:1`. Covered by map:CELADON_MART_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_5F:objects:2`. Covered by map:CELADON_MART_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_5F:objects:3`. Covered by map:CELADON_MART_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_5F:objects:4`. Covered by map:CELADON_MART_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_5F:warps:1`. Covered by map:CELADON_MART_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_5F:warps:2`. Covered by map:CELADON_MART_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_5F:warps:3`. Covered by map:CELADON_MART_5F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_ELEVATOR`. Covered by map:CELADON_MART_ELEVATOR. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_ELEVATOR:background_events:1`. Covered by map:CELADON_MART_ELEVATOR. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_ELEVATOR:transport:elevator`. Covered by map:CELADON_MART_ELEVATOR. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_ELEVATOR:warps:1`. Covered by map:CELADON_MART_ELEVATOR. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_ELEVATOR:warps:2`. Covered by map:CELADON_MART_ELEVATOR. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_ROOF`. Covered by map:CELADON_MART_ROOF. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_ROOF:background_events:1`. Covered by map:CELADON_MART_ROOF. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_ROOF:background_events:2`. Covered by map:CELADON_MART_ROOF. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_ROOF:background_events:3`. Covered by map:CELADON_MART_ROOF. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_ROOF:background_events:4`. Covered by map:CELADON_MART_ROOF. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_ROOF:objects:1`. Covered by map:CELADON_MART_ROOF. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_ROOF:objects:2`. Covered by map:CELADON_MART_ROOF. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_ROOF:warps:1`. Covered by map:CELADON_MART_ROOF. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:background_events:1`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:1`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:10`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:11`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:12`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:13`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:14`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:15`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:16`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:17`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:18`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:19`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:2`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:20`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:21`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:22`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:23`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:24`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:25`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:26`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:27`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:28`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:29`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:3`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:30`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:31`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:32`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:33`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:34`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:35`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:36`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:37`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:38`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:39`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:4`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:40`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:41`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:42`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:43`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:44`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:45`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:46`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:47`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:48`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:5`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:6`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:7`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:8`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:9`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:1`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:11`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:2`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:3`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:4`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:6`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:7`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:8`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:warps:1`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:warps:2`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:warps:3`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:background_events:1`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:background_events:2`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:background_events:3`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:objects:1`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:objects:2`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:warps:1`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:warps:2`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
 
 ## M2-F3
 
-- `missing_inventory` `pokered:BIKE_SHOP:objects:1`. gift npc_item on BIKE_SHOP has no coverage row.
-- `missing_inventory` `pokered:BILLS_HOUSE:objects:2`. gift npc_item on BILLS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:BLUES_HOUSE:objects:1`. gift npc_item on BLUES_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CELADON_CITY:objects:5`. gift npc_item on CELADON_CITY has no coverage row.
-- `missing_inventory` `pokered:CELADON_DINER:objects:5`. gift npc_item on CELADON_DINER has no coverage row.
-- `missing_inventory` `pokered:CELADON_MANSION_ROOF_HOUSE:objects:2`. gift pokemon on CELADON_MANSION_ROOF_HOUSE has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_3F:objects:1`. gift npc_item on CELADON_MART_3F has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_ROOF:script:108:TM_ROCK_SLIDE`. gift script_item on CELADON_MART_ROOF has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_ROOF:script:121:TM_ICE_BEAM`. gift script_item on CELADON_MART_ROOF has no coverage row.
-- `missing_inventory` `pokered:CELADON_MART_ROOF:script:95:TM_TRI_ATTACK`. gift script_item on CELADON_MART_ROOF has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_FOSSIL_ROOM:objects:1`. gift pokemon on CINNABAR_LAB_FOSSIL_ROOM has no coverage row.
-- `missing_inventory` `pokered:CINNABAR_LAB_METRONOME_ROOM:objects:1`. gift npc_item on CINNABAR_LAB_METRONOME_ROOM has no coverage row.
-- `missing_inventory` `pokered:COPYCATS_HOUSE_2F:objects:1`. gift npc_item on COPYCATS_HOUSE_2F has no coverage row.
-- `missing_inventory` `pokered:FIGHTING_DOJO:objects:6`. gift pokemon on FIGHTING_DOJO has no coverage row.
-- `missing_inventory` `pokered:FIGHTING_DOJO:objects:7`. gift pokemon on FIGHTING_DOJO has no coverage row.
-- `missing_inventory` `pokered:FUCHSIA_GOOD_ROD_HOUSE:objects:1`. gift npc_item on FUCHSIA_GOOD_ROD_HOUSE has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:objects:10`. gift coins on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:objects:5`. gift coins on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:GAME_CORNER:objects:9`. gift coins on GAME_CORNER has no coverage row.
-- `missing_inventory` `pokered:MR_FUJIS_HOUSE:objects:5`. gift npc_item on MR_FUJIS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:MR_PSYCHICS_HOUSE:objects:1`. gift npc_item on MR_PSYCHICS_HOUSE has no coverage row.
-- `missing_inventory` `pokered:MT_MOON_POKECENTER:objects:4`. gift pokemon on MT_MOON_POKECENTER has no coverage row.
-- `missing_inventory` `pokered:MUSEUM_1F:objects:3`. gift npc_item on MUSEUM_1F has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:objects:2`. gift pokemon on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:objects:3`. gift pokemon on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:objects:4`. gift pokemon on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:OAKS_LAB:objects:5`. gift npc_item on OAKS_LAB has no coverage row.
-- `missing_inventory` `pokered:POKEMON_FAN_CLUB:objects:5`. gift npc_item on POKEMON_FAN_CLUB has no coverage row.
-- `missing_inventory` `pokered:ROUTE_11_GATE_2F:objects:2`. gift npc_item on ROUTE_11_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12_GATE_2F:objects:1`. gift npc_item on ROUTE_12_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_12_SUPER_ROD_HOUSE:objects:1`. gift npc_item on ROUTE_12_SUPER_ROD_HOUSE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_15_GATE_2F:objects:1`. gift npc_item on ROUTE_15_GATE_2F has no coverage row.
-- `missing_inventory` `pokered:ROUTE_16_FLY_HOUSE:objects:1`. gift npc_item on ROUTE_16_FLY_HOUSE has no coverage row.
-- `missing_inventory` `pokered:ROUTE_1:objects:1`. gift npc_item on ROUTE_1 has no coverage row.
-- `missing_inventory` `pokered:ROUTE_2_GATE:objects:1`. gift npc_item on ROUTE_2_GATE has no coverage row.
-- `missing_inventory` `pokered:SAFARI_ZONE_SECRET_HOUSE:objects:1`. gift npc_item on SAFARI_ZONE_SECRET_HOUSE has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_11F:objects:1`. gift npc_item on SILPH_CO_11F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_2F:objects:1`. gift npc_item on SILPH_CO_2F has no coverage row.
-- `missing_inventory` `pokered:SILPH_CO_7F:objects:1`. gift pokemon on SILPH_CO_7F has no coverage row.
-- `missing_inventory` `pokered:SS_ANNE_CAPTAINS_ROOM:objects:1`. gift npc_item on SS_ANNE_CAPTAINS_ROOM has no coverage row.
-- `missing_inventory` `pokered:VERMILION_OLD_ROD_HOUSE:objects:1`. gift npc_item on VERMILION_OLD_ROD_HOUSE has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_CITY:objects:6`. gift npc_item on VIRIDIAN_CITY has no coverage row.
-- `missing_inventory` `pokered:VIRIDIAN_MART:script:57:OAKS_PARCEL`. gift script_item on VIRIDIAN_MART has no coverage row.
-- `missing_inventory` `pokered:WARDENS_HOUSE:objects:1`. gift npc_item on WARDENS_HOUSE has no coverage row.
+- `missing_acceptance` `pokered:BIKE_SHOP:objects:1`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BILLS_HOUSE:objects:2`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BLUES_HOUSE:objects:1`. Covered by map:BLUES_HOUSE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:5`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_DINER:objects:5`. Covered by map:CELADON_DINER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MANSION_ROOF_HOUSE:objects:2`. Covered by map:CELADON_MANSION_ROOF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_3F:objects:1`. Covered by map:CELADON_MART_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_ROOF:script:108:TM_ROCK_SLIDE`. Covered by map:CELADON_MART_ROOF. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_ROOF:script:121:TM_ICE_BEAM`. Covered by map:CELADON_MART_ROOF. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_MART_ROOF:script:95:TM_TRI_ATTACK`. Covered by map:CELADON_MART_ROOF. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_FOSSIL_ROOM:objects:1`. Covered by map:CINNABAR_LAB_FOSSIL_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CINNABAR_LAB_METRONOME_ROOM:objects:1`. Covered by map:CINNABAR_LAB_METRONOME_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:objects:1`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:6`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:7`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GOOD_ROD_HOUSE:objects:1`. Covered by map:FUCHSIA_GOOD_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:10`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:5`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:9`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:objects:5`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_PSYCHICS_HOUSE:objects:1`. Covered by map:MR_PSYCHICS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MT_MOON_POKECENTER:objects:4`. Covered by map:MT_MOON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MUSEUM_1F:objects:3`. Covered by map:MUSEUM_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:OAKS_LAB:objects:2`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:OAKS_LAB:objects:3`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:OAKS_LAB:objects:4`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:OAKS_LAB:objects:5`. Covered by map:OAKS_LAB. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:POKEMON_FAN_CLUB:objects:5`. Covered by map:POKEMON_FAN_CLUB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_2F:objects:2`. Covered by map:ROUTE_11_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12_GATE_2F:objects:1`. Covered by map:ROUTE_12_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_12_SUPER_ROD_HOUSE:objects:1`. Covered by map:ROUTE_12_SUPER_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_15_GATE_2F:objects:1`. Covered by map:ROUTE_15_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_FLY_HOUSE:objects:1`. Covered by map:ROUTE_16_FLY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_1:objects:1`. Covered by map:ROUTE_1. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2_GATE:objects:1`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFARI_ZONE_SECRET_HOUSE:objects:1`. Covered by map:SAFARI_ZONE_SECRET_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_11F:objects:1`. Covered by map:SILPH_CO_11F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_2F:objects:1`. Covered by map:SILPH_CO_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SILPH_CO_7F:objects:1`. Covered by map:SILPH_CO_7F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_CAPTAINS_ROOM:objects:1`. Covered by map:SS_ANNE_CAPTAINS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_OLD_ROD_HOUSE:objects:1`. Covered by map:VERMILION_OLD_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:6`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_MART:script:57:OAKS_PARCEL`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:WARDENS_HOUSE:objects:1`. Covered by map:WARDENS_HOUSE. full_mechanics verification is unreviewed.
 
 ## M3-MEAS
 
