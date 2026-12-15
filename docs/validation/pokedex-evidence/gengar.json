@@ -1,0 +1,35 @@
+{
+  "approved": {
+    "decision": "Miguel 2026-11-12",
+    "path": "docs/validation/fidelity-ledger.md",
+    "rows": [
+      38,
+      39
+    ]
+  },
+  "const": "GENGAR",
+  "defect": null,
+  "dex": 94,
+  "game": [
+    "evolution:link_cable:haunter",
+    "evolution:trade:haunter"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:link_cable:haunter": "Source/data/evolutionData.lua",
+    "evolution:trade:haunter": "Source/data/evolutionData.lua"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": false,
+  "pokered": [
+    "evolution:trade:haunter"
+  ],
+  "pokered_playthrough": false,
+  "pokered_sources": {
+    "evolution:trade:haunter": "data/pokemon/evos_moves.asm"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "gengar"
+}

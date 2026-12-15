@@ -1,0 +1,25 @@
+{
+  "const": "JYNX",
+  "defect": null,
+  "dex": 124,
+  "game": [
+    "in_game_trade:LOLA:poliwhirl"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "in_game_trade:LOLA:poliwhirl": "Source/data/npcTrades/policy.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "in_game_trade:LOLA:poliwhirl"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "in_game_trade:LOLA:poliwhirl": "data/events/trades.asm"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "jynx"
+}

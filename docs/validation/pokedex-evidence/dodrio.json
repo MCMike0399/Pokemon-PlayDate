@@ -1,0 +1,33 @@
+{
+  "const": "DODRIO",
+  "defect": null,
+  "dex": 85,
+  "game": [
+    "evolution:level:doduo:31",
+    "wild:grass:CERULEAN_CAVE_1F:49",
+    "wild:grass:CERULEAN_CAVE_2F:51"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:doduo:31": "Source/data/evolutionData.lua",
+    "wild:grass:CERULEAN_CAVE_1F:49": "Source/data/zRemainder/CeruleanCave1F.json",
+    "wild:grass:CERULEAN_CAVE_2F:51": "Source/data/zRemainder/CeruleanCave2F.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:doduo:31",
+    "wild:grass:CERULEAN_CAVE_1F:49",
+    "wild:grass:CERULEAN_CAVE_2F:51"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:doduo:31": "data/pokemon/evos_moves.asm",
+    "wild:grass:CERULEAN_CAVE_1F:49": "data/wild/maps/CeruleanCave1F.asm:CeruleanCave1FWildMons",
+    "wild:grass:CERULEAN_CAVE_2F:51": "data/wild/maps/CeruleanCave2F.asm:CeruleanCave2FWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "dodrio"
+}

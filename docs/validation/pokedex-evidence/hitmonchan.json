@@ -1,0 +1,25 @@
+{
+  "const": "HITMONCHAN",
+  "defect": null,
+  "dex": 107,
+  "game": [
+    "gift:npc:FIGHTING_DOJO:30"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "gift:npc:FIGHTING_DOJO:30": "Source/data/midgameGymStory/events.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "gift:npc:FIGHTING_DOJO:30"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "gift:npc:FIGHTING_DOJO:30": "scripts/FightingDojo.asm"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "hitmonchan"
+}

@@ -1,0 +1,37 @@
+{
+  "const": "TANGELA",
+  "defect": null,
+  "dex": 114,
+  "game": [
+    "in_game_trade:CRINKLES:venonat",
+    "wild:grass:ROUTE_21:28",
+    "wild:grass:ROUTE_21:30",
+    "wild:grass:ROUTE_21:32"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "in_game_trade:CRINKLES:venonat": "Source/data/npcTrades/policy.json",
+    "wild:grass:ROUTE_21:28": "Source/data/zCoast/Route21.json",
+    "wild:grass:ROUTE_21:30": "Source/data/zCoast/Route21.json",
+    "wild:grass:ROUTE_21:32": "Source/data/zCoast/Route21.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "in_game_trade:CRINKLES:venonat",
+    "wild:grass:ROUTE_21:28",
+    "wild:grass:ROUTE_21:30",
+    "wild:grass:ROUTE_21:32"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "in_game_trade:CRINKLES:venonat": "data/events/trades.asm",
+    "wild:grass:ROUTE_21:28": "data/wild/maps/Route21.asm:Route21WildMons",
+    "wild:grass:ROUTE_21:30": "data/wild/maps/Route21.asm:Route21WildMons",
+    "wild:grass:ROUTE_21:32": "data/wild/maps/Route21.asm:Route21WildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "tangela"
+}

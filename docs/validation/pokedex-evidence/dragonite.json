@@ -1,0 +1,25 @@
+{
+  "const": "DRAGONITE",
+  "defect": null,
+  "dex": 149,
+  "game": [
+    "evolution:level:dragonair:55"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:dragonair:55": "Source/data/evolutionData.lua"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:dragonair:55"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:dragonair:55": "data/pokemon/evos_moves.asm"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "dragonite"
+}

@@ -1,0 +1,45 @@
+{
+  "const": "VENOMOTH",
+  "defect": null,
+  "dex": 49,
+  "game": [
+    "evolution:level:venonat:31",
+    "wild:grass:CERULEAN_CAVE_1F:49",
+    "wild:grass:CERULEAN_CAVE_2F:51",
+    "wild:grass:SAFARI_ZONE_NORTH:32",
+    "wild:grass:SAFARI_ZONE_WEST:31",
+    "wild:grass:VICTORY_ROAD_3F:40"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:venonat:31": "Source/data/evolutionData.lua",
+    "wild:grass:CERULEAN_CAVE_1F:49": "Source/data/zRemainder/CeruleanCave1F.json",
+    "wild:grass:CERULEAN_CAVE_2F:51": "Source/data/zRemainder/CeruleanCave2F.json",
+    "wild:grass:SAFARI_ZONE_NORTH:32": "Source/data/midgameSouth/SafariZoneNorth.json",
+    "wild:grass:SAFARI_ZONE_WEST:31": "Source/data/midgameSouth/SafariZoneWest.json",
+    "wild:grass:VICTORY_ROAD_3F:40": "Source/data/zEndgame/VictoryRoad3F.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:venonat:31",
+    "wild:grass:CERULEAN_CAVE_1F:49",
+    "wild:grass:CERULEAN_CAVE_2F:51",
+    "wild:grass:SAFARI_ZONE_NORTH:32",
+    "wild:grass:SAFARI_ZONE_WEST:31",
+    "wild:grass:VICTORY_ROAD_3F:40"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:venonat:31": "data/pokemon/evos_moves.asm",
+    "wild:grass:CERULEAN_CAVE_1F:49": "data/wild/maps/CeruleanCave1F.asm:CeruleanCave1FWildMons",
+    "wild:grass:CERULEAN_CAVE_2F:51": "data/wild/maps/CeruleanCave2F.asm:CeruleanCave2FWildMons",
+    "wild:grass:SAFARI_ZONE_NORTH:32": "data/wild/maps/SafariZoneNorth.asm:SafariZoneNorthWildMons",
+    "wild:grass:SAFARI_ZONE_WEST:31": "data/wild/maps/SafariZoneWest.asm:SafariZoneWestWildMons",
+    "wild:grass:VICTORY_ROAD_3F:40": "data/wild/maps/VictoryRoad3F.asm:VictoryRoad3FWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "venomoth"
+}

@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1647,
+    "pure-host": 1651,
     "sdk-compile": 12,
     "simulator": 16,
     "device": 0
@@ -1187,6 +1187,10 @@
     "tools.tests.test_poison_fang_generation.PoisonFangProducerTests.test_exact_legacy_v0_to_v1_to_v12_chain_and_no_current_epoch_rollback": "pure-host",
     "tools.tests.test_poison_fang_generation.PoisonFangProducerTests.test_one_exact_gen5_secondary_change_with_all_prior_scalar_metadata_retained": "pure-host",
     "tools.tests.test_poison_fang_generation.PoisonFangProducerTests.test_original424_inverse_oracle_unchanged_and_current_effect_rollback_rejects": "pure-host",
+    "tools.tests.test_pokedex_evidence.SpeciesAvailabilityTests.test_all_151_species_have_blue_method_lists": "pure-host",
+    "tools.tests.test_pokedex_evidence.SpeciesAvailabilityTests.test_committed_fragments_match_the_parser": "pure-host",
+    "tools.tests.test_pokedex_evidence.SpeciesAvailabilityTests.test_fragment_does_not_promote_acceptance": "pure-host",
+    "tools.tests.test_pokedex_evidence.SpeciesAvailabilityTests.test_pinned_sources_match_both_sides": "pure-host",
     "tools.tests.test_pokedex_generator.PokedexGeneratorTests.test_all151_and_internal_order_mapping": "pure-host",
     "tools.tests.test_pokedex_generator.PokedexGeneratorTests.test_ascii_aliases_and_limits": "pure-host",
     "tools.tests.test_pokedex_generator.PokedexGeneratorTests.test_check_drift_nonzero_and_no_write": "pure-host",

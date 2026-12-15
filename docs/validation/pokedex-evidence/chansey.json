@@ -1,0 +1,37 @@
+{
+  "const": "CHANSEY",
+  "defect": null,
+  "dex": 113,
+  "game": [
+    "wild:grass:CERULEAN_CAVE_2F:56",
+    "wild:grass:CERULEAN_CAVE_B1F:64",
+    "wild:grass:SAFARI_ZONE_CENTER:23",
+    "wild:grass:SAFARI_ZONE_NORTH:26"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "wild:grass:CERULEAN_CAVE_2F:56": "Source/data/zRemainder/CeruleanCave2F.json",
+    "wild:grass:CERULEAN_CAVE_B1F:64": "Source/data/zRemainder/CeruleanCaveB1F.json",
+    "wild:grass:SAFARI_ZONE_CENTER:23": "Source/data/midgameSouth/SafariZoneCenter.json",
+    "wild:grass:SAFARI_ZONE_NORTH:26": "Source/data/midgameSouth/SafariZoneNorth.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "wild:grass:CERULEAN_CAVE_2F:56",
+    "wild:grass:CERULEAN_CAVE_B1F:64",
+    "wild:grass:SAFARI_ZONE_CENTER:23",
+    "wild:grass:SAFARI_ZONE_NORTH:26"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "wild:grass:CERULEAN_CAVE_2F:56": "data/wild/maps/CeruleanCave2F.asm:CeruleanCave2FWildMons",
+    "wild:grass:CERULEAN_CAVE_B1F:64": "data/wild/maps/CeruleanCaveB1F.asm:CeruleanCaveB1FWildMons",
+    "wild:grass:SAFARI_ZONE_CENTER:23": "data/wild/maps/SafariZoneCenter.asm:SafariZoneCenterWildMons",
+    "wild:grass:SAFARI_ZONE_NORTH:26": "data/wild/maps/SafariZoneNorth.asm:SafariZoneNorthWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "chansey"
+}

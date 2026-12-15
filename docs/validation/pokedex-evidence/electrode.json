@@ -1,0 +1,43 @@
+{
+  "const": "ELECTRODE",
+  "defect": null,
+  "dex": 101,
+  "game": [
+    "evolution:level:voltorb:30",
+    "in_game_trade:DORIS:raichu",
+    "wild:grass:CERULEAN_CAVE_2F:52",
+    "wild:grass:CERULEAN_CAVE_B1F:55",
+    "wild:static:POWER_PLANT:43",
+    "wild:static:POWER_PLANT:43"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:voltorb:30": "Source/data/evolutionData.lua",
+    "in_game_trade:DORIS:raichu": "Source/data/npcTrades/policy.json",
+    "wild:grass:CERULEAN_CAVE_2F:52": "Source/data/zRemainder/CeruleanCave2F.json",
+    "wild:grass:CERULEAN_CAVE_B1F:55": "Source/data/zRemainder/CeruleanCaveB1F.json",
+    "wild:static:POWER_PLANT:43": "Source/domain/sourceEncounters.lua"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:voltorb:30",
+    "in_game_trade:DORIS:raichu",
+    "wild:grass:CERULEAN_CAVE_2F:52",
+    "wild:grass:CERULEAN_CAVE_B1F:55",
+    "wild:static:POWER_PLANT:43",
+    "wild:static:POWER_PLANT:43"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:voltorb:30": "data/pokemon/evos_moves.asm",
+    "in_game_trade:DORIS:raichu": "data/events/trades.asm",
+    "wild:grass:CERULEAN_CAVE_2F:52": "data/wild/maps/CeruleanCave2F.asm:CeruleanCave2FWildMons",
+    "wild:grass:CERULEAN_CAVE_B1F:55": "data/wild/maps/CeruleanCaveB1F.asm:CeruleanCaveB1FWildMons",
+    "wild:static:POWER_PLANT:43": "data/maps/objects/PowerPlant.asm:31"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "electrode"
+}

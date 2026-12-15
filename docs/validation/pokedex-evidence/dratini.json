@@ -1,0 +1,41 @@
+{
+  "const": "DRATINI",
+  "defect": null,
+  "dex": 147,
+  "game": [
+    "gift:prize:GAME_CORNER:24",
+    "wild:super_rod:SAFARI_ZONE_CENTER:15",
+    "wild:super_rod:SAFARI_ZONE_EAST:15",
+    "wild:super_rod:SAFARI_ZONE_NORTH:15",
+    "wild:super_rod:SAFARI_ZONE_WEST:15"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "gift:prize:GAME_CORNER:24": "Source/data/celadonServices/policy.json",
+    "wild:super_rod:SAFARI_ZONE_CENTER:15": "Source/data/fieldGear.json",
+    "wild:super_rod:SAFARI_ZONE_EAST:15": "Source/data/fieldGear.json",
+    "wild:super_rod:SAFARI_ZONE_NORTH:15": "Source/data/fieldGear.json",
+    "wild:super_rod:SAFARI_ZONE_WEST:15": "Source/data/fieldGear.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "gift:prize:GAME_CORNER:24",
+    "wild:super_rod:SAFARI_ZONE_CENTER:15",
+    "wild:super_rod:SAFARI_ZONE_EAST:15",
+    "wild:super_rod:SAFARI_ZONE_NORTH:15",
+    "wild:super_rod:SAFARI_ZONE_WEST:15"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "gift:prize:GAME_CORNER:24": "data/events/prizes.asm",
+    "wild:super_rod:SAFARI_ZONE_CENTER:15": "data/wild/super_rod.asm:Group6",
+    "wild:super_rod:SAFARI_ZONE_EAST:15": "data/wild/super_rod.asm:Group6",
+    "wild:super_rod:SAFARI_ZONE_NORTH:15": "data/wild/super_rod.asm:Group6",
+    "wild:super_rod:SAFARI_ZONE_WEST:15": "data/wild/super_rod.asm:Group6"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "dratini"
+}

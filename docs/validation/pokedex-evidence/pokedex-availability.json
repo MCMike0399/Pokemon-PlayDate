@@ -1,0 +1,111 @@
+{
+  "defects": [
+    {
+      "dex": 23,
+      "game_only": [],
+      "kind": "unprovided",
+      "pokered_only": [],
+      "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
+      "species": "ekans"
+    },
+    {
+      "dex": 24,
+      "game_only": [],
+      "kind": "unprovided",
+      "pokered_only": [],
+      "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
+      "species": "arbok"
+    },
+    {
+      "dex": 43,
+      "game_only": [],
+      "kind": "unprovided",
+      "pokered_only": [],
+      "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
+      "species": "oddish"
+    },
+    {
+      "dex": 44,
+      "game_only": [],
+      "kind": "unprovided",
+      "pokered_only": [],
+      "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
+      "species": "gloom"
+    },
+    {
+      "dex": 45,
+      "game_only": [],
+      "kind": "unprovided",
+      "pokered_only": [],
+      "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
+      "species": "vileplume"
+    },
+    {
+      "dex": 56,
+      "game_only": [],
+      "kind": "unprovided",
+      "pokered_only": [],
+      "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
+      "species": "mankey"
+    },
+    {
+      "dex": 57,
+      "game_only": [],
+      "kind": "unprovided",
+      "pokered_only": [],
+      "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
+      "species": "primeape"
+    },
+    {
+      "dex": 58,
+      "game_only": [],
+      "kind": "unprovided",
+      "pokered_only": [],
+      "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
+      "species": "growlithe"
+    },
+    {
+      "dex": 59,
+      "game_only": [],
+      "kind": "unprovided",
+      "pokered_only": [],
+      "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
+      "species": "arcanine"
+    },
+    {
+      "dex": 123,
+      "game_only": [],
+      "kind": "unprovided",
+      "pokered_only": [],
+      "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
+      "species": "scyther"
+    },
+    {
+      "dex": 125,
+      "game_only": [],
+      "kind": "unprovided",
+      "pokered_only": [],
+      "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
+      "species": "electabuzz"
+    }
+  ],
+  "kind": "pokedex-availability",
+  "matches": 140,
+  "method_matches": 146,
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": 151,
+  "unprovided": [
+    "ekans",
+    "arbok",
+    "oddish",
+    "gloom",
+    "vileplume",
+    "mankey",
+    "primeape",
+    "growlithe",
+    "arcanine",
+    "scyther",
+    "electabuzz"
+  ]
+}

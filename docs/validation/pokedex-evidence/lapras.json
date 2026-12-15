@@ -1,0 +1,25 @@
+{
+  "const": "LAPRAS",
+  "defect": null,
+  "dex": 131,
+  "game": [
+    "gift:npc:SILPH_CO_7F:15"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "gift:npc:SILPH_CO_7F:15": "Source/game/silphStoryController.lua"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "gift:npc:SILPH_CO_7F:15"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "gift:npc:SILPH_CO_7F:15": "scripts/SilphCo7F.asm"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "lapras"
+}

@@ -1,0 +1,41 @@
+{
+  "const": "PARASECT",
+  "defect": null,
+  "dex": 47,
+  "game": [
+    "evolution:level:paras:24",
+    "wild:grass:CERULEAN_CAVE_1F:52",
+    "wild:grass:CERULEAN_CAVE_B1F:64",
+    "wild:grass:SAFARI_ZONE_CENTER:30",
+    "wild:grass:SAFARI_ZONE_EAST:25"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:paras:24": "Source/data/evolutionData.lua",
+    "wild:grass:CERULEAN_CAVE_1F:52": "Source/data/zRemainder/CeruleanCave1F.json",
+    "wild:grass:CERULEAN_CAVE_B1F:64": "Source/data/zRemainder/CeruleanCaveB1F.json",
+    "wild:grass:SAFARI_ZONE_CENTER:30": "Source/data/midgameSouth/SafariZoneCenter.json",
+    "wild:grass:SAFARI_ZONE_EAST:25": "Source/data/midgameSouth/SafariZoneEast.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:paras:24",
+    "wild:grass:CERULEAN_CAVE_1F:52",
+    "wild:grass:CERULEAN_CAVE_B1F:64",
+    "wild:grass:SAFARI_ZONE_CENTER:30",
+    "wild:grass:SAFARI_ZONE_EAST:25"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:paras:24": "data/pokemon/evos_moves.asm",
+    "wild:grass:CERULEAN_CAVE_1F:52": "data/wild/maps/CeruleanCave1F.asm:CeruleanCave1FWildMons",
+    "wild:grass:CERULEAN_CAVE_B1F:64": "data/wild/maps/CeruleanCaveB1F.asm:CeruleanCaveB1FWildMons",
+    "wild:grass:SAFARI_ZONE_CENTER:30": "data/wild/maps/SafariZoneCenter.asm:SafariZoneCenterWildMons",
+    "wild:grass:SAFARI_ZONE_EAST:25": "data/wild/maps/SafariZoneEast.asm:SafariZoneEastWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "parasect"
+}
