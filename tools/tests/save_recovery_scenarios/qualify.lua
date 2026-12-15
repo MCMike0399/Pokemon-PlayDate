@@ -24,19 +24,6 @@ function import(name)
     chunk()
 end
 
-import("lib/oop")
-SessionCodec = {
-    retainValidationProof = function() end,
-    releaseValidationProof = function() end,
-    proofSatisfied = function() return false end,
-    relieveHeap = function() end,
-}
-import("domain/decimalInteger")
-import("domain/saveStore")
-import("domain/party")
-import("domain/storage")
-import("domain/hallOfFame")
-
 local function quote(text)
     local out = {'"'}
     for i = 1, #text do
@@ -195,6 +182,39 @@ function json.decode(text)
     return value
 end
 
+function json.decodeFile(path)
+    local handle = assert(io.open(repo .. "/Source/" .. path, "r"))
+    local text = assert(handle:read("a"))
+    handle:close()
+    return json.decode(text)
+end
+
+import("lib/oop")
+import("battle/dsl")
+import("battle/moves")
+import("lib/rng")
+import("data/individualData")
+import("domain/individualStats")
+import("data/pokemon")
+import("data/pokedexData")
+import("domain/party")
+import("domain/storage")
+import("domain/inventory")
+import("data/items")
+import("domain/worldMotion")
+import("domain/itemStorage")
+import("domain/coinWallet")
+import("domain/safariGame")
+import("domain/fieldTravel")
+import("domain/decimalInteger")
+import("domain/gameSession")
+import("domain/npcTrades")
+import("domain/pokemonCodec")
+import("game/daycare")
+import("domain/sessionCodec")
+import("domain/saveStore")
+import("domain/hallOfFame")
+
 local function pid()
     local handle = assert(io.open("/proc/self/stat", "r"))
     local stat = handle:read("l")
@@ -274,12 +294,6 @@ local BADGE_IDS = {
     "BADGE_BOULDER", "BADGE_CASCADE", "BADGE_THUNDER", "BADGE_RAINBOW",
     "BADGE_SOUL", "BADGE_MARSH", "BADGE_VOLCANO", "BADGE_EARTH",
 }
-local SPECIES = {
-    "bulbasaur", "ivysaur", "venusaur", "charmander", "charmeleon", "charizard",
-    "squirtle", "wartortle", "blastoise", "pikachu", "raichu", "pidgey",
-    "pidgeotto", "pidgeot", "rattata", "raticate", "spearow", "fearow",
-    "caterpie", "metapod",
-}
 
 local function name_ok(value, limit)
     if type(value) ~= "string" then return false end
@@ -349,36 +363,6 @@ local function mon(species, name, level)
     return {species = species, name = name, level = level}
 end
 
-local function pc_mon(index)
-    return mon(
-        SPECIES[(index - 1) % #SPECIES + 1],
-        string.format("M%03d", index),
-        ((index - 1) % 100) + 1
-    )
-end
-
-local function hall_mon(index, level)
-    return mon(SPECIES[index], string.format("H%02d", index), level)
-end
-
-local function hall_team(first, level)
-    local team = {}
-    for offset = 0, 5 do team[#team + 1] = hall_mon(first + offset, level) end
-    return team
-end
-
-local function full_boxes()
-    local boxes = {}
-    for box = 1, Storage.BOX_COUNT do
-        local row = {}
-        for slot = 1, Storage.BOX_CAPACITY do
-            row[slot] = pc_mon((box - 1) * Storage.BOX_CAPACITY + slot)
-        end
-        boxes[box] = row
-    end
-    return boxes
-end
-
 local PALLET = {zone_id = "pokered:PALLET_TOWN", x = 5, y = 6}
 local BEDROOM = {zone_id = "pokered:REDS_HOUSE_2F", x = 7, y = 1}
 local ROUTE = {zone_id = "pokered:ROUTE_1", x = 10, y = 18}
@@ -412,26 +396,251 @@ local builders = {
             location = ROUTE,
         })
     end,
-    scratch = function()
-        return document({
-            id = "scratch", player = "BLUE", badges = {}, dex = 1,
-            hours = 0, minutes = 1, party = {mon("pidgey", "PIDGEY", 3)},
-            location = ROUTE,
-        })
-    end,
-    full = function()
-        return document({
-            id = "full-pc-hall", player = "RED", badges = BADGE_IDS, dex = 151,
-            hours = 12, minutes = 34, party = hall_team(1, 65),
-            boxes = full_boxes(),
-            teams = {hall_team(1, 65), hall_team(7, 70)},
-            location = PALLET,
-        })
-    end,
 }
 
 local function open_store()
     return SaveStore("adventure", validate, filesystem())
+end
+
+local GATE = {root = "overworld", overworld = "explore", settled = true}
+
+local function session_dependencies()
+    local function accept(value) return value end
+    return {
+        validateWorld = accept,
+        resolveLocation = accept,
+        resolvePlayerLocation = accept,
+        itemDefinitions = ItemData.definitions,
+    }
+end
+
+local function session_store()
+    return SessionCodec.store("adventure", session_dependencies(), filesystem())
+end
+
+local function set_clock(session, hours, minutes)
+    GameSession._state(session).playTime = PlayTime.normalize({
+        hours = hours, minutes = minutes, seconds = 0, frames = 0, maxed = false,
+    })
+end
+
+local function deposit(session, species, level)
+    local ok, reason = session:recruit(Pokemon(species, level))
+    assert(ok, tostring(reason))
+end
+
+local function base_session(player, place)
+    local session = GameSession.newSession(session_dependencies(), {
+        world = {schema = 1, zones = {}, zone_count = 0},
+        location = {zone_id = place.zone_id, x = place.x, y = place.y, facing = "down"},
+        seed = 1,
+    })
+    assert(session:setPlayerName(player))
+    assert(session:setRivalName("BLUE"))
+    assert(session:setIntro({
+        stage = "done", starter = "charmander", rivalStarter = "squirtle", rivalOutcome = true,
+    }))
+    return session
+end
+
+local function hall_members(first, level, name_at)
+    local members = {}
+    for offset = 0, 5 do
+        members[#members + 1] = {
+            species = PokedexData[first + offset].species,
+            name = string.format("H%02d", name_at + offset),
+            level = level,
+        }
+    end
+    return members
+end
+
+local function build_full_session()
+    local session = base_session("RED", PALLET)
+    set_clock(session, 12, 34)
+    assert(session:inventory():credit(123456))
+    assert(session:inventory():add("potion", 5))
+    for _, id in ipairs(BADGE_IDS) do
+        assert(session:setQuestFlag(id, true))
+    end
+    assert(session:setQuestFlag("qualification:full-pc-hall", true))
+    assert(session:setTrainerDefeated("pokered:BROCK", true))
+    for index = 1, Party.CAPACITY do
+        deposit(session, PokedexData[index].species, 65)
+    end
+    assert(session:recordHallOfFame(hall_members(1, 65, 1)))
+    assert(session:recordHallOfFame(hall_members(7, 70, 7)))
+    local dex_count = #PokedexData
+    for box = 1, Storage.BOX_COUNT do
+        assert(session:storage():selectBox(box))
+        for slot = 1, Storage.BOX_CAPACITY do
+            local index = (box - 1) * Storage.BOX_CAPACITY + slot
+            local species = PokedexData[((index - 1) % dex_count) + 1].species
+            deposit(session, species, ((index - 1) % 100) + 1)
+        end
+    end
+    return session
+end
+
+local function build_scratch_session()
+    local session = base_session("BLUE", ROUTE)
+    set_clock(session, 0, 1)
+    assert(session:setQuestFlag("qualification:scratch", true))
+    deposit(session, "charmander", 3)
+    return session
+end
+
+local function flag_list(map)
+    local keys = {}
+    for id, value in pairs(map) do
+        if value then keys[#keys + 1] = id end
+    end
+    table.sort(keys)
+    return keys
+end
+
+local function mon_fields(mon)
+    local moves = {}
+    for index, key in ipairs(mon.moves) do moves[index] = key end
+    return {
+        species = mon.species,
+        name = mon.name,
+        level = mon.level,
+        xp = mon.xp,
+        hp = mon.hp,
+        maxHP = mon.maxHP,
+        moves = moves,
+        status = mon.status or "none",
+    }
+end
+
+local function session_projection(session)
+    local party = {}
+    for _, mon in ipairs(session:party():members()) do
+        party[#party + 1] = mon_fields(mon)
+    end
+    local stored = {}
+    local box_counts = {}
+    for box = 1, Storage.BOX_COUNT do
+        box_counts[box] = session:storage():count(box)
+        for index = 1, box_counts[box] do
+            local shown = mon_fields(session:storage():get(index, box))
+            shown.box = box
+            shown.slot = index
+            stored[#stored + 1] = shown
+        end
+    end
+    local slots = {}
+    for _, item in ipairs(session:inventory():slots()) do
+        slots[#slots + 1] = {id = item.id, quantity = item.quantity}
+    end
+    local held = GameSession._state(session).daycare
+    local title = session:title()
+    local flags = session:flags()
+    local dex = session:pokedex()
+    return {
+        playerName = title.playerName,
+        rivalName = title.rivalName,
+        money = session:inventory():money(),
+        coins = session:coins(),
+        questFlags = flag_list(flags.quest),
+        trainerFlags = flag_list(flags.trainers),
+        owned = flag_list(dex.owned),
+        seen = flag_list(dex.seen),
+        playTime = session:playTime(),
+        intro = session:getIntro(),
+        location = session:location(),
+        checkpoint = session:checkpoint(),
+        hallOfFame = session:hallOfFame(),
+        safari = session:safariData(),
+        fieldTravel = session:fieldTravelData(),
+        fieldWorld = session:fieldWorldData(),
+        world = session:worldData(),
+        rng = session:rngData(),
+        worldRng = session:worldRngData(),
+        actors = session:actorData(),
+        daycare = {earned = held.earned, holding = held.mon ~= nil},
+        inventory = slots,
+        party = party,
+        stored = stored,
+        boxCounts = box_counts,
+    }
+end
+
+local function diff_at(path, left, right)
+    if type(left) ~= type(right) then return path end
+    if type(left) ~= "table" then
+        if left ~= right then return path end
+        return nil
+    end
+    if getmetatable(left) ~= nil or getmetatable(right) ~= nil then return path end
+    local seen = {}
+    for key, value in pairs(left) do
+        seen[key] = true
+        local found = diff_at(path .. "." .. tostring(key), value, right[key])
+        if found then return found end
+    end
+    for key in pairs(right) do
+        if not seen[key] then return path .. "." .. tostring(key) end
+    end
+    return nil
+end
+
+local function session_summary(projected)
+    local party = {}
+    for index, mon in ipairs(projected.party) do
+        party[index] = {species = mon.species, name = mon.name, level = mon.level, moves = mon.moves}
+    end
+    local first = projected.stored[1]
+    local last = projected.stored[#projected.stored]
+    local stored = {}
+    for index, mon in ipairs(projected.stored) do
+        stored[index] = {species = mon.species, level = mon.level, name = mon.name}
+    end
+    return {
+        playerName = projected.playerName,
+        rivalName = projected.rivalName,
+        money = projected.money,
+        coins = projected.coins,
+        questFlags = projected.questFlags,
+        trainerFlags = projected.trainerFlags,
+        ownedCount = #projected.owned,
+        seenCount = #projected.seen,
+        playTime = projected.playTime,
+        intro = projected.intro,
+        location = projected.location,
+        checkpoint = projected.checkpoint,
+        hallOfFame = projected.hallOfFame,
+        inventory = projected.inventory,
+        party = party,
+        storageCount = #projected.stored,
+        boxCounts = projected.boxCounts,
+        firstStored = first and {
+            box = first.box, slot = first.slot, species = first.species,
+            name = first.name, level = first.level,
+        } or NULL,
+        lastStored = last and {
+            box = last.box, slot = last.slot, species = last.species,
+            name = last.name, level = last.level,
+        } or NULL,
+        daycare = projected.daycare,
+        stored = stored,
+    }
+end
+
+local function save_session(name)
+    local build = name == "full" and build_full_session or name == "scratch" and build_scratch_session
+    assert(build, "unknown session " .. tostring(name))
+    local ok, meta = SessionCodec.save(session_store(), build(), GATE)
+    local reason = NULL
+    if meta then reason = meta.error or meta.reason or NULL end
+    return {
+        ok = ok == true,
+        reason = reason,
+        slot = meta and meta.slot or NULL,
+        sequence = meta and meta.sequence or NULL,
+        pid = pid(),
+    }
 end
 
 local function badge_count(list)
@@ -444,14 +653,33 @@ local function badge_count(list)
     return count
 end
 
+local function owned_count(dex)
+    local count = 0
+    for _, owned in pairs(dex.owned) do
+        if owned then count = count + 1 end
+    end
+    return count
+end
+
 local function continue_box(data)
     if data == nil then return NULL end
     local hours = math.max(0, math.min(255, data.playTime.hours))
     local minutes = math.max(0, math.min(59, data.playTime.minutes))
+    local badges, dex
+    if data.questFlags then
+        badges = 0
+        for _, id in ipairs(BADGE_IDS) do
+            if data.questFlags[id] then badges = badges + 1 end
+        end
+        dex = owned_count(data.pokedex)
+    else
+        badges = badge_count(data.badges)
+        dex = data.pokedexOwned
+    end
     return {
         PLAYER = data.title.playerName,
-        BADGES = string.format("%2d", badge_count(data.badges)),
-        ["POKéDEX"] = string.format("%3d", data.pokedexOwned),
+        BADGES = string.format("%2d", badges),
+        ["POKéDEX"] = string.format("%3d", dex),
         TIME = string.format("%3d:%02d", hours, minutes),
     }
 end
@@ -495,9 +723,17 @@ local function view_of(store)
     local location = NULL
     local adventure_id = NULL
     if data ~= nil then
-        adventure_id = data.id
+        if data.questFlags then
+            if data.questFlags["qualification:full-pc-hall"] then
+                adventure_id = "full-pc-hall"
+            elseif data.questFlags["qualification:scratch"] then
+                adventure_id = "scratch"
+            end
+        else
+            adventure_id = data.id
+        end
         location = {zone_id = data.location.zone_id, x = data.location.x, y = data.location.y}
-        party_count = #data.party
+        party_count = data.party.members and #data.party.members or #data.party
         for box, row in ipairs(data.storage.boxes) do
             counts[box] = #row
             total = total + #row
@@ -590,8 +826,39 @@ function commands.save(name)
     emit(save_named(name))
 end
 
+function commands.save_session(name)
+    emit(save_session(name))
+end
+
 function commands.observe()
     emit(view_of(open_store()))
+end
+
+function commands.observe_session()
+    emit(view_of(session_store()))
+end
+
+function commands.continue_session()
+    local store = session_store()
+    local loaded, metadata = SessionCodec.load(store, session_dependencies())
+    local view = view_of(store)
+    if not loaded then
+        emit({
+            equal = false,
+            field = metadata and (metadata.error or metadata.reason) or "load-failed",
+            view = view,
+            pid = pid(),
+        })
+        return
+    end
+    local field = diff_at("session", session_projection(build_full_session()), session_projection(loaded))
+    emit({
+        equal = field == nil,
+        field = field or NULL,
+        session = session_summary(session_projection(loaded)),
+        view = view,
+        pid = pid(),
+    })
 end
 
 function commands.corrupt(role)
@@ -656,6 +923,9 @@ local function main()
     local fn = commands[command]
     if command == "new-game" then fn = commands.new_game end
     if command == "seed-and-stall" then fn = commands.seed_and_stall end
+    if command == "save-session" then fn = commands.save_session end
+    if command == "observe-session" then fn = commands.observe_session end
+    if command == "continue-session" then fn = commands.continue_session end
     assert(fn, "unknown command " .. command)
     fn(arg[3], arg[4])
 end

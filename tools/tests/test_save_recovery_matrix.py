@@ -7,6 +7,7 @@ player sees, and the bytes that must survive outside the damaged slot.
 import hashlib
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -198,33 +199,51 @@ class SaveRecoveryQualificationTests(unittest.TestCase):
         self.assert_view(restored["view"], expected["afterRestore"])
         self.assertEqual((self.root / "adventure-archive-1.a.json").read_bytes(), archived)
 
+    def pokedex(self):
+        text = (ROOT / "Source/data/pokedexData.lua").read_text(encoding="utf-8")
+        return re.findall(r'species = "([^"]+)", name = "([^"]*)"', text)
+
     def test_full_pc_and_hall_rematch_survive_restart_and_newest_corruption(self):
         expected = self.spec("full-pc-hall.json")
-        saved = self.host("save", "full")
-        self.assertTrue(saved["ok"])
+        saved = self.host("save-session", "full")
+        self.assertTrue(saved["ok"], saved.get("reason"))
         self.assertEqual(saved["slot"], "a")
-        loaded = self.host("observe")
+        loaded = self.host("observe-session")
         self.assertNotEqual(loaded["pid"], saved["pid"])
         self.assert_view(loaded, expected["identity"])
         self.assertEqual(loaded["menu"], expected["cleanMenu"])
         self.assertEqual(loaded["slot"], "a")
         self.assertEqual(loaded["reason"], "published")
         kept = self.slot("a").read_bytes()
-        scratch = self.host("save", "scratch")
-        self.assertTrue(scratch["ok"])
+        scratch = self.host("save-session", "scratch")
+        self.assertTrue(scratch["ok"], scratch.get("reason"))
         self.assertEqual(scratch["slot"], "b")
         self.assertNotEqual(scratch["pid"], loaded["pid"])
-        newest = self.host("observe")
+        newest = self.host("observe-session")
         self.assertEqual(newest["adventureId"], "scratch")
         self.assertEqual(newest["storageCount"], 0)
         self.assertEqual(newest["hallTeamCount"], 0)
         self.host("corrupt", "b")
-        survived = self.host("observe")
+        survived = self.host("continue-session")
         self.assertNotEqual(survived["pid"], scratch["pid"])
-        self.assert_view(survived, expected["identity"])
-        self.assertEqual(survived["menu"], expected["damagedMenu"])
-        self.assertEqual(survived["slot"], "a")
-        self.assertEqual(survived["reason"], "recovered-published")
-        self.assertEqual(survived["files"]["b"]["state"], "corrupt")
+        self.assertTrue(survived["equal"], survived.get("field"))
+        self.assertIsNone(survived["field"])
+        session = survived["session"]
+        stored = session.pop("stored")
+        self.assertEqual(session, expected["session"])
+        dex = self.pokedex()
+        self.assertEqual(len(dex), session["ownedCount"])
+        self.assertEqual(len(stored), 240)
+        for index, mon in enumerate(stored):
+            species, name = dex[index % len(dex)]
+            self.assertEqual(mon["species"], species)
+            self.assertEqual(mon["name"], name)
+            self.assertEqual(mon["level"], (index % 100) + 1)
+        view = survived["view"]
+        self.assert_view(view, expected["identity"])
+        self.assertEqual(view["menu"], expected["damagedMenu"])
+        self.assertEqual(view["slot"], "a")
+        self.assertEqual(view["reason"], "recovered-published")
+        self.assertEqual(view["files"]["b"]["state"], "corrupt")
         self.assertEqual(self.slot("a").read_bytes(), kept)
-        self.assertNotEqual(survived["adventureId"], "scratch")
+        self.assertNotEqual(view["adventureId"], "scratch")

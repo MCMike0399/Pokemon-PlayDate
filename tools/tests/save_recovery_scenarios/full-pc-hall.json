@@ -3,34 +3,341 @@
     "adventureId": "full-pc-hall",
     "partyCount": 6,
     "storageCount": 240,
-    "boxCounts": [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20],
+    "boxCounts": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
     "hallTeamCount": 2,
-    "firstStored": {"box": 1, "level": 1, "name": "M001", "species": "bulbasaur"},
-    "lastStored": {"box": 12, "level": 40, "name": "M240", "species": "metapod"},
-    "location": {"zone_id": "pokered:PALLET_TOWN", "x": 5, "y": 6},
+    "firstStored": {
+      "box": 1,
+      "level": 1,
+      "name": "BULBASAUR",
+      "species": "bulbasaur"
+    },
+    "lastStored": {
+      "box": 12,
+      "level": 40,
+      "name": "MUK",
+      "species": "muk"
+    },
+    "location": {
+      "zone_id": "pokered:PALLET_TOWN",
+      "x": 5,
+      "y": 6
+    },
     "continueBox": {
       "PLAYER": "RED",
       "BADGES": " 8",
-      "POKéDEX": "151",
+      "POK\u00e9DEX": "151",
       "TIME": " 12:34"
     },
     "championTeam": [
-      {"species": "bulbasaur", "name": "H01", "level": 65},
-      {"species": "ivysaur", "name": "H02", "level": 65},
-      {"species": "venusaur", "name": "H03", "level": 65},
-      {"species": "charmander", "name": "H04", "level": 65},
-      {"species": "charmeleon", "name": "H05", "level": 65},
-      {"species": "charizard", "name": "H06", "level": 65}
+      {
+        "species": "bulbasaur",
+        "name": "H01",
+        "level": 65
+      },
+      {
+        "species": "ivysaur",
+        "name": "H02",
+        "level": 65
+      },
+      {
+        "species": "venusaur",
+        "name": "H03",
+        "level": 65
+      },
+      {
+        "species": "charmander",
+        "name": "H04",
+        "level": 65
+      },
+      {
+        "species": "charmeleon",
+        "name": "H05",
+        "level": 65
+      },
+      {
+        "species": "charizard",
+        "name": "H06",
+        "level": 65
+      }
     ],
     "rematchTeam": [
-      {"species": "squirtle", "name": "H07", "level": 70},
-      {"species": "wartortle", "name": "H08", "level": 70},
-      {"species": "blastoise", "name": "H09", "level": 70},
-      {"species": "pikachu", "name": "H10", "level": 70},
-      {"species": "raichu", "name": "H11", "level": 70},
-      {"species": "pidgey", "name": "H12", "level": 70}
+      {
+        "species": "squirtle",
+        "name": "H07",
+        "level": 70
+      },
+      {
+        "species": "wartortle",
+        "name": "H08",
+        "level": 70
+      },
+      {
+        "species": "blastoise",
+        "name": "H09",
+        "level": 70
+      },
+      {
+        "species": "caterpie",
+        "name": "H10",
+        "level": 70
+      },
+      {
+        "species": "metapod",
+        "name": "H11",
+        "level": 70
+      },
+      {
+        "species": "butterfree",
+        "name": "H12",
+        "level": 70
+      }
     ]
   },
-  "cleanMenu": ["CONTINUE", "NEW GAME", "OPTION"],
-  "damagedMenu": ["CONTINUE", "NEW GAME", "OPTION", "REPAIR SAVE"]
+  "cleanMenu": [
+    "CONTINUE",
+    "NEW GAME",
+    "OPTION"
+  ],
+  "damagedMenu": [
+    "CONTINUE",
+    "NEW GAME",
+    "OPTION",
+    "REPAIR SAVE"
+  ],
+  "session": {
+    "boxCounts": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "checkpoint": {
+      "facing": "down",
+      "x": 5,
+      "y": 6,
+      "zone_id": "pokered:PALLET_TOWN"
+    },
+    "coins": 0,
+    "daycare": {
+      "earned": 0,
+      "holding": false
+    },
+    "firstStored": {
+      "box": 1,
+      "level": 1,
+      "name": "BULBASAUR",
+      "slot": 1,
+      "species": "bulbasaur"
+    },
+    "hallOfFame": {
+      "teams": [
+        [
+          {
+            "level": 65,
+            "name": "H01",
+            "species": "bulbasaur"
+          },
+          {
+            "level": 65,
+            "name": "H02",
+            "species": "ivysaur"
+          },
+          {
+            "level": 65,
+            "name": "H03",
+            "species": "venusaur"
+          },
+          {
+            "level": 65,
+            "name": "H04",
+            "species": "charmander"
+          },
+          {
+            "level": 65,
+            "name": "H05",
+            "species": "charmeleon"
+          },
+          {
+            "level": 65,
+            "name": "H06",
+            "species": "charizard"
+          }
+        ],
+        [
+          {
+            "level": 70,
+            "name": "H07",
+            "species": "squirtle"
+          },
+          {
+            "level": 70,
+            "name": "H08",
+            "species": "wartortle"
+          },
+          {
+            "level": 70,
+            "name": "H09",
+            "species": "blastoise"
+          },
+          {
+            "level": 70,
+            "name": "H10",
+            "species": "caterpie"
+          },
+          {
+            "level": 70,
+            "name": "H11",
+            "species": "metapod"
+          },
+          {
+            "level": 70,
+            "name": "H12",
+            "species": "butterfree"
+          }
+        ]
+      ],
+      "version": 1
+    },
+    "intro": {
+      "rivalOutcome": true,
+      "rivalStarter": "squirtle",
+      "stage": "done",
+      "starter": "charmander"
+    },
+    "inventory": [
+      {
+        "id": "potion",
+        "quantity": 5
+      }
+    ],
+    "lastStored": {
+      "box": 12,
+      "level": 40,
+      "name": "MUK",
+      "slot": 20,
+      "species": "muk"
+    },
+    "location": {
+      "facing": "down",
+      "x": 5,
+      "y": 6,
+      "zone_id": "pokered:PALLET_TOWN"
+    },
+    "money": 123456,
+    "ownedCount": 151,
+    "party": [
+      {
+        "level": 65,
+        "moves": [
+          "razorLeaf",
+          "growth",
+          "sleepPowder",
+          "solarBeam"
+        ],
+        "name": "BULBASAUR",
+        "species": "bulbasaur"
+      },
+      {
+        "level": 65,
+        "moves": [
+          "razorLeaf",
+          "growth",
+          "sleepPowder",
+          "solarBeam"
+        ],
+        "name": "IVYSAUR",
+        "species": "ivysaur"
+      },
+      {
+        "level": 65,
+        "moves": [
+          "razorLeaf",
+          "growth",
+          "sleepPowder",
+          "solarBeam"
+        ],
+        "name": "VENUSAUR",
+        "species": "venusaur"
+      },
+      {
+        "level": 65,
+        "moves": [
+          "rage",
+          "slash",
+          "flamethrower",
+          "fireSpin"
+        ],
+        "name": "CHARMANDER",
+        "species": "charmander"
+      },
+      {
+        "level": 65,
+        "moves": [
+          "rage",
+          "slash",
+          "flamethrower",
+          "fireSpin"
+        ],
+        "name": "CHARMELEON",
+        "species": "charmeleon"
+      },
+      {
+        "level": 65,
+        "moves": [
+          "rage",
+          "slash",
+          "flamethrower",
+          "fireSpin"
+        ],
+        "name": "CHARIZARD",
+        "species": "charizard"
+      }
+    ],
+    "playTime": {
+      "frames": 0,
+      "hours": 12,
+      "maxed": false,
+      "minutes": 34,
+      "seconds": 0
+    },
+    "playerName": "RED",
+    "questFlags": [
+      "BADGE_BOULDER",
+      "BADGE_CASCADE",
+      "BADGE_EARTH",
+      "BADGE_MARSH",
+      "BADGE_RAINBOW",
+      "BADGE_SOUL",
+      "BADGE_THUNDER",
+      "BADGE_VOLCANO",
+      "qualification:full-pc-hall"
+    ],
+    "rivalName": "BLUE",
+    "seenCount": 151,
+    "storageCount": 240,
+    "trainerFlags": [
+      "pokered:BROCK"
+    ]
+  }
 }
