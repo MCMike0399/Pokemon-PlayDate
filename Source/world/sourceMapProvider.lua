@@ -55,13 +55,7 @@ function SourceMaps.createZone(name, adapter, registry, overrides, desired)
     options.registry = registry
     options.spawn = copy(options.spawn or entry.spawn)
     options.hasEvent = options.hasEvent or function() return false end
-    if BootTrace then
-        BootTrace.mark("map." .. name .. ".art.begin")
-    end
-    if not options.isolatedCatalog and adapter.prepare then adapter.prepare(name, definition) end
-    if BootTrace then
-        BootTrace.mark("map." .. name .. ".art.end")
-    end
+    collectgarbage("collect")
     -- A terrain fixture has no slice plan, so encounter policy stays unbound.
     -- Binding the plan here would mark the zone slice-ready and activate grass.
     if options.terrainFixture then
@@ -69,11 +63,20 @@ function SourceMaps.createZone(name, adapter, registry, overrides, desired)
     else
         options.sliceBindings = SourceBindings.specs(name, definition, options.hasEvent)
     end
+    collectgarbage("collect")
+    if BootTrace then
+        BootTrace.mark("map." .. name .. ".art.begin")
+    end
+    if not options.isolatedCatalog and adapter.prepare then adapter.prepare(name, definition) end
+    if BootTrace then
+        BootTrace.mark("map." .. name .. ".art.end")
+    end
     options.bindingAdapter = SourceBindings
     -- Terrain is immutable per tile key. Public accessors still return copies;
     -- cells keep private shared records instead of duplicating every flag.
     options.compactTerrain = true
     definition.source_refs = nil
+    collectgarbage("collect")
     if BootTrace then
         BootTrace.mark("map." .. name .. ".zone.begin")
     end
