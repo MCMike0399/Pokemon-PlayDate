@@ -2,7 +2,7 @@
   "id": "W0-4b",
   "wave": 0,
   "summary": "Historical test repair. Disjoint from W0-4a and from W0-1 runtime tests.",
-  "base": "621f3c2b140d2761aaf0b590c8843c164402498c",
+  "base": "24bf7b344f03e3547d92f18d218cd8b76317244b",
   "depends_on": [
     "W0-2",
     "W0-3c"

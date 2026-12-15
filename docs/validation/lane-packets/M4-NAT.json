@@ -2,7 +2,7 @@
   "id": "M4-NAT",
   "wave": 4,
   "summary": "Three-starter natural acceptance",
-  "base": "621f3c2b140d2761aaf0b590c8843c164402498c",
+  "base": "24bf7b344f03e3547d92f18d218cd8b76317244b",
   "depends_on": [
     "M4-FREEZE"
   ],

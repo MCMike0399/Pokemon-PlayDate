@@ -2,7 +2,7 @@
   "id": "M2-A1",
   "wave": 2,
   "summary": "Pallet, Viridian, Pewter, Mt. Moon, and Routes 1-4. Owns pewterInstallContracts.lua.",
-  "base": "621f3c2b140d2761aaf0b590c8843c164402498c",
+  "base": "24bf7b344f03e3547d92f18d218cd8b76317244b",
   "depends_on": [
     "W0-6",
     "W0-5",

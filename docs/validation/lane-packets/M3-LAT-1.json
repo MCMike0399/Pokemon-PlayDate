@@ -2,7 +2,7 @@
   "id": "M3-LAT-1",
   "wave": 3,
   "summary": "Boot and Continue latency. No direct writable paths.",
-  "base": "621f3c2b140d2761aaf0b590c8843c164402498c",
+  "base": "24bf7b344f03e3547d92f18d218cd8b76317244b",
   "depends_on": [
     "M3-MEAS"
   ],

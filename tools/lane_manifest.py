@@ -10,16 +10,25 @@ and may add its own new test ids. The overlap check ignores that one path.
 Packet bases come from the integration tip. --write-packets stamps that tip
 into the manifest and the packets. --check-lane reads a changed-file list
 and fails when a path is outside that lane's writable set.
+
+Derived outputs are the exception. A lane may change one when the file at
+the pull request head matches its generator. Hand edits of the defect
+register, the progress note, and the coverage checker stay forbidden.
 """
 import argparse
 import copy
+import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1]
+if str(PROJECT) not in sys.path:
+    sys.path.insert(0, str(PROJECT))
 DEFAULT_MANIFEST = PROJECT / "docs/plans/lane-manifest.json"
 PACKET_DIR = PROJECT / "docs/validation/lane-packets"
 
@@ -120,6 +129,12 @@ REQUIRED_EDGES = (
 
 BASE_COMMIT = re.compile(r"^[0-9a-f]{40}$")
 CLASS_MAP = "tools/test_classes.json"
+HAND_EDIT_FORBIDDEN = (
+    "docs/validation/defect-register.md",
+    "docs/validation/progress.md",
+    "tools/check_coverage_matrix.py",
+)
+FINGERPRINT_FIELDS = ("commit", "source_sha256", "scope")
 
 
 def brace_expand(pattern):
@@ -401,17 +416,224 @@ def finding_errors(data):
     return errors
 
 
-def check_changed_files(data, lane_id, paths):
-    """Paths from a pull request diff that this lane does not list as writable."""
+def derived_schema_errors(data):
+    errors = []
+    seen = set()
+    for item in data.get("derived_outputs") or []:
+        path = item.get("path") if isinstance(item, dict) else None
+        if not isinstance(path, str) or not path or path in seen:
+            errors.append("derived output needs a unique path")
+            continue
+        seen.add(path)
+        kinds = [key for key in ("check", "stdout", "fingerprint", "provenance") if key in item]
+        if len(kinds) != 1:
+            errors.append(path + " derived output needs one generator")
+            continue
+        if kinds[0] in ("check", "stdout"):
+            argv = item[kinds[0]]
+            if not isinstance(argv, list) or not argv or not all(isinstance(part, str) and part for part in argv):
+                errors.append(path + " generator command is invalid")
+    forbidden = data.get("hand_edits_forbidden")
+    if not isinstance(forbidden, list):
+        errors.append("missing hand_edits_forbidden")
+        return errors
+    for path in HAND_EDIT_FORBIDDEN:
+        if path not in forbidden:
+            errors.append("hand edit list missing " + path)
+    for path in forbidden:
+        if path in seen:
+            errors.append(path + " cannot be both derived and a hand edit")
+    return errors
+
+
+def command_matches(cwd, argv):
+    return subprocess.run(argv, cwd=cwd, capture_output=True).returncode == 0
+
+
+def stdout_matches(cwd, argv, path):
+    result = subprocess.run(argv, cwd=cwd, capture_output=True)
+    return (Path(cwd) / path).read_bytes() == result.stdout
+
+
+def fingerprint_matches(base_text, head_text, digest, _revision):
+    """The fingerprint tool may change only commit, source hash, and scope.
+
+    Once the Source hash matches, the generator leaves the file untouched.
+    commit may name the refresh rather than a later head that did not change Source.
+    """
+    try:
+        base = json.loads(base_text)
+        head = json.loads(head_text)
+    except json.JSONDecodeError:
+        return False
+    snap = head.get("snapshot")
+    if not isinstance(snap, dict) or not isinstance(base.get("snapshot"), dict):
+        return False
+    if snap.get("source_sha256") != digest:
+        return False
+    base_snap = dict(base["snapshot"])
+    head_snap = dict(snap)
+    for key in FINGERPRINT_FIELDS:
+        base_snap.pop(key, None)
+        head_snap.pop(key, None)
+    if base_snap != head_snap:
+        return False
+    base_rest = dict(base)
+    head_rest = dict(head)
+    base_rest.pop("snapshot", None)
+    head_rest.pop("snapshot", None)
+    return base_rest == head_rest
+
+
+def rehash_dependencies(blob, source):
+    """Replace provenance dependency hashes with the Source bytes at this head."""
+    try:
+        text = blob.decode("utf-8")
+        data = json.loads(text)
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    deps = data.get("dependencies")
+    if not isinstance(deps, dict):
+        return None
+    for name, old in deps.items():
+        file = Path(source) / name
+        if not isinstance(name, str) or not isinstance(old, str) or not file.is_file():
+            return None
+        digest = hashlib.sha256(file.read_bytes()).hexdigest()
+        needle = '"' + name + '": "' + old + '"'
+        if needle not in text:
+            return None
+        text = text.replace(needle, '"' + name + '": "' + digest + '"', 1)
+    return text.encode("utf-8")
+
+
+def git_bytes(project, rev, path):
+    result = subprocess.run(
+        ["git", "show", rev + ":" + path],
+        cwd=project,
+        capture_output=True,
+    )
+    if result.returncode != 0:
+        return None
+    return result.stdout
+
+
+def merge_base(project, head):
+    result = subprocess.run(
+        ["git", "merge-base", head, "origin/integration/finish-game"],
+        cwd=project,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip()
+
+
+def derived_matches(project, head, spec, tree):
+    """True when the file at this head is the generator output."""
+    path = spec["path"]
+    if "check" in spec:
+        return command_matches(tree, spec["check"])
+    if "stdout" in spec:
+        return stdout_matches(tree, spec["stdout"], path)
+    base = merge_base(project, head) if head else None
+    if "fingerprint" in spec:
+        if base is None:
+            return False
+        from tools.refresh_coverage_fingerprint import source_fingerprint
+        base_text = git_bytes(project, base, path)
+        head_text = (Path(tree) / path).read_bytes()
+        if base_text is None:
+            return False
+        return fingerprint_matches(base_text.decode("utf-8"), head_text.decode("utf-8"), source_fingerprint(Path(tree)), head)
+    if "provenance" in spec:
+        if base is None:
+            return False
+        base_blob = git_bytes(project, base, path)
+        head_blob = (Path(tree) / path).read_bytes()
+        if base_blob is None:
+            return False
+        generated = rehash_dependencies(base_blob, Path(tree) / "Source")
+        return generated is not None and generated == head_blob
+    return False
+
+
+def open_tree(project, head):
+    if head is None:
+        yield Path(project)
+        return
+    parent = Path(tempfile.mkdtemp(prefix="lane-derived-"))
+    dest = parent / "tree"
+    add = subprocess.run(
+        ["git", "worktree", "add", "--detach", str(dest), head],
+        cwd=project,
+        capture_output=True,
+        text=True,
+    )
+    if add.returncode != 0:
+        shutil.rmtree(parent, ignore_errors=True)
+        raise SystemExit(add.stderr.strip() or "could not check out " + head)
+    try:
+        yield dest
+    finally:
+        subprocess.run(
+            ["git", "worktree", "remove", "--force", str(dest)],
+            cwd=project,
+            capture_output=True,
+        )
+        shutil.rmtree(parent, ignore_errors=True)
+
+
+def check_changed_files(data, lane_id, paths, project=None, head=None):
+    """Paths from a pull request diff that this lane does not list as writable.
+
+    head is the pull request commit. Pass head=None with an explicit project
+    to check a tree that is already the head, which the self-test does.
+    """
     lane = next((item for item in (data.get("lanes") or []) if item.get("id") == lane_id), None)
     if lane is None:
         return ["unknown lane " + str(lane_id)]
     patterns = expand_writable(lane)
+    forbidden = set(data.get("hand_edits_forbidden") or HAND_EDIT_FORBIDDEN)
+    derived = {}
+    for item in data.get("derived_outputs") or []:
+        if isinstance(item, dict) and isinstance(item.get("path"), str):
+            derived[item["path"]] = item
+    project = Path(project) if project is not None else PROJECT
+    local = head is None and project != PROJECT
     errors = []
+    pending = []
     for path in paths:
         if any(matches(pattern, path) for pattern in patterns):
             continue
+        if path in forbidden:
+            errors.append(lane_id + " cannot hand-edit " + path)
+            continue
+        if path in derived:
+            pending.append(path)
+            continue
         errors.append(lane_id + " cannot write " + path)
+    if not pending:
+        return errors
+    if head is None and not local:
+        for path in pending:
+            errors.append(lane_id + " derived output " + path + " needs --head")
+        return errors
+    try:
+        holder = open_tree(project, None if local else head)
+        tree = next(holder)
+    except SystemExit as error:
+        for path in pending:
+            errors.append(lane_id + " derived output " + path + " could not be checked: " + str(error))
+        return errors
+    try:
+        for path in pending:
+            if derived_matches(project, head, derived[path], tree):
+                continue
+            errors.append(lane_id + " derived output " + path + " does not match its generator")
+    finally:
+        next(holder, None)
     return errors
 
 
@@ -430,6 +652,7 @@ def check_manifest(data, tip=None):
     if tip is None:
         tip = current_tip()
     errors.extend(packet_errors(lanes, tip))
+    errors.extend(derived_schema_errors(data))
     errors.extend(registration_errors(lanes))
     errors.extend(test_path_errors(lanes))
     errors.extend(finding_errors(data))
@@ -511,6 +734,58 @@ def write_packets(data, directory=None):
 
 def load_manifest(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def _exercise_derived_output():
+    """A regenerated derived file passes. A hand edit of that file fails."""
+    root = Path(tempfile.mkdtemp(prefix="lane-derived-test-"))
+    try:
+        (root / "source.txt").write_text("alpha\n", encoding="utf-8")
+        (root / "gen.py").write_text(
+            "import pathlib, sys\n"
+            "got = pathlib.Path(sys.argv[1]).read_text()\n"
+            "want = 'gen ' + pathlib.Path('source.txt').read_text()\n"
+            "sys.exit(0 if got == want else 1)\n",
+            encoding="utf-8",
+        )
+        sample = {
+            "lanes": [{"id": "L", "writable": []}],
+            "derived_outputs": [{"path": "out.txt", "check": ["python3", "gen.py", "out.txt"]}],
+            "hand_edits_forbidden": list(HAND_EDIT_FORBIDDEN),
+        }
+        (root / "out.txt").write_text("gen alpha\n", encoding="utf-8")
+        if check_changed_files(sample, "L", ["out.txt"], project=root, head=None):
+            raise SystemExit("regenerated derived output was rejected")
+        (root / "out.txt").write_text("hand edit\n", encoding="utf-8")
+        edited = check_changed_files(sample, "L", ["out.txt"], project=root, head=None)
+        if edited != ["L derived output out.txt does not match its generator"]:
+            raise SystemExit("hand-edited derived output was accepted: " + repr(edited))
+        blocked = check_changed_files(sample, "L", ["docs/validation/defect-register.md"], project=root, head=None)
+        if blocked != ["L cannot hand-edit docs/validation/defect-register.md"]:
+            raise SystemExit("hand edit of the defect register was accepted: " + repr(blocked))
+        base = (
+            '{\n  "dependencies": {\n    "a.txt": "' + ("a" * 64) + '"\n  },\n  "note": "keep"\n}\n'
+        ).encode("utf-8")
+        (root / "a.txt").write_bytes(b"body\n")
+        generated = rehash_dependencies(base, root)
+        if generated is None or generated == base:
+            raise SystemExit("provenance rehash did not refresh the dependency")
+        if rehash_dependencies(base, root) != generated:
+            raise SystemExit("regenerated provenance was rejected")
+        hand = generated.replace(b'"note": "keep"', b'"note": "edited"')
+        if rehash_dependencies(base, root) == hand:
+            raise SystemExit("hand-edited provenance was accepted")
+        revision = "c" * 40
+        digest = "d" * 64
+        base_doc = {"snapshot": {"commit": "a" * 40, "source_sha256": "b" * 64, "scope": "old", "policy_date": "x"}, "rows": [1]}
+        fresh = {"snapshot": {"commit": revision, "source_sha256": digest, "scope": "after the edit", "policy_date": "x"}, "rows": [1]}
+        if not fingerprint_matches(json.dumps(base_doc), json.dumps(fresh), digest, revision):
+            raise SystemExit("regenerated coverage fingerprint was rejected")
+        fresh["rows"] = [2]
+        if fingerprint_matches(json.dumps(base_doc), json.dumps(fresh), digest, revision):
+            raise SystemExit("hand-edited coverage row was accepted")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
 
 
 def self_test(path=None, packets=None):
@@ -621,6 +896,7 @@ def self_test(path=None, packets=None):
         raise SystemExit("changed-file check mismatch: " + repr(outside))
     if check_changed_files(data, "NO-LANE", ["Source/main.lua"]) != ["unknown lane NO-LANE"]:
         raise SystemExit("unknown lane was accepted")
+    _exercise_derived_output()
     print("lane_manifest self-test ok")
     return 0
 
@@ -634,6 +910,7 @@ def main(argv=None):
     parser.add_argument("--write-packets", action="store_true")
     parser.add_argument("--check-lane", help="lane id checked against --changed-files")
     parser.add_argument("--changed-files", type=Path, help="newline-separated paths from a pull request diff")
+    parser.add_argument("--head", help="pull request commit used to regenerate derived outputs")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test(args.manifest, args.packets)
@@ -642,7 +919,13 @@ def main(argv=None):
             print("check-lane and changed-files are required together")
             return 1
         data = load_manifest(args.manifest)
-        problems = check_changed_files(data, args.check_lane, read_changed_files(args.changed_files))
+        problems = check_changed_files(
+            data,
+            args.check_lane,
+            read_changed_files(args.changed_files),
+            project=PROJECT,
+            head=args.head,
+        )
         for item in problems:
             print(item)
         if problems:
