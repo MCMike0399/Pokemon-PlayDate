@@ -16,6 +16,7 @@ from tools.measure_boot_budget import LUA_PEAK_BUDGET_KIB
 
 BOUND_KIB = 176
 SUM_BOUND_KIB = 2800
+THIRD_LAP_KIB = 64
 POOL_INI = Path.home() / ".config/Playdate Simulator/Playdate Simulator.ini"
 POOL_LINE = "MallocPoolSize=16645684"
 MAP_COUNT = 50
@@ -199,7 +200,7 @@ class ResidencyPlateauTest(unittest.TestCase):
         }, "encounters off", "snapshot"]
         switches = [
             f"switchzone {key}"
-            for _lap in (1, 2)
+            for _lap in (1, 2, 3)
             for _area, _name, key in rows
         ]
         # One request's spilled snapshots stop reloading past a few dozen
@@ -243,29 +244,36 @@ class ResidencyPlateauTest(unittest.TestCase):
                 visits[name].append(trace)
         table = []
         growths = []
+        third = []
         extras = []
         for _area, name, key in rows:
             seen = visits[name]
-            if len(seen) > 3:
+            if len(seen) > (4 if name == "ViridianCity" else 3):
                 extras.append(name)
-            first = seen[-2]["heap_kib"] if len(seen) >= 2 else None
-            second = seen[-1]["heap_kib"] if len(seen) >= 2 else None
+            laps = seen[-3:] if len(seen) >= 3 else []
+            heaps = [item["heap_kib"] for item in laps]
             peak = max((item["peak_kib"] for item in seen), default=None)
-            growth = None if first is None or second is None else second - first
+            growth = None if len(heaps) < 2 else heaps[1] - heaps[0]
+            lap3_growth = None if len(heaps) < 3 else heaps[2] - heaps[1]
             if growth is not None:
                 growths.append(growth)
+            if lap3_growth is not None:
+                third.append(lap3_growth)
             table.append({
                 "map": name,
                 "key": key,
-                "lap1_zone_end_kib": None if first is None else round(first, 3),
-                "lap2_zone_end_kib": None if second is None else round(second, 3),
+                "lap1_zone_end_kib": None if len(heaps) < 1 else round(heaps[0], 3),
+                "lap2_zone_end_kib": None if len(heaps) < 2 else round(heaps[1], 3),
+                "lap3_zone_end_kib": None if len(heaps) < 3 else round(heaps[2], 3),
                 "peak_kib": None if peak is None else round(peak, 3),
                 "growth_kib": None if growth is None else round(growth, 3),
+                "lap3_growth_kib": None if lap3_growth is None else round(lap3_growth, 3),
             })
         (output / "zone-end-heaps.json").write_text(json.dumps(table, indent=2) + "\n")
-        missing = [item["map"] for item in table if item["lap2_zone_end_kib"] is None]
+        missing = [item["map"] for item in table if item["lap3_zone_end_kib"] is None]
         over = [item for item in table if item["peak_kib"] is not None and item["peak_kib"] > LUA_PEAK_BUDGET_KIB]
         climbed = [item for item in table if item["growth_kib"] is not None and item["growth_kib"] > BOUND_KIB]
+        third_total = None if len(third) != MAP_COUNT else round(sum(third), 3)
         detail = json.dumps({
             "ok": outcome.get("ok"),
             "error": outcome.get("error"),
@@ -274,6 +282,7 @@ class ResidencyPlateauTest(unittest.TestCase):
             "over_budget": over[:8],
             "climbed": climbed[:8],
             "max_growth_kib": None if not growths else round(max(growths), 3),
+            "third_lap_total_kib": third_total,
             "returncode": proc.returncode,
             "table": str(output / "zone-end-heaps.json"),
         }, sort_keys=True)
@@ -283,6 +292,7 @@ class ResidencyPlateauTest(unittest.TestCase):
         self.assertEqual(over, [], detail)
         self.assertEqual(climbed, [], detail)
         self.assertLessEqual(sum(growths), SUM_BOUND_KIB, detail)
+        self.assertLessEqual(third_total, THIRD_LAP_KIB, detail)
         self.assertIn(POOL_LINE, POOL_INI.read_text(encoding="utf-8"))
 
 
