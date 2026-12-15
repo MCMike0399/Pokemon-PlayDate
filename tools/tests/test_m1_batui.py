@@ -1,12 +1,3 @@
-"""Battle presentation the player can see.
-
-Route 8 cancel sends the foe and keeps the lead. The opening slide hides
-the HUD. The message box is drawn after the iris stencil drops. Names and
-HP use the tile font, sprites cover the platform, and the enemy ground
-sits eight pixels above the player name. YES/NO comes from the canonical
-rows, and a finished battle page stays in the GB font.
-"""
-
 import subprocess
 import tempfile
 import unittest

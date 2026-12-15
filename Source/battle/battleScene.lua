@@ -3,6 +3,9 @@ import "game/drawnText"
 import "game/gbFont"
 
 local gfx <const> = playdate.graphics
+local ENEMY_PLATFORM_LIFT <const> = 6
+local SOURCE_HP_FILL <const> = 48
+local HUD_BAR_W <const> = SOURCE_HP_FILL * 2
 
 Class("BattleScene")
 
@@ -196,9 +199,6 @@ function BattleScene:completeSelection(cancelled)
     if not self.battle.isFlashing then self.flashHide=false end
     if self.battle.shakeTimer<=0 then self.shakeX,self.shakeY=0,0 end
     if cancelled and self.battle.shiftChoice then
-        -- pret/pokered af519899 engine/battle/core.asm HandleEnemyMonFainted
-        -- .next9: carry from the shift party jumps to .next7 and the foe is
-        -- sent. Reopening YES/NO lets the next A walk back into this party.
         if self.battle:declineShift() then
             self.shiftMenu:hide()
             self.shiftSeen, self.shiftShown, self.shiftArmed = nil, 0, false
@@ -346,12 +346,12 @@ function BattleScene:drawPlatforms()
     -- Enemy platform (top-right, like a cliff edge)
     if not self.trainerVisible then
     gfx.setColor(gfx.kColorBlack)
-    gfx.fillRect(275, 78, 115, 3)
-    gfx.drawLine(265, 81, 275, 78)
+    gfx.fillRect(275, 84 - ENEMY_PLATFORM_LIFT, 115, 3)
+    gfx.drawLine(265, 87 - ENEMY_PLATFORM_LIFT, 275, 84 - ENEMY_PLATFORM_LIFT)
     gfx.setPattern(PLATFORM_SHADE)
-    gfx.fillRect(268, 81, 122, 6)
+    gfx.fillRect(268, 87 - ENEMY_PLATFORM_LIFT, 122, 6)
     gfx.setColor(gfx.kColorBlack)
-    gfx.drawLine(268, 87, 390, 87)
+    gfx.drawLine(268, 93 - ENEMY_PLATFORM_LIFT, 390, 93 - ENEMY_PLATFORM_LIFT)
     end
 
     -- Player platform (bottom-left, wider ground mound)
@@ -558,9 +558,6 @@ end
 function BattleScene:drawBattleField()
     self:drawBackgroundBase()
 
-    -- The platform is the ground. The picture is drawn after it so the
-    -- sprite covers the line. engine/battle/core.asm draws that ground
-    -- before the mon, including a faint slide traveling down across it.
     local flashHide = self.flashHide
     self:drawPlatforms()
 
@@ -732,12 +729,6 @@ function BattleScene:drawMoveDetail(x, y)
         end
     end
 end
-
--- home/pokemon.asm DrawHPBar is a left cap, a 48px bar, and a right cap.
--- Playdate draws that bar at 2x. Status replaces the level. Names use the
--- tile font. The enemy bar stays left of x=200 so the presentation
--- contract can tell the two bars apart. The player name row is y=96.
-local HUD_BAR_W <const> = 96
 
 function BattleScene:drawSideHud(side, mon, name)
     local level, hp, maxHP = self:shownVitals(mon)
@@ -1010,9 +1001,7 @@ function BattleScene:updateVisualEvent(request)
 end
 
 function BattleScene:drawPresentedPokemon(mon, side, x, y, isBack, maxY)
-    -- Raised with the enemy platform. Its bottom line is y=87, eight
-    -- white pixels above the player name row at y=96.
-    if side == "enemy" then y = y - 6 end
+    if side == "enemy" then y = y - ENEMY_PLATFORM_LIFT end
     local request = self.activePresentation
     local frame = self.presentationFrame or 0
     local size = 80
