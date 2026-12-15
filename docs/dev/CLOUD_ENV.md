@@ -50,10 +50,13 @@ Panic's Inside Playdate Linux page says to extract the tarball, run `setup.sh`, 
 | `~/Developer/Pokemon-PlayDate-env/pokered` | Pinned pokered checkout. |
 | `~/Developer/Pokemon-PlayDate-env/venv` | Virtualenv with Pillow. |
 | `~/Developer/Pokemon-PlayDate-env/env.sh` | Symlink to `tools/cloud/env.sh`. |
-| `~/Developer/Pokemon-PlayDate-env/parcel-bundle` | Created by smoke's `run.py --build-only`. |
+| `~/Developer/Pokemon-PlayDate-env/parcel-runs/<id>/bundle` | One `run.py --build-only` output per smoke. The run holds `run.lock` until it exits. |
+| `~/Developer/Pokemon-PlayDate-env/parcel-bundle` | Symlink to that bundle. Smoke writes a unique temporary link, then renames it into place. A real directory at this path is left alone. |
 | `DISPLAY=:99` | Xvfb `1280x800x24` and openbox. |
 
 `ShowPerfWarning=0` is the flag the Simulator writes when its first-run "Heads up!" dialog is dismissed. `ShowElist=0` is the flag it writes when the developer email dialog is dismissed. Both lines are in the root section, above `[LastUsed]`.
+
+`bootstrap.sh` starts openbox on `:99` when `_NET_ACTIVE_WINDOW` is missing. `xprop` exits 0 when an atom is absent, so the check reads `_NET_SUPPORTED` and looks for that atom. Without it, `xdotool windowactivate` cannot raise the Simulator window.
 
 ## Commands
 
@@ -84,19 +87,23 @@ This repository's current cloud environment is database-managed. `environmentJso
 
 ## Smoke
 
-On 2026-12-14, `bash tools/cloud/smoke.sh` passed twice on this already provisioned VM. The first run took 73 seconds. The second took 72 seconds. `make compile` still stops on `ValueError: transform dependency changed: world/sourceMaps.lua`. The script accepts that provenance failure until W0-4c. `tools/harness/run.py --build-only` passed. `make test-harness` passed (57 tests, 5 skipped). `make harness-smoke` passed. Evidence is `tools/shots/runs/90671f1e7a2149daa226c0248de9fa06` and `tools/shots/runs/94c29711373549308af372cedd4a8eeb`. The Lua host subset passed (117 tests). A `bash tools/cloud/bootstrap.sh` between those runs printed `cloud-bootstrap: ok` in under 1 second.
+On 2026-12-14, `bash tools/cloud/smoke.sh` passed twice on this already provisioned VM. The first run took 73 seconds. The second took 72 seconds. Those runs treated a provenance `ValueError` as success. That waiver is gone. `make compile` must exit 0. `tools/harness/run.py --build-only` passed. `make test-harness` passed (57 tests, 5 skipped). `make harness-smoke` passed. Evidence is `tools/shots/runs/90671f1e7a2149daa226c0248de9fa06` and `tools/shots/runs/94c29711373549308af372cedd4a8eeb`. The Lua host subset passed (117 tests). A `bash tools/cloud/bootstrap.sh` between those runs printed `cloud-bootstrap: ok` in under 1 second.
 
 `make harness-smoke` used to fail at tick 1 with `stack expected overworld>dialog got title`. The scenario expects the bedroom opening, dialog over the overworld in `reds_house_2f`. The title screen replaced that boot, so tick 1 was the copyright intro. The scenario's first command is now `fixture` with `seed` 0, which is `HarnessFixtures.reset` into that opening. Other scenarios stay on the title. The bedroom stair is at (9, 1). From the spawn (5, 3), `move right 4` then `move up 1` stops on (9, 2). The scenario walks `move up 2`.
 
-Some boots also died in `dev/catalog.lua` with `not enough memory` while registering the midgame exporter. `MidgameCatalogExporter.inventory` had already returned 2250 images at about 13821 KiB. `rows` then built one string-keyed table of every path. That hash resize still failed after a collection freed the `pathOK` match strings (about 819 KiB). `rows` now stores those paths in the 16 path buckets `expectedInventory` already uses. A leftover PlaydateSimulator did not cause it. One boot with an extra simulator still reached the title assert, and later boots with no extra simulator still ran out of memory in `rows`. `smoke.sh` and `bootstrap.sh` do not kill simulators or take a lock for this.
+Some boots also died in `dev/catalog.lua` with `not enough memory` while registering the midgame exporter. `MidgameCatalogExporter.inventory` had already returned 2250 images at about 13821 KiB. `rows` then built one string-keyed table of every path. That hash resize still failed after a collection freed the `pathOK` match strings (about 819 KiB). `rows` now stores those paths in the 16 path buckets `expectedInventory` already uses. A leftover PlaydateSimulator did not cause it. One boot with an extra simulator still reached the title assert, and later boots with no extra simulator still ran out of memory in `rows`. `smoke.sh` and `bootstrap.sh` do not kill simulators. `smoke.sh` holds a flock on `run.lock` in the parcel directory it is using.
 
 `tools/cloud/smoke.sh` runs:
 
-1. `make compile`. A provenance `ValueError` (`transform dependency changed`, `SDK export changed`, or `content pins changed`) is accepted until lane W0-4c. `pdc` must exist at `$PLAYDATE_SDK_PATH/bin/pdc`.
-2. `python3 tools/harness/run.py --build-only`.
+1. `make compile`. The command must exit 0. `pdc` must exist at `$PLAYDATE_SDK_PATH/bin/pdc`.
+2. `python3 tools/harness/run.py --build-only` into `parcel-runs/<id>/bundle`.
 3. `make test-harness`.
 4. `make harness-smoke` on `DISPLAY=:99`.
 5. 58 Lua host modules that pass when `lua5.4` and the pinned pokered tree are present.
+
+Before those steps, smoke drops parcel directories that are older than one day and outside the five newest runs. It does not remove a directory whose `run.lock` is held, or the directory the `parcel-bundle` symlink names. Anything newer than one day stays.
+
+When `~/Developer/Pokemon-PlayDate-env/smoke-last-pass` records the current `Source` hash (every file except `Source/dev`) and the current `PokemonPoC.pdx/main.pdz` hash, and the published `source-manifest.json` is still present, smoke prints `unchanged source and main.pdz, skip` and exits 0. `bash tools/cloud/smoke.sh --force` runs the five steps anyway. A passing full run rewrites the stamp. A change under `tools/` does not by itself change the `Source` hash. Use `--force` after a smoke-script or host-test edit.
 
 These 12 Lua modules still fail on `b456876f` after bootstrap. They are not in the smoke list. Later lanes own them.
 
