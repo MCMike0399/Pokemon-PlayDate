@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1638,
+    "pure-host": 1645,
     "sdk-compile": 12,
     "simulator": 16,
     "device": 0
@@ -1009,6 +1009,13 @@
     "tools.tests.test_linux_malloc_history.LinuxMallocHistoryTests.test_refresh_point_is_left_of_the_clear_icon": "pure-host",
     "tools.tests.test_lorelei_warp_arrival.LoreleiWarpArrivalTests.test_return_stands_on_the_solid_exit_and_a_sealed_exit_fails": "pure-host",
     "tools.tests.test_low_kick_payday_taunt_weather.LowKickPayDayTauntWeatherTests.test_weight_coins_taunt_and_weather": "pure-host",
+    "tools.tests.test_m1_batui.BattlePresentationTests.test_hud_uses_the_tile_font_and_keeps_the_bar_sides": "pure-host",
+    "tools.tests.test_m1_batui.BattlePresentationTests.test_message_box_is_drawn_after_the_iris_stencil_drops": "pure-host",
+    "tools.tests.test_m1_batui.BattlePresentationTests.test_opening_slide_hides_the_hud": "pure-host",
+    "tools.tests.test_m1_batui.BattlePresentationTests.test_settled_battle_page_stays_in_the_gb_font": "pure-host",
+    "tools.tests.test_m1_batui.BattlePresentationTests.test_shift_party_cancel_sends_the_foe_and_keeps_the_lead": "pure-host",
+    "tools.tests.test_m1_batui.BattlePresentationTests.test_sprites_cover_the_raised_enemy_platform": "pure-host",
+    "tools.tests.test_m1_batui.BattlePresentationTests.test_yes_no_uses_the_canonical_rows_and_the_menu_font": "pure-host",
     "tools.tests.test_map_generator.GeneratorTests.test_all_source_png_filters_preserve_four_shades": "pure-host",
     "tools.tests.test_map_generator.GeneratorTests.test_bad_png_crc_and_alpha_are_rejected": "pure-host",
     "tools.tests.test_map_generator.GeneratorTests.test_blue_selection_is_explicit_and_unknown_condition_fails": "pure-host",
