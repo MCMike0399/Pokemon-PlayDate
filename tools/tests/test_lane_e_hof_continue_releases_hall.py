@@ -25,14 +25,14 @@ import time
 import unittest
 from pathlib import Path
 
+from tools.tests import _env as host_env
+
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 HALL_SAVE = FIXTURES / "lane-h-hall-continue-8e72131f.json"
 PALLET_SAVE = FIXTURES / "lane-h-pallet-continue.json"
 HALL_SHA = "8e72131fa1b88f59d3192a82a2e2d3da856ccf3b725b6860ccc69dcbc95d1cc1"
 POOL_BYTES = "16645684"
-SDK = Path(os.environ.get("PLAYDATE_SDK_PATH", "/home/ubuntu/Developer/PlaydateSDK"))
-DATA = SDK / "Disk/Data"
 POOL_INI = Path.home() / ".config/Playdate Simulator/Playdate Simulator.ini"
 
 CONTINUE = [
@@ -73,7 +73,8 @@ def run_continue(output, save, commands):
     scenario = output / "scenario.json"
     output.mkdir(parents=True)
     scenario.write_text(json.dumps({"commands": commands}), encoding="utf-8")
-    before = {path.name for path in DATA.glob("com.poc.pokemon.harness.*")} if DATA.is_dir() else set()
+    data = host_env.playdate_sdk() / "Disk/Data"
+    before = {path.name for path in data.glob("com.poc.pokemon.harness.*")} if data.is_dir() else set()
     cmd = [
         sys.executable, "tools/harness/run.py",
         "--scenario", str(scenario),
@@ -84,9 +85,9 @@ def run_continue(output, save, commands):
         "--recent-interval", "18000",
     ]
     env = os.environ.copy()
-    env["PLAYDATE_SDK_PATH"] = str(SDK)
+    env["PLAYDATE_SDK_PATH"] = str(host_env.playdate_sdk())
     proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    seeded = seed_save(DATA, before, save, proc)
+    seeded = seed_save(data, before, save, proc)
     out, _ = proc.communicate()
     return proc.returncode, out, seeded, output / "run"
 
@@ -96,7 +97,7 @@ class HallContinueReleaseTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(HALL_SAVE.read_bytes()).hexdigest(), HALL_SHA)
         pool = POOL_INI.read_text(encoding="utf-8")
         self.assertIn("MallocPoolSize=" + POOL_BYTES, pool)
-        self.assertTrue(SDK.is_dir(), "Playdate SDK is required")
+        self.assertTrue(host_env.playdate_sdk().is_dir(), "Playdate SDK is required")
 
         with tempfile.TemporaryDirectory(prefix="hof-continue-") as tmp:
             tmp = Path(tmp)
