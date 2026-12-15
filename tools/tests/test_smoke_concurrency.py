@@ -1,4 +1,3 @@
-"""Overlapping smoke parcel runs must keep each bundle."""
 import os
 from pathlib import Path
 import shutil

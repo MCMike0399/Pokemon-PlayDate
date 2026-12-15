@@ -7,13 +7,23 @@ fail() {
   exit 1
 }
 
-# Same path smoke deletes before each build-only. --parcel-dir prints it
-# so a test can overlap two runs without the rest of smoke.
 smoke_parcel_dir() {
-  local parcel="${HOME}/Developer/Pokemon-PlayDate-env/parcel-bundle"
-  rm -rf "${parcel}"
-  mkdir -p "${parcel}"
-  printf '%s\n' "${parcel}"
+  local root="${HOME}/Developer/Pokemon-PlayDate-env/parcel-runs"
+  mkdir -p "${root}"
+  mktemp -d "${root}/parcel.XXXXXX"
+}
+
+publish_parcel_link() {
+  local built="$1"
+  local env_root="${HOME}/Developer/Pokemon-PlayDate-env"
+  local link="${env_root}/parcel-bundle"
+  mkdir -p "${env_root}"
+  if [[ -e "${link}" && ! -L "${link}" ]]; then
+    note "parcel directory already exists and was left in place: ${link}"
+    return 0
+  fi
+  ln -sfn "${built}" "${link}.next"
+  mv -Tf "${link}.next" "${link}"
 }
 
 if [[ "${1:-}" == "--parcel-dir" ]]; then
@@ -34,7 +44,8 @@ cd "${REPO}"
   || fail "SDK VERSION.txt is not 3.1.2"
 command -v lua5.4 >/dev/null || fail "lua5.4 not on PATH"
 xdpyinfo >/dev/null 2>&1 || fail "DISPLAY=${DISPLAY} has no X server"
-xprop -root _NET_SUPPORTING_WM_CHECK >/dev/null 2>&1 \
+# xprop exits 0 when the atom is absent. Require the EWMH atom xdotool uses.
+xprop -root _NET_SUPPORTED 2>/dev/null | grep -q '_NET_ACTIVE_WINDOW' \
   || fail "DISPLAY=${DISPLAY} has no window manager"
 
 # Later steps still run after a known red step so the report covers each one.
@@ -51,18 +62,16 @@ set -e
 if [[ "${compile_status}" -eq 0 ]]; then
   note "make compile ok"
 else
-  if ! grep -E -q 'transform dependency changed|SDK export changed|content pins changed' "${compile_log}"; then
-    bad "make compile failed and the log is not the known provenance pin failure: $(tail -n 1 "${compile_log}")"
-  else
-    note "make compile provenance pin failure accepted until W0-4c"
-  fi
+  bad "make compile failed: $(tail -n 1 "${compile_log}")"
 fi
 
-parcel="${HOME}/Developer/Pokemon-PlayDate-env/parcel-bundle"
-rm -rf "${parcel}"
-if python3 tools/harness/run.py --build-only --sdk "${PLAYDATE_SDK_PATH}" --output "${parcel}" snapshot; then
-  export PARCEL_BUNDLE_SOURCE="${parcel}"
-  note "build-only ok ${parcel}"
+# run.py creates --output itself and rejects a directory that already exists.
+parcel="$(smoke_parcel_dir)"
+parcel_out="${parcel}/bundle"
+if python3 tools/harness/run.py --build-only --sdk "${PLAYDATE_SDK_PATH}" --output "${parcel_out}" snapshot; then
+  export PARCEL_BUNDLE_SOURCE="${parcel_out}"
+  publish_parcel_link "${parcel_out}"
+  note "build-only ok ${parcel_out}"
 else
   bad "tools/harness/run.py --build-only failed"
 fi

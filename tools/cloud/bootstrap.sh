@@ -294,7 +294,9 @@ ensure_display() {
 }
 
 display_has_wm() {
-  xprop -display "${DISPLAY_NUMBER}" -root _NET_SUPPORTING_WM_CHECK >/dev/null 2>&1
+  # xprop exits 0 when the atom is absent, so the exit code is not a WM check.
+  xprop -display "${DISPLAY_NUMBER}" -root _NET_SUPPORTED 2>/dev/null \
+    | grep -q '_NET_ACTIVE_WINDOW'
 }
 
 link_env() {

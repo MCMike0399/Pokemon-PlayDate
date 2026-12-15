@@ -24,7 +24,12 @@ POOL_LINE = "MallocPoolSize=16645684"
 
 def _ini_pool():
     path = Path.home() / ".config/Playdate Simulator/Playdate Simulator.ini"
-    return path.read_text().splitlines()[0]
+    found = ""
+    for line in path.read_text().splitlines():
+        key, _, _value = line.partition("=")
+        if key == "MallocPoolSize":
+            found = line
+    return found
 
 
 def _trace_rows(path):
