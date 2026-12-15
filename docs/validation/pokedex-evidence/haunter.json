@@ -1,0 +1,55 @@
+{
+  "const": "HAUNTER",
+  "defect": null,
+  "dex": 93,
+  "game": [
+    "evolution:level:gastly:25",
+    "wild:grass:POKEMON_TOWER_3F:25",
+    "wild:grass:POKEMON_TOWER_4F:25",
+    "wild:grass:POKEMON_TOWER_5F:25",
+    "wild:grass:POKEMON_TOWER_6F:26",
+    "wild:grass:POKEMON_TOWER_6F:28",
+    "wild:grass:POKEMON_TOWER_7F:28",
+    "wild:grass:POKEMON_TOWER_7F:28",
+    "wild:grass:POKEMON_TOWER_7F:30"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:gastly:25": "Source/data/evolutionData.lua",
+    "wild:grass:POKEMON_TOWER_3F:25": "Source/data/midgameSouth/PokemonTower3F.json",
+    "wild:grass:POKEMON_TOWER_4F:25": "Source/data/midgameSouth/PokemonTower4F.json",
+    "wild:grass:POKEMON_TOWER_5F:25": "Source/data/midgameSouth/PokemonTower5F.json",
+    "wild:grass:POKEMON_TOWER_6F:26": "Source/data/midgameSouth/PokemonTower6F.json",
+    "wild:grass:POKEMON_TOWER_6F:28": "Source/data/midgameSouth/PokemonTower6F.json",
+    "wild:grass:POKEMON_TOWER_7F:28": "Source/data/midgameSouth/PokemonTower7F.json",
+    "wild:grass:POKEMON_TOWER_7F:30": "Source/data/midgameSouth/PokemonTower7F.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:gastly:25",
+    "wild:grass:POKEMON_TOWER_3F:25",
+    "wild:grass:POKEMON_TOWER_4F:25",
+    "wild:grass:POKEMON_TOWER_5F:25",
+    "wild:grass:POKEMON_TOWER_6F:26",
+    "wild:grass:POKEMON_TOWER_6F:28",
+    "wild:grass:POKEMON_TOWER_7F:28",
+    "wild:grass:POKEMON_TOWER_7F:28",
+    "wild:grass:POKEMON_TOWER_7F:30"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:gastly:25": "data/pokemon/evos_moves.asm",
+    "wild:grass:POKEMON_TOWER_3F:25": "data/wild/maps/PokemonTower3F.asm:PokemonTower3FWildMons",
+    "wild:grass:POKEMON_TOWER_4F:25": "data/wild/maps/PokemonTower4F.asm:PokemonTower4FWildMons",
+    "wild:grass:POKEMON_TOWER_5F:25": "data/wild/maps/PokemonTower5F.asm:PokemonTower5FWildMons",
+    "wild:grass:POKEMON_TOWER_6F:26": "data/wild/maps/PokemonTower6F.asm:PokemonTower6FWildMons",
+    "wild:grass:POKEMON_TOWER_6F:28": "data/wild/maps/PokemonTower6F.asm:PokemonTower6FWildMons",
+    "wild:grass:POKEMON_TOWER_7F:28": "data/wild/maps/PokemonTower7F.asm:PokemonTower7FWildMons",
+    "wild:grass:POKEMON_TOWER_7F:30": "data/wild/maps/PokemonTower7F.asm:PokemonTower7FWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "haunter"
+}

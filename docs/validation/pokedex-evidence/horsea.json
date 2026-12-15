@@ -1,0 +1,45 @@
+{
+  "const": "HORSEA",
+  "defect": null,
+  "dex": 116,
+  "game": [
+    "wild:super_rod:CINNABAR_ISLAND:15",
+    "wild:super_rod:ROUTE_19:15",
+    "wild:super_rod:ROUTE_20:15",
+    "wild:super_rod:ROUTE_21:15",
+    "wild:super_rod:SEAFOAM_ISLANDS_B3F:15",
+    "wild:super_rod:SEAFOAM_ISLANDS_B4F:15"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "wild:super_rod:CINNABAR_ISLAND:15": "Source/data/fieldGear.json",
+    "wild:super_rod:ROUTE_19:15": "Source/data/fieldGear.json",
+    "wild:super_rod:ROUTE_20:15": "Source/data/fieldGear.json",
+    "wild:super_rod:ROUTE_21:15": "Source/data/fieldGear.json",
+    "wild:super_rod:SEAFOAM_ISLANDS_B3F:15": "Source/data/fieldGear.json",
+    "wild:super_rod:SEAFOAM_ISLANDS_B4F:15": "Source/data/fieldGear.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "wild:super_rod:CINNABAR_ISLAND:15",
+    "wild:super_rod:ROUTE_19:15",
+    "wild:super_rod:ROUTE_20:15",
+    "wild:super_rod:ROUTE_21:15",
+    "wild:super_rod:SEAFOAM_ISLANDS_B3F:15",
+    "wild:super_rod:SEAFOAM_ISLANDS_B4F:15"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "wild:super_rod:CINNABAR_ISLAND:15": "data/wild/super_rod.asm:Group8",
+    "wild:super_rod:ROUTE_19:15": "data/wild/super_rod.asm:Group8",
+    "wild:super_rod:ROUTE_20:15": "data/wild/super_rod.asm:Group8",
+    "wild:super_rod:ROUTE_21:15": "data/wild/super_rod.asm:Group8",
+    "wild:super_rod:SEAFOAM_ISLANDS_B3F:15": "data/wild/super_rod.asm:Group8",
+    "wild:super_rod:SEAFOAM_ISLANDS_B4F:15": "data/wild/super_rod.asm:Group8"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "horsea"
+}

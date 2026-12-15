@@ -1,0 +1,25 @@
+{
+  "const": "ALAKAZAM",
+  "defect": null,
+  "dex": 65,
+  "game": [
+    "evolution:trade:kadabra"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:trade:kadabra": "Source/data/evolutionData.lua"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:trade:kadabra"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:trade:kadabra": "data/pokemon/evos_moves.asm"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "alakazam"
+}

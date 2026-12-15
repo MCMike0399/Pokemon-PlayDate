@@ -1,0 +1,34 @@
+{
+  "const": "MEW",
+  "defect": {
+    "dex": 151,
+    "game_only": [
+      "gift:event:CERULEAN_CAVE_1F:5"
+    ],
+    "pokered_only": [
+      "event:unreleased"
+    ],
+    "species": "mew"
+  },
+  "dex": 151,
+  "game": [
+    "gift:event:CERULEAN_CAVE_1F:5"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "gift:event:CERULEAN_CAVE_1F:5": "Source/data/postgame/story.json"
+  },
+  "kind": "species-availability",
+  "match": false,
+  "method_match": false,
+  "pokered": [
+    "event:unreleased"
+  ],
+  "pokered_playthrough": false,
+  "pokered_sources": {
+    "event:unreleased": "data/pokemon/mew.asm"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "mew"
+}

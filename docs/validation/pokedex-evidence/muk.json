@@ -1,0 +1,45 @@
+{
+  "const": "MUK",
+  "defect": null,
+  "dex": 89,
+  "game": [
+    "evolution:level:grimer:38",
+    "wild:grass:POKEMON_MANSION_1F:37",
+    "wild:grass:POKEMON_MANSION_2F:39",
+    "wild:grass:POKEMON_MANSION_3F:38",
+    "wild:grass:POKEMON_MANSION_3F:40",
+    "wild:grass:POKEMON_MANSION_B1F:40"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:grimer:38": "Source/data/evolutionData.lua",
+    "wild:grass:POKEMON_MANSION_1F:37": "Source/data/zCoast/PokemonMansion1F.json",
+    "wild:grass:POKEMON_MANSION_2F:39": "Source/data/zCoast/PokemonMansion2F.json",
+    "wild:grass:POKEMON_MANSION_3F:38": "Source/data/zCoast/PokemonMansion3F.json",
+    "wild:grass:POKEMON_MANSION_3F:40": "Source/data/zCoast/PokemonMansion3F.json",
+    "wild:grass:POKEMON_MANSION_B1F:40": "Source/data/zCoast/PokemonMansionB1F.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:grimer:38",
+    "wild:grass:POKEMON_MANSION_1F:37",
+    "wild:grass:POKEMON_MANSION_2F:39",
+    "wild:grass:POKEMON_MANSION_3F:38",
+    "wild:grass:POKEMON_MANSION_3F:40",
+    "wild:grass:POKEMON_MANSION_B1F:40"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:grimer:38": "data/pokemon/evos_moves.asm",
+    "wild:grass:POKEMON_MANSION_1F:37": "data/wild/maps/PokemonMansion1F.asm:PokemonMansion1FWildMons",
+    "wild:grass:POKEMON_MANSION_2F:39": "data/wild/maps/PokemonMansion2F.asm:PokemonMansion2FWildMons",
+    "wild:grass:POKEMON_MANSION_3F:38": "data/wild/maps/PokemonMansion3F.asm:PokemonMansion3FWildMons",
+    "wild:grass:POKEMON_MANSION_3F:40": "data/wild/maps/PokemonMansion3F.asm:PokemonMansion3FWildMons",
+    "wild:grass:POKEMON_MANSION_B1F:40": "data/wild/maps/PokemonMansionB1F.asm:PokemonMansionB1FWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "muk"
+}

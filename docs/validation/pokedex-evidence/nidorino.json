@@ -1,0 +1,37 @@
+{
+  "const": "NIDORINO",
+  "defect": null,
+  "dex": 33,
+  "game": [
+    "evolution:level:nidoranM:16",
+    "gift:prize:GAME_CORNER:17",
+    "wild:grass:SAFARI_ZONE_CENTER:31",
+    "wild:grass:SAFARI_ZONE_NORTH:30"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:nidoranM:16": "Source/data/evolutionData.lua",
+    "gift:prize:GAME_CORNER:17": "Source/data/celadonServices/policy.json",
+    "wild:grass:SAFARI_ZONE_CENTER:31": "Source/data/midgameSouth/SafariZoneCenter.json",
+    "wild:grass:SAFARI_ZONE_NORTH:30": "Source/data/midgameSouth/SafariZoneNorth.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:nidoranM:16",
+    "gift:prize:GAME_CORNER:17",
+    "wild:grass:SAFARI_ZONE_CENTER:31",
+    "wild:grass:SAFARI_ZONE_NORTH:30"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:nidoranM:16": "data/pokemon/evos_moves.asm",
+    "gift:prize:GAME_CORNER:17": "data/events/prizes.asm",
+    "wild:grass:SAFARI_ZONE_CENTER:31": "data/wild/maps/SafariZoneCenter.asm:SafariZoneCenterWildMons",
+    "wild:grass:SAFARI_ZONE_NORTH:30": "data/wild/maps/SafariZoneNorth.asm:SafariZoneNorthWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "nidorino"
+}

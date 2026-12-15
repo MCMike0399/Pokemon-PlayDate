@@ -1,0 +1,61 @@
+{
+  "const": "SEEL",
+  "defect": null,
+  "dex": 86,
+  "game": [
+    "in_game_trade:SAILOR:ponyta",
+    "wild:grass:SEAFOAM_ISLANDS_1F:30",
+    "wild:grass:SEAFOAM_ISLANDS_B1F:28",
+    "wild:grass:SEAFOAM_ISLANDS_B1F:30",
+    "wild:grass:SEAFOAM_ISLANDS_B2F:30",
+    "wild:grass:SEAFOAM_ISLANDS_B2F:32",
+    "wild:grass:SEAFOAM_ISLANDS_B3F:31",
+    "wild:grass:SEAFOAM_ISLANDS_B3F:33",
+    "wild:grass:SEAFOAM_ISLANDS_B4F:29",
+    "wild:grass:SEAFOAM_ISLANDS_B4F:31"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "in_game_trade:SAILOR:ponyta": "Source/data/npcTrades/policy.json",
+    "wild:grass:SEAFOAM_ISLANDS_1F:30": "Source/data/zCoast/SeafoamIslands1F.json",
+    "wild:grass:SEAFOAM_ISLANDS_B1F:28": "Source/data/zCoast/SeafoamIslandsB1F.json",
+    "wild:grass:SEAFOAM_ISLANDS_B1F:30": "Source/data/zCoast/SeafoamIslandsB1F.json",
+    "wild:grass:SEAFOAM_ISLANDS_B2F:30": "Source/data/zCoast/SeafoamIslandsB2F.json",
+    "wild:grass:SEAFOAM_ISLANDS_B2F:32": "Source/data/zCoast/SeafoamIslandsB2F.json",
+    "wild:grass:SEAFOAM_ISLANDS_B3F:31": "Source/data/zCoast/SeafoamIslandsB3F.json",
+    "wild:grass:SEAFOAM_ISLANDS_B3F:33": "Source/data/zCoast/SeafoamIslandsB3F.json",
+    "wild:grass:SEAFOAM_ISLANDS_B4F:29": "Source/data/zCoast/SeafoamIslandsB4F.json",
+    "wild:grass:SEAFOAM_ISLANDS_B4F:31": "Source/data/zCoast/SeafoamIslandsB4F.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "in_game_trade:SAILOR:ponyta",
+    "wild:grass:SEAFOAM_ISLANDS_1F:30",
+    "wild:grass:SEAFOAM_ISLANDS_B1F:28",
+    "wild:grass:SEAFOAM_ISLANDS_B1F:30",
+    "wild:grass:SEAFOAM_ISLANDS_B2F:30",
+    "wild:grass:SEAFOAM_ISLANDS_B2F:32",
+    "wild:grass:SEAFOAM_ISLANDS_B3F:31",
+    "wild:grass:SEAFOAM_ISLANDS_B3F:33",
+    "wild:grass:SEAFOAM_ISLANDS_B4F:29",
+    "wild:grass:SEAFOAM_ISLANDS_B4F:31"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "in_game_trade:SAILOR:ponyta": "data/events/trades.asm",
+    "wild:grass:SEAFOAM_ISLANDS_1F:30": "data/wild/maps/SeafoamIslands1F.asm:SeafoamIslands1FWildMons",
+    "wild:grass:SEAFOAM_ISLANDS_B1F:28": "data/wild/maps/SeafoamIslandsB1F.asm:SeafoamIslandsB1FWildMons",
+    "wild:grass:SEAFOAM_ISLANDS_B1F:30": "data/wild/maps/SeafoamIslandsB1F.asm:SeafoamIslandsB1FWildMons",
+    "wild:grass:SEAFOAM_ISLANDS_B2F:30": "data/wild/maps/SeafoamIslandsB2F.asm:SeafoamIslandsB2FWildMons",
+    "wild:grass:SEAFOAM_ISLANDS_B2F:32": "data/wild/maps/SeafoamIslandsB2F.asm:SeafoamIslandsB2FWildMons",
+    "wild:grass:SEAFOAM_ISLANDS_B3F:31": "data/wild/maps/SeafoamIslandsB3F.asm:SeafoamIslandsB3FWildMons",
+    "wild:grass:SEAFOAM_ISLANDS_B3F:33": "data/wild/maps/SeafoamIslandsB3F.asm:SeafoamIslandsB3FWildMons",
+    "wild:grass:SEAFOAM_ISLANDS_B4F:29": "data/wild/maps/SeafoamIslandsB4F.asm:SeafoamIslandsB4FWildMons",
+    "wild:grass:SEAFOAM_ISLANDS_B4F:31": "data/wild/maps/SeafoamIslandsB4F.asm:SeafoamIslandsB4FWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "seel"
+}

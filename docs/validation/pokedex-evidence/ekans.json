@@ -1,0 +1,31 @@
+{
+  "const": "EKANS",
+  "defect": {
+    "dex": 23,
+    "game_only": [],
+    "pokered_only": [],
+    "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
+    "species": "ekans"
+  },
+  "dex": 23,
+  "game": [
+    "trade:link"
+  ],
+  "game_playthrough": false,
+  "game_sources": {
+    "trade:link": "Cable Club excluded; no Blue field method"
+  },
+  "kind": "species-availability",
+  "match": false,
+  "method_match": true,
+  "pokered": [
+    "trade:link"
+  ],
+  "pokered_playthrough": false,
+  "pokered_sources": {
+    "trade:link": "constants/pokemon_constants.asm"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "ekans"
+}

@@ -1,0 +1,25 @@
+{
+  "const": "GOLEM",
+  "defect": null,
+  "dex": 76,
+  "game": [
+    "evolution:trade:graveler"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:trade:graveler": "Source/data/evolutionData.lua"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:trade:graveler"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:trade:graveler": "data/pokemon/evos_moves.asm"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "golem"
+}

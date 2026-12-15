@@ -1,0 +1,37 @@
+{
+  "const": "POLIWAG",
+  "defect": null,
+  "dex": 60,
+  "game": [
+    "wild:good_rod:10",
+    "wild:super_rod:PALLET_TOWN:15",
+    "wild:super_rod:ROUTE_22:15",
+    "wild:super_rod:VIRIDIAN_CITY:15"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "wild:good_rod:10": "Source/data/fieldGear.json",
+    "wild:super_rod:PALLET_TOWN:15": "Source/data/fieldGear.json",
+    "wild:super_rod:ROUTE_22:15": "Source/data/fieldGear.json",
+    "wild:super_rod:VIRIDIAN_CITY:15": "Source/data/fieldGear.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "wild:good_rod:10",
+    "wild:super_rod:PALLET_TOWN:15",
+    "wild:super_rod:ROUTE_22:15",
+    "wild:super_rod:VIRIDIAN_CITY:15"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "wild:good_rod:10": "data/wild/good_rod.asm",
+    "wild:super_rod:PALLET_TOWN:15": "data/wild/super_rod.asm:Group1",
+    "wild:super_rod:ROUTE_22:15": "data/wild/super_rod.asm:Group2",
+    "wild:super_rod:VIRIDIAN_CITY:15": "data/wild/super_rod.asm:Group1"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "poliwag"
+}

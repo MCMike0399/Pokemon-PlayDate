@@ -1,0 +1,61 @@
+{
+  "const": "VENONAT",
+  "defect": null,
+  "dex": 48,
+  "game": [
+    "wild:grass:ROUTE_12:24",
+    "wild:grass:ROUTE_12:26",
+    "wild:grass:ROUTE_13:24",
+    "wild:grass:ROUTE_13:26",
+    "wild:grass:ROUTE_14:24",
+    "wild:grass:ROUTE_14:26",
+    "wild:grass:ROUTE_15:26",
+    "wild:grass:ROUTE_15:28",
+    "wild:grass:SAFARI_ZONE_CENTER:22",
+    "wild:grass:SAFARI_ZONE_WEST:23"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "wild:grass:ROUTE_12:24": "Source/data/midgameSouth/Route12.json",
+    "wild:grass:ROUTE_12:26": "Source/data/midgameSouth/Route12.json",
+    "wild:grass:ROUTE_13:24": "Source/data/midgameSouth/Route13.json",
+    "wild:grass:ROUTE_13:26": "Source/data/midgameSouth/Route13.json",
+    "wild:grass:ROUTE_14:24": "Source/data/midgameSouth/Route14.json",
+    "wild:grass:ROUTE_14:26": "Source/data/midgameSouth/Route14.json",
+    "wild:grass:ROUTE_15:26": "Source/data/midgameSouth/Route15.json",
+    "wild:grass:ROUTE_15:28": "Source/data/midgameSouth/Route15.json",
+    "wild:grass:SAFARI_ZONE_CENTER:22": "Source/data/midgameSouth/SafariZoneCenter.json",
+    "wild:grass:SAFARI_ZONE_WEST:23": "Source/data/midgameSouth/SafariZoneWest.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "wild:grass:ROUTE_12:24",
+    "wild:grass:ROUTE_12:26",
+    "wild:grass:ROUTE_13:24",
+    "wild:grass:ROUTE_13:26",
+    "wild:grass:ROUTE_14:24",
+    "wild:grass:ROUTE_14:26",
+    "wild:grass:ROUTE_15:26",
+    "wild:grass:ROUTE_15:28",
+    "wild:grass:SAFARI_ZONE_CENTER:22",
+    "wild:grass:SAFARI_ZONE_WEST:23"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "wild:grass:ROUTE_12:24": "data/wild/maps/Route12.asm:Route12WildMons",
+    "wild:grass:ROUTE_12:26": "data/wild/maps/Route12.asm:Route12WildMons",
+    "wild:grass:ROUTE_13:24": "data/wild/maps/Route13.asm:Route13WildMons",
+    "wild:grass:ROUTE_13:26": "data/wild/maps/Route13.asm:Route13WildMons",
+    "wild:grass:ROUTE_14:24": "data/wild/maps/Route14.asm:Route14WildMons",
+    "wild:grass:ROUTE_14:26": "data/wild/maps/Route14.asm:Route14WildMons",
+    "wild:grass:ROUTE_15:26": "data/wild/maps/Route15.asm:Route15WildMons",
+    "wild:grass:ROUTE_15:28": "data/wild/maps/Route15.asm:Route15WildMons",
+    "wild:grass:SAFARI_ZONE_CENTER:22": "data/wild/maps/SafariZoneCenter.asm:SafariZoneCenterWildMons",
+    "wild:grass:SAFARI_ZONE_WEST:23": "data/wild/maps/SafariZoneWest.asm:SafariZoneWestWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "venonat"
+}

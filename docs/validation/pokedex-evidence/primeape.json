@@ -1,0 +1,31 @@
+{
+  "const": "PRIMEAPE",
+  "defect": {
+    "dex": 57,
+    "game_only": [],
+    "pokered_only": [],
+    "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
+    "species": "primeape"
+  },
+  "dex": 57,
+  "game": [
+    "evolution:level:mankey:28"
+  ],
+  "game_playthrough": false,
+  "game_sources": {
+    "evolution:level:mankey:28": "Source/data/evolutionData.lua"
+  },
+  "kind": "species-availability",
+  "match": false,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:mankey:28"
+  ],
+  "pokered_playthrough": false,
+  "pokered_sources": {
+    "evolution:level:mankey:28": "data/pokemon/evos_moves.asm"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "primeape"
+}

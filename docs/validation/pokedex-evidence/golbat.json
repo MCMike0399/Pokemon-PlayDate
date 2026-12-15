@@ -1,0 +1,53 @@
+{
+  "const": "GOLBAT",
+  "defect": null,
+  "dex": 42,
+  "game": [
+    "evolution:level:zubat:22",
+    "wild:grass:CERULEAN_CAVE_1F:46",
+    "wild:grass:SEAFOAM_ISLANDS_1F:29",
+    "wild:grass:SEAFOAM_ISLANDS_B2F:30",
+    "wild:grass:SEAFOAM_ISLANDS_B4F:32",
+    "wild:grass:VICTORY_ROAD_1F:41",
+    "wild:grass:VICTORY_ROAD_2F:40",
+    "wild:grass:VICTORY_ROAD_3F:41"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:zubat:22": "Source/data/evolutionData.lua",
+    "wild:grass:CERULEAN_CAVE_1F:46": "Source/data/zRemainder/CeruleanCave1F.json",
+    "wild:grass:SEAFOAM_ISLANDS_1F:29": "Source/data/zCoast/SeafoamIslands1F.json",
+    "wild:grass:SEAFOAM_ISLANDS_B2F:30": "Source/data/zCoast/SeafoamIslandsB2F.json",
+    "wild:grass:SEAFOAM_ISLANDS_B4F:32": "Source/data/zCoast/SeafoamIslandsB4F.json",
+    "wild:grass:VICTORY_ROAD_1F:41": "Source/data/zEndgame/VictoryRoad1F.json",
+    "wild:grass:VICTORY_ROAD_2F:40": "Source/data/zEndgame/VictoryRoad2F.json",
+    "wild:grass:VICTORY_ROAD_3F:41": "Source/data/zEndgame/VictoryRoad3F.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:zubat:22",
+    "wild:grass:CERULEAN_CAVE_1F:46",
+    "wild:grass:SEAFOAM_ISLANDS_1F:29",
+    "wild:grass:SEAFOAM_ISLANDS_B2F:30",
+    "wild:grass:SEAFOAM_ISLANDS_B4F:32",
+    "wild:grass:VICTORY_ROAD_1F:41",
+    "wild:grass:VICTORY_ROAD_2F:40",
+    "wild:grass:VICTORY_ROAD_3F:41"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:zubat:22": "data/pokemon/evos_moves.asm",
+    "wild:grass:CERULEAN_CAVE_1F:46": "data/wild/maps/CeruleanCave1F.asm:CeruleanCave1FWildMons",
+    "wild:grass:SEAFOAM_ISLANDS_1F:29": "data/wild/maps/SeafoamIslands1F.asm:SeafoamIslands1FWildMons",
+    "wild:grass:SEAFOAM_ISLANDS_B2F:30": "data/wild/maps/SeafoamIslandsB2F.asm:SeafoamIslandsB2FWildMons",
+    "wild:grass:SEAFOAM_ISLANDS_B4F:32": "data/wild/maps/SeafoamIslandsB4F.asm:SeafoamIslandsB4FWildMons",
+    "wild:grass:VICTORY_ROAD_1F:41": "data/wild/maps/VictoryRoad1F.asm:VictoryRoad1FWildMons",
+    "wild:grass:VICTORY_ROAD_2F:40": "data/wild/maps/VictoryRoad2F.asm:VictoryRoad2FWildMons",
+    "wild:grass:VICTORY_ROAD_3F:41": "data/wild/maps/VictoryRoad3F.asm:VictoryRoad3FWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "golbat"
+}

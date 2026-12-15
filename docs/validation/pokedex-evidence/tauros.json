@@ -1,0 +1,29 @@
+{
+  "const": "TAUROS",
+  "defect": null,
+  "dex": 128,
+  "game": [
+    "wild:grass:SAFARI_ZONE_NORTH:28",
+    "wild:grass:SAFARI_ZONE_WEST:26"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "wild:grass:SAFARI_ZONE_NORTH:28": "Source/data/midgameSouth/SafariZoneNorth.json",
+    "wild:grass:SAFARI_ZONE_WEST:26": "Source/data/midgameSouth/SafariZoneWest.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "wild:grass:SAFARI_ZONE_NORTH:28",
+    "wild:grass:SAFARI_ZONE_WEST:26"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "wild:grass:SAFARI_ZONE_NORTH:28": "data/wild/maps/SafariZoneNorth.asm:SafariZoneNorthWildMons",
+    "wild:grass:SAFARI_ZONE_WEST:26": "data/wild/maps/SafariZoneWest.asm:SafariZoneWestWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "tauros"
+}
