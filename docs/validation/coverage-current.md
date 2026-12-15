@@ -29,21 +29,28 @@ Release fails. Findings: 3636.
 | M1-ABILITY | 145 |
 | M1-BATUI | 1 |
 | M1-PARTY-A | 3 |
-| M1-PC-DEX | 306 |
+| M1-PC-DEX-UI | 4 |
+| M1-DEX-EVIDENCE | 302 |
 | M1-FRONT | 1 |
 | M1-LEAGUE | 58 |
 | M1-HALL | 2 |
 | M1-RESIDENCY | 4 |
 | M1-HARNESS | 4 |
-| M2-A | 1670 |
-| M2-B | 336 |
+| M2-A0 | 20 |
+| M2-A1 | 377 |
+| M2-A2 | 481 |
+| M2-A3 | 384 |
+| M2-A4 | 408 |
+| M2-B-SILPH | 186 |
+| M2-B-SAFFRON | 150 |
 | M2-C1 | 108 |
 | M2-C2 | 139 |
 | M2-C3 | 21 |
 | M2-D1 | 105 |
 | M2-E | 39 |
 | M2-F1 | 15 |
-| M2-F2 | 211 |
+| M2-F2-CORNER | 71 |
+| M2-F2-SERVICES | 140 |
 | M2-F3 | 44 |
 | M3-MEAS | 1 |
 | M4-FREEZE | 3 |
@@ -640,7 +647,14 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `system:party-domain full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `system:party-domain regional_fidelity`. regional_fidelity verification is sdk_scoped on partial implementation.
 
-## M1-PC-DEX
+## M1-PC-DEX-UI
+
+- `missing_acceptance` `system:pokedex-availability campaign_path`. campaign_path verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `system:pokedex-availability full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `system:pokedex-availability regional_fidelity`. regional_fidelity verification is sdk_scoped on partial implementation.
+- `open_defect` `oak-pc`. `PCState:top` offers `PROF.OAK'S PC` and the other branch shows `That PC service is not available yet.` Register owner M1-PC-DEX is linked to M1-PC-DEX-UI. Evidence is `Source/game/pcState.lua:59`.
+
+## M1-DEX-EVIDENCE
 
 - `missing_acceptance` `species:abra full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `species:abra regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
@@ -944,10 +958,6 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `species:zapdos regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
 - `missing_acceptance` `species:zubat full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `species:zubat regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
-- `missing_acceptance` `system:pokedex-availability campaign_path`. campaign_path verification is sdk_scoped on partial implementation.
-- `missing_acceptance` `system:pokedex-availability full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
-- `missing_acceptance` `system:pokedex-availability regional_fidelity`. regional_fidelity verification is sdk_scoped on partial implementation.
-- `open_defect` `oak-pc`. `PCState:top` offers `PROF.OAK'S PC` and the other branch shows `That PC service is not available yet.` Evidence is `Source/game/pcState.lua:59`.
 
 ## M1-FRONT
 
@@ -1033,30 +1043,34 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `system:harness regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
 - `open_defect` `catalog-memory-247d60a9`. On `247d60a9`, the contracts command scored `battle-rewards-v1` at 21 passed and 6 failed, then died in the next suite. `docs/validation/lane-k-inherited-reds.md` on `cursor/lane-k-qa`. Evidence is `docs/validation/lane-k-inherited-reds.md:7`.
 
-## M2-A
+## M2-A0
 
-- `missing_acceptance` `map:BIKE_SHOP campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:BILLS_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_2_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_2_TRADE_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `pokered:ROUTE_2_GATE`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_GATE:objects:2`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_GATE:warps:1`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_GATE:warps:2`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_GATE:warps:3`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_GATE:warps:4`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_TRADE_HOUSE`. Covered by map:ROUTE_2_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_TRADE_HOUSE:objects:1`. Covered by map:ROUTE_2_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_TRADE_HOUSE:warps:1`. Covered by map:ROUTE_2_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_2_TRADE_HOUSE:warps:2`. Covered by map:ROUTE_2_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `system:gyms-obedience campaign_path`. campaign_path verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `system:gyms-obedience full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `system:gyms-obedience regional_fidelity`. regional_fidelity verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `system:hm-cut campaign_path`. campaign_path verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:hm-flash campaign_path`. campaign_path verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:original-progression campaign_path`. campaign_path verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:original-progression full_mechanics`. full_mechanics verification is native_scoped on partial implementation.
+- `missing_acceptance` `system:original-progression regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
+
+## M2-A1
+
 - `missing_acceptance` `map:BLUES_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:BLUES_HOUSE full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `map:BLUES_HOUSE regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
-- `missing_acceptance` `map:CELADON_CHIEF_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:CELADON_CITY campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:CELADON_GYM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:CELADON_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:CERULEAN_CITY campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:CERULEAN_GYM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:CERULEAN_MART campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:CERULEAN_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:CERULEAN_TRASHED_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:DIGLETTS_CAVE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:DIGLETTS_CAVE_ROUTE_11 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:DIGLETTS_CAVE_ROUTE_2 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:LAVENDER_CUBONE_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:LAVENDER_MART campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:LAVENDER_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:LAVENDER_TOWN campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:MR_FUJIS_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:MT_MOON_1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:MT_MOON_1F full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `map:MT_MOON_B1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
@@ -1084,70 +1098,20 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `map:PEWTER_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:PEWTER_POKECENTER full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `map:PEWTER_POKECENTER regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
-- `missing_acceptance` `map:POKEMON_FAN_CLUB campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:REDS_HOUSE_1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:REDS_HOUSE_1F full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `map:REDS_HOUSE_1F regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
 - `missing_acceptance` `map:REDS_HOUSE_2F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:REDS_HOUSE_2F full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `map:REDS_HOUSE_2F regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
-- `missing_acceptance` `map:ROCKET_HIDEOUT_B1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROCKET_HIDEOUT_B2F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROCKET_HIDEOUT_B3F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROCKET_HIDEOUT_B4F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROCKET_HIDEOUT_ELEVATOR campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROCK_TUNNEL_1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROCK_TUNNEL_B1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROCK_TUNNEL_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:ROUTE_1 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:ROUTE_1 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `map:ROUTE_1 regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
-- `missing_acceptance` `map:ROUTE_10 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROUTE_11 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROUTE_11_GATE_1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROUTE_11_GATE_2F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:ROUTE_2 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:ROUTE_2 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `map:ROUTE_2 regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
-- `missing_acceptance` `map:ROUTE_24 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROUTE_25 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROUTE_2_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROUTE_2_TRADE_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:ROUTE_3 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:ROUTE_4 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROUTE_5 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROUTE_5_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROUTE_6 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROUTE_6_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROUTE_7 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROUTE_7_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROUTE_8 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROUTE_8_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:ROUTE_9 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:SS_ANNE_1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:SS_ANNE_1F_ROOMS campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:SS_ANNE_2F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:SS_ANNE_2F_ROOMS campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:SS_ANNE_3F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:SS_ANNE_B1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:SS_ANNE_B1F_ROOMS campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:SS_ANNE_BOW campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:SS_ANNE_CAPTAINS_ROOM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:SS_ANNE_KITCHEN campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:UNDERGROUND_PATH_NORTH_SOUTH campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:UNDERGROUND_PATH_ROUTE_5 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:UNDERGROUND_PATH_ROUTE_6 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:UNDERGROUND_PATH_ROUTE_7 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:UNDERGROUND_PATH_ROUTE_8 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:UNDERGROUND_PATH_WEST_EAST campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:VERMILION_CITY campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:VERMILION_DOCK campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:VERMILION_GYM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:VERMILION_MART campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:VERMILION_OLD_ROD_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:VERMILION_PIDGEY_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:VERMILION_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:VERMILION_TRADE_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:VIRIDIAN_CITY campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:VIRIDIAN_CITY full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `map:VIRIDIAN_CITY regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
@@ -1166,23 +1130,6 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `map:VIRIDIAN_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:VIRIDIAN_POKECENTER full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `map:VIRIDIAN_POKECENTER regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
-- `missing_acceptance` `pokered:BIKE_SHOP`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:BIKE_SHOP:hidden:1`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:BIKE_SHOP:hidden:2`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:BIKE_SHOP:hidden:3`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:BIKE_SHOP:hidden:4`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:BIKE_SHOP:hidden:5`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:BIKE_SHOP:hidden:6`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:BIKE_SHOP:objects:2`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:BIKE_SHOP:objects:3`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:BIKE_SHOP:warps:1`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:BIKE_SHOP:warps:2`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:BILLS_HOUSE`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:BILLS_HOUSE:hidden:1`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:BILLS_HOUSE:objects:1`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:BILLS_HOUSE:objects:3`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:BILLS_HOUSE:warps:1`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:BILLS_HOUSE:warps:2`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:BLUES_HOUSE`. Covered by map:BLUES_HOUSE. full_mechanics verification is sdk_scoped.
 - `missing_acceptance` `pokered:BLUES_HOUSE:hidden:1`. Covered by map:BLUES_HOUSE. full_mechanics verification is sdk_scoped.
 - `missing_acceptance` `pokered:BLUES_HOUSE:hidden:2`. Covered by map:BLUES_HOUSE. full_mechanics verification is sdk_scoped.
@@ -1191,289 +1138,6 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `pokered:BLUES_HOUSE:objects:3`. Covered by map:BLUES_HOUSE. full_mechanics verification is sdk_scoped.
 - `missing_acceptance` `pokered:BLUES_HOUSE:warps:1`. Covered by map:BLUES_HOUSE. full_mechanics verification is sdk_scoped.
 - `missing_acceptance` `pokered:BLUES_HOUSE:warps:2`. Covered by map:BLUES_HOUSE. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE:objects:1`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE:objects:2`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE:objects:3`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE:warps:1`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE:warps:2`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:background_events:1`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:background_events:2`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:background_events:3`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:background_events:4`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:background_events:5`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:background_events:6`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:background_events:7`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:background_events:8`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:background_events:9`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:connection:east`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:connection:west`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:hidden:1`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:objects:1`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:objects:2`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:objects:3`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:objects:4`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:objects:6`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:objects:7`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:objects:8`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:objects:9`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:transport:fly`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:warps:1`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:warps:10`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:warps:11`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:warps:12`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:warps:13`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:warps:2`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:warps:3`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:warps:4`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:warps:5`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:warps:6`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:warps:7`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:warps:8`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_CITY:warps:9`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_GYM`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_GYM:hidden:1`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_GYM:hidden:2`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_GYM:objects:1`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_GYM:objects:2`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_GYM:objects:3`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_GYM:objects:4`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_GYM:objects:5`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_GYM:objects:6`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_GYM:objects:7`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_GYM:objects:8`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_GYM:script:52:TM_MEGA_DRAIN`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_GYM:warps:1`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_GYM:warps:2`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_POKECENTER`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_POKECENTER:hidden:1`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_POKECENTER:hidden:2`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_POKECENTER:objects:1`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_POKECENTER:objects:2`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_POKECENTER:objects:3`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_POKECENTER:warps:1`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CELADON_POKECENTER:warps:2`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_BADGE_HOUSE`. Covered by map:CERULEAN_BADGE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_BADGE_HOUSE:objects:1`. Covered by map:CERULEAN_BADGE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_BADGE_HOUSE:warps:1`. Covered by map:CERULEAN_BADGE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_BADGE_HOUSE:warps:2`. Covered by map:CERULEAN_BADGE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_BADGE_HOUSE:warps:3`. Covered by map:CERULEAN_BADGE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:1`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:2`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:3`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:4`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:5`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:6`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:connection:east`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:connection:north`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:connection:south`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:connection:west`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:hidden:1`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:objects:1`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:objects:10`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:objects:11`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:objects:2`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:objects:3`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:objects:4`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:objects:5`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:objects:6`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:objects:7`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:objects:8`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:objects:9`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:script:305:TM_DIG`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:transport:fly`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:warps:1`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:warps:10`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:warps:2`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:warps:3`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:warps:4`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:warps:5`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:warps:6`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:warps:7`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:warps:8`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_CITY:warps:9`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_GYM`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_GYM:hidden:1`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_GYM:hidden:2`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_GYM:objects:1`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_GYM:objects:2`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_GYM:objects:3`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_GYM:objects:4`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_GYM:script:52:TM_BUBBLEBEAM`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_GYM:warps:1`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_GYM:warps:2`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_MART`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_MART:objects:1`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_MART:objects:2`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_MART:objects:3`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_MART:warps:1`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_MART:warps:2`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_POKECENTER`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_POKECENTER:hidden:1`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_POKECENTER:hidden:2`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_POKECENTER:objects:1`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_POKECENTER:objects:2`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_POKECENTER:objects:3`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_POKECENTER:warps:1`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_POKECENTER:warps:2`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_TRADE_HOUSE`. Covered by map:CERULEAN_TRADE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_TRADE_HOUSE:objects:1`. Covered by map:CERULEAN_TRADE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_TRADE_HOUSE:warps:1`. Covered by map:CERULEAN_TRADE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_TRADE_HOUSE:warps:2`. Covered by map:CERULEAN_TRADE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:background_events:1`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:objects:1`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:objects:2`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:warps:1`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:warps:2`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:warps:3`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:DIGLETTS_CAVE`. Covered by map:DIGLETTS_CAVE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:DIGLETTS_CAVE:warps:1`. Covered by map:DIGLETTS_CAVE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:DIGLETTS_CAVE:warps:2`. Covered by map:DIGLETTS_CAVE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_11`. Covered by map:DIGLETTS_CAVE_ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_11:objects:1`. Covered by map:DIGLETTS_CAVE_ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_11:warps:1`. Covered by map:DIGLETTS_CAVE_ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_11:warps:2`. Covered by map:DIGLETTS_CAVE_ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_11:warps:3`. Covered by map:DIGLETTS_CAVE_ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_2`. Covered by map:DIGLETTS_CAVE_ROUTE_2. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_2:objects:1`. Covered by map:DIGLETTS_CAVE_ROUTE_2. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_2:warps:1`. Covered by map:DIGLETTS_CAVE_ROUTE_2. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_2:warps:2`. Covered by map:DIGLETTS_CAVE_ROUTE_2. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_2:warps:3`. Covered by map:DIGLETTS_CAVE_ROUTE_2. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:1`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:2`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:3`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:warps:1`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:warps:2`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:1`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:10`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:11`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:12`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:13`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:14`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:2`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:3`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:4`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:5`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:6`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:7`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:8`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:9`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:connection:east`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:connection:south`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:connection:west`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:1`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:10`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:2`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:3`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:4`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:5`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:6`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:7`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:8`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:9`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:transport:fly`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:1`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:2`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:3`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:4`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:5`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:6`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:7`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:8`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:9`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GOOD_ROD_HOUSE`. Covered by map:FUCHSIA_GOOD_ROD_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:1`. Covered by map:FUCHSIA_GOOD_ROD_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:2`. Covered by map:FUCHSIA_GOOD_ROD_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:3`. Covered by map:FUCHSIA_GOOD_ROD_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GYM`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GYM:hidden:1`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GYM:hidden:2`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:1`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:2`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:3`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:4`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:5`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:6`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:7`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:8`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GYM:script:54:TM_TOXIC`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GYM:warps:1`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_GYM:warps:2`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_MART`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_MART:objects:1`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_MART:objects:2`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_MART:objects:3`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_MART:warps:1`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_MART:warps:2`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM:objects:1`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM:objects:2`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM:objects:3`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM:warps:1`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM:warps:2`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_POKECENTER`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:hidden:1`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:hidden:2`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:objects:1`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:objects:2`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:objects:3`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:warps:1`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:warps:2`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_CUBONE_HOUSE`. Covered by map:LAVENDER_CUBONE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_CUBONE_HOUSE:objects:1`. Covered by map:LAVENDER_CUBONE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_CUBONE_HOUSE:objects:2`. Covered by map:LAVENDER_CUBONE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_CUBONE_HOUSE:warps:1`. Covered by map:LAVENDER_CUBONE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_CUBONE_HOUSE:warps:2`. Covered by map:LAVENDER_CUBONE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_MART`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_MART:objects:1`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_MART:objects:2`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_MART:objects:3`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_MART:warps:1`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_MART:warps:2`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_POKECENTER`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_POKECENTER:hidden:1`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_POKECENTER:hidden:2`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_POKECENTER:objects:1`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_POKECENTER:objects:2`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_POKECENTER:objects:3`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_POKECENTER:warps:1`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_POKECENTER:warps:2`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:1`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:2`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:3`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:4`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:5`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:6`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:connection:north`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:connection:south`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:connection:west`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:objects:1`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:objects:2`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:objects:3`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:transport:fly`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:1`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:2`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:3`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:4`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:5`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:6`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:MR_FUJIS_HOUSE`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:hidden:1`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:hidden:2`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:hidden:3`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:objects:1`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:objects:2`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:objects:3`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:objects:4`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:objects:6`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:warps:1`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:warps:2`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:MT_MOON_1F`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
 - `missing_acceptance` `pokered:MT_MOON_1F:background_events:1`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
 - `missing_acceptance` `pokered:MT_MOON_1F:objects:1`. Covered by map:MT_MOON_1F. full_mechanics verification is sdk_scoped.
@@ -1634,6 +1298,302 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `pokered:PEWTER_SPEECH_HOUSE:objects:2`. Covered by map:PEWTER_SPEECH_HOUSE. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:PEWTER_SPEECH_HOUSE:warps:1`. Covered by map:PEWTER_SPEECH_HOUSE. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:PEWTER_SPEECH_HOUSE:warps:2`. Covered by map:PEWTER_SPEECH_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:REDS_HOUSE_1F`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_1F:background_events:1`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_1F:objects:1`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_1F:warps:1`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_1F:warps:2`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_1F:warps:3`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_2F`. Covered by map:REDS_HOUSE_2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_2F:hidden:1`. Covered by map:REDS_HOUSE_2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_2F:hidden:2`. Covered by map:REDS_HOUSE_2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:REDS_HOUSE_2F:warps:1`. Covered by map:REDS_HOUSE_2F. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_1`. Covered by map:ROUTE_1. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_1:background_events:1`. Covered by map:ROUTE_1. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_1:connection:north`. Covered by map:ROUTE_1. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_1:connection:south`. Covered by map:ROUTE_1. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_1:objects:2`. Covered by map:ROUTE_1. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:background_events:1`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:background_events:2`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:connection:north`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:connection:south`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:objects:1`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:objects:2`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:warps:1`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:warps:2`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:warps:3`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:warps:4`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:warps:5`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_2:warps:6`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:ROUTE_3`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:background_events:1`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:connection:north`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:connection:west`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:1`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:2`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:3`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:4`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:5`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:6`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:7`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:8`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_3:objects:9`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:background_events:1`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:background_events:2`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:background_events:3`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:connection:east`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:connection:south`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:hidden:1`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:objects:1`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:objects:2`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:objects:3`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:warps:1`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:warps:2`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_4:warps:3`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:1`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:2`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:3`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:4`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:5`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:6`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:connection:north`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:connection:south`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:connection:west`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:hidden:1`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:1`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:2`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:3`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:4`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:5`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:7`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:script:battle:ViridianCityOldManStartCatchTrainingScript`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:transport:fly`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:warps:1`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:warps:2`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:warps:3`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:warps:4`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_CITY:warps:5`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:1`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:2`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:3`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:4`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:5`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:6`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:hidden:1`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:hidden:2`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:1`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:2`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:3`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:4`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:5`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:6`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:7`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:8`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:1`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:2`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:3`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:4`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:5`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:6`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:objects:1`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:objects:2`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:1`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:2`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:3`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:4`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:objects:1`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:objects:2`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:1`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:2`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:3`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:4`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_MART`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_MART:objects:1`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_MART:objects:2`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_MART:objects:3`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_MART:warps:1`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_MART:warps:2`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:1`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:2`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:3`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:4`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:warps:1`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:warps:2`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:hidden:1`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:hidden:2`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:objects:1`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:objects:2`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:objects:3`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:warps:1`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:warps:2`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
+- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:hidden:1`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:hidden:2`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:objects:1`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:objects:2`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:warps:1`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:warps:2`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
+- `reachable_unimplemented` `map:PEWTER_NIDORAN_HOUSE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:PEWTER_SPEECH_HOUSE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:VIRIDIAN_NICKNAME_HOUSE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:VIRIDIAN_SCHOOL_HOUSE`. Playable map campaign implementation is indexed.
+
+## M2-A2
+
+- `missing_acceptance` `map:BIKE_SHOP campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:BILLS_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CERULEAN_CITY campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CERULEAN_GYM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CERULEAN_MART campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CERULEAN_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CERULEAN_TRASHED_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:DIGLETTS_CAVE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:DIGLETTS_CAVE_ROUTE_11 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:DIGLETTS_CAVE_ROUTE_2 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:POKEMON_FAN_CLUB campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_11 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_11_GATE_1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_11_GATE_2F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_24 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_25 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_5 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_5_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_6 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_6_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_1F_ROOMS campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_2F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_2F_ROOMS campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_3F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_B1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_B1F_ROOMS campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_BOW campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_CAPTAINS_ROOM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:SS_ANNE_KITCHEN campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:UNDERGROUND_PATH_NORTH_SOUTH campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:UNDERGROUND_PATH_ROUTE_5 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:UNDERGROUND_PATH_ROUTE_6 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VERMILION_CITY campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VERMILION_DOCK campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VERMILION_GYM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VERMILION_MART campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VERMILION_OLD_ROD_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VERMILION_PIDGEY_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VERMILION_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:VERMILION_TRADE_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `pokered:BIKE_SHOP`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:hidden:1`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:hidden:2`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:hidden:3`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:hidden:4`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:hidden:5`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:hidden:6`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:objects:2`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:objects:3`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:warps:1`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BIKE_SHOP:warps:2`. Covered by map:BIKE_SHOP. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BILLS_HOUSE`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BILLS_HOUSE:hidden:1`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BILLS_HOUSE:objects:1`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BILLS_HOUSE:objects:3`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BILLS_HOUSE:warps:1`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:BILLS_HOUSE:warps:2`. Covered by map:BILLS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_BADGE_HOUSE`. Covered by map:CERULEAN_BADGE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_BADGE_HOUSE:objects:1`. Covered by map:CERULEAN_BADGE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_BADGE_HOUSE:warps:1`. Covered by map:CERULEAN_BADGE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_BADGE_HOUSE:warps:2`. Covered by map:CERULEAN_BADGE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_BADGE_HOUSE:warps:3`. Covered by map:CERULEAN_BADGE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:1`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:2`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:3`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:4`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:5`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:background_events:6`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:connection:east`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:connection:north`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:connection:south`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:connection:west`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:hidden:1`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:1`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:10`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:11`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:2`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:3`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:4`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:5`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:6`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:7`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:8`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:objects:9`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:script:305:TM_DIG`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:transport:fly`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:1`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:10`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:2`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:3`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:4`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:5`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:6`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:7`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:8`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_CITY:warps:9`. Covered by map:CERULEAN_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:hidden:1`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:hidden:2`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:objects:1`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:objects:2`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:objects:3`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:objects:4`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:script:52:TM_BUBBLEBEAM`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:warps:1`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_GYM:warps:2`. Covered by map:CERULEAN_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_MART`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_MART:objects:1`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_MART:objects:2`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_MART:objects:3`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_MART:warps:1`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_MART:warps:2`. Covered by map:CERULEAN_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_POKECENTER`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_POKECENTER:hidden:1`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_POKECENTER:hidden:2`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_POKECENTER:objects:1`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_POKECENTER:objects:2`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_POKECENTER:objects:3`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_POKECENTER:warps:1`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_POKECENTER:warps:2`. Covered by map:CERULEAN_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRADE_HOUSE`. Covered by map:CERULEAN_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRADE_HOUSE:objects:1`. Covered by map:CERULEAN_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRADE_HOUSE:warps:1`. Covered by map:CERULEAN_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRADE_HOUSE:warps:2`. Covered by map:CERULEAN_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:background_events:1`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:objects:1`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:objects:2`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:warps:1`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:warps:2`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CERULEAN_TRASHED_HOUSE:warps:3`. Covered by map:CERULEAN_TRASHED_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE`. Covered by map:DIGLETTS_CAVE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE:warps:1`. Covered by map:DIGLETTS_CAVE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE:warps:2`. Covered by map:DIGLETTS_CAVE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_11`. Covered by map:DIGLETTS_CAVE_ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_11:objects:1`. Covered by map:DIGLETTS_CAVE_ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_11:warps:1`. Covered by map:DIGLETTS_CAVE_ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_11:warps:2`. Covered by map:DIGLETTS_CAVE_ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_11:warps:3`. Covered by map:DIGLETTS_CAVE_ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_2`. Covered by map:DIGLETTS_CAVE_ROUTE_2. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_2:objects:1`. Covered by map:DIGLETTS_CAVE_ROUTE_2. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_2:warps:1`. Covered by map:DIGLETTS_CAVE_ROUTE_2. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_2:warps:2`. Covered by map:DIGLETTS_CAVE_ROUTE_2. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:DIGLETTS_CAVE_ROUTE_2:warps:3`. Covered by map:DIGLETTS_CAVE_ROUTE_2. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:POKEMON_FAN_CLUB`. Covered by map:POKEMON_FAN_CLUB. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:POKEMON_FAN_CLUB:background_events:1`. Covered by map:POKEMON_FAN_CLUB. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:POKEMON_FAN_CLUB:background_events:2`. Covered by map:POKEMON_FAN_CLUB. full_mechanics verification is unreviewed.
@@ -1643,6 +1603,474 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `pokered:POKEMON_FAN_CLUB:objects:4`. Covered by map:POKEMON_FAN_CLUB. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:POKEMON_FAN_CLUB:warps:1`. Covered by map:POKEMON_FAN_CLUB. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:POKEMON_FAN_CLUB:warps:2`. Covered by map:POKEMON_FAN_CLUB. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:background_events:1`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:connection:east`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:connection:west`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:hidden:1`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:1`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:10`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:2`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:3`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:4`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:5`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:6`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:7`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:8`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:objects:9`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:warps:1`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:warps:2`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:warps:3`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:warps:4`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11:warps:5`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_1F`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:objects:1`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:warps:1`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:warps:2`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:warps:3`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:warps:4`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:warps:5`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_2F`. Covered by map:ROUTE_11_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_2F:background_events:1`. Covered by map:ROUTE_11_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_2F:background_events:2`. Covered by map:ROUTE_11_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_11_GATE_2F:warps:1`. Covered by map:ROUTE_11_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:connection:east`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:connection:south`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:objects:1`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:objects:2`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:objects:3`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:objects:4`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:objects:5`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:objects:6`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:objects:7`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:objects:8`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_24:script:115:NUGGET`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:background_events:1`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:connection:west`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:hidden:1`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:hidden:2`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:1`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:10`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:2`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:3`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:4`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:5`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:6`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:7`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:8`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:objects:9`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_25:warps:1`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5:background_events:1`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5:connection:north`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5:connection:south`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5:warps:1`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5:warps:2`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5:warps:3`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5:warps:4`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5:warps:5`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5_GATE`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5_GATE:objects:1`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5_GATE:transport:saffron_drink`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5_GATE:warps:1`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5_GATE:warps:2`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5_GATE:warps:3`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_5_GATE:warps:4`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:background_events:1`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:connection:north`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:connection:south`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:objects:1`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:objects:2`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:objects:3`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:objects:4`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:objects:5`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:objects:6`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:warps:1`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:warps:2`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:warps:3`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6:warps:4`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6_GATE`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6_GATE:objects:1`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6_GATE:transport:saffron_drink`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6_GATE:warps:1`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6_GATE:warps:2`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6_GATE:warps:3`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_6_GATE:warps:4`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:objects:1`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:objects:2`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:1`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:10`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:11`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:2`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:3`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:4`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:5`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:6`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:7`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:8`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F:warps:9`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:1`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:10`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:11`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:2`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:3`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:4`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:5`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:6`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:7`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:8`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:9`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:1`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:2`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:3`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:4`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:5`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:6`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:objects:1`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:objects:2`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:1`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:2`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:3`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:4`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:5`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:6`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:7`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:8`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F:warps:9`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:1`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:10`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:11`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:12`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:13`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:2`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:3`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:4`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:5`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:6`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:7`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:8`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:9`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:1`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:10`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:11`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:12`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:2`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:3`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:4`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:5`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:6`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:7`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:8`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:9`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_3F`. Covered by map:SS_ANNE_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_3F:objects:1`. Covered by map:SS_ANNE_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_3F:warps:1`. Covered by map:SS_ANNE_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_3F:warps:2`. Covered by map:SS_ANNE_3F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:1`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:2`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:3`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:4`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:5`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:6`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:hidden:1`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:1`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:10`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:11`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:2`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:3`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:4`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:5`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:6`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:7`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:8`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:9`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:1`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:10`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:2`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:3`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:4`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:5`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:6`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:7`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:8`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:9`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_BOW`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_BOW:objects:1`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_BOW:objects:2`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_BOW:objects:3`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_BOW:objects:4`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_BOW:objects:5`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_BOW:warps:1`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_BOW:warps:2`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_CAPTAINS_ROOM`. Covered by map:SS_ANNE_CAPTAINS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_CAPTAINS_ROOM:background_events:1`. Covered by map:SS_ANNE_CAPTAINS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_CAPTAINS_ROOM:background_events:2`. Covered by map:SS_ANNE_CAPTAINS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_CAPTAINS_ROOM:warps:1`. Covered by map:SS_ANNE_CAPTAINS_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:hidden:1`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:hidden:2`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:hidden:3`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:1`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:2`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:3`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:4`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:5`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:6`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:7`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:warps:1`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_NORTH_SOUTH`. Covered by map:UNDERGROUND_PATH_NORTH_SOUTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:hidden:1`. Covered by map:UNDERGROUND_PATH_NORTH_SOUTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:hidden:2`. Covered by map:UNDERGROUND_PATH_NORTH_SOUTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:warps:1`. Covered by map:UNDERGROUND_PATH_NORTH_SOUTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:warps:2`. Covered by map:UNDERGROUND_PATH_NORTH_SOUTH. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_5`. Covered by map:UNDERGROUND_PATH_ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_5:warps:1`. Covered by map:UNDERGROUND_PATH_ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_5:warps:2`. Covered by map:UNDERGROUND_PATH_ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_5:warps:3`. Covered by map:UNDERGROUND_PATH_ROUTE_5. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_6`. Covered by map:UNDERGROUND_PATH_ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_6:objects:1`. Covered by map:UNDERGROUND_PATH_ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_6:warps:1`. Covered by map:UNDERGROUND_PATH_ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_6:warps:2`. Covered by map:UNDERGROUND_PATH_ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_6:warps:3`. Covered by map:UNDERGROUND_PATH_ROUTE_6. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:background_events:1`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:background_events:2`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:background_events:3`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:background_events:4`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:background_events:5`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:background_events:6`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:background_events:7`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:connection:east`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:connection:north`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:hidden:1`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:objects:1`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:objects:2`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:objects:3`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:objects:4`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:objects:5`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:objects:6`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:transport:fly`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:1`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:2`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:3`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:4`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:5`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:6`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:7`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:8`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_CITY:warps:9`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_DOCK`. Covered by map:VERMILION_DOCK. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_DOCK:transport:ss_anne_left`. Covered by map:VERMILION_DOCK. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_DOCK:warps:1`. Covered by map:VERMILION_DOCK. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_DOCK:warps:2`. Covered by map:VERMILION_DOCK. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:1`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:10`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:11`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:12`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:13`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:14`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:15`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:16`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:17`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:18`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:2`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:3`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:4`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:5`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:6`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:7`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:8`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:hidden:9`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:objects:1`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:objects:2`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:objects:3`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:objects:4`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:objects:5`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:script:71:TM_THUNDERBOLT`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:warps:1`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_GYM:warps:2`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_MART`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_MART:objects:1`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_MART:objects:2`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_MART:objects:3`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_MART:warps:1`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_MART:warps:2`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_OLD_ROD_HOUSE`. Covered by map:VERMILION_OLD_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_OLD_ROD_HOUSE:warps:1`. Covered by map:VERMILION_OLD_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_OLD_ROD_HOUSE:warps:2`. Covered by map:VERMILION_OLD_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE:objects:1`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE:objects:2`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE:objects:3`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE:warps:1`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE:warps:2`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_POKECENTER`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_POKECENTER:hidden:1`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_POKECENTER:hidden:2`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_POKECENTER:objects:1`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_POKECENTER:objects:2`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_POKECENTER:objects:3`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_POKECENTER:warps:1`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_POKECENTER:warps:2`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_TRADE_HOUSE`. Covered by map:VERMILION_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_TRADE_HOUSE:warps:1`. Covered by map:VERMILION_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:VERMILION_TRADE_HOUSE:warps:2`. Covered by map:VERMILION_TRADE_HOUSE. full_mechanics verification is unreviewed.
+- `reachable_unimplemented` `map:CERULEAN_BADGE_HOUSE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:CERULEAN_TRADE_HOUSE`. Playable map campaign implementation is indexed.
+- `unexplained_exclusion` `map:CERULEAN_TRASHED_HOUSE_COPY`. Copy slot has campaign implementation indexed without an exclusion note.
+- `unexplained_exclusion` `map:UNDERGROUND_PATH_ROUTE_6_COPY`. Copy slot has campaign implementation indexed without an exclusion note.
+
+## M2-A3
+
+- `missing_acceptance` `map:CELADON_CHIEF_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_CITY campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_GYM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:CELADON_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:LAVENDER_CUBONE_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:LAVENDER_MART campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:LAVENDER_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:LAVENDER_TOWN campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:MR_FUJIS_HOUSE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROCKET_HIDEOUT_B1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROCKET_HIDEOUT_B2F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROCKET_HIDEOUT_B3F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROCKET_HIDEOUT_B4F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROCKET_HIDEOUT_ELEVATOR campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROCK_TUNNEL_1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROCK_TUNNEL_B1F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROCK_TUNNEL_POKECENTER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_10 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_7 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_7_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_8 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_8_GATE campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:ROUTE_9 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:UNDERGROUND_PATH_ROUTE_7 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:UNDERGROUND_PATH_ROUTE_8 campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:UNDERGROUND_PATH_WEST_EAST campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE:objects:1`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE:objects:2`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE:objects:3`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE:warps:1`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CHIEF_HOUSE:warps:2`. Covered by map:CELADON_CHIEF_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:1`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:2`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:3`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:4`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:5`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:6`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:7`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:8`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:background_events:9`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:connection:east`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:connection:west`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:hidden:1`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:1`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:2`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:3`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:4`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:6`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:7`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:8`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:objects:9`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:transport:fly`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:1`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:10`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:11`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:12`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:13`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:2`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:3`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:4`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:5`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:6`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:7`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:8`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_CITY:warps:9`. Covered by map:CELADON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:hidden:1`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:hidden:2`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:objects:1`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:objects:2`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:objects:3`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:objects:4`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:objects:5`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:objects:6`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:objects:7`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:objects:8`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:script:52:TM_MEGA_DRAIN`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:warps:1`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_GYM:warps:2`. Covered by map:CELADON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_POKECENTER`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_POKECENTER:hidden:1`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_POKECENTER:hidden:2`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_POKECENTER:objects:1`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_POKECENTER:objects:2`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_POKECENTER:objects:3`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_POKECENTER:warps:1`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:CELADON_POKECENTER:warps:2`. Covered by map:CELADON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_CUBONE_HOUSE`. Covered by map:LAVENDER_CUBONE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_CUBONE_HOUSE:objects:1`. Covered by map:LAVENDER_CUBONE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_CUBONE_HOUSE:objects:2`. Covered by map:LAVENDER_CUBONE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_CUBONE_HOUSE:warps:1`. Covered by map:LAVENDER_CUBONE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_CUBONE_HOUSE:warps:2`. Covered by map:LAVENDER_CUBONE_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_MART`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_MART:objects:1`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_MART:objects:2`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_MART:objects:3`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_MART:warps:1`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_MART:warps:2`. Covered by map:LAVENDER_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_POKECENTER`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_POKECENTER:hidden:1`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_POKECENTER:hidden:2`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_POKECENTER:objects:1`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_POKECENTER:objects:2`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_POKECENTER:objects:3`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_POKECENTER:warps:1`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_POKECENTER:warps:2`. Covered by map:LAVENDER_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:1`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:2`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:3`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:4`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:5`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:background_events:6`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:connection:north`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:connection:south`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:connection:west`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:objects:1`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:objects:2`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:objects:3`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:transport:fly`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:1`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:2`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:3`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:4`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:5`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:LAVENDER_TOWN:warps:6`. Covered by map:LAVENDER_TOWN. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:hidden:1`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:hidden:2`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:hidden:3`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:objects:1`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:objects:2`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:objects:3`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:objects:4`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:objects:6`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:warps:1`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_FUJIS_HOUSE:warps:2`. Covered by map:MR_FUJIS_HOUSE. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:POKEMON_TOWER_1F`. Covered by map:POKEMON_TOWER_1F. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:POKEMON_TOWER_1F:objects:2`. Covered by map:POKEMON_TOWER_1F. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:POKEMON_TOWER_1F:objects:3`. Covered by map:POKEMON_TOWER_1F. full_mechanics verification is unreviewed.
@@ -1697,16 +2125,6 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `pokered:POKEMON_TOWER_7F:objects:3`. Covered by map:POKEMON_TOWER_7F. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:POKEMON_TOWER_7F:objects:4`. Covered by map:POKEMON_TOWER_7F. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:POKEMON_TOWER_7F:warps:1`. Covered by map:POKEMON_TOWER_7F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:REDS_HOUSE_1F`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:REDS_HOUSE_1F:background_events:1`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:REDS_HOUSE_1F:objects:1`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:REDS_HOUSE_1F:warps:1`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:REDS_HOUSE_1F:warps:2`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:REDS_HOUSE_1F:warps:3`. Covered by map:REDS_HOUSE_1F. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:REDS_HOUSE_2F`. Covered by map:REDS_HOUSE_2F. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:REDS_HOUSE_2F:hidden:1`. Covered by map:REDS_HOUSE_2F. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:REDS_HOUSE_2F:hidden:2`. Covered by map:REDS_HOUSE_2F. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:REDS_HOUSE_2F:warps:1`. Covered by map:REDS_HOUSE_2F. full_mechanics verification is sdk_scoped.
 - `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F:hidden:1`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:ROCKET_HIDEOUT_B1F:objects:1`. Covered by map:ROCKET_HIDEOUT_B1F. full_mechanics verification is unreviewed.
@@ -1800,7 +2218,6 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `pokered:ROCK_TUNNEL_POKECENTER:objects:3`. Covered by map:ROCK_TUNNEL_POKECENTER. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:ROCK_TUNNEL_POKECENTER:warps:1`. Covered by map:ROCK_TUNNEL_POKECENTER. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:ROCK_TUNNEL_POKECENTER:warps:2`. Covered by map:ROCK_TUNNEL_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_1`. Covered by map:ROUTE_1. full_mechanics verification is sdk_scoped.
 - `missing_acceptance` `pokered:ROUTE_10`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:ROUTE_10:background_events:1`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:ROUTE_10:background_events:2`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
@@ -1820,37 +2237,170 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `pokered:ROUTE_10:warps:2`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:ROUTE_10:warps:3`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:ROUTE_10:warps:4`. Covered by map:ROUTE_10. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:background_events:1`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:connection:east`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:connection:west`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:hidden:1`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:objects:1`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:objects:10`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:objects:2`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:objects:3`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:objects:4`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:objects:5`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:objects:6`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:objects:7`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:objects:8`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:objects:9`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:warps:1`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:warps:2`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:warps:3`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:warps:4`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11:warps:5`. Covered by map:ROUTE_11. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11_GATE_1F`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:objects:1`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:warps:1`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:warps:2`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:warps:3`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:warps:4`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11_GATE_1F:warps:5`. Covered by map:ROUTE_11_GATE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11_GATE_2F`. Covered by map:ROUTE_11_GATE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11_GATE_2F:background_events:1`. Covered by map:ROUTE_11_GATE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11_GATE_2F:background_events:2`. Covered by map:ROUTE_11_GATE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_11_GATE_2F:warps:1`. Covered by map:ROUTE_11_GATE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7:background_events:1`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7:connection:east`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7:connection:west`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7:warps:1`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7:warps:2`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7:warps:3`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7:warps:4`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7:warps:5`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7_GATE`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7_GATE:objects:1`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7_GATE:transport:saffron_drink`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7_GATE:warps:1`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7_GATE:warps:2`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7_GATE:warps:3`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_7_GATE:warps:4`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:background_events:1`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:connection:east`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:connection:west`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:1`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:2`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:3`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:4`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:5`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:6`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:7`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:8`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:objects:9`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:warps:1`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:warps:2`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:warps:3`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:warps:4`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8:warps:5`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8_GATE`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8_GATE:objects:1`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8_GATE:transport:saffron_drink`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8_GATE:warps:1`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8_GATE:warps:2`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8_GATE:warps:3`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_8_GATE:warps:4`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:background_events:1`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:connection:east`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:connection:west`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:hidden:1`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:1`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:10`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:2`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:3`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:4`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:5`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:6`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:7`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:8`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_9:objects:9`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_7`. Covered by map:UNDERGROUND_PATH_ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_7:objects:1`. Covered by map:UNDERGROUND_PATH_ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_7:warps:1`. Covered by map:UNDERGROUND_PATH_ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_7:warps:2`. Covered by map:UNDERGROUND_PATH_ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_7:warps:3`. Covered by map:UNDERGROUND_PATH_ROUTE_7. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_8`. Covered by map:UNDERGROUND_PATH_ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_8:objects:1`. Covered by map:UNDERGROUND_PATH_ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_8:warps:1`. Covered by map:UNDERGROUND_PATH_ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_8:warps:2`. Covered by map:UNDERGROUND_PATH_ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_8:warps:3`. Covered by map:UNDERGROUND_PATH_ROUTE_8. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_WEST_EAST`. Covered by map:UNDERGROUND_PATH_WEST_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_WEST_EAST:hidden:1`. Covered by map:UNDERGROUND_PATH_WEST_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_WEST_EAST:hidden:2`. Covered by map:UNDERGROUND_PATH_WEST_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_WEST_EAST:warps:1`. Covered by map:UNDERGROUND_PATH_WEST_EAST. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:UNDERGROUND_PATH_WEST_EAST:warps:2`. Covered by map:UNDERGROUND_PATH_WEST_EAST. full_mechanics verification is unreviewed.
+- `reachable_unimplemented` `map:POKEMON_TOWER_1F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:POKEMON_TOWER_2F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:POKEMON_TOWER_3F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:POKEMON_TOWER_4F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:POKEMON_TOWER_5F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:POKEMON_TOWER_6F`. Playable map campaign implementation is partial.
+- `reachable_unimplemented` `map:POKEMON_TOWER_7F`. Playable map campaign implementation is partial.
+- `unexplained_exclusion` `map:UNDERGROUND_PATH_ROUTE_7_COPY`. Copy slot has campaign implementation indexed without an exclusion note.
+
+## M2-A4
+
+- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:1`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:2`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:3`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:warps:1`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:warps:2`. Covered by map:FUCHSIA_BILLS_GRANDPAS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:1`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:10`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:11`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:12`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:13`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:14`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:2`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:3`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:4`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:5`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:6`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:7`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:8`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:background_events:9`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:connection:east`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:connection:south`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:connection:west`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:1`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:10`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:2`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:3`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:4`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:5`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:6`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:7`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:8`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:objects:9`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:transport:fly`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:1`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:2`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:3`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:4`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:5`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:6`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:7`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:8`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_CITY:warps:9`. Covered by map:FUCHSIA_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GOOD_ROD_HOUSE`. Covered by map:FUCHSIA_GOOD_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:1`. Covered by map:FUCHSIA_GOOD_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:2`. Covered by map:FUCHSIA_GOOD_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:3`. Covered by map:FUCHSIA_GOOD_ROD_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:hidden:1`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:hidden:2`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:1`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:2`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:3`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:4`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:5`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:6`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:7`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:objects:8`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:script:54:TM_TOXIC`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:warps:1`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_GYM:warps:2`. Covered by map:FUCHSIA_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MART`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MART:objects:1`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MART:objects:2`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MART:objects:3`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MART:warps:1`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MART:warps:2`. Covered by map:FUCHSIA_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM:objects:1`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM:objects:2`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM:objects:3`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM:warps:1`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_MEETING_ROOM:warps:2`. Covered by map:FUCHSIA_MEETING_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_POKECENTER`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:hidden:1`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:hidden:2`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:objects:1`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:objects:2`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:objects:3`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:warps:1`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FUCHSIA_POKECENTER:warps:2`. Covered by map:FUCHSIA_POKECENTER. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:ROUTE_12`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:ROUTE_12:background_events:1`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:ROUTE_12:background_events:2`. Covered by map:ROUTE_12. full_mechanics verification is unreviewed.
@@ -2034,180 +2584,6 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `pokered:ROUTE_18_GATE_2F:background_events:1`. Covered by map:ROUTE_18_GATE_2F. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:ROUTE_18_GATE_2F:background_events:2`. Covered by map:ROUTE_18_GATE_2F. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:ROUTE_18_GATE_2F:warps:1`. Covered by map:ROUTE_18_GATE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_1:background_events:1`. Covered by map:ROUTE_1. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_1:connection:north`. Covered by map:ROUTE_1. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_1:connection:south`. Covered by map:ROUTE_1. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_1:objects:2`. Covered by map:ROUTE_1. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_2`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_24`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_24:connection:east`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_24:connection:south`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_24:objects:1`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_24:objects:2`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_24:objects:3`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_24:objects:4`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_24:objects:5`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_24:objects:6`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_24:objects:7`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_24:objects:8`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_24:script:115:NUGGET`. Covered by map:ROUTE_24. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_25`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_25:background_events:1`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_25:connection:west`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_25:hidden:1`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_25:hidden:2`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_25:objects:1`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_25:objects:10`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_25:objects:2`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_25:objects:3`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_25:objects:4`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_25:objects:5`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_25:objects:6`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_25:objects:7`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_25:objects:8`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_25:objects:9`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_25:warps:1`. Covered by map:ROUTE_25. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_2:background_events:1`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_2:background_events:2`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_2:connection:north`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_2:connection:south`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_2:objects:1`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_2:objects:2`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_2:warps:1`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_2:warps:2`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_2:warps:3`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_2:warps:4`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_2:warps:5`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_2:warps:6`. Covered by map:ROUTE_2. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:ROUTE_2_GATE`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_2_GATE:objects:2`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_2_GATE:warps:1`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_2_GATE:warps:2`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_2_GATE:warps:3`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_2_GATE:warps:4`. Covered by map:ROUTE_2_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_2_TRADE_HOUSE`. Covered by map:ROUTE_2_TRADE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_2_TRADE_HOUSE:objects:1`. Covered by map:ROUTE_2_TRADE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_2_TRADE_HOUSE:warps:1`. Covered by map:ROUTE_2_TRADE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_2_TRADE_HOUSE:warps:2`. Covered by map:ROUTE_2_TRADE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_3`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_3:background_events:1`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_3:connection:north`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_3:connection:west`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_3:objects:1`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_3:objects:2`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_3:objects:3`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_3:objects:4`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_3:objects:5`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_3:objects:6`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_3:objects:7`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_3:objects:8`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_3:objects:9`. Covered by map:ROUTE_3. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_4`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_4:background_events:1`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_4:background_events:2`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_4:background_events:3`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_4:connection:east`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_4:connection:south`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_4:hidden:1`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_4:objects:1`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_4:objects:2`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_4:objects:3`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_4:warps:1`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_4:warps:2`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_4:warps:3`. Covered by map:ROUTE_4. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_5`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_5:background_events:1`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_5:connection:north`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_5:connection:south`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_5:warps:1`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_5:warps:2`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_5:warps:3`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_5:warps:4`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_5:warps:5`. Covered by map:ROUTE_5. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_5_GATE`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_5_GATE:objects:1`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_5_GATE:transport:saffron_drink`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_5_GATE:warps:1`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_5_GATE:warps:2`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_5_GATE:warps:3`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_5_GATE:warps:4`. Covered by map:ROUTE_5_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6:background_events:1`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6:connection:north`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6:connection:south`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6:objects:1`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6:objects:2`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6:objects:3`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6:objects:4`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6:objects:5`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6:objects:6`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6:warps:1`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6:warps:2`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6:warps:3`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6:warps:4`. Covered by map:ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6_GATE`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6_GATE:objects:1`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6_GATE:transport:saffron_drink`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6_GATE:warps:1`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6_GATE:warps:2`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6_GATE:warps:3`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_6_GATE:warps:4`. Covered by map:ROUTE_6_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_7`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_7:background_events:1`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_7:connection:east`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_7:connection:west`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_7:warps:1`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_7:warps:2`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_7:warps:3`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_7:warps:4`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_7:warps:5`. Covered by map:ROUTE_7. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_7_GATE`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_7_GATE:objects:1`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_7_GATE:transport:saffron_drink`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_7_GATE:warps:1`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_7_GATE:warps:2`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_7_GATE:warps:3`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_7_GATE:warps:4`. Covered by map:ROUTE_7_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:background_events:1`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:connection:east`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:connection:west`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:objects:1`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:objects:2`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:objects:3`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:objects:4`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:objects:5`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:objects:6`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:objects:7`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:objects:8`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:objects:9`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:warps:1`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:warps:2`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:warps:3`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:warps:4`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8:warps:5`. Covered by map:ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8_GATE`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8_GATE:objects:1`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8_GATE:transport:saffron_drink`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8_GATE:warps:1`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8_GATE:warps:2`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8_GATE:warps:3`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_8_GATE:warps:4`. Covered by map:ROUTE_8_GATE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_9`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_9:background_events:1`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_9:connection:east`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_9:connection:west`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_9:hidden:1`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_9:objects:1`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_9:objects:10`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_9:objects:2`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_9:objects:3`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_9:objects:4`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_9:objects:5`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_9:objects:6`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_9:objects:7`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_9:objects:8`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_9:objects:9`. Covered by map:ROUTE_9. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:SAFARI_ZONE_CENTER`. Covered by map:SAFARI_ZONE_CENTER. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:SAFARI_ZONE_CENTER:background_events:1`. Covered by map:SAFARI_ZONE_CENTER. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:SAFARI_ZONE_CENTER:background_events:2`. Covered by map:SAFARI_ZONE_CENTER. full_mechanics verification is unreviewed.
@@ -2310,336 +2686,6 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:objects:3`. Covered by map:SAFARI_ZONE_WEST_REST_HOUSE. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:warps:1`. Covered by map:SAFARI_ZONE_WEST_REST_HOUSE. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:SAFARI_ZONE_WEST_REST_HOUSE:warps:2`. Covered by map:SAFARI_ZONE_WEST_REST_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F:objects:1`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F:objects:2`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F:warps:1`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F:warps:10`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F:warps:11`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F:warps:2`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F:warps:3`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F:warps:4`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F:warps:5`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F:warps:6`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F:warps:7`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F:warps:8`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F:warps:9`. Covered by map:SS_ANNE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:1`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:10`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:11`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:2`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:3`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:4`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:5`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:6`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:7`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:8`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:objects:9`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:1`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:2`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:3`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:4`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:5`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_1F_ROOMS:warps:6`. Covered by map:SS_ANNE_1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F:objects:1`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F:objects:2`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F:warps:1`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F:warps:2`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F:warps:3`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F:warps:4`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F:warps:5`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F:warps:6`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F:warps:7`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F:warps:8`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F:warps:9`. Covered by map:SS_ANNE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:1`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:10`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:11`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:12`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:13`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:2`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:3`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:4`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:5`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:6`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:7`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:8`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:objects:9`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:1`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:10`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:11`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:12`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:2`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:3`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:4`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:5`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:6`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:7`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:8`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_2F_ROOMS:warps:9`. Covered by map:SS_ANNE_2F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_3F`. Covered by map:SS_ANNE_3F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_3F:objects:1`. Covered by map:SS_ANNE_3F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_3F:warps:1`. Covered by map:SS_ANNE_3F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_3F:warps:2`. Covered by map:SS_ANNE_3F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:1`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:2`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:3`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:4`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:5`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F:warps:6`. Covered by map:SS_ANNE_B1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:hidden:1`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:1`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:10`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:11`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:2`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:3`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:4`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:5`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:6`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:7`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:8`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:objects:9`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:1`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:10`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:2`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:3`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:4`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:5`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:6`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:7`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:8`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_B1F_ROOMS:warps:9`. Covered by map:SS_ANNE_B1F_ROOMS. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_BOW`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_BOW:objects:1`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_BOW:objects:2`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_BOW:objects:3`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_BOW:objects:4`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_BOW:objects:5`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_BOW:warps:1`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_BOW:warps:2`. Covered by map:SS_ANNE_BOW. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_CAPTAINS_ROOM`. Covered by map:SS_ANNE_CAPTAINS_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_CAPTAINS_ROOM:background_events:1`. Covered by map:SS_ANNE_CAPTAINS_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_CAPTAINS_ROOM:background_events:2`. Covered by map:SS_ANNE_CAPTAINS_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_CAPTAINS_ROOM:warps:1`. Covered by map:SS_ANNE_CAPTAINS_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_KITCHEN`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:hidden:1`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:hidden:2`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:hidden:3`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:1`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:2`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:3`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:4`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:5`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:6`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:objects:7`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SS_ANNE_KITCHEN:warps:1`. Covered by map:SS_ANNE_KITCHEN. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_NORTH_SOUTH`. Covered by map:UNDERGROUND_PATH_NORTH_SOUTH. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:hidden:1`. Covered by map:UNDERGROUND_PATH_NORTH_SOUTH. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:hidden:2`. Covered by map:UNDERGROUND_PATH_NORTH_SOUTH. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:warps:1`. Covered by map:UNDERGROUND_PATH_NORTH_SOUTH. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_NORTH_SOUTH:warps:2`. Covered by map:UNDERGROUND_PATH_NORTH_SOUTH. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_5`. Covered by map:UNDERGROUND_PATH_ROUTE_5. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_5:warps:1`. Covered by map:UNDERGROUND_PATH_ROUTE_5. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_5:warps:2`. Covered by map:UNDERGROUND_PATH_ROUTE_5. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_5:warps:3`. Covered by map:UNDERGROUND_PATH_ROUTE_5. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_6`. Covered by map:UNDERGROUND_PATH_ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_6:objects:1`. Covered by map:UNDERGROUND_PATH_ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_6:warps:1`. Covered by map:UNDERGROUND_PATH_ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_6:warps:2`. Covered by map:UNDERGROUND_PATH_ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_6:warps:3`. Covered by map:UNDERGROUND_PATH_ROUTE_6. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_7`. Covered by map:UNDERGROUND_PATH_ROUTE_7. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_7:objects:1`. Covered by map:UNDERGROUND_PATH_ROUTE_7. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_7:warps:1`. Covered by map:UNDERGROUND_PATH_ROUTE_7. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_7:warps:2`. Covered by map:UNDERGROUND_PATH_ROUTE_7. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_7:warps:3`. Covered by map:UNDERGROUND_PATH_ROUTE_7. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_8`. Covered by map:UNDERGROUND_PATH_ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_8:objects:1`. Covered by map:UNDERGROUND_PATH_ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_8:warps:1`. Covered by map:UNDERGROUND_PATH_ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_8:warps:2`. Covered by map:UNDERGROUND_PATH_ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_ROUTE_8:warps:3`. Covered by map:UNDERGROUND_PATH_ROUTE_8. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_WEST_EAST`. Covered by map:UNDERGROUND_PATH_WEST_EAST. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_WEST_EAST:hidden:1`. Covered by map:UNDERGROUND_PATH_WEST_EAST. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_WEST_EAST:hidden:2`. Covered by map:UNDERGROUND_PATH_WEST_EAST. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_WEST_EAST:warps:1`. Covered by map:UNDERGROUND_PATH_WEST_EAST. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:UNDERGROUND_PATH_WEST_EAST:warps:2`. Covered by map:UNDERGROUND_PATH_WEST_EAST. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:background_events:1`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:background_events:2`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:background_events:3`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:background_events:4`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:background_events:5`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:background_events:6`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:background_events:7`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:connection:east`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:connection:north`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:hidden:1`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:objects:1`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:objects:2`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:objects:3`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:objects:4`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:objects:5`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:objects:6`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:transport:fly`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:warps:1`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:warps:2`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:warps:3`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:warps:4`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:warps:5`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:warps:6`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:warps:7`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:warps:8`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_CITY:warps:9`. Covered by map:VERMILION_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_DOCK`. Covered by map:VERMILION_DOCK. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_DOCK:transport:ss_anne_left`. Covered by map:VERMILION_DOCK. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_DOCK:warps:1`. Covered by map:VERMILION_DOCK. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_DOCK:warps:2`. Covered by map:VERMILION_DOCK. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:1`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:10`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:11`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:12`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:13`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:14`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:15`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:16`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:17`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:18`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:2`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:3`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:4`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:5`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:6`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:7`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:8`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:hidden:9`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:objects:1`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:objects:2`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:objects:3`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:objects:4`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:objects:5`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:script:71:TM_THUNDERBOLT`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:warps:1`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_GYM:warps:2`. Covered by map:VERMILION_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_MART`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_MART:objects:1`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_MART:objects:2`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_MART:objects:3`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_MART:warps:1`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_MART:warps:2`. Covered by map:VERMILION_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_OLD_ROD_HOUSE`. Covered by map:VERMILION_OLD_ROD_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_OLD_ROD_HOUSE:warps:1`. Covered by map:VERMILION_OLD_ROD_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_OLD_ROD_HOUSE:warps:2`. Covered by map:VERMILION_OLD_ROD_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE:objects:1`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE:objects:2`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE:objects:3`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE:warps:1`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_PIDGEY_HOUSE:warps:2`. Covered by map:VERMILION_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_POKECENTER`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_POKECENTER:hidden:1`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_POKECENTER:hidden:2`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_POKECENTER:objects:1`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_POKECENTER:objects:2`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_POKECENTER:objects:3`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_POKECENTER:warps:1`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_POKECENTER:warps:2`. Covered by map:VERMILION_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_TRADE_HOUSE`. Covered by map:VERMILION_TRADE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_TRADE_HOUSE:warps:1`. Covered by map:VERMILION_TRADE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VERMILION_TRADE_HOUSE:warps:2`. Covered by map:VERMILION_TRADE_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:1`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:2`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:3`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:4`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:5`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:background_events:6`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:connection:north`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:connection:south`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:connection:west`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:hidden:1`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:1`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:2`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:3`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:4`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:5`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:objects:7`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:script:battle:ViridianCityOldManStartCatchTrainingScript`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:transport:fly`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:warps:1`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:warps:2`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:warps:3`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:warps:4`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_CITY:warps:5`. Covered by map:VIRIDIAN_CITY. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:1`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:2`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:3`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:4`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:5`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:background_events:6`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:hidden:1`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:hidden:2`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:1`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:2`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:3`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:4`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:5`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:6`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:7`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:objects:8`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:1`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:2`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:3`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:4`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:5`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST:warps:6`. Covered by map:VIRIDIAN_FOREST. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:objects:1`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:objects:2`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:1`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:2`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:3`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:4`. Covered by map:VIRIDIAN_FOREST_NORTH_GATE. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:objects:1`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:objects:2`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:1`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:2`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:3`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:4`. Covered by map:VIRIDIAN_FOREST_SOUTH_GATE. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_MART`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_MART:objects:1`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_MART:objects:2`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_MART:objects:3`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_MART:warps:1`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_MART:warps:2`. Covered by map:VIRIDIAN_MART. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:1`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:2`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:3`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:objects:4`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:warps:1`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VIRIDIAN_NICKNAME_HOUSE:warps:2`. Covered by map:VIRIDIAN_NICKNAME_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:hidden:1`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:hidden:2`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:objects:1`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:objects:2`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:objects:3`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:warps:1`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_POKECENTER:warps:2`. Covered by map:VIRIDIAN_POKECENTER. full_mechanics verification is sdk_scoped.
-- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:hidden:1`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:hidden:2`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:objects:1`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:objects:2`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:warps:1`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:VIRIDIAN_SCHOOL_HOUSE:warps:2`. Covered by map:VIRIDIAN_SCHOOL_HOUSE. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:WARDENS_HOUSE`. Covered by map:WARDENS_HOUSE. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:WARDENS_HOUSE:background_events:1`. Covered by map:WARDENS_HOUSE. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:WARDENS_HOUSE:background_events:2`. Covered by map:WARDENS_HOUSE. full_mechanics verification is unreviewed.
@@ -2647,16 +2693,6 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `pokered:WARDENS_HOUSE:objects:3`. Covered by map:WARDENS_HOUSE. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:WARDENS_HOUSE:warps:1`. Covered by map:WARDENS_HOUSE. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:WARDENS_HOUSE:warps:2`. Covered by map:WARDENS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `system:gyms-obedience campaign_path`. campaign_path verification is sdk_scoped on partial implementation.
-- `missing_acceptance` `system:gyms-obedience full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
-- `missing_acceptance` `system:gyms-obedience regional_fidelity`. regional_fidelity verification is sdk_scoped on partial implementation.
-- `missing_acceptance` `system:hm-cut campaign_path`. campaign_path verification is native_scoped on partial implementation.
-- `missing_acceptance` `system:hm-flash campaign_path`. campaign_path verification is native_scoped on partial implementation.
-- `missing_acceptance` `system:original-progression campaign_path`. campaign_path verification is native_scoped on partial implementation.
-- `missing_acceptance` `system:original-progression full_mechanics`. full_mechanics verification is native_scoped on partial implementation.
-- `missing_acceptance` `system:original-progression regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
-- `reachable_unimplemented` `map:CERULEAN_BADGE_HOUSE`. Playable map campaign implementation is indexed.
-- `reachable_unimplemented` `map:CERULEAN_TRADE_HOUSE`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:FUCHSIA_BILLS_GRANDPAS_HOUSE`. Playable map campaign implementation is partial.
 - `reachable_unimplemented` `map:FUCHSIA_CITY`. Playable map campaign implementation is partial.
 - `reachable_unimplemented` `map:FUCHSIA_GOOD_ROD_HOUSE`. Playable map campaign implementation is partial.
@@ -2664,15 +2700,6 @@ Release fails. Findings: 3636.
 - `reachable_unimplemented` `map:FUCHSIA_MART`. Playable map campaign implementation is partial.
 - `reachable_unimplemented` `map:FUCHSIA_MEETING_ROOM`. Playable map campaign implementation is partial.
 - `reachable_unimplemented` `map:FUCHSIA_POKECENTER`. Playable map campaign implementation is partial.
-- `reachable_unimplemented` `map:PEWTER_NIDORAN_HOUSE`. Playable map campaign implementation is indexed.
-- `reachable_unimplemented` `map:PEWTER_SPEECH_HOUSE`. Playable map campaign implementation is indexed.
-- `reachable_unimplemented` `map:POKEMON_TOWER_1F`. Playable map campaign implementation is partial.
-- `reachable_unimplemented` `map:POKEMON_TOWER_2F`. Playable map campaign implementation is partial.
-- `reachable_unimplemented` `map:POKEMON_TOWER_3F`. Playable map campaign implementation is partial.
-- `reachable_unimplemented` `map:POKEMON_TOWER_4F`. Playable map campaign implementation is partial.
-- `reachable_unimplemented` `map:POKEMON_TOWER_5F`. Playable map campaign implementation is partial.
-- `reachable_unimplemented` `map:POKEMON_TOWER_6F`. Playable map campaign implementation is partial.
-- `reachable_unimplemented` `map:POKEMON_TOWER_7F`. Playable map campaign implementation is partial.
 - `reachable_unimplemented` `map:ROUTE_12`. Playable map campaign implementation is partial.
 - `reachable_unimplemented` `map:ROUTE_12_GATE_1F`. Playable map campaign implementation is partial.
 - `reachable_unimplemented` `map:ROUTE_12_GATE_2F`. Playable map campaign implementation is partial.
@@ -2699,155 +2726,10 @@ Release fails. Findings: 3636.
 - `reachable_unimplemented` `map:SAFARI_ZONE_SECRET_HOUSE`. Playable map campaign implementation is partial.
 - `reachable_unimplemented` `map:SAFARI_ZONE_WEST`. Playable map campaign implementation is partial.
 - `reachable_unimplemented` `map:SAFARI_ZONE_WEST_REST_HOUSE`. Playable map campaign implementation is partial.
-- `reachable_unimplemented` `map:VIRIDIAN_NICKNAME_HOUSE`. Playable map campaign implementation is indexed.
-- `reachable_unimplemented` `map:VIRIDIAN_SCHOOL_HOUSE`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:WARDENS_HOUSE`. Playable map campaign implementation is partial.
-- `unexplained_exclusion` `map:CERULEAN_TRASHED_HOUSE_COPY`. Copy slot has campaign implementation indexed without an exclusion note.
-- `unexplained_exclusion` `map:UNDERGROUND_PATH_ROUTE_6_COPY`. Copy slot has campaign implementation indexed without an exclusion note.
-- `unexplained_exclusion` `map:UNDERGROUND_PATH_ROUTE_7_COPY`. Copy slot has campaign implementation indexed without an exclusion note.
 
-## M2-B
+## M2-B-SILPH
 
-- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:objects:1`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:objects:2`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:objects:3`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:warps:1`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:warps:2`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:warps:3`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:background_events:1`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:background_events:2`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:hidden:1`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:objects:2`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:objects:3`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:objects:4`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:objects:5`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:warps:1`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FIGHTING_DOJO`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FIGHTING_DOJO:hidden:1`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FIGHTING_DOJO:hidden:2`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FIGHTING_DOJO:hidden:3`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FIGHTING_DOJO:hidden:4`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:1`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:2`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:3`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:4`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:5`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FIGHTING_DOJO:warps:1`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:FIGHTING_DOJO:warps:2`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:MR_PSYCHICS_HOUSE`. Covered by map:MR_PSYCHICS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:MR_PSYCHICS_HOUSE:warps:1`. Covered by map:MR_PSYCHICS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:MR_PSYCHICS_HOUSE:warps:2`. Covered by map:MR_PSYCHICS_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_16_FLY_HOUSE`. Covered by map:ROUTE_16_FLY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_16_FLY_HOUSE:objects:2`. Covered by map:ROUTE_16_FLY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_16_FLY_HOUSE:warps:1`. Covered by map:ROUTE_16_FLY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:ROUTE_16_FLY_HOUSE:warps:2`. Covered by map:ROUTE_16_FLY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:1`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:10`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:2`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:3`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:4`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:5`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:6`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:7`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:8`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:9`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:connection:east`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:connection:north`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:connection:south`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:connection:west`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:objects:1`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:objects:10`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:objects:11`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:objects:12`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:objects:13`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:objects:14`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:objects:15`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:objects:2`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:objects:3`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:objects:4`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:objects:5`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:objects:6`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:objects:7`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:objects:8`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:objects:9`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:transport:fly`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:warps:1`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:warps:2`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:warps:3`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:warps:4`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:warps:5`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:warps:6`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:warps:7`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_CITY:warps:8`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:hidden:1`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:objects:1`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:objects:2`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:objects:3`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:objects:4`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:objects:5`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:objects:6`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:objects:7`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:objects:8`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:objects:9`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:puzzle:same_map_warps`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:script:52:TM_PSYWAVE`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:1`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:10`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:11`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:12`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:13`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:14`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:15`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:16`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:17`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:18`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:19`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:2`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:20`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:21`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:22`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:23`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:24`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:25`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:26`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:27`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:28`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:29`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:3`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:30`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:31`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:32`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:4`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:5`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:6`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:7`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:8`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_GYM:warps:9`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_MART`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_MART:objects:1`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_MART:objects:2`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_MART:objects:3`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_MART:warps:1`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_MART:warps:2`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:objects:1`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:objects:2`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:objects:3`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:objects:4`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:warps:1`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:warps:2`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_POKECENTER`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_POKECENTER:hidden:1`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_POKECENTER:hidden:2`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_POKECENTER:objects:1`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_POKECENTER:objects:2`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_POKECENTER:objects:3`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_POKECENTER:warps:1`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:SAFFRON_POKECENTER:warps:2`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:SILPH_CO_10F`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:SILPH_CO_10F:objects:1`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:SILPH_CO_10F:objects:2`. Covered by map:SILPH_CO_10F. full_mechanics verification is unreviewed.
@@ -3022,16 +2904,6 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `pokered:SILPH_CO_ELEVATOR:transport:elevator`. Covered by map:SILPH_CO_ELEVATOR. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:SILPH_CO_ELEVATOR:warps:1`. Covered by map:SILPH_CO_ELEVATOR. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:SILPH_CO_ELEVATOR:warps:2`. Covered by map:SILPH_CO_ELEVATOR. full_mechanics verification is unreviewed.
-- `reachable_unimplemented` `map:COPYCATS_HOUSE_1F`. Playable map campaign implementation is indexed.
-- `reachable_unimplemented` `map:COPYCATS_HOUSE_2F`. Playable map campaign implementation is indexed.
-- `reachable_unimplemented` `map:FIGHTING_DOJO`. Playable map campaign implementation is indexed.
-- `reachable_unimplemented` `map:MR_PSYCHICS_HOUSE`. Playable map campaign implementation is indexed.
-- `reachable_unimplemented` `map:ROUTE_16_FLY_HOUSE`. Playable map campaign implementation is indexed.
-- `reachable_unimplemented` `map:SAFFRON_CITY`. Playable map campaign implementation is indexed.
-- `reachable_unimplemented` `map:SAFFRON_GYM`. Playable map campaign implementation is indexed.
-- `reachable_unimplemented` `map:SAFFRON_MART`. Playable map campaign implementation is indexed.
-- `reachable_unimplemented` `map:SAFFRON_PIDGEY_HOUSE`. Playable map campaign implementation is indexed.
-- `reachable_unimplemented` `map:SAFFRON_POKECENTER`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:SILPH_CO_10F`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:SILPH_CO_11F`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:SILPH_CO_1F`. Playable map campaign implementation is indexed.
@@ -3044,6 +2916,159 @@ Release fails. Findings: 3636.
 - `reachable_unimplemented` `map:SILPH_CO_8F`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:SILPH_CO_9F`. Playable map campaign implementation is indexed.
 - `reachable_unimplemented` `map:SILPH_CO_ELEVATOR`. Playable map campaign implementation is indexed.
+
+## M2-B-SAFFRON
+
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:objects:1`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:objects:2`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:objects:3`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:warps:1`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:warps:2`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_1F:warps:3`. Covered by map:COPYCATS_HOUSE_1F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:background_events:1`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:background_events:2`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:hidden:1`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:objects:2`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:objects:3`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:objects:4`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:objects:5`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:COPYCATS_HOUSE_2F:warps:1`. Covered by map:COPYCATS_HOUSE_2F. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:hidden:1`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:hidden:2`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:hidden:3`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:hidden:4`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:1`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:2`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:3`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:4`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:objects:5`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:warps:1`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:FIGHTING_DOJO:warps:2`. Covered by map:FIGHTING_DOJO. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_PSYCHICS_HOUSE`. Covered by map:MR_PSYCHICS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_PSYCHICS_HOUSE:warps:1`. Covered by map:MR_PSYCHICS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:MR_PSYCHICS_HOUSE:warps:2`. Covered by map:MR_PSYCHICS_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_FLY_HOUSE`. Covered by map:ROUTE_16_FLY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_FLY_HOUSE:objects:2`. Covered by map:ROUTE_16_FLY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_FLY_HOUSE:warps:1`. Covered by map:ROUTE_16_FLY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:ROUTE_16_FLY_HOUSE:warps:2`. Covered by map:ROUTE_16_FLY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:1`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:10`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:2`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:3`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:4`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:5`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:6`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:7`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:8`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:background_events:9`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:connection:east`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:connection:north`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:connection:south`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:connection:west`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:1`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:10`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:11`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:12`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:13`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:14`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:15`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:2`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:3`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:4`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:5`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:6`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:7`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:8`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:objects:9`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:transport:fly`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:warps:1`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:warps:2`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:warps:3`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:warps:4`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:warps:5`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:warps:6`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:warps:7`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_CITY:warps:8`. Covered by map:SAFFRON_CITY. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:hidden:1`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:1`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:2`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:3`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:4`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:5`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:6`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:7`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:8`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:objects:9`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:puzzle:same_map_warps`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:script:52:TM_PSYWAVE`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:1`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:10`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:11`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:12`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:13`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:14`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:15`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:16`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:17`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:18`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:19`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:2`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:20`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:21`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:22`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:23`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:24`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:25`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:26`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:27`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:28`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:29`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:3`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:30`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:31`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:32`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:4`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:5`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:6`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:7`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:8`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_GYM:warps:9`. Covered by map:SAFFRON_GYM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_MART`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_MART:objects:1`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_MART:objects:2`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_MART:objects:3`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_MART:warps:1`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_MART:warps:2`. Covered by map:SAFFRON_MART. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:objects:1`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:objects:2`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:objects:3`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:objects:4`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:warps:1`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_PIDGEY_HOUSE:warps:2`. Covered by map:SAFFRON_PIDGEY_HOUSE. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_POKECENTER`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_POKECENTER:hidden:1`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_POKECENTER:hidden:2`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_POKECENTER:objects:1`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_POKECENTER:objects:2`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_POKECENTER:objects:3`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_POKECENTER:warps:1`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:SAFFRON_POKECENTER:warps:2`. Covered by map:SAFFRON_POKECENTER. full_mechanics verification is unreviewed.
+- `reachable_unimplemented` `map:COPYCATS_HOUSE_1F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:COPYCATS_HOUSE_2F`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:FIGHTING_DOJO`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:MR_PSYCHICS_HOUSE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:ROUTE_16_FLY_HOUSE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SAFFRON_CITY`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SAFFRON_GYM`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SAFFRON_MART`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SAFFRON_PIDGEY_HOUSE`. Playable map campaign implementation is indexed.
+- `reachable_unimplemented` `map:SAFFRON_POKECENTER`. Playable map campaign implementation is indexed.
 
 ## M2-C1
 
@@ -3490,7 +3515,81 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `pokered:VERMILION_TRADE_HOUSE:objects:1`. Covered by map:VERMILION_TRADE_HOUSE. full_mechanics verification is unreviewed.
 - `missing_inventory` `pokered:trade:3`. gift npc_trade on None has no coverage row.
 
-## M2-F2
+## M2-F2-CORNER
+
+- `missing_acceptance` `map:GAME_CORNER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `map:GAME_CORNER_PRIZE_ROOM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
+- `missing_acceptance` `pokered:GAME_CORNER`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:background_events:1`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:1`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:10`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:11`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:12`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:13`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:14`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:15`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:16`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:17`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:18`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:19`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:2`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:20`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:21`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:22`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:23`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:24`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:25`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:26`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:27`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:28`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:29`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:3`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:30`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:31`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:32`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:33`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:34`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:35`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:36`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:37`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:38`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:39`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:4`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:40`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:41`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:42`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:43`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:44`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:45`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:46`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:47`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:48`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:5`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:6`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:7`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:8`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:hidden:9`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:1`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:11`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:2`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:3`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:4`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:6`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:7`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:objects:8`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:warps:1`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:warps:2`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER:warps:3`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:background_events:1`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:background_events:2`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:background_events:3`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:objects:1`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:objects:2`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:warps:1`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
+- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:warps:2`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
+
+## M2-F2-SERVICES
 
 - `missing_acceptance` `map:CELADON_DINER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:CELADON_HOTEL campaign_path`. campaign_path verification is native_scoped on integrated implementation.
@@ -3506,8 +3605,6 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `map:CELADON_MART_5F campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:CELADON_MART_ELEVATOR campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `map:CELADON_MART_ROOF campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:GAME_CORNER campaign_path`. campaign_path verification is native_scoped on integrated implementation.
-- `missing_acceptance` `map:GAME_CORNER_PRIZE_ROOM campaign_path`. campaign_path verification is native_scoped on integrated implementation.
 - `missing_acceptance` `pokered:CELADON_DINER`. Covered by map:CELADON_DINER. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:CELADON_DINER:objects:1`. Covered by map:CELADON_DINER. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:CELADON_DINER:objects:2`. Covered by map:CELADON_DINER. full_mechanics verification is unreviewed.
@@ -3634,75 +3731,6 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `pokered:CELADON_MART_ROOF:objects:1`. Covered by map:CELADON_MART_ROOF. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:CELADON_MART_ROOF:objects:2`. Covered by map:CELADON_MART_ROOF. full_mechanics verification is unreviewed.
 - `missing_acceptance` `pokered:CELADON_MART_ROOF:warps:1`. Covered by map:CELADON_MART_ROOF. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:background_events:1`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:1`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:10`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:11`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:12`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:13`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:14`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:15`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:16`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:17`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:18`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:19`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:2`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:20`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:21`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:22`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:23`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:24`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:25`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:26`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:27`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:28`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:29`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:3`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:30`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:31`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:32`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:33`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:34`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:35`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:36`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:37`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:38`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:39`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:4`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:40`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:41`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:42`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:43`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:44`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:45`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:46`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:47`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:48`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:5`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:6`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:7`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:8`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:hidden:9`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:objects:1`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:objects:11`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:objects:2`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:objects:3`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:objects:4`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:objects:6`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:objects:7`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:objects:8`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:warps:1`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:warps:2`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER:warps:3`. Covered by map:GAME_CORNER. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:background_events:1`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:background_events:2`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:background_events:3`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:objects:1`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:objects:2`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:warps:1`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
-- `missing_acceptance` `pokered:GAME_CORNER_PRIZE_ROOM:warps:2`. Covered by map:GAME_CORNER_PRIZE_ROOM. full_mechanics verification is unreviewed.
 
 ## M2-F3
 

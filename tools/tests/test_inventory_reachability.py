@@ -59,6 +59,13 @@ class InventoryBuildTests(unittest.TestCase):
         self.assertNotIn("pokered:SAFARI_ZONE_GATE:hidden:1", nugget["exposure"]["gifts"]["ids"])
         self.assertTrue(nugget["reachable"])
 
+    def test_vicegrip_matches_the_showdown_id(self):
+        row = next(item for item in self.document["entries"] if item["kind"] == "move" and item["key"] == "viceGrip")
+        self.assertEqual(row["name"], "VICE GRIP")
+        self.assertEqual(row["status"]["verdict"], "aligned")
+        self.assertEqual(row["status"]["diffs"], [])
+        self.assertEqual(row["status"]["uncovered_callbacks"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,6 +5,7 @@
   "additionalProperties": false,
   "required": [
     "schema_version",
+    "defect_crosswalk",
     "snapshot",
     "schedule",
     "milestones",
@@ -20,6 +21,41 @@
   "properties": {
     "schema_version": {
       "const": 1
+    },
+    "defect_crosswalk": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "lane",
+          "register_owner",
+          "summary",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lane": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "register_owner": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          }
+        }
+      }
     },
     "snapshot": {
       "type": "object"
@@ -185,6 +221,14 @@
             "type": "object"
           }
         },
+        "inventory_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "campaign_path": {
           "$ref": "#/$defs/facet"
         },
@@ -194,7 +238,26 @@
         "full_mechanics": {
           "$ref": "#/$defs/facet"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "map_slot"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "inventory_ids"
+            ]
+          }
+        }
+      ]
     }
   }
 }
