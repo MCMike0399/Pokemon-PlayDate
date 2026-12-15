@@ -9,13 +9,17 @@ import shutil
 import subprocess
 import time
 import unittest
+import uuid
+
+from tools.harness.protocol import OwnerLock, ProtocolError
+from tools.harness.run import runtime_lock_path
+from tools.tests import _env as host_env
 
 ROOT = Path(__file__).resolve().parents[2]
-SDK = Path(os.environ.get("PLAYDATE_SDK_PATH", "/home/ubuntu/Developer/PlaydateSDK"))
+SDK = host_env.playdate_sdk()
 SIMULATOR = SDK / "bin/PlaydateSimulator"
 GUARD_KIB = 9 * 1024
 POOL_LINE = "MallocPoolSize=16645684"
-LOCK = Path("/tmp/pokemon-playdate-simulator-1000.lock")
 
 
 def _ini_pool():
@@ -90,13 +94,16 @@ class ProductionDoorBudgetTests(unittest.TestCase):
         self.assertIn("if heap >= 9 * 1024 then", guard)
         if not SIMULATOR.is_file():
             self.skipTest("Playdate Simulator is not installed")
-        stage = Path("/tmp/prod-door-budget")
-        if stage.exists():
-            shutil.rmtree(stage)
+        if not os.environ.get("DISPLAY"):
+            self.fail("DISPLAY is unset; source tools/cloud/env.sh")
+        stage = host_env.scratch_dir("prod-door-budget")
+        self.addCleanup(shutil.rmtree, stage, True)
+        self.evidence = stage
         source = stage / "Source"
         shutil.copytree(ROOT / "Source", source, ignore=shutil.ignore_patterns("dev"))
+        bundle_id = "com.poc.pokemon.doorbudget" + uuid.uuid4().hex[:8]
         info = (source / "pdxinfo").read_text().replace(
-            "bundleID=com.poc.pokemon", "bundleID=com.poc.pokemon.doorbudget")
+            "bundleID=com.poc.pokemon", "bundleID=" + bundle_id)
         (source / "pdxinfo").write_text(info)
         bundle = stage / "Game.pdx"
         subprocess.run(
@@ -104,14 +111,16 @@ class ProductionDoorBudgetTests(unittest.TestCase):
             check=True,
         )
         self.assertFalse((bundle / "dev").exists())
-        data = SDK / "Disk/Data/com.poc.pokemon.doorbudget"
+        data = SDK / "Disk/Data" / bundle_id
+        self.addCleanup(shutil.rmtree, data, True)
         if data.exists():
             shutil.rmtree(data)
-        lock = LOCK.open("a+")
-        import fcntl
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            runtime = OwnerLock(runtime_lock_path(SDK))
+            runtime.__enter__()
+        except ProtocolError as error:
+            self.fail(str(error))
         env = os.environ.copy()
-        env["DISPLAY"] = ":1"
         proc = subprocess.Popen(
             [str(SIMULATOR), str(bundle)],
             env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -124,8 +133,7 @@ class ProductionDoorBudgetTests(unittest.TestCase):
                 proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 proc.kill()
-            fcntl.flock(lock, fcntl.LOCK_UN)
-            lock.close()
+            runtime.__exit__(None, None, None)
 
     def _walk(self, proc, trace):
         deadline = time.time() + 20
@@ -160,7 +168,7 @@ class ProductionDoorBudgetTests(unittest.TestCase):
                 break
             _key(window, "s", gap=0.45)
         time.sleep(1.5)
-        self._shot(window, "/tmp/door-budget-end.png")
+        self._shot(window, self.evidence / "door-budget-end.png")
         rows = _trace_rows(trace)
         text = trace.read_text(errors="replace")
         doors = [heap for phase, heap in rows if phase == "door.map.end"]
@@ -202,7 +210,7 @@ class ProductionDoorBudgetTests(unittest.TestCase):
             if predicate(window):
                 return
             _key(window, "s", gap=0.35)
-        self._shot(window, "/tmp/door-budget-stuck.png")
+        self._shot(window, self.evidence / "door-budget-stuck.png")
         left = self._dark_fraction(window, (0.05, 0.08, 0.24, 0.42))
         right = self._dark_fraction(window, (0.58, 0.12, 0.78, 0.58))
         whole = self._dark_fraction(window, (0.08, 0.10, 0.80, 0.72))
@@ -216,7 +224,7 @@ class ProductionDoorBudgetTests(unittest.TestCase):
             if self._sig(window, box) != before:
                 _key(window, "s", gap=0.5)
                 return
-        self._shot(window, "/tmp/door-budget-stuck.png")
+        self._shot(window, self.evidence / "door-budget-stuck.png")
         self.fail("preset cursor did not move")
 
     def _step(self, window, key):
@@ -296,7 +304,7 @@ class ProductionDoorBudgetTests(unittest.TestCase):
                 if changed >= minimum and after == self._sig(window, box):
                     return True
         if required:
-            self._shot(window, "/tmp/door-budget-stuck.png")
+            self._shot(window, self.evidence / "door-budget-stuck.png")
             self.fail("screen did not change after %s (moved %d)" % (key, best))
         return False
 
@@ -321,7 +329,7 @@ class ProductionDoorBudgetTests(unittest.TestCase):
                 continue
             if self._stable(window, whole, 0.45):
                 return
-        self._shot(window, "/tmp/door-budget-title.png")
+        self._shot(window, self.evidence / "door-budget-title.png")
         self.fail("intro movie did not reach the title menu")
 
     def _reach_title(self, window):
@@ -332,7 +340,7 @@ class ProductionDoorBudgetTests(unittest.TestCase):
                 _key(window, "s", gap=0.45)
                 continue
             return
-        self._shot(window, "/tmp/door-budget-title.png")
+        self._shot(window, self.evidence / "door-budget-title.png")
         self.fail("intro movie did not reach the title")
 
     def _letterbox(self, window):

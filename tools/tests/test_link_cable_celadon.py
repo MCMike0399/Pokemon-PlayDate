@@ -19,10 +19,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from tools.harness.run import sdk_path
+from tools.tests import _env as host_env
 
 PATCH = ROOT / "tools/notes/lane-e-link-cable-celadon-4f.patch"
 SCENARIO = ROOT / "tools/harness/scenarios/link-cable-celadon.json"
-POKERED = Path(os.environ.get("POKERED_REFERENCE_DIR", "/tmp/pokered"))
+POKERED = host_env.pokered_reference()
 CAVE = POKERED / "data/maps/objects/CeruleanCave1F.asm"
 BALLS = (
     "object_event  7, 13, SPRITE_POKE_BALL, STAY, NONE, TEXT_CERULEANCAVE1F_FULL_RESTORE, FULL_RESTORE",
@@ -32,7 +33,7 @@ BALLS = (
 
 
 def run_journey(output):
-    sdk = sdk_path(os.environ.get("PLAYDATE_SDK_PATH"))
+    sdk = sdk_path(str(host_env.playdate_sdk()))
     output = Path(output)
     if output.exists():
         shutil.rmtree(output)
@@ -91,7 +92,11 @@ class CeladonLinkCableTests(unittest.TestCase):
             self.assertIn('["sellPrice"] = 1050', row, stone)
 
     def test_walk_buy_and_evolve_kadabra_before_the_elite_four(self):
-        output = Path(os.environ.get("LINK_CABLE_JOURNEY_OUTPUT", "/tmp/link-cable-celadon"))
+        if os.environ.get("LINK_CABLE_JOURNEY_OUTPUT"):
+            output = Path(os.environ["LINK_CABLE_JOURNEY_OUTPUT"])
+        else:
+            output = host_env.scratch_dir("link-cable-celadon")
+            self.addCleanup(shutil.rmtree, output, True)
         _proc, summary = run_journey(output)
         self.assertTrue(summary.get("ok"), summary.get("error"))
         species = ((summary.get("last_snapshot") or {}).get("pokemon") or {}).get("species")

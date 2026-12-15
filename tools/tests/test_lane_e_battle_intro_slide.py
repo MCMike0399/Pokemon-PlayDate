@@ -29,9 +29,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from tools.harness.run import sdk_path
+from tools.tests import _env as host_env
 
 PATCH = ROOT / "tools/notes/lane-e-battle-intro-slide.patch"
-CORE = Path(os.environ.get("POKERED_REFERENCE_DIR", "/tmp/pokered")) / "engine/battle/core.asm"
+CORE = host_env.pokered_reference() / "engine/battle/core.asm"
 SCENARIO = {
     "commands": [
         {
@@ -85,18 +86,23 @@ class BattleIntroSlideTests(unittest.TestCase):
         self.assertIn("core.asm:70", note)
         self.assertNotIn("MallocPoolSize", note)
 
-        output = Path(os.environ.get(
-            "BATTLE_INTRO_SLIDE_OUTPUT", "/tmp/battle-intro-slide"))
-        if output.exists():
-            shutil.rmtree(output)
-        scenario = output.parent / "battle-intro-slide.json"
+        if os.environ.get("BATTLE_INTRO_SLIDE_OUTPUT"):
+            output = Path(os.environ["BATTLE_INTRO_SLIDE_OUTPUT"])
+            if output.exists():
+                shutil.rmtree(output)
+            scenario = output.parent / "battle-intro-slide.json"
+        else:
+            work = host_env.scratch_dir("battle-intro-slide")
+            self.addCleanup(shutil.rmtree, work, True)
+            output = work / "run"
+            scenario = work / "scenario.json"
         # The runner requires the output directory to be absent, so the
         # scenario file lives beside it.
         scenario.write_text(json.dumps(SCENARIO))
         proc = subprocess.run(
             [
                 sys.executable, "tools/harness/run.py",
-                "--sdk", str(sdk_path(os.environ.get("PLAYDATE_SDK_PATH"))),
+                "--sdk", str(sdk_path(str(host_env.playdate_sdk()))),
                 "--scenario", str(scenario),
                 "--output", str(output),
                 "--timeout", "180",

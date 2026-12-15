@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from tools.harness.run import sdk_path
+from tools.tests import _env as host_env
 PARTY = ROOT / "Source/game/partyState.lua"
 PAUSE = ROOT / "Source/game/pauseState.lua"
 PATCH = ROOT / "tools/notes/lane-e-party-import.patch"
@@ -82,10 +83,16 @@ class PartyImportTests(unittest.TestCase):
         self.assertNotIn('import "game/gbFont"', functions)
 
     def test_boot_opens_party_status_and_trainer_card(self):
-        output = Path(os.environ.get("PARTY_IMPORT_OUTPUT", "/tmp/party-import-boot"))
-        if output.exists():
-            shutil.rmtree(output)
-        scenario = output.parent / "party-import-boot.json"
+        if os.environ.get("PARTY_IMPORT_OUTPUT"):
+            output = Path(os.environ["PARTY_IMPORT_OUTPUT"])
+            if output.exists():
+                shutil.rmtree(output)
+            scenario = output.parent / "party-import-boot.json"
+        else:
+            work = host_env.scratch_dir("party-import-boot")
+            self.addCleanup(shutil.rmtree, work, True)
+            output = work / "run"
+            scenario = work / "scenario.json"
         scenario.write_text(json.dumps({
             "commands": [
                 {"op": "fixture", "options": {
@@ -126,7 +133,7 @@ class PartyImportTests(unittest.TestCase):
         proc = subprocess.run(
             [
                 sys.executable, "tools/harness/run.py",
-                "--sdk", str(sdk_path(os.environ.get("PLAYDATE_SDK_PATH"))),
+                "--sdk", str(sdk_path(str(host_env.playdate_sdk()))),
                 "--scenario", str(scenario),
                 "--output", str(output),
                 "--timeout", "180",
@@ -136,7 +143,6 @@ class PartyImportTests(unittest.TestCase):
             check=False,
             text=True,
             capture_output=True,
-            env={**os.environ, "DISPLAY": os.environ.get("DISPLAY", ":1")},
         )
         outcome = output / "outcome.json"
         detail = (proc.stderr or "") + (proc.stdout or "")
