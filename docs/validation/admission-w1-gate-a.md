@@ -70,3 +70,11 @@ With `PARCEL_BUNDLE_SOURCE` set, the four pinned parcel tests run and error on `
 With the move cache present, the runtime-coverage tests fail because Protect, Solar Beam, Skull Bash, and Bide evidence is stale. `test_runtime_sdk_evidence` reports the same stale Protect projection. Owner MOVE-BEHAVIOR and BATRULE. The coverage hashes were not refreshed. A missing cache turns that class into setup errors instead, which is the 9-test shift above.
 
 The retrigger heap failure stays with RESIDENCY. This session did not re-run that simulator test.
+
+## Pure-host on this branch
+
+`python3 tools/run_tests.py --class pure-host` on `269b46be`, after rebase onto `49c2227c`, selected 1638 tests. Both pins were set. The counts are 1562 pass, 12 fail, 57 error, 7 skip. That is the qualified reading. `make compile` exited 0.
+
+The 12 failures are the stone-tag hash, three lane-e patches against `battle.lua` and `gbFont.lua`, the three stale runtime-coverage assertions, the stale Protect projection, `Source/data/maps.lua`, and two substitute-art freezes. None of those files are in this change.
+
+`bash tools/cloud/smoke.sh --force` then passed. `make test-harness` ran 57 tests with 5 skipped. `make harness-smoke` passed. The Lua host subset ran 117 tests and passed.
