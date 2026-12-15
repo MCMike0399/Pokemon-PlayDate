@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1649,
+    "pure-host": 1650,
     "sdk-compile": 12,
     "simulator": 16,
     "device": 0
@@ -904,6 +904,7 @@
     "tools.tests.test_lane_e_shift_prompt.ShiftPromptTests.test_question_and_menu_are_one_screen": "pure-host",
     "tools.tests.test_lane_e_shift_prompt.ShiftPromptTests.test_shift_prompt_stays_in_the_gb_font": "pure-host",
     "tools.tests.test_lane_e_sky_attack.SkyAttackTests.test_two_turn_charge_does_not_grant_invulnerability": "pure-host",
+    "tools.tests.test_lane_e_source_map_contract_memory.SourceMapContractMemoryTests.test_absent_catalogue_key_falls_through_to_the_base_store": "pure-host",
     "tools.tests.test_lane_e_source_map_contract_memory.SourceMapContractMemoryTests.test_catalog_registration_releases_the_shared_compact": "pure-host",
     "tools.tests.test_lane_e_source_map_contract_memory.SourceMapContractMemoryTests.test_catalogue_copies_share_immutable_tile_rows": "pure-host",
     "tools.tests.test_lane_e_source_map_contract_memory.SourceMapContractMemoryTests.test_full_map_contracts_do_not_keep_a_second_expanded_copy": "pure-host",
