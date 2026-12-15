@@ -2,7 +2,7 @@
   "id": "M2-D1",
   "wave": 2,
   "summary": "Victory Road, Routes 22 and 23, Viridian Gym, and Moltres. Owns lateKantoStory.lua and lateKanto scenes.",
-  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "base": "621f3c2b140d2761aaf0b590c8843c164402498c",
   "depends_on": [
     "W0-6",
     "W0-5",

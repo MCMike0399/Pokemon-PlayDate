@@ -2,7 +2,7 @@
   "id": "M1-MOVE-BEHAVIOR",
   "wave": 1,
   "summary": "Move behavior. effects.lua is handed to M1-ABILITY. moveSupport.lua stays with M1-MOVE-DATA. Owns the runtime-move coverage registry and its tests.",
-  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "base": "621f3c2b140d2761aaf0b590c8843c164402498c",
   "depends_on": [
     "W0-6",
     "M1-BATRULE",
@@ -28,6 +28,7 @@
     "tools/verify_moves/runtime_coverage.py",
     "tools/tests/test_runtime_move_coverage.py",
     "tools/references/runtime-move-coverage.json",
+    "tools/tests/test_runtime_sdk_evidence.py",
     "tools/test_classes.json"
   ],
   "evidence": "lane-evidence/M1-MOVE-BEHAVIOR",

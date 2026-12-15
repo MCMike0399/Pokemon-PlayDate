@@ -2,7 +2,7 @@
   "id": "M2-B",
   "wave": 2,
   "summary": "Saffron, Silph, Sabrina, and Fly checkpoint. Paths are split across M2-B-SILPH and M2-B-SAFFRON.",
-  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "base": "621f3c2b140d2761aaf0b590c8843c164402498c",
   "depends_on": [
     "W0-6",
     "W0-5",

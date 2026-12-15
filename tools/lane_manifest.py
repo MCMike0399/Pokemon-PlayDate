@@ -6,11 +6,16 @@ depends_on orders them, so only one lane owns that path at a time.
 
 tools/test_classes.json is shared test registration. Every lane lists it
 and may add its own new test ids. The overlap check ignores that one path.
+
+Packet bases come from the integration tip. --write-packets stamps that tip
+into the manifest and the packets. --check-lane reads a changed-file list
+and fails when a path is outside that lane's writable set.
 """
 import argparse
 import copy
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -75,6 +80,13 @@ REQUIRED_PATHS = (
     "tools/tests/test_parcel_journey.py",
     "tools/tests/test_m1_batui.py",
     "tools/tests/test_pokedex_evidence.py",
+    "tools/tests/test_lorelei_continue.py",
+    "tools/tests/test_cinnabar_stay_motion.py",
+    "tools/tests/test_pc_dex_ui.py",
+    "tools/tests/test_m1_residency_plateau.py",
+    "tools/tests/test_runtime_sdk_evidence.py",
+    "tools/tests/save_recovery_scenarios/qualify.lua",
+    "tools/fixtures/lorelei-1337/adventure.a.json",
     "tools/harness/save_recovery.py",
     "tools/harness/save_recovery_evidence.py",
     "tools/harness/cases/save-recovery.json",
@@ -236,13 +248,57 @@ def ownership_errors(lanes, graph, paths, label):
     return errors
 
 
-def packet_errors(lanes):
+def current_tip(root=None):
+    """The integration commit packets must name.
+
+    A lane branch's own HEAD moves with every commit. The dispatch base does
+    not, until integration itself moves and this command is run again.
+    """
+    root = root or PROJECT
+    for ref in ("origin/integration/finish-game", "integration/finish-game", "HEAD"):
+        result = subprocess.run(
+            ["git", "rev-parse", "--verify", ref],
+            cwd=root,
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode != 0:
+            continue
+        sha = result.stdout.strip()
+        if BASE_COMMIT.fullmatch(sha):
+            return sha
+    raise SystemExit("could not resolve the integration tip")
+
+
+def stamp_text(text, tip):
+    """Replace the one recorded base with the integration tip.
+
+    The manifest stores that base once per lane and once in the source line.
+    A second run with the same tip returns the same text.
+    """
+    if BASE_COMMIT.fullmatch(tip or "") is None:
+        raise SystemExit("integration tip must be a 40-character commit")
+    found = set(re.findall(r'"base": "([0-9a-f]{40})"', text))
+    found.update(re.findall(r"packets based at ([0-9a-f]{40})", text))
+    if not found:
+        raise SystemExit("manifest has no base commit")
+    if len(found) != 1:
+        raise SystemExit("manifest bases disagree: " + ", ".join(sorted(found)))
+    old = next(iter(found))
+    if old == tip:
+        return text
+    return text.replace(old, tip)
+
+
+def packet_errors(lanes, tip=None):
     errors = []
     for lane in lanes:
         lane_id = lane.get("id") or "?"
         base = lane.get("base")
         if not isinstance(base, str) or BASE_COMMIT.fullmatch(base) is None:
             errors.append(lane_id + " missing base commit")
+        elif tip is not None and base != tip:
+            errors.append(lane_id + " base is stale, expected " + tip)
         commands = lane.get("acceptance")
         if (
             not isinstance(commands, list)
@@ -345,14 +401,35 @@ def finding_errors(data):
     return errors
 
 
-def check_manifest(data):
+def check_changed_files(data, lane_id, paths):
+    """Paths from a pull request diff that this lane does not list as writable."""
+    lane = next((item for item in (data.get("lanes") or []) if item.get("id") == lane_id), None)
+    if lane is None:
+        return ["unknown lane " + str(lane_id)]
+    patterns = expand_writable(lane)
+    errors = []
+    for path in paths:
+        if any(matches(pattern, path) for pattern in patterns):
+            continue
+        errors.append(lane_id + " cannot write " + path)
+    return errors
+
+
+def read_changed_files(path):
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    return [line.strip() for line in lines if line.strip() and not line.strip().startswith("#")]
+
+
+def check_manifest(data, tip=None):
     errors = []
     lanes = data.get("lanes") or []
     ids = [lane.get("id") for lane in lanes]
     if len(ids) != len(set(ids)) or any(not item for item in ids):
         errors.append("lane ids must be present and unique")
         return errors
-    errors.extend(packet_errors(lanes))
+    if tip is None:
+        tip = current_tip()
+    errors.extend(packet_errors(lanes, tip))
     errors.extend(registration_errors(lanes))
     errors.extend(test_path_errors(lanes))
     errors.extend(finding_errors(data))
@@ -525,6 +602,25 @@ def self_test(path=None, packets=None):
     drifted["lanes"][0]["findings"] = int(drifted["lanes"][0].get("findings") or 0) + 1
     if not any(item.startswith("findings ") for item in check_manifest(drifted)):
         raise SystemExit("findings total drift was accepted")
+    tip = data["lanes"][0]["base"]
+    stale = copy.deepcopy(data)
+    stale["lanes"][0]["base"] = "0" * 40
+    if not any("base is stale, expected " + tip in item for item in check_manifest(stale, tip)):
+        raise SystemExit("stale base was accepted")
+    stamped = stamp_text('{"base": "' + ("a" * 40) + '", "source": "packets based at ' + ("a" * 40) + '"}', "b" * 40)
+    if stamped.count("b" * 40) != 2 or "a" * 40 in stamped:
+        raise SystemExit("stamp did not replace the recorded base")
+    if stamp_text(stamped, "b" * 40) != stamped:
+        raise SystemExit("stamping the current tip changed the text")
+    outside = check_changed_files(data, "M1-BATUI", [
+        "Source/main.lua",
+        CLASS_MAP,
+        "Source/battle/battleScene.lua",
+    ])
+    if outside != ["M1-BATUI cannot write Source/main.lua"]:
+        raise SystemExit("changed-file check mismatch: " + repr(outside))
+    if check_changed_files(data, "NO-LANE", ["Source/main.lua"]) != ["unknown lane NO-LANE"]:
+        raise SystemExit("unknown lane was accepted")
     print("lane_manifest self-test ok")
     return 0
 
@@ -533,15 +629,33 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     parser.add_argument("--packets", type=Path, default=PACKET_DIR)
+    parser.add_argument("--base", help="integration tip to stamp; default is origin/integration/finish-game")
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--write-packets", action="store_true")
+    parser.add_argument("--check-lane", help="lane id checked against --changed-files")
+    parser.add_argument("--changed-files", type=Path, help="newline-separated paths from a pull request diff")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test(args.manifest, args.packets)
+    if args.check_lane or args.changed_files:
+        if not args.check_lane or args.changed_files is None:
+            print("check-lane and changed-files are required together")
+            return 1
+        data = load_manifest(args.manifest)
+        problems = check_changed_files(data, args.check_lane, read_changed_files(args.changed_files))
+        for item in problems:
+            print(item)
+        if problems:
+            return 1
+        print(args.check_lane + " changed files ok")
+        return 0
     data = load_manifest(args.manifest)
     if args.write_packets:
+        tip = args.base or current_tip()
+        args.manifest.write_text(stamp_text(args.manifest.read_text(encoding="utf-8"), tip), encoding="utf-8")
+        data = load_manifest(args.manifest)
         count = write_packets(data, args.packets)
-        print("wrote " + str(count) + " packets")
+        print("wrote " + str(count) + " packets at " + tip)
     problems = check_manifest(data)
     problems.extend(check_packets(data, args.packets))
     for item in problems:

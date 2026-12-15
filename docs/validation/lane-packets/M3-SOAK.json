@@ -2,7 +2,7 @@
   "id": "M3-SOAK",
   "wave": 3,
   "summary": "Simulator long sessions",
-  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "base": "621f3c2b140d2761aaf0b590c8843c164402498c",
   "depends_on": [
     "M3-MEAS"
   ],
