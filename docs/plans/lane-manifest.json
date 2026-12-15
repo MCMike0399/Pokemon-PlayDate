@@ -1,22 +1,40 @@
 {
   "version": 1,
-  "source": "plan sections C.2 through C.6, with C.0 hot files assigned to one owner at a time",
+  "source": "plan sections C.2 through C.6, Wave 0 review B6 ownership, packets based at 66457945b53fd95a64db01f67857add736388220, finding counts from coverage-current.md at that commit",
   "lanes": [
     {
       "id": "W0-0",
       "wave": 0,
       "summary": "Cloud environment bootstrap",
-      "writable": [".cursor/environment.json", "tools/cloud/bootstrap.sh", "tools/cloud/smoke.sh", "tools/cloud/env.sh", "docs/dev/CLOUD_ENV.md"],
-      "depends_on": []
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "bash tools/cloud/smoke.sh"
+      ],
+      "writable": [
+        ".cursor/environment.json",
+        "tools/cloud/bootstrap.sh",
+        "tools/cloud/smoke.sh",
+        "tools/cloud/env.sh",
+        "docs/dev/CLOUD_ENV.md",
+        "tools/tests/test_smoke_concurrency.py"
+      ],
+      "depends_on": [],
+      "findings": 0
     },
     {
       "id": "W0-1",
       "wave": 0,
       "summary": "Baseline, gate tooling, lane manifest, and runtime-owning tests",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 tools/run_tests.py --check-classes",
+        "python3 tools/gate_compare.py --self-test",
+        "python3 tools/lane_manifest.py --self-test",
+        "python3 tools/harness/shard_gates.py --self-test"
+      ],
       "writable": [
         "tools/run_tests.py",
         "tools/gate_compare.py",
-        "tools/test_classes.json",
         "tools/harness/shard_gates.py",
         "tools/lane_manifest.py",
         "docs/plans/lane-manifest.json",
@@ -38,12 +56,19 @@
         "tools/tests/test_lane_e_viridian_sleepy_retrigger_heap.py",
         "tools/tests/test_link_cable_celadon.py"
       ],
-      "depends_on": ["W0-0"]
+      "depends_on": [
+        "W0-0"
+      ],
+      "findings": 0
     },
     {
       "id": "W0-2",
       "wave": 0,
       "summary": "Harvest and defect register",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 tools/patch_ledger.py --check"
+      ],
       "writable": [
         "tools/patch_ledger.py",
         "docs/validation/patch-ledger.md",
@@ -51,51 +76,110 @@
         "docs/validation/defect-register.md",
         "docs/validation/saves-index.json"
       ],
-      "depends_on": ["W0-1"]
+      "depends_on": [
+        "W0-1"
+      ],
+      "findings": 0
     },
     {
       "id": "W0-3a",
       "wave": 0,
       "summary": "World inventory",
-      "writable": ["tools/inventory/world_*.py", "docs/validation/inventory-world.json"],
-      "depends_on": ["W0-1"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 tools/inventory/world_inventory.py --check"
+      ],
+      "writable": [
+        "tools/inventory/world_*.py",
+        "docs/validation/inventory-world.json"
+      ],
+      "depends_on": [
+        "W0-1"
+      ],
+      "findings": 0
     },
     {
       "id": "W0-3b",
       "wave": 0,
       "summary": "Mechanics exposure analysis",
-      "writable": ["tools/inventory/mechanics_*.py", "docs/validation/inventory-mechanics.json"],
-      "depends_on": ["W0-1"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 tools/inventory/mechanics_inventory.py --check"
+      ],
+      "writable": [
+        "tools/inventory/mechanics_*.py",
+        "docs/validation/inventory-mechanics.json",
+        "tools/tests/test_inventory_reachability.py"
+      ],
+      "depends_on": [
+        "W0-1"
+      ],
+      "findings": 0
     },
     {
       "id": "W0-3c",
       "wave": 0,
-      "summary": "Coverage strict release validator",
+      "summary": "Coverage strict release validator. Generated coverage outputs belong to ROOT.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 tools/check_coverage_matrix.py --project . --matrix docs/validation/coverage-current.json --release"
+      ],
       "writable": [
         "tools/check_coverage_matrix.py",
-        "docs/validation/coverage-current.json",
-        "docs/validation/coverage-current.md"
+        "tools/coverage_inventory_ids.py",
+        "tools/backfill_coverage_inventory_ids.py",
+        "tools/tests/test_coverage_matrix.py",
+        "tools/tests/test_coverage_release.py"
       ],
-      "depends_on": ["W0-3a", "W0-3b"]
+      "depends_on": [
+        "W0-3a",
+        "W0-3b"
+      ],
+      "findings": 0
     },
     {
       "id": "W0-4a",
       "wave": 0,
       "summary": "Test-environment portability. Modules are enumerated here, not a blanket tools/tests claim.",
-      "writable": ["tools/tests/_env.py"],
-      "depends_on": ["W0-2", "W0-3c"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_entry_ability_witness_math"
+      ],
+      "writable": [
+        "tools/tests/_env.py"
+      ],
+      "depends_on": [
+        "W0-2",
+        "W0-3c"
+      ],
+      "findings": 0
     },
     {
       "id": "W0-4b",
       "wave": 0,
       "summary": "Historical test repair. Disjoint from W0-4a and from W0-1 runtime tests.",
-      "writable": ["tools/tests/test_lane_e_yes_no_box.py"],
-      "depends_on": ["W0-2", "W0-3c"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_lane_e_yes_no_rows"
+      ],
+      "writable": [
+        "tools/tests/test_lane_e_yes_no_box.py"
+      ],
+      "depends_on": [
+        "W0-2",
+        "W0-3c"
+      ],
+      "findings": 0
     },
     {
       "id": "W0-4c",
       "wave": 0,
       "summary": "Generators, provenance, and production export. Owns Source/data/maps.lua because section D reserves it for generators.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -B -m tools.generate_move_support --check",
+        "python3 -m unittest tools.tests.test_production_build"
+      ],
       "writable": [
         "tools/generate_move_support.py",
         "tools/references/move-support.json",
@@ -103,35 +187,82 @@
         "tools/integration/kanto-first-entry/export.py",
         "tools/build.py",
         "docs/validation/host-tests.md",
-        "Source/data/maps.lua"
+        "Source/data/maps.lua",
+        "docs/validation/production-qualification.md"
       ],
-      "depends_on": ["W0-2", "W0-3c"]
+      "depends_on": [
+        "W0-2",
+        "W0-3c"
+      ],
+      "findings": 0
     },
     {
       "id": "W0-5",
       "wave": 0,
       "summary": "Journey recovery engineering",
-      "writable": ["tools/harness/*journey*.py", "tools/harness/restarting.py", "tools/lane_b_harness.py"],
-      "depends_on": ["W0-2", "W0-3c"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_journey_paths"
+      ],
+      "writable": [
+        "tools/harness/*journey*.py",
+        "tools/harness/restarting.py",
+        "tools/lane_b_harness.py"
+      ],
+      "depends_on": [
+        "W0-2",
+        "W0-3c"
+      ],
+      "findings": 0
     },
     {
       "id": "W0-6",
       "wave": 0,
       "summary": "Integrate PR 13 and PR 11",
-      "writable": ["Source/game/story.lua", "tools/tests/test_lane_e_battle_review.py"],
-      "depends_on": ["W0-4a", "W0-4b", "W0-4c", "W0-5"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_lane_e_battle_review"
+      ],
+      "writable": [
+        "Source/game/story.lua",
+        "tools/tests/test_lane_e_battle_review.py"
+      ],
+      "depends_on": [
+        "W0-4a",
+        "W0-4b",
+        "W0-4c",
+        "W0-5"
+      ],
+      "findings": 0
     },
     {
       "id": "W0-7",
       "wave": 0,
       "summary": "Status narrative",
-      "writable": ["README.md", "CLAUDE.md", "docs/validation/progress.md", "docs/validation/progress-history-2026-11.md"],
-      "depends_on": ["W0-6"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -c \"import pathlib; assert len(pathlib.Path('docs/validation/progress.md').read_text().splitlines()) <= 150\""
+      ],
+      "writable": [
+        "README.md",
+        "CLAUDE.md",
+        "docs/validation/progress.md",
+        "docs/validation/progress-history-2026-11.md",
+        "docs/validation/status-table.md"
+      ],
+      "depends_on": [
+        "W0-6"
+      ],
+      "findings": 0
     },
     {
       "id": "M1-SAVE-A",
       "wave": 1,
       "summary": "Save correctness and migration",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_archive_sharing"
+      ],
       "writable": [
         "Source/domain/sessionCodec.lua",
         "Source/domain/gameSession.lua",
@@ -143,64 +274,152 @@
         "Source/game/saves*.lua",
         "Source/world/sourceActors.lua"
       ],
-      "depends_on": ["W0-6"]
+      "depends_on": [
+        "W0-6"
+      ],
+      "findings": 4
     },
     {
       "id": "M1-SAVE-B",
       "wave": 1,
       "summary": "Recovery qualification",
-      "writable": ["tools/tests/test_save_recovery*.py"],
-      "depends_on": ["W0-6"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_save_recovery_evidence"
+      ],
+      "writable": [
+        "tools/tests/test_save_recovery*.py"
+      ],
+      "depends_on": [
+        "W0-6"
+      ],
+      "findings": 3
     },
     {
       "id": "M1-BATRULE",
       "wave": 1,
       "summary": "Battle resolution and shared battle.lua owner",
-      "writable": ["Source/battle/battle.lua", "Source/game/battleState.lua", "Source/game/trainerEvents.lua"],
-      "depends_on": ["W0-6"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_battle_path"
+      ],
+      "writable": [
+        "Source/battle/battle.lua",
+        "Source/game/battleState.lua",
+        "Source/game/trainerEvents.lua"
+      ],
+      "depends_on": [
+        "W0-6"
+      ],
+      "findings": 6
     },
     {
       "id": "M1-BATUI",
       "wave": 1,
       "summary": "Battle presentation and menus. Owns dialog.lua.",
-      "writable": ["Source/battle/battleScene.lua", "Source/ui/menu.lua", "Source/ui/dialog.lua"],
-      "depends_on": ["W0-6"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_lane_e_yes_no_rows"
+      ],
+      "writable": [
+        "Source/battle/battleScene.lua",
+        "Source/ui/menu.lua",
+        "Source/ui/dialog.lua"
+      ],
+      "depends_on": [
+        "W0-6"
+      ],
+      "findings": 1
     },
     {
       "id": "M1-MOVE-DATA",
       "wave": 1,
-      "summary": "Move data and generators",
-      "writable": ["tools/generate_gen5_data.py", "Source/battle/moves.lua", "Source/data/moveRegistry.lua", "tools/references/move-*.json"],
-      "depends_on": ["W0-6", "W0-4c"]
+      "summary": "Move data and generators. Owns moveSupport.lua, generated only, after W0-4c.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -B -m tools.generate_move_support --check",
+        "python3 -m unittest tools.tests.test_move_producer_contract"
+      ],
+      "writable": [
+        "tools/generate_gen5_data.py",
+        "tools/generate_move_support.py",
+        "Source/battle/moves.lua",
+        "Source/battle/moveSupport.lua",
+        "Source/data/moveRegistry.lua",
+        "tools/references/move-*.json",
+        "tools/tests/test_move_producer_contract.py",
+        "tools/tests/test_move_critical_generation.py",
+        "tools/tests/test_move_target_generation.py",
+        "tools/tests/test_move_verifier.py"
+      ],
+      "depends_on": [
+        "W0-6",
+        "W0-4c"
+      ],
+      "findings": 0
     },
     {
       "id": "M1-MOVE-BEHAVIOR",
       "wave": 1,
-      "summary": "Move behavior. battle.lua edits go through M1-BATRULE.",
+      "summary": "Move behavior. effects.lua is handed to M1-ABILITY. moveSupport.lua stays with M1-MOVE-DATA.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_lane_e_metronome tools.tests.test_move_failure_phazing"
+      ],
       "writable": [
         "Source/battle/effects.lua",
         "Source/battle/conditions.lua",
-        "Source/battle/moveSupport.lua",
         "Source/battle/dsl.lua",
-        "tools/tests/test_move_*.py"
+        "tools/tests/test_move_failure_phazing.py",
+        "tools/tests/test_lane_e_conversion.py",
+        "tools/tests/test_lane_e_counter_multihit.py",
+        "tools/tests/test_lane_e_dream_eater.py",
+        "tools/tests/test_lane_e_metronome.py",
+        "tools/tests/test_lane_e_mimic.py",
+        "tools/tests/test_lane_e_minimize.py",
+        "tools/tests/test_lane_e_mist.py",
+        "tools/tests/test_lane_e_razor_wind.py",
+        "tools/tests/test_lane_e_sky_attack.py"
       ],
-      "depends_on": ["W0-6", "M1-BATRULE", "M1-MOVE-DATA"]
+      "depends_on": [
+        "W0-6",
+        "M1-BATRULE",
+        "M1-MOVE-DATA"
+      ],
+      "findings": 232
     },
     {
       "id": "M1-ABILITY",
       "wave": 1,
-      "summary": "Abilities. effects.lua hooks wait until M1-MOVE-BEHAVIOR merges.",
+      "summary": "Abilities. Takes effects.lua after M1-MOVE-BEHAVIOR. HELD submits hooks through the current owner.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_entry_ability_witness_math"
+      ],
       "writable": [
         "Source/battle/ordinaryAbilities.lua",
         "Source/battle/contactAbilities.lua",
-        "Source/battle/effects.lua"
+        "Source/battle/effects.lua",
+        "tools/references/common-abilities-oracle/**",
+        "tools/tests/test_entry_ability_witness_math.py",
+        "tools/tests/test_ability_metadata.py",
+        "tools/tests/test_contact_ability_sources.py",
+        "tools/tests/test_endgame_abilities.py"
       ],
-      "depends_on": ["W0-6", "M1-MOVE-BEHAVIOR"]
+      "depends_on": [
+        "W0-6",
+        "M1-MOVE-BEHAVIOR"
+      ],
+      "findings": 145
     },
     {
       "id": "M1-HELD",
       "wave": 1,
       "summary": "Held items, specimen traits, and persistence",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_pickup_data"
+      ],
       "writable": [
         "Source/battle/pickupHeld.lua",
         "Source/domain/specimen.lua",
@@ -208,14 +427,23 @@
         "Source/domain/pickup.lua",
         "Source/data/specimenData.lua",
         "Source/data/specimenTraits.lua",
-        "Source/data/lightBall.lua"
+        "Source/data/lightBall.lua",
+        "tools/generate_specimen_data.py",
+        "tools/generate_specimen_traits.py"
       ],
-      "depends_on": ["W0-6"]
+      "depends_on": [
+        "W0-6"
+      ],
+      "findings": 8
     },
     {
       "id": "M1-ITEM",
       "wave": 1,
       "summary": "Items and transactions",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_item_generator"
+      ],
       "writable": [
         "tools/generate_items.py",
         "Source/data/items.lua",
@@ -224,33 +452,93 @@
         "Source/domain/itemStorage.lua",
         "tools/tests/test_item*.py"
       ],
-      "depends_on": ["W0-6"]
+      "depends_on": [
+        "W0-6"
+      ],
+      "findings": 161
     },
     {
       "id": "M1-PARTY-A",
       "wave": 1,
       "summary": "Party, status, and learning",
-      "writable": ["Source/game/partyState.lua", "Source/game/statusScreen.lua", "Source/game/learningState.lua"],
-      "depends_on": ["W0-6"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_lane_e_party_status_type"
+      ],
+      "writable": [
+        "Source/game/partyState.lua",
+        "Source/game/statusScreen.lua",
+        "Source/game/learningState.lua"
+      ],
+      "depends_on": [
+        "W0-6"
+      ],
+      "findings": 3
     },
     {
       "id": "M1-BAG",
       "wave": 1,
       "summary": "Bag and shop transactions",
-      "writable": ["Source/game/bagState.lua", "Source/game/shopState.lua", "Source/game/martList.lua", "Source/game/pauseState.lua"],
-      "depends_on": ["W0-6"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_lane_e_bag_yen"
+      ],
+      "writable": [
+        "Source/game/bagState.lua",
+        "Source/game/shopState.lua",
+        "Source/game/martList.lua",
+        "Source/game/pauseState.lua"
+      ],
+      "depends_on": [
+        "W0-6"
+      ],
+      "findings": 0
     },
     {
       "id": "M1-PC-DEX",
       "wave": 1,
-      "summary": "PC and Pokedex",
-      "writable": ["Source/game/pcState.lua"],
-      "depends_on": ["W0-6"]
+      "summary": "PC and Pokedex UI. Owns pcState, itemPCState, and pokedexState.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_pokedex_generator"
+      ],
+      "writable": [
+        "Source/game/pcState.lua",
+        "Source/game/itemPCState.lua",
+        "Source/game/pokedexState.lua"
+      ],
+      "depends_on": [
+        "W0-6"
+      ],
+      "findings": 306
+    },
+    {
+      "id": "M1-DEX",
+      "wave": 1,
+      "summary": "Pokedex species evidence. UI states stay with M1-PC-DEX.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_pokedex_generator"
+      ],
+      "writable": [
+        "tools/tests/test_pokedex_evidence*.py",
+        "tools/tests/test_pokedex_generator.py",
+        "docs/validation/pokedex-evidence/**"
+      ],
+      "depends_on": [
+        "W0-6",
+        "M1-PC-DEX"
+      ],
+      "findings": 0
     },
     {
       "id": "M1-FRONT",
       "wave": 1,
       "summary": "Front end and naming",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_lane_k_learn_name"
+      ],
       "writable": [
         "Source/game/namingState.lua",
         "Source/game/titleState.lua",
@@ -259,36 +547,58 @@
         "Source/game/gbFont.lua",
         "Source/game/saveScreen.lua"
       ],
-      "depends_on": ["W0-6"]
+      "depends_on": [
+        "W0-6"
+      ],
+      "findings": 1
     },
     {
       "id": "M1-LEAGUE",
       "wave": 1,
       "summary": "League progression. Owns eventState.lua until M1-HALL.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_endgame_story"
+      ],
       "writable": [
         "Source/game/endgameStory.lua",
         "Source/game/eventState.lua",
         "Source/game/postgameStory.lua",
         "Source/data/endgame/*"
       ],
-      "depends_on": ["W0-6"]
+      "depends_on": [
+        "W0-6"
+      ],
+      "findings": 58
     },
     {
       "id": "M1-HALL",
       "wave": 1,
       "summary": "Hall of Fame and credits. Takes endgameStory.lua and eventState.lua after M1-LEAGUE.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_lane_e_hall_of_fame_fidelity"
+      ],
       "writable": [
         "Source/game/creditsDraw.lua",
         "Source/game/creditsPlayer.lua",
         "Source/game/endgameStory.lua",
         "Source/game/eventState.lua"
       ],
-      "depends_on": ["W0-6", "M1-LEAGUE"]
+      "depends_on": [
+        "W0-6",
+        "M1-LEAGUE"
+      ],
+      "findings": 2
     },
     {
       "id": "M1-AUD-DATA",
       "wave": 1,
       "summary": "Audio synthesis and data",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_audio_parser"
+      ],
       "writable": [
         "Source/audio/shape.lua",
         "Source/audio/engine.lua",
@@ -299,12 +609,19 @@
         "Source/audio/crydata.lua",
         "tools/audio/**"
       ],
-      "depends_on": ["W0-6"]
+      "depends_on": [
+        "W0-6"
+      ],
+      "findings": 0
     },
     {
       "id": "M1-AUD-CUES",
       "wave": 1,
       "summary": "Audio cue dispatch. Uses dialog through M1-BATUI and does not edit it.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_audio_events"
+      ],
       "writable": [
         "Source/game/kantoAudio.lua",
         "Source/audio/events.lua",
@@ -312,12 +629,20 @@
         "Source/audio/receiptWait.lua",
         "Source/audio/healSchedule.lua"
       ],
-      "depends_on": ["W0-6", "M1-AUD-DATA"]
+      "depends_on": [
+        "W0-6",
+        "M1-AUD-DATA"
+      ],
+      "findings": 0
     },
     {
       "id": "M1-RESIDENCY",
       "wave": 1,
       "summary": "Production residency. Single owner of main.lua and zone.lua.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_lane_e_postgame_residency"
+      ],
       "writable": [
         "Source/world/overworld.lua",
         "Source/world/zone.lua",
@@ -329,93 +654,481 @@
         "Source/game/fieldTravelRequests.lua",
         "Source/main.lua"
       ],
-      "depends_on": ["W0-6"]
+      "depends_on": [
+        "W0-6"
+      ],
+      "findings": 4
     },
     {
       "id": "M1-HARNESS",
       "wave": 1,
       "summary": "SDK harness reliability",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_lane_e_harness_trace"
+      ],
       "writable": [
         "Source/dev/harness.lua",
         "tools/harness/protocol.py",
         "tools/harness/run.py",
         "tools/harness/dev_imports.lua"
       ],
-      "depends_on": ["W0-6"]
+      "depends_on": [
+        "W0-6"
+      ],
+      "findings": 4
+    },
+    {
+      "id": "M1-JOURNEY",
+      "wave": 1,
+      "summary": "Journey recovery continuation. Owns the journey drivers after W0-5 and the harness interface.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_journey_paths tools.tests.test_journey_history"
+      ],
+      "writable": [
+        "tools/harness/*journey*.py",
+        "tools/harness/restarting.py",
+        "tools/tests/test_journey_dialog.py",
+        "tools/tests/test_journey_history.py",
+        "tools/tests/test_journey_parcel_fainted_lead.py",
+        "tools/tests/test_journey_paths.py"
+      ],
+      "depends_on": [
+        "W0-5",
+        "M1-HARNESS"
+      ],
+      "findings": 0
     },
     {
       "id": "M2-A",
       "wave": 2,
       "summary": "Earned continuity through checkpoint B",
-      "writable": ["tools/harness/*journey*.py", "docs/validation/saves-index.json"],
-      "depends_on": ["W0-6", "W0-5", "W0-2"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_journey_paths"
+      ],
+      "writable": [
+        "tools/harness/*journey*.py",
+        "docs/validation/saves-index.json"
+      ],
+      "depends_on": [
+        "W0-6",
+        "W0-5",
+        "W0-2",
+        "M1-JOURNEY"
+      ],
+      "findings": 1670
+    },
+    {
+      "id": "M2-A0",
+      "wave": 2,
+      "summary": "Shared progression and earned-chain coordination for the checkpoint B split.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -c \"import pathlib; pathlib.Path('docs/validation/chain-saves.json').read_text()\""
+      ],
+      "writable": [
+        "Source/game/midgameStoryWarps.lua",
+        "docs/validation/chain-saves.json"
+      ],
+      "depends_on": [
+        "W0-6",
+        "W0-5"
+      ],
+      "findings": 0
+    },
+    {
+      "id": "M2-A1",
+      "wave": 2,
+      "summary": "Pallet, Viridian, Pewter, Mt. Moon, and Routes 1-4 route preparation.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_viridian_generator"
+      ],
+      "writable": [
+        "Source/data/viridianSlice.lua",
+        "Source/data/viridianSlice/**",
+        "Source/data/pewterSlice.lua",
+        "Source/data/pewterSlice/**",
+        "Source/game/pewterEvents.lua",
+        "Source/game/pewterWorld.lua",
+        "Source/data/sourceSlice/MtMoon*.json",
+        "Source/data/zRemainder/PalletTown.json"
+      ],
+      "depends_on": [
+        "W0-6",
+        "W0-5",
+        "M2-A0"
+      ],
+      "findings": 0
+    },
+    {
+      "id": "M2-A2",
+      "wave": 2,
+      "summary": "Cerulean, Vermilion, SS Anne, Diglett's Cave, and the associated routes.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_cerulean_story tools.tests.test_cerulean_routes"
+      ],
+      "writable": [
+        "Source/game/ceruleanRoutes.lua",
+        "Source/game/ceruleanRoutesState.lua",
+        "Source/game/ceruleanStory.lua",
+        "Source/data/ceruleanRoutes/**",
+        "Source/data/ceruleanStory/**",
+        "Source/game/vermilion*.lua",
+        "Source/data/vermilion*/**"
+      ],
+      "depends_on": [
+        "W0-6",
+        "W0-5",
+        "M2-A0"
+      ],
+      "findings": 0
+    },
+    {
+      "id": "M2-A3",
+      "wave": 2,
+      "summary": "Rock Tunnel, Lavender, Tower, Celadon outside the Game Corner, Rocket Hideout, and the eastern connections. Tower maps in midgameSouth are listed here. Game Corner rows belong to M2-F2-CORNER.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_tower_story"
+      ],
+      "writable": [
+        "Source/game/towerStory.lua",
+        "Source/game/towerStoryController.lua",
+        "Source/data/towerStory/**",
+        "Source/game/rocketHideoutStory.lua",
+        "Source/game/rocketHideoutStoryController.lua",
+        "Source/game/rocketHideoutStoryWorld.lua",
+        "Source/data/rocketHideoutStory/**",
+        "Source/game/hideoutTowerContent.lua",
+        "Source/game/hideoutTowerController.lua",
+        "Source/data/midgameSouth/PokemonTower1F.json",
+        "Source/data/midgameSouth/PokemonTower2F.json",
+        "Source/data/midgameSouth/PokemonTower3F.json",
+        "Source/data/midgameSouth/PokemonTower4F.json",
+        "Source/data/midgameSouth/PokemonTower5F.json",
+        "Source/data/midgameSouth/PokemonTower6F.json",
+        "Source/data/midgameSouth/PokemonTower7F.json",
+        "Source/data/midgameEast/CeladonChiefHouse.json",
+        "Source/data/midgameEast/CeladonCity.json",
+        "Source/data/midgameEast/CeladonDiner.json",
+        "Source/data/midgameEast/CeladonGym.json",
+        "Source/data/midgameEast/CeladonHotel.json",
+        "Source/data/midgameEast/CeladonMansion1F.json",
+        "Source/data/midgameEast/CeladonMansion2F.json",
+        "Source/data/midgameEast/CeladonMansion3F.json",
+        "Source/data/midgameEast/CeladonMansionRoof.json",
+        "Source/data/midgameEast/CeladonMansionRoofHouse.json",
+        "Source/data/midgameEast/CeladonMart1F.json",
+        "Source/data/midgameEast/CeladonMart2F.json",
+        "Source/data/midgameEast/CeladonMart3F.json",
+        "Source/data/midgameEast/CeladonMart4F.json",
+        "Source/data/midgameEast/CeladonMart5F.json",
+        "Source/data/midgameEast/CeladonMartElevator.json",
+        "Source/data/midgameEast/CeladonMartRoof.json",
+        "Source/data/midgameEast/CeladonPokecenter.json",
+        "Source/data/midgameEast/LavenderCuboneHouse.json",
+        "Source/data/midgameEast/LavenderMart.json",
+        "Source/data/midgameEast/LavenderPokecenter.json",
+        "Source/data/midgameEast/LavenderTown.json",
+        "Source/data/midgameEast/MrFujisHouse.json",
+        "Source/data/midgameEast/NameRatersHouse.json",
+        "Source/data/midgameEast/RockTunnel1F.json",
+        "Source/data/midgameEast/RockTunnelB1F.json",
+        "Source/data/midgameEast/RockTunnelPokecenter.json",
+        "Source/data/midgameEast/RocketHideoutB1F.json",
+        "Source/data/midgameEast/RocketHideoutB2F.json",
+        "Source/data/midgameEast/RocketHideoutB3F.json",
+        "Source/data/midgameEast/RocketHideoutB4F.json",
+        "Source/data/midgameEast/RocketHideoutElevator.json",
+        "Source/data/midgameEast/Route10.json",
+        "Source/data/midgameEast/Route7.json",
+        "Source/data/midgameEast/Route7Gate.json",
+        "Source/data/midgameEast/Route8.json",
+        "Source/data/midgameEast/Route8Gate.json",
+        "Source/data/midgameEast/Route9.json",
+        "Source/data/midgameEast/UndergroundPathRoute7.json",
+        "Source/data/midgameEast/UndergroundPathRoute8.json",
+        "Source/data/midgameEast/UndergroundPathWestEast.json",
+        "Source/data/midgameEast/contexts.json",
+        "Source/data/midgameEast/dialogue.json",
+        "Source/data/midgameEast/events.json",
+        "Source/data/midgameEast/manifest-entries.json",
+        "Source/data/midgameEast/provenance.json",
+        "Source/data/midgameEast/reservations.json",
+        "Source/data/midgameEast/scripts.json",
+        "Source/data/midgameEast/sprites.json",
+        "Source/data/midgameEast/trainers.json"
+      ],
+      "depends_on": [
+        "W0-6",
+        "W0-5",
+        "M2-A0"
+      ],
+      "findings": 0
+    },
+    {
+      "id": "M2-A4",
+      "wave": 2,
+      "summary": "Fuchsia, Safari, and Routes 12-18. Shared midgameSouth metadata stays here. Pokemon Tower map rows are M2-A3.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_safari_service_sources"
+      ],
+      "writable": [
+        "Source/game/safariBattleState.lua",
+        "Source/game/safariPassage.lua",
+        "Source/game/safariPassageState.lua",
+        "Source/game/safariRuntime.lua",
+        "Source/game/safariScene.lua",
+        "Source/game/snorlaxStory.lua",
+        "Source/data/safariServices.json",
+        "Source/data/midgameSouth/FuchsiaBillsGrandpasHouse.json",
+        "Source/data/midgameSouth/FuchsiaCity.json",
+        "Source/data/midgameSouth/FuchsiaGoodRodHouse.json",
+        "Source/data/midgameSouth/FuchsiaGym.json",
+        "Source/data/midgameSouth/FuchsiaMart.json",
+        "Source/data/midgameSouth/FuchsiaMeetingRoom.json",
+        "Source/data/midgameSouth/FuchsiaPokecenter.json",
+        "Source/data/midgameSouth/Route12.json",
+        "Source/data/midgameSouth/Route12Gate1F.json",
+        "Source/data/midgameSouth/Route12Gate2F.json",
+        "Source/data/midgameSouth/Route12SuperRodHouse.json",
+        "Source/data/midgameSouth/Route13.json",
+        "Source/data/midgameSouth/Route14.json",
+        "Source/data/midgameSouth/Route15.json",
+        "Source/data/midgameSouth/Route15Gate1F.json",
+        "Source/data/midgameSouth/Route15Gate2F.json",
+        "Source/data/midgameSouth/Route16.json",
+        "Source/data/midgameSouth/Route16FlyHouse.json",
+        "Source/data/midgameSouth/Route16Gate1F.json",
+        "Source/data/midgameSouth/Route16Gate2F.json",
+        "Source/data/midgameSouth/Route17.json",
+        "Source/data/midgameSouth/Route18.json",
+        "Source/data/midgameSouth/Route18Gate1F.json",
+        "Source/data/midgameSouth/Route18Gate2F.json",
+        "Source/data/midgameSouth/SafariZoneCenter.json",
+        "Source/data/midgameSouth/SafariZoneCenterRestHouse.json",
+        "Source/data/midgameSouth/SafariZoneEast.json",
+        "Source/data/midgameSouth/SafariZoneEastRestHouse.json",
+        "Source/data/midgameSouth/SafariZoneGate.json",
+        "Source/data/midgameSouth/SafariZoneNorth.json",
+        "Source/data/midgameSouth/SafariZoneNorthRestHouse.json",
+        "Source/data/midgameSouth/SafariZoneSecretHouse.json",
+        "Source/data/midgameSouth/SafariZoneWest.json",
+        "Source/data/midgameSouth/SafariZoneWestRestHouse.json",
+        "Source/data/midgameSouth/WardensHouse.json",
+        "Source/data/midgameSouth/contexts.json",
+        "Source/data/midgameSouth/dialogue.json",
+        "Source/data/midgameSouth/events.json",
+        "Source/data/midgameSouth/manifest-entries.json",
+        "Source/data/midgameSouth/provenance.json",
+        "Source/data/midgameSouth/reservations.json",
+        "Source/data/midgameSouth/scripts.json",
+        "Source/data/midgameSouth/sprites.json",
+        "Source/data/midgameSouth/trainers.json"
+      ],
+      "depends_on": [
+        "W0-6",
+        "W0-5",
+        "M2-A0"
+      ],
+      "findings": 0
     },
     {
       "id": "M2-B",
       "wave": 2,
-      "summary": "Saffron, Silph, Sabrina, and Fly. Field-travel files wait for M1-RESIDENCY.",
+      "summary": "Saffron, Silph, Sabrina, and Fly checkpoint. Paths are split across M2-B-SILPH and M2-B-SAFFRON.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_silph_story tools.tests.test_saffron_guards"
+      ],
+      "writable": [],
+      "depends_on": [
+        "W0-6",
+        "W0-5",
+        "M1-RESIDENCY",
+        "M3-LAT-1",
+        "M3-LAT-2",
+        "M3-LAT-3",
+        "M2-B-SILPH",
+        "M2-B-SAFFRON"
+      ],
+      "findings": 336
+    },
+    {
+      "id": "M2-B-SILPH",
+      "wave": 2,
+      "summary": "Silph Co. story and data for checkpoint 5.5c.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_silph_story"
+      ],
       "writable": [
         "Source/game/silphStory.lua",
         "Source/game/silphStoryController.lua",
         "Source/game/silphStoryWorld.lua",
+        "Source/data/silphStory/**"
+      ],
+      "depends_on": [
+        "W0-6",
+        "W0-5"
+      ],
+      "findings": 0
+    },
+    {
+      "id": "M2-B-SAFFRON",
+      "wave": 2,
+      "summary": "Saffron, Sabrina, and Fly. Field-travel files wait for M1-RESIDENCY, and acceptance waits for the latency gate.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_saffron_guards"
+      ],
+      "writable": [
         "Source/data/midgameSaffron/**",
         "Source/data/saffronGuards/**",
-        "Source/data/silphStory/**",
+        "Source/game/saffronGuards.lua",
         "Source/game/fieldTravel*.lua"
       ],
-      "depends_on": ["W0-6", "W0-5", "M1-RESIDENCY", "M3-LAT-1", "M3-LAT-2", "M3-LAT-3"]
+      "depends_on": [
+        "W0-6",
+        "W0-5",
+        "M1-RESIDENCY",
+        "M3-LAT-1",
+        "M3-LAT-2",
+        "M3-LAT-3"
+      ],
+      "findings": 0
     },
     {
       "id": "M2-C1",
       "wave": 2,
       "summary": "Surf routes, Seafoam, and Articuno. lateKanto rows wait for M2-D1.",
-      "writable": ["Source/game/coastStory*.lua", "Source/data/zCoast/**", "Source/data/lateKanto/**"],
-      "depends_on": ["W0-6", "W0-5", "M2-D1"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_lane_b_coast_scripts"
+      ],
+      "writable": [
+        "Source/game/coastStory*.lua",
+        "Source/data/zCoast/**",
+        "Source/data/lateKanto/**"
+      ],
+      "depends_on": [
+        "W0-6",
+        "W0-5",
+        "M2-D1"
+      ],
+      "findings": 108
     },
     {
       "id": "M2-C2",
       "wave": 2,
       "summary": "Cinnabar, Mansion, Secret Key, Blaine quiz, and fossil revival",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_fossil_revival"
+      ],
       "writable": [
         "Source/game/fossilRevival.lua",
         "Source/game/midgameGymStory.lua",
         "Source/game/midgameGymStoryController.lua",
         "Source/data/midgameGymStory/**"
       ],
-      "depends_on": ["W0-6", "W0-5"]
+      "depends_on": [
+        "W0-6",
+        "W0-5"
+      ],
+      "findings": 139
     },
     {
       "id": "M2-C3",
       "wave": 2,
       "summary": "Power Plant and Zapdos. postgameStory.lua waits for M1-LEAGUE.",
-      "writable": ["Source/game/postgameStory.lua", "Source/data/postgame/**", "Source/data/zRemainder/PowerPlant.json"],
-      "depends_on": ["W0-6", "W0-5", "M1-LEAGUE"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_lane_e_postgame_statics_harness"
+      ],
+      "writable": [
+        "Source/game/postgameStory.lua",
+        "Source/data/postgame/**",
+        "Source/data/zRemainder/PowerPlant.json"
+      ],
+      "depends_on": [
+        "W0-6",
+        "W0-5",
+        "M1-LEAGUE"
+      ],
+      "findings": 21
     },
     {
       "id": "M2-D1",
       "wave": 2,
       "summary": "Victory Road, Routes 22 and 23, Viridian Gym, and Moltres",
-      "writable": ["Source/data/endgame/**", "Source/data/zEndgame/**", "Source/data/lateKanto/**"],
-      "depends_on": ["W0-6", "W0-5", "M1-LEAGUE"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_endgame_story"
+      ],
+      "writable": [
+        "Source/data/endgame/**",
+        "Source/data/zEndgame/**",
+        "Source/data/lateKanto/**"
+      ],
+      "depends_on": [
+        "W0-6",
+        "W0-5",
+        "M1-LEAGUE"
+      ],
+      "findings": 105
     },
     {
       "id": "M2-D2",
       "wave": 2,
       "summary": "League through playable return acceptance",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_lane_e_hall_of_fame_fidelity"
+      ],
       "writable": [],
-      "depends_on": ["W0-6", "W0-5", "M2-D1", "M1-HALL"]
+      "depends_on": [
+        "W0-6",
+        "W0-5",
+        "M2-D1",
+        "M1-HALL"
+      ],
+      "findings": 0
     },
     {
       "id": "M2-E",
       "wave": 2,
       "summary": "Postgame checkpoint 5.7",
-      "writable": ["Source/game/postgameStory.lua", "Source/data/postgame/**", "Source/data/zRemainder/CeruleanCave*.json"],
-      "depends_on": ["W0-6", "W0-5", "M2-C3", "M1-LEAGUE"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_lane_e_postgame_continue"
+      ],
+      "writable": [
+        "Source/game/postgameStory.lua",
+        "Source/data/postgame/**",
+        "Source/data/zRemainder/CeruleanCave*.json"
+      ],
+      "depends_on": [
+        "W0-6",
+        "W0-5",
+        "M2-C3",
+        "M1-LEAGUE"
+      ],
+      "findings": 39
     },
     {
       "id": "M2-F1",
       "wave": 2,
       "summary": "NPC trades and daycare",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_npc_trades tools.tests.test_daycare"
+      ],
       "writable": [
         "Source/domain/npcTrades.lua",
         "Source/game/npcTradeState.lua",
@@ -424,110 +1137,299 @@
         "Source/data/npcTrades/**",
         "Source/data/daycare/**"
       ],
-      "depends_on": ["W0-6", "W0-5"]
+      "depends_on": [
+        "W0-6",
+        "W0-5"
+      ],
+      "findings": 15
     },
     {
       "id": "M2-F2",
       "wave": 2,
-      "summary": "Economy, Game Corner, and Celadon services",
-      "writable": ["Source/game/celadon*.lua", "Source/data/celadonServices/**", "Source/domain/coinWallet.lua"],
-      "depends_on": ["W0-6", "W0-5"]
+      "summary": "Economy checkpoint. Paths are split across M2-F2-CORNER and M2-F2-SERVICES.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_celadon_services_sources"
+      ],
+      "writable": [],
+      "depends_on": [
+        "W0-6",
+        "W0-5",
+        "M2-F2-CORNER",
+        "M2-F2-SERVICES"
+      ],
+      "findings": 211
+    },
+    {
+      "id": "M2-F2-CORNER",
+      "wave": 2,
+      "summary": "Game Corner and the prize room, including the coin wallet.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_celadon_services_sources"
+      ],
+      "writable": [
+        "Source/game/celadonSlots.lua",
+        "Source/domain/coinWallet.lua",
+        "Source/data/coinWallet.json",
+        "Source/data/midgameEast/GameCorner.json",
+        "Source/data/midgameEast/GameCornerPrizeRoom.json"
+      ],
+      "depends_on": [
+        "W0-6",
+        "W0-5"
+      ],
+      "findings": 0
+    },
+    {
+      "id": "M2-F2-SERVICES",
+      "wave": 2,
+      "summary": "Celadon services other than the Game Corner.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_celadon_services_sources"
+      ],
+      "writable": [
+        "Source/game/celadonEconomy.lua",
+        "Source/game/celadonServiceData.lua",
+        "Source/game/celadonServices.lua",
+        "Source/game/celadonServicesController.lua",
+        "Source/data/celadonServices/**"
+      ],
+      "depends_on": [
+        "W0-6",
+        "W0-5"
+      ],
+      "findings": 0
     },
     {
       "id": "M2-F3",
       "wave": 2,
       "summary": "Gifts and evolution transactions. Single owner of sourceEventHandlers.lua.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_evolution_generator"
+      ],
       "writable": [
         "Source/domain/evolution.lua",
         "Source/domain/teaching.lua",
         "Source/domain/capture.lua",
         "Source/game/sourceEventHandlers.lua"
       ],
-      "depends_on": ["W0-6", "W0-5"]
+      "depends_on": [
+        "W0-6",
+        "W0-5"
+      ],
+      "findings": 44
     },
     {
       "id": "M2-G",
       "wave": 2,
       "summary": "Player-facing systems QA. Validator only. Fixes go to the M1 owners.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_pokedex_generator"
+      ],
       "writable": [],
-      "depends_on": ["W0-6", "W0-5"]
+      "depends_on": [
+        "W0-6",
+        "W0-5"
+      ],
+      "findings": 0
     },
     {
       "id": "M3-MEAS",
       "wave": 3,
       "summary": "Measurement owner. Patches go through the owning lanes.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 tools/measure_boot_budget.py"
+      ],
       "writable": [],
-      "depends_on": ["W0-6", "M1-RESIDENCY", "M1-SAVE-A"]
+      "depends_on": [
+        "W0-6",
+        "M1-RESIDENCY",
+        "M1-SAVE-A"
+      ],
+      "findings": 1
     },
     {
       "id": "M3-LAT-1",
       "wave": 3,
       "summary": "Boot and Continue latency. No direct writable paths.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 tools/measure_boot_budget.py"
+      ],
       "writable": [],
-      "depends_on": ["M3-MEAS"]
+      "depends_on": [
+        "M3-MEAS"
+      ],
+      "findings": 0
     },
     {
       "id": "M3-LAT-2",
       "wave": 3,
       "summary": "Save latency. No direct writable paths.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 tools/measure_boot_budget.py"
+      ],
       "writable": [],
-      "depends_on": ["M3-MEAS"]
+      "depends_on": [
+        "M3-MEAS"
+      ],
+      "findings": 0
     },
     {
       "id": "M3-LAT-3",
       "wave": 3,
       "summary": "Transition and walking latency. No direct writable paths.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 tools/measure_boot_budget.py"
+      ],
       "writable": [],
-      "depends_on": ["M3-MEAS"]
+      "depends_on": [
+        "M3-MEAS"
+      ],
+      "findings": 0
     },
     {
       "id": "M3-DEV",
       "wave": 3,
       "summary": "Owner device cycle",
-      "writable": ["tools/device_cycle.py", "tools/device-cycle.md"],
-      "depends_on": ["M3-MEAS"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 tools/device_cycle.py --help"
+      ],
+      "writable": [
+        "tools/device_cycle.py",
+        "tools/device-cycle.md"
+      ],
+      "depends_on": [
+        "M3-MEAS"
+      ],
+      "findings": 0
     },
     {
       "id": "M3-SOAK",
       "wave": 3,
       "summary": "Simulator long sessions",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 tools/measure_boot_budget.py"
+      ],
       "writable": [],
-      "depends_on": ["M3-MEAS"]
+      "depends_on": [
+        "M3-MEAS"
+      ],
+      "findings": 0
     },
     {
       "id": "M4-FREEZE",
       "wave": 4,
       "summary": "Release revision freeze",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 tools/lane_manifest.py"
+      ],
       "writable": [],
-      "depends_on": ["M2-E", "M2-D2", "M3-DEV", "M3-SOAK"]
+      "depends_on": [
+        "M2-E",
+        "M2-D2",
+        "M3-DEV",
+        "M3-SOAK"
+      ],
+      "findings": 3
     },
     {
       "id": "M4-NAT",
       "wave": 4,
       "summary": "Three-starter natural acceptance",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -m unittest tools.tests.test_journey_paths"
+      ],
       "writable": [],
-      "depends_on": ["M4-FREEZE"]
+      "depends_on": [
+        "M4-FREEZE"
+      ],
+      "findings": 3
     },
     {
       "id": "M4-DEVICE",
       "wave": 4,
       "summary": "Hardware qualification of the frozen bundle",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 tools/device_cycle.py --help"
+      ],
       "writable": [],
-      "depends_on": ["M4-FREEZE"]
+      "depends_on": [
+        "M4-FREEZE"
+      ],
+      "findings": 0
     },
     {
       "id": "M4-REG",
       "wave": 4,
       "summary": "Full regression on the frozen revision",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 tools/run_tests.py --check-classes",
+        "python3 tools/harness/shard_gates.py --self-test"
+      ],
       "writable": [],
-      "depends_on": ["M4-NAT", "M4-DEVICE"]
+      "depends_on": [
+        "M4-NAT",
+        "M4-DEVICE"
+      ],
+      "findings": 3
     },
     {
       "id": "M5",
       "wave": 4,
       "summary": "Release notes and tag",
-      "writable": ["KNOWN_LIMITATIONS.md"],
-      "depends_on": ["M4-REG"]
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 -c \"import pathlib; pathlib.Path('KNOWN_LIMITATIONS.md').read_text()\""
+      ],
+      "writable": [
+        "KNOWN_LIMITATIONS.md"
+      ],
+      "depends_on": [
+        "M4-REG"
+      ],
+      "findings": 0
+    },
+    {
+      "id": "ROOT",
+      "wave": 0,
+      "summary": "BlueBot integration owner. Regenerates coverage outputs, the class map, SDK export directories, and journey projections from each candidate before testing.",
+      "base": "66457945b53fd95a64db01f67857add736388220",
+      "acceptance": [
+        "python3 tools/lane_manifest.py",
+        "python3 tools/generate_cerulean_journey.py --check",
+        "python3 tools/generate_vermilion_journey.py --check"
+      ],
+      "writable": [
+        "docs/validation/coverage-current.json",
+        "docs/validation/coverage-current.md",
+        "tools/test_classes.json",
+        "tools/integration/kanto-first-entry/**",
+        "tools/references/content-transforms-149/**",
+        "tools/references/content-transforms-108/**",
+        "Source/dev/ceruleanJourney.json",
+        "Source/dev/vermilionJourney.json"
+      ],
+      "depends_on": [
+        "W0-1",
+        "W0-3c",
+        "W0-4c"
+      ],
+      "findings": 0
     }
-  ]
+  ],
+  "findings_total": 3636
 }

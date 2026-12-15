@@ -4,7 +4,8 @@
 `KANTO_REFERENCE`, and `PARCEL_BUNDLE_SOURCE` when the parcel manifest
 exists. Lua is `lua5.4` or `lua` on `PATH`. A missing required value raises
 `MissingEnvironment` with one line that names it. `COMMON_ABILITIES_ORACLE`
-is optional: unset skips the caller, and a present value must be a directory.
+overrides the vendored pin at `tools/references/common-abilities-oracle`.
+Unset uses that pin. A set value must be a directory.
 Nothing here substitutes a machine path, and nothing here treats a missing
 value as success.
 """
@@ -14,8 +15,11 @@ from __future__ import annotations
 import os
 import shutil
 import tempfile
-import unittest
 from pathlib import Path
+
+VENDORED_ABILITIES_ORACLE = (
+    Path(__file__).resolve().parents[1] / "references" / "common-abilities-oracle"
+)
 
 
 class MissingEnvironment(AssertionError):
@@ -57,15 +61,20 @@ def lua_binary() -> str:
 
 
 def common_abilities_oracle() -> Path:
-    """Optional Showdown abilities tree.
+    """Pinned Showdown abilities tree.
 
-    Unset skips the calling test. A set value that is not a directory fails
-    closed, the same way the required contract variables do.
+    `COMMON_ABILITIES_ORACLE` overrides the vendored pin. Unset resolves
+    `tools/references/common-abilities-oracle`. A set value that is not a
+    directory fails closed.
     """
     name = "COMMON_ABILITIES_ORACLE"
     raw = os.environ.get(name)
     if raw is None or not str(raw).strip():
-        raise unittest.SkipTest(f"{name} is unset")
+        if not VENDORED_ABILITIES_ORACLE.is_dir():
+            raise MissingEnvironment(
+                f"{name} is unset and {VENDORED_ABILITIES_ORACLE} is not a directory"
+            )
+        return VENDORED_ABILITIES_ORACLE
     return require_dir(name)
 
 

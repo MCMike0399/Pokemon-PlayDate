@@ -12,7 +12,7 @@ the user is not healed.
 
 import unittest
 
-from gap_move_cases import flag, number, run_case
+from tools.tests.gap_move_cases import flag, number, run_case
 
 
 class DreamEaterTests(unittest.TestCase):

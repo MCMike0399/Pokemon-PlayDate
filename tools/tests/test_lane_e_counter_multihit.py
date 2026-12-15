@@ -24,7 +24,7 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from gap_move_cases import ROOT, flag, lua_binary, number
+from tools.tests.gap_move_cases import ROOT, flag, lua_binary, number
 
 HOST = Path(__file__).resolve().parent / "counter_last_host.lua"
 

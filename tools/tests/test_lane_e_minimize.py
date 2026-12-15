@@ -13,7 +13,7 @@ so a Tackle against the same flag is unchanged.
 
 import unittest
 
-from gap_move_cases import flag, number, run_case
+from tools.tests.gap_move_cases import flag, number, run_case
 
 
 class MinimizeTests(unittest.TestCase):

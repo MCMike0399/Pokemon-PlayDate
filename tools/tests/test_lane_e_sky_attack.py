@@ -10,7 +10,7 @@ stays a physical Flying move in both the pokered effect and the Gen V record.
 
 import unittest
 
-from gap_move_cases import flag, number, run_case
+from tools.tests.gap_move_cases import flag, number, run_case
 
 
 class SkyAttackTests(unittest.TestCase):

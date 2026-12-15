@@ -14,13 +14,19 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFEST = PROJECT / "docs/plans/lane-manifest.json"
 
-# C.0 hot files. One lane owns each path at a time.
+# C.0 hot files, plus the Wave 0 review's re-owned paths.
+# One lane owns each path at a time. depends_on is the handoff.
 HOT_FILES = (
     "Source/battle/battle.lua",
     "Source/battle/battleScene.lua",
+    "Source/battle/effects.lua",
+    "Source/battle/moveSupport.lua",
     "Source/ui/dialog.lua",
     "Source/game/eventState.lua",
     "Source/game/endgameStory.lua",
+    "Source/game/postgameStory.lua",
+    "Source/game/itemPCState.lua",
+    "Source/game/pokedexState.lua",
     "Source/game/kantoAudio.lua",
     "Source/domain/sessionCodec.lua",
     "Source/domain/gameSession.lua",
@@ -28,6 +34,8 @@ HOT_FILES = (
     "Source/world/zone.lua",
     "Source/data/maps.lua",
 )
+
+BASE_COMMIT = re.compile(r"^[0-9a-f]{40}$")
 
 
 def brace_expand(pattern):
@@ -129,6 +137,43 @@ def hot_owners(lanes):
     return owners
 
 
+def packet_errors(lanes):
+    errors = []
+    for lane in lanes:
+        lane_id = lane.get("id") or "?"
+        base = lane.get("base")
+        if not isinstance(base, str) or BASE_COMMIT.fullmatch(base) is None:
+            errors.append(lane_id + " missing base commit")
+        commands = lane.get("acceptance")
+        if (
+            not isinstance(commands, list)
+            or not commands
+            or not all(isinstance(item, str) and item.strip() for item in commands)
+        ):
+            errors.append(lane_id + " missing acceptance commands")
+        count = lane.get("findings")
+        if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+            errors.append(lane_id + " missing findings count")
+    return errors
+
+
+def finding_errors(data):
+    """The recorded counts are the coverage punch list at this base."""
+    errors = []
+    total = data.get("findings_total")
+    if not isinstance(total, int) or isinstance(total, bool) or total < 0:
+        errors.append("missing findings_total")
+        return errors
+    counted = 0
+    for lane in data.get("lanes") or []:
+        count = lane.get("findings")
+        if isinstance(count, int) and not isinstance(count, bool) and count >= 0:
+            counted += count
+    if counted != total:
+        errors.append("findings " + str(counted) + " != findings_total " + str(total))
+    return errors
+
+
 def check_manifest(data):
     errors = []
     lanes = data.get("lanes") or []
@@ -136,6 +181,8 @@ def check_manifest(data):
     if len(ids) != len(set(ids)) or any(not item for item in ids):
         errors.append("lane ids must be present and unique")
         return errors
+    errors.extend(packet_errors(lanes))
+    errors.extend(finding_errors(data))
     by_id = {lane["id"]: lane for lane in lanes}
     graph = {}
     for lane in lanes:
@@ -180,8 +227,11 @@ def self_test(path=None):
         "writable": ["Source/main.lua"],
         "depends_on": [],
     })
-    if not any("PROBE-OVERLAP" in item and "Source/main.lua" in item for item in check_manifest(overlap)):
+    overlap_problems = check_manifest(overlap)
+    if not any("PROBE-OVERLAP" in item and "Source/main.lua" in item for item in overlap_problems):
         raise SystemExit("planted overlap was accepted")
+    if not any("missing base commit" in item for item in overlap_problems):
+        raise SystemExit("lane without a base commit was accepted")
     missing_dep = copy.deepcopy(data)
     missing_dep["lanes"][0]["depends_on"] = list(missing_dep["lanes"][0].get("depends_on") or []) + ["NO-SUCH-LANE"]
     if not any("NO-SUCH-LANE" in item for item in check_manifest(missing_dep)):
@@ -191,6 +241,10 @@ def self_test(path=None):
         lane["writable"] = [item for item in (lane.get("writable") or []) if item != "Source/data/maps.lua"]
     if not any("unowned hot file Source/data/maps.lua" in item for item in check_manifest(unowned)):
         raise SystemExit("unowned hot file was accepted")
+    drifted = copy.deepcopy(data)
+    drifted["lanes"][0]["findings"] = int(drifted["lanes"][0].get("findings") or 0) + 1
+    if not any(item.startswith("findings ") for item in check_manifest(drifted)):
+        raise SystemExit("findings total drift was accepted")
     print("lane_manifest self-test ok")
     return 0
 
@@ -208,7 +262,7 @@ def main(argv=None):
     if problems:
         return 1
     data = load_manifest(args.manifest)
-    print("lanes " + str(len(data["lanes"])) + " ok")
+    print("lanes " + str(len(data["lanes"])) + " ok, findings " + str(data.get("findings_total")))
     return 0
 
 

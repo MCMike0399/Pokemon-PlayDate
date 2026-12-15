@@ -67,15 +67,17 @@ def suite_names():
 
 
 def row_problems(row):
+    """A row without a return code is incomplete, including ok=True."""
     problems = []
     error = str(row.get("error") or "")
     tail = str(row.get("tail") or "")
-    timed = row.get("returncode") == -9 or "timeout" in error.lower() or "timed out" in tail.lower()
+    code = row.get("returncode")
+    timed = code == -9 or "timeout" in error.lower() or "timed out" in tail.lower()
     if timed:
         problems.append("timed-out")
-    if error in INCOMPLETE_ERRORS or "returncode" not in row and not row.get("ok"):
-        if "incomplete" not in problems and "timed-out" not in problems:
-            problems.append("incomplete")
+    missing_code = "returncode" not in row or code is None
+    if "timed-out" not in problems and (error in INCOMPLETE_ERRORS or missing_code):
+        problems.append("incomplete")
     return problems
 
 
@@ -148,6 +150,11 @@ def self_test():
     ], "contracts")
     if not any(item["problem"] == "incomplete" for item in incomplete):
         raise SystemExit("incomplete suite was accepted")
+    incomplete_ok = reconcile_rows(["alpha"], [
+        {"kind": "contracts", "name": "alpha", "ok": True},
+    ], "contracts")
+    if not any(item["problem"] == "incomplete" and item["name"] == "alpha" for item in incomplete_ok):
+        raise SystemExit("incomplete success record was accepted")
     print("shard_gates self-test ok (%s suites, includes postgame-statics)" % len(names))
     return 0
 

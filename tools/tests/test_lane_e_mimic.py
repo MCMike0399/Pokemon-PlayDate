@@ -12,7 +12,7 @@ fails. Clearing volatiles puts Mimic back.
 
 import unittest
 
-from gap_move_cases import flag, number, run_case
+from tools.tests.gap_move_cases import flag, number, run_case
 
 
 class MimicTests(unittest.TestCase):
