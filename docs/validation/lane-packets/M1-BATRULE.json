@@ -1,0 +1,22 @@
+{
+  "id": "M1-BATRULE",
+  "wave": 1,
+  "summary": "Battle resolution and shared battle.lua owner",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-6",
+    "M1-SAVE-A"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_battle_path"
+  ],
+  "writable": [
+    "Source/battle/battle.lua",
+    "Source/game/battleState.lua",
+    "Source/game/trainerEvents.lua",
+    "tools/tests/test_battle_path.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-BATRULE",
+  "findings": 6
+}

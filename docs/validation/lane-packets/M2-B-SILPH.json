@@ -1,0 +1,22 @@
+{
+  "id": "M2-B-SILPH",
+  "wave": 2,
+  "summary": "Silph Co. story and data for checkpoint 5.5c.",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-6",
+    "W0-5"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_silph_story"
+  ],
+  "writable": [
+    "Source/game/silphStory.lua",
+    "Source/game/silphStoryController.lua",
+    "Source/game/silphStoryWorld.lua",
+    "Source/data/silphStory/**",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M2-B-SILPH",
+  "findings": 0
+}

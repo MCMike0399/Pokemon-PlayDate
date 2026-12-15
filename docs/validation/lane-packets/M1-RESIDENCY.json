@@ -1,0 +1,31 @@
+{
+  "id": "M1-RESIDENCY",
+  "wave": 1,
+  "summary": "Production residency. Single owner of main.lua, zone.lua, and sourceMaps.lua. Owns the field-world, grass-cut, and source-map-activation contract modules.",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-6"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_lane_e_postgame_residency"
+  ],
+  "writable": [
+    "Source/world/overworld.lua",
+    "Source/world/zone.lua",
+    "Source/world/sourceMaps.lua",
+    "Source/world/sourceMapProvider.lua",
+    "Source/world/tileRegistry.lua",
+    "Source/game/overworldState.lua",
+    "Source/game/fieldTravelRuntime.lua",
+    "Source/game/fieldTravelRequests.lua",
+    "Source/main.lua",
+    "tools/tests/test_lane_e_postgame_residency.py",
+    "tools/tests/test_lane_e_source_map_contract_memory.py",
+    "Source/dev/fieldWorldContracts.lua",
+    "Source/dev/grassCutContracts.lua",
+    "Source/dev/sourceMapActivationContracts.lua",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-RESIDENCY",
+  "findings": 4
+}

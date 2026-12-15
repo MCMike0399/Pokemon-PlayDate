@@ -1,0 +1,22 @@
+{
+  "id": "M2-A",
+  "wave": 2,
+  "summary": "Earned continuity through checkpoint B",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-6",
+    "W0-5",
+    "W0-2",
+    "M1-JOURNEY"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_journey_paths"
+  ],
+  "writable": [
+    "tools/harness/*journey*.py",
+    "docs/validation/saves-index.json",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M2-A",
+  "findings": 1670
+}

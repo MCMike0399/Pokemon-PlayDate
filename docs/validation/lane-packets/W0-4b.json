@@ -1,0 +1,19 @@
+{
+  "id": "W0-4b",
+  "wave": 0,
+  "summary": "Historical test repair. Disjoint from W0-4a and from W0-1 runtime tests.",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-2",
+    "W0-3c"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_lane_e_yes_no_rows"
+  ],
+  "writable": [
+    "tools/tests/test_lane_e_yes_no_box.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/W0-4b",
+  "findings": 0
+}

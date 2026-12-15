@@ -1,0 +1,26 @@
+{
+  "id": "M1-AUD-DATA",
+  "wave": 1,
+  "summary": "Audio synthesis and data",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-6"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_audio_parser"
+  ],
+  "writable": [
+    "Source/audio/shape.lua",
+    "Source/audio/engine.lua",
+    "Source/audio/packed.lua",
+    "Source/audio/moveSfx.lua",
+    "Source/audio/moveSfxData.lua",
+    "Source/audio/cries.lua",
+    "Source/audio/crydata.lua",
+    "tools/audio/**",
+    "tools/tests/test_audio_parser.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-AUD-DATA",
+  "findings": 0
+}

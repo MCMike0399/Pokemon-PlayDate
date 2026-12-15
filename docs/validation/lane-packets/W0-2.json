@@ -1,0 +1,22 @@
+{
+  "id": "W0-2",
+  "wave": 0,
+  "summary": "Harvest and defect register",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-1"
+  ],
+  "acceptance": [
+    "python3 tools/patch_ledger.py --check"
+  ],
+  "writable": [
+    "tools/patch_ledger.py",
+    "docs/validation/patch-ledger.md",
+    "docs/validation/lane-index.md",
+    "docs/validation/defect-register.md",
+    "docs/validation/saves-index.json",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/W0-2",
+  "findings": 0
+}

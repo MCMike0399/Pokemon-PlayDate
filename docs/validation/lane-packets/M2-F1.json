@@ -1,0 +1,24 @@
+{
+  "id": "M2-F1",
+  "wave": 2,
+  "summary": "NPC trades and daycare",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-6",
+    "W0-5"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_npc_trades tools.tests.test_daycare"
+  ],
+  "writable": [
+    "Source/domain/npcTrades.lua",
+    "Source/game/npcTradeState.lua",
+    "Source/game/daycare.lua",
+    "Source/game/daycareState.lua",
+    "Source/data/npcTrades/**",
+    "Source/data/daycare/**",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M2-F1",
+  "findings": 15
+}

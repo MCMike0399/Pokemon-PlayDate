@@ -1,0 +1,29 @@
+{
+  "id": "M1-SAVE-A",
+  "wave": 1,
+  "summary": "Save correctness and migration. Owns scriptedNPCContracts.lua.",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-6"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_archive_sharing"
+  ],
+  "writable": [
+    "Source/domain/sessionCodec.lua",
+    "Source/domain/gameSession.lua",
+    "Source/domain/saveStore.lua",
+    "Source/domain/worldMotion.lua",
+    "Source/domain/hallOfFame.lua",
+    "Source/domain/storage.lua",
+    "Source/domain/party.lua",
+    "Source/game/saves*.lua",
+    "Source/world/sourceActors.lua",
+    "tools/tests/test_archive_sharing.py",
+    "tools/tests/test_lane_e_lorelei_stale_bit.py",
+    "Source/dev/scriptedNPCContracts.lua",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-SAVE-A",
+  "findings": 4
+}

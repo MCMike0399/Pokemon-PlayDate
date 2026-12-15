@@ -1,0 +1,19 @@
+{
+  "id": "M4-REG",
+  "wave": 4,
+  "summary": "Full regression on the frozen revision",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "M4-NAT",
+    "M4-DEVICE"
+  ],
+  "acceptance": [
+    "python3 tools/run_tests.py --check-classes",
+    "python3 tools/harness/shard_gates.py --self-test"
+  ],
+  "writable": [
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M4-REG",
+  "findings": 3
+}

@@ -1,0 +1,30 @@
+{
+  "id": "M1-HELD",
+  "wave": 1,
+  "summary": "Held items, specimen traits, and persistence. Owns traitContracts.lua. SAVE-A submits codec assertions through this owner.",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-6",
+    "M1-SAVE-A",
+    "M1-ITEM"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_pickup_data"
+  ],
+  "writable": [
+    "Source/battle/pickupHeld.lua",
+    "Source/domain/specimen.lua",
+    "Source/domain/individualStats.lua",
+    "Source/domain/pickup.lua",
+    "Source/data/specimenData.lua",
+    "Source/data/specimenTraits.lua",
+    "Source/data/lightBall.lua",
+    "tools/generate_specimen_data.py",
+    "tools/generate_specimen_traits.py",
+    "tools/tests/test_pickup_data.py",
+    "Source/dev/traitContracts.lua",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-HELD",
+  "findings": 8
+}

@@ -1,0 +1,29 @@
+{
+  "id": "M1-MOVE-DATA",
+  "wave": 1,
+  "summary": "Move data and generators. Owns moveSupport.lua, generated only, after W0-4c.",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-6",
+    "W0-4c"
+  ],
+  "acceptance": [
+    "python3 -B -m tools.generate_move_support --check",
+    "python3 -m unittest tools.tests.test_move_producer_contract"
+  ],
+  "writable": [
+    "tools/generate_gen5_data.py",
+    "tools/generate_move_support.py",
+    "Source/battle/moves.lua",
+    "Source/battle/moveSupport.lua",
+    "Source/data/moveRegistry.lua",
+    "tools/references/move-*.json",
+    "tools/tests/test_move_producer_contract.py",
+    "tools/tests/test_move_critical_generation.py",
+    "tools/tests/test_move_target_generation.py",
+    "tools/tests/test_move_verifier.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-MOVE-DATA",
+  "findings": 0
+}

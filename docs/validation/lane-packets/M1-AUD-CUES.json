@@ -1,0 +1,24 @@
+{
+  "id": "M1-AUD-CUES",
+  "wave": 1,
+  "summary": "Audio cue dispatch. Uses dialog through M1-BATUI and does not edit it.",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-6",
+    "M1-AUD-DATA"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_audio_events"
+  ],
+  "writable": [
+    "Source/game/kantoAudio.lua",
+    "Source/audio/events.lua",
+    "Source/audio/fieldReceipts.lua",
+    "Source/audio/receiptWait.lua",
+    "Source/audio/healSchedule.lua",
+    "tools/tests/test_audio_events.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-AUD-CUES",
+  "findings": 0
+}

@@ -1,0 +1,20 @@
+{
+  "id": "M4-FREEZE",
+  "wave": 4,
+  "summary": "Release revision freeze",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "M2-E",
+    "M2-D2",
+    "M3-DEV",
+    "M3-SOAK"
+  ],
+  "acceptance": [
+    "python3 tools/lane_manifest.py"
+  ],
+  "writable": [
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M4-FREEZE",
+  "findings": 3
+}

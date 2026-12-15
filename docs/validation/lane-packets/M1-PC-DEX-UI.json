@@ -1,0 +1,22 @@
+{
+  "id": "M1-PC-DEX-UI",
+  "wave": 1,
+  "summary": "PC and Pokedex UI. Owns pcState, itemPCState, pokedexState, and pcContracts.lua.",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-6"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_pokedex_generator"
+  ],
+  "writable": [
+    "Source/game/pcState.lua",
+    "Source/game/itemPCState.lua",
+    "Source/game/pokedexState.lua",
+    "Source/dev/pcContracts.lua",
+    "tools/tests/test_pokedex_generator.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-PC-DEX-UI",
+  "findings": 306
+}

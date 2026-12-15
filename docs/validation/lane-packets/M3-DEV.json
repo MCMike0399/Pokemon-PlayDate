@@ -1,0 +1,19 @@
+{
+  "id": "M3-DEV",
+  "wave": 3,
+  "summary": "Owner device cycle",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "M3-MEAS"
+  ],
+  "acceptance": [
+    "python3 tools/device_cycle.py --help"
+  ],
+  "writable": [
+    "tools/device_cycle.py",
+    "tools/device-cycle.md",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M3-DEV",
+  "findings": 0
+}

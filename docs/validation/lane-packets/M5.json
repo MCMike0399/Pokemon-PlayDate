@@ -1,0 +1,18 @@
+{
+  "id": "M5",
+  "wave": 4,
+  "summary": "Release notes and tag",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "M4-REG"
+  ],
+  "acceptance": [
+    "python3 -c \"import pathlib; pathlib.Path('KNOWN_LIMITATIONS.md').read_text()\""
+  ],
+  "writable": [
+    "KNOWN_LIMITATIONS.md",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M5",
+  "findings": 0
+}

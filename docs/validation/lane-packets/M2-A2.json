@@ -1,0 +1,30 @@
+{
+  "id": "M2-A2",
+  "wave": 2,
+  "summary": "Cerulean, Vermilion, SS Anne, Diglett's Cave, and associated routes. Owns the cerulean-story and vermilion-ship contract modules.",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-6",
+    "W0-5",
+    "M2-A0"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_cerulean_story tools.tests.test_cerulean_routes"
+  ],
+  "writable": [
+    "Source/game/ceruleanRoutes.lua",
+    "Source/game/ceruleanRoutesState.lua",
+    "Source/game/ceruleanStory.lua",
+    "Source/data/ceruleanRoutes/**",
+    "Source/data/ceruleanStory/**",
+    "Source/game/vermilion*.lua",
+    "Source/data/vermilion*/**",
+    "Source/dev/ceruleanStoryContracts.lua",
+    "Source/dev/ceruleanSceneContracts.lua",
+    "Source/dev/vermilionShipContracts.lua",
+    "Source/dev/vermilionStoryFixture.lua",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M2-A2",
+  "findings": 0
+}

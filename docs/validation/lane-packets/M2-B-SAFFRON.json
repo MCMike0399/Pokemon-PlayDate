@@ -1,0 +1,26 @@
+{
+  "id": "M2-B-SAFFRON",
+  "wave": 2,
+  "summary": "Saffron, Sabrina, and Fly. Field-travel files wait for M1-RESIDENCY, and acceptance waits for the latency gate.",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-6",
+    "W0-5",
+    "M1-RESIDENCY",
+    "M3-LAT-1",
+    "M3-LAT-2",
+    "M3-LAT-3"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_saffron_guards"
+  ],
+  "writable": [
+    "Source/data/midgameSaffron/**",
+    "Source/data/saffronGuards/**",
+    "Source/game/saffronGuards.lua",
+    "Source/game/fieldTravel*.lua",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M2-B-SAFFRON",
+  "findings": 0
+}

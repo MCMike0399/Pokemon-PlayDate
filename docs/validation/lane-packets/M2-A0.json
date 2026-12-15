@@ -1,0 +1,22 @@
+{
+  "id": "M2-A0",
+  "wave": 2,
+  "summary": "Shared progression and earned-chain coordination. Owns kantoScenes.lua and kantoScenesContracts.lua.",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-6",
+    "W0-5"
+  ],
+  "acceptance": [
+    "python3 -c \"import pathlib; pathlib.Path('docs/validation/chain-saves.json').read_text()\""
+  ],
+  "writable": [
+    "Source/game/midgameStoryWarps.lua",
+    "docs/validation/chain-saves.json",
+    "Source/game/kantoScenes.lua",
+    "Source/dev/kantoScenesContracts.lua",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M2-A0",
+  "findings": 0
+}

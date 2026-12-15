@@ -1,0 +1,23 @@
+{
+  "id": "M1-HALL",
+  "wave": 1,
+  "summary": "Hall of Fame and credits. Takes endgameStory.lua and eventState.lua after M1-LEAGUE.",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-6",
+    "M1-LEAGUE"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_lane_e_hall_of_fame_fidelity"
+  ],
+  "writable": [
+    "Source/game/creditsDraw.lua",
+    "Source/game/creditsPlayer.lua",
+    "Source/game/endgameStory.lua",
+    "Source/game/eventState.lua",
+    "tools/tests/test_lane_e_hall_of_fame_fidelity.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-HALL",
+  "findings": 2
+}

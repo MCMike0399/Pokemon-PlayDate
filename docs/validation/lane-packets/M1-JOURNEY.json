@@ -1,0 +1,25 @@
+{
+  "id": "M1-JOURNEY",
+  "wave": 1,
+  "summary": "Journey recovery continuation. Owns the journey drivers, restarting.py, and the parcel tests after the harness interface.",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "W0-5",
+    "M1-HARNESS"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_journey_paths tools.tests.test_journey_history"
+  ],
+  "writable": [
+    "tools/harness/*journey*.py",
+    "tools/harness/restarting.py",
+    "tools/tests/test_journey_dialog.py",
+    "tools/tests/test_journey_history.py",
+    "tools/tests/test_journey_parcel_fainted_lead.py",
+    "tools/tests/test_journey_paths.py",
+    "tools/tests/test_parcel_journey.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-JOURNEY",
+  "findings": 0
+}

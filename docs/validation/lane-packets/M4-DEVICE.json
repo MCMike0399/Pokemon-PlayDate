@@ -1,0 +1,17 @@
+{
+  "id": "M4-DEVICE",
+  "wave": 4,
+  "summary": "Hardware qualification of the frozen bundle",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "depends_on": [
+    "M4-FREEZE"
+  ],
+  "acceptance": [
+    "python3 tools/device_cycle.py --help"
+  ],
+  "writable": [
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M4-DEVICE",
+  "findings": 0
+}
