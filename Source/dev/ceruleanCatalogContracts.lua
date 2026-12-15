@@ -77,17 +77,26 @@ function CeruleanCatalogContracts.run()
         local before = CatalogRuntime.snapshot()
         local inventory = CeruleanCatalogExporter.inventory()
         eq(#inventory.images, 2448)
-        local first = paths(inventory)
+        local first = {}
+        for _, entry in ipairs(inventory.images) do
+            assert(not first[entry.path], "duplicate image path")
+            first[entry.path] = true
+        end
         local baseline = assert(json.decodeFile("dev/catalogProtected.json"))
         for _, entry in ipairs(baseline.images) do assert(not first[entry.path], "protected path claimed") end
+        baseline = nil
+        inventory.images[1].width = 1
+        local again = CeruleanCatalogExporter.inventory()
+        assert(again.images[1].width ~= 1, "inventory exposes mutable owner")
+        inventory, again = nil, nil
+        collectgarbage("collect")
         local global = VisualCatalog.expectedInventory()
-        local vermilion = VermilionCatalogExporter.inventory()
-        eq(#global.images, CatalogRuntime.declaredImageCount(global))
+        eq(global.image_count, CatalogRuntime.declaredImageCount(global))
         eq(#global.exporters.pewter.images, 859)
         local legacy = paths(global.exporters.pewter)
         for path in pairs(legacy) do assert(not first[path], "legacy Pewter path claimed") end
-        inventory.images[1].width = 1
-        assert(CeruleanCatalogExporter.inventory().images[1].width ~= 1, "inventory exposes mutable owner")
+        global = nil
+        collectgarbage("collect")
         assert(CatalogRuntime.same(before, CatalogRuntime.snapshot()), "inventory mutated live state")
     end)
     test("All 28 actors declare complete source frames and four-direction pose variants", function()
@@ -230,7 +239,12 @@ function CeruleanCatalogContracts.run()
         if view and view.releaseBitmaps then view:releaseBitmaps() end
     end
     collectgarbage("collect")
+    -- cell() re-decodes the map entry on every tile when the compact
+    -- catalogue is absent. One resident catalogue keeps that oracle off the
+    -- per-cell file path, which is what exhausts the simulator.
+    if SourceMaps._sharedCompact then SourceMaps._sharedCompact() end
     if SourceMaps._pinTileGrids then SourceMaps._pinTileGrids() end
+    collectgarbage("collect")
     for _, name in ipairs(SourceMaps.names("source")) do
         test("Private unvisited map terrain and collision: " .. name, function()
             local before = CatalogRuntime.snapshot()
@@ -264,6 +278,9 @@ function CeruleanCatalogContracts.run()
                     end
                 end)
                 images = nil
+                if zone.registry and zone.registry.releaseRenderedImages then zone.registry:releaseRenderedImages() end
+                zone = nil
+                collectgarbage("collect")
                 assert(ok, problem)
             end)
             assert(CatalogRuntime.same(before, CatalogRuntime.snapshot()), "isolated map touched live state")

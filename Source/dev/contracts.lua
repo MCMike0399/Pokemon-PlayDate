@@ -32,18 +32,19 @@ end
 function Contracts.register(name, run)
     assert(type(name) == "string" and type(run) == "function", "contract suite requires a name and function")
     for _, suite in ipairs(suites) do assert(suite.name ~= name, "duplicate contract suite: " .. name) end
-    suites[#suites + 1] = { name = name, run = run }
+    local suite = { name = name, run = run, source = run }
+    suites[#suites + 1] = suite
+    return suite
 end
 local suiteCodeReleased = false
--- The catalog export builds every image declaration in one pass. The contract
--- modules are already registered and are not read by that export. Their
--- closures hold about 3.3 MiB, which is the difference between the inventory
--- fitting and dying at "not enough memory". Releasing them is process-local:
--- the catalog command does not run suites afterward.
+-- The catalog export needs the pool the contract functions occupy. Clearing
+-- the function leaves the staged source and global name, so a later contracts
+-- command can load that one suite again.
 function Contracts.releaseSuiteCode()
-    if suiteCodeReleased then return end
-    suiteCodeReleased = true
-    for _, suite in ipairs(suites) do suite.run = nil end
+    for _, suite in ipairs(suites) do
+        suite.run = nil
+        suite.source = nil
+    end
     for key, value in pairs(_G) do
         if type(key) == "string" and type(value) == "table" and key:find("Contract", 1, true) and key ~= "Contracts" then
             _G[key] = nil
@@ -75,33 +76,105 @@ local function settle(battle)
     end
 end
 
--- One harness process registers every suite. The selected run only needs its
--- own closure. The other contract modules hold about 3.3 MiB, and a fixture
--- that reloads the compact catalogue does not fit beside them. A wrapper
--- that names another module (cerulean-story, the Vermilion scene fixtures)
--- keeps that global; string.dump sees the global name in its constants.
+-- One harness process registers every suite. A later contracts command still
+-- calls those functions, so selection must not clear suite.run. string.dump
+-- sees a global named inside the suite function. cerulean-ambient-dialogue
+-- calls CeruleanSceneContracts from a helper outside that function, and the
+-- Playdate debug library has no getupvalue, so that dependency is retained
+-- by name. Other contract globals are dropped so a scene can rebuild a map.
+local retainedDependencies <const> = {
+    ["cerulean-ambient-dialogue"] = { "CeruleanSceneContracts" },
+}
+
+function Contracts.reloadSuite(suite)
+    if type(suite.run) == "function" then return true end
+    if type(suite.file) ~= "string" or type(suite.globalName) ~= "string" or type(playdate.file.load) ~= "function" then
+        return false, "suite source was not staged"
+    end
+    local okLoad, chunk = pcall(playdate.file.load, "data/harness-suite-source/" .. suite.file)
+    if not okLoad or type(chunk) ~= "function" then return false, tostring(chunk) end
+    local ok, problem = pcall(chunk)
+    if not ok then return false, tostring(problem) end
+    local global = _G[suite.globalName]
+    if type(global) ~= "table" or type(global.run) ~= "function" then
+        return false, "reloaded suite has no run"
+    end
+    suite.source = global.run
+    suite.run = global.run
+    return true
+end
+
 function Contracts.releaseUnselected(name)
     if suiteCodeReleased then return end
     local keep
     for _, suite in ipairs(suites) do
         if suite.name == name then keep = suite end
     end
+    if keep and type(keep.run) ~= "function" then
+        local reloaded, problem = Contracts.reloadSuite(keep)
+        if not reloaded then
+            error("unknown contract suite: " .. tostring(name) .. ": " .. tostring(problem))
+        end
+    end
     assert(keep and type(keep.run) == "function", "unknown contract suite: " .. tostring(name))
+    if SourceMaps and SourceMaps._releaseSharedCompact then SourceMaps._releaseSharedCompact() end
+    if SourceMaps and SourceMaps.releaseRetainedExcept then SourceMaps.releaseRetainedExcept(nil) end
+    if WorldTiles and WorldTiles.releaseRenderedImages then WorldTiles:releaseRenderedImages() end
     local named = ""
-    local dumped, blob = pcall(string.dump, keep.run, true)
+    local dumped, blob = pcall(string.dump, keep.source or keep.run, true)
     if dumped and type(blob) == "string" then named = blob end
+    for _, dependency in ipairs(retainedDependencies[name] or {}) do
+        named = named .. dependency
+    end
     for _, suite in ipairs(suites) do
-        if suite ~= keep then suite.run = nil end
+        if suite ~= keep then
+            suite.run = nil
+            suite.source = nil
+        end
     end
     for key, value in pairs(_G) do
         if type(key) == "string" and type(value) == "table" and key:find("Contract", 1, true)
-            and key ~= "Contracts" and type(value.run) == "function" and value.run ~= keep.run
+            and key ~= "Contracts" and type(value.run) == "function"
+            and value.run ~= keep.run and value.run ~= keep.source
             and not named:find(key, 1, true) then
             _G[key] = nil
         end
     end
     collectgarbage("collect")
     collectgarbage("collect")
+end
+
+-- Cerulean withScene keeps the built map in the two-slot runtime cache. The
+-- next contract then allocates another city on a boot floor already near
+-- 13073 KiB. Drop those tables before the scene is built and again after
+-- the contract returns, so the suite does not accumulate them.
+local streamedScenes = {}
+
+function Contracts.streamSceneTables()
+    local function release()
+        if SourceMaps and SourceMaps.releaseRetainedExcept then SourceMaps.releaseRetainedExcept(nil) end
+        if SourceMaps and SourceMaps._releaseTileGrids then SourceMaps._releaseTileGrids() end
+        if SourceMaps and SourceMaps._releaseSharedCompact then SourceMaps._releaseSharedCompact() end
+        if WorldTiles and WorldTiles.releaseRenderedImages then WorldTiles:releaseRenderedImages() end
+        collectgarbage("collect")
+        collectgarbage("collect")
+    end
+    local function wrap(owner, method)
+        if type(owner) ~= "table" then return end
+        local inner = owner[method]
+        if type(inner) ~= "function" or streamedScenes[inner] then return end
+        local function outer(...)
+            release()
+            local ok, problem = pcall(inner, ...)
+            release()
+            if not ok then error(problem, 0) end
+        end
+        streamedScenes[inner] = true
+        streamedScenes[outer] = true
+        owner[method] = outer
+    end
+    wrap(CeruleanSceneContracts, "withScene")
+    wrap(CeruleanRoutesContracts, "withScene")
 end
 
 function Contracts.run(only)
@@ -456,6 +529,11 @@ function Contracts.run(only)
         if suite.name == "brock-field-items" then executed.artifact_qualifier = "field-map-v1" end
         report.suites[#report.suites + 1] = executed
         Contracts.progress(suite.name,nil,"running")
+        if (suite.name == "cerulean-catalog" or suite.name == "comprehensive-catalog")
+            and VisualCatalog and VisualCatalog.prepareCatalogMemory then
+            VisualCatalog.prepareCatalogMemory()
+        end
+        Contracts.streamSceneTables()
         local ok, child = pcall(suite.run)
         -- Counts ride on the checkpoint that already fits. The later scored
         -- open can sit in poll once the heap is near 13.9 MiB.
@@ -471,10 +549,22 @@ function Contracts.run(only)
         else
             local passed, failed = 0, 0
             for _, result in ipairs(child.tests) do
-                test(suite.name .. ": " .. tostring(result.name), function()
-                    assert(type(result.name) == "string" and type(result.ok) == "boolean", "invalid contract result")
-                    assert(result.ok, result.error or "contract failed")
-                end)
+                local caseName = suite.name .. ": " .. tostring(result.name)
+                if type(result.name) ~= "string" or type(result.ok) ~= "boolean" then
+                    test(caseName, function() error("invalid contract result") end)
+                elseif result.ok ~= true then
+                    -- Record the suite's own assertion text. Re-raising it
+                    -- through assert clips the message tail before the result
+                    -- is published.
+                    report.tests[#report.tests + 1] = {
+                        name = caseName, ok = false, error = result.error or "contract failed",
+                    }
+                    report.failed = report.failed + 1
+                    report.ok = false
+                else
+                    report.tests[#report.tests + 1] = { name = caseName, ok = true }
+                    report.passed = report.passed + 1
+                end
                 if result.ok == true then passed = passed + 1 else failed = failed + 1 end
             end
             executed.passed, executed.failed, executed.ok = passed, failed, failed == 0

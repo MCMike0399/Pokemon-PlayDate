@@ -169,6 +169,16 @@ def simulator_preflight():
         raise ProtocolError('Select Playdate > Malloc Pool > 16MB in the Simulator before runtime checks.')
 
 
+def simulator_command(simulator, bundle):
+    # stdout is a file, so the simulator block-buffers it. SIGTERM then leaves
+    # simulator.log at the last flushed prefix (24930 bytes on a contract boot).
+    command = [simulator, bundle]
+    stdbuf = shutil.which('stdbuf')
+    if stdbuf:
+        command = [stdbuf, '-o0', '-e0', *command]
+    return command
+
+
 def fingerprint(project, exclude_generated=True):
     digest = hashlib.sha256()
     for path in sorted((project / 'Source').rglob('*')):
@@ -259,6 +269,13 @@ def prepare(project, sdk, output, session, recent_interval=1, journey=False, his
     recent_interval = validate_recent_interval(recent_interval)
     source = output / 'Source'
     shutil.copytree(project / 'Source', source)
+    # The named-suite release drops other contract functions so a map fixture
+    # fits. The next contracts command reloads one suite from this copy. The
+    # text lives beside the data files; pdc does not compile it into the pdz.
+    staged_suites = source / 'data' / 'harness-suite-source'
+    staged_suites.mkdir(parents=True)
+    for contract in sorted((source / 'dev').glob('*.lua')):
+        (staged_suites / contract.name).write_bytes(contract.read_bytes())
     # Workers may edit live Source during copy. Identify only the immutable
     # staged bytes that this invocation actually compiles.
     source_hash = fingerprint(output)
@@ -356,6 +373,67 @@ def prepare(project, sdk, output, session, recent_interval=1, journey=False, his
                                  and path.name != '.DS_Store' and not path.name.startswith('._')}
     atomic_json(output / 'build.json', metadata)
     return metadata
+
+
+def process_tree_fd_count(pid):
+    """Host file descriptors of a process and the children it has spawned."""
+    total = 0
+    seen = set()
+    stack = [pid]
+    while stack:
+        current = stack.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        descriptor_dir = Path(f'/proc/{current}/fd')
+        if descriptor_dir.is_dir():
+            total += sum(1 for _ in descriptor_dir.iterdir())
+        children = Path(f'/proc/{current}/task/{current}/children')
+        if children.is_file():
+            text = children.read_text()
+            stack.extend(int(item) for item in text.split())
+    return total
+
+
+def stress_commands(client, process, count, timeout, max_frames):
+    """Send `count` snapshot commands. Record descriptor counts after warmup and at the end."""
+    samples = []
+    sample_at = {1, 10, max(count // 2, 1), count}
+    for index in range(1, count + 1):
+        result = client.send(['snapshot'], timeout, max_frames)
+        entries = result.get('results')
+        if not isinstance(entries, list) or len(entries) != 1 or entries[0].get('status') != 'ok':
+            raise ProtocolError(f'stress command {index} returned an empty or failed reply')
+        if not isinstance(result.get('snapshot'), dict) or not result['snapshot']:
+            raise ProtocolError(f'stress command {index} returned an empty snapshot')
+        if index in sample_at:
+            # publish() still has the temp file open when send() returns.
+            # Count the settled table, not that in-flight descriptor.
+            time.sleep(.05)
+            samples.append({
+                'command': index,
+                'simulator_fds': process_tree_fd_count(process.pid),
+                'runner_fds': process_tree_fd_count(os.getpid()),
+                'result_bytes': (client.data / 'result.json').stat().st_size,
+            })
+    if len(samples) < 2:
+        raise ProtocolError('stress run did not sample file descriptors')
+    warmup = next(row for row in samples if row['command'] == min(sample_at))
+    # Command 1 can still be opening the simulator log. Compare after that.
+    baseline = next((row for row in samples if row['command'] == 10), samples[0])
+    final = samples[-1]
+    growth = final['simulator_fds'] - baseline['simulator_fds']
+    return {
+        'commands': count,
+        'empty_or_truncated': 0,
+        'samples': samples,
+        'warmup_simulator_fds': warmup['simulator_fds'],
+        'baseline_command': baseline['command'],
+        'baseline_simulator_fds': baseline['simulator_fds'],
+        'final_simulator_fds': final['simulator_fds'],
+        'simulator_fd_growth': growth,
+        'runner_fd_growth': final['runner_fds'] - baseline['runner_fds'],
+    }
 
 
 def verify_request_outputs(commands, result, output):
@@ -456,13 +534,23 @@ def _run(args):
             finally:
                 owner.__exit__()
     try:
-        with (output / 'simulator.log').open('w') as log:
+        with (output / 'simulator.log').open('wb', buffering=0) as log:
             simulator_preflight()
-            process = subprocess.Popen([metadata['simulator'], metadata['bundle']], stdout=log, stderr=subprocess.STDOUT)
+            process = subprocess.Popen(simulator_command(metadata['simulator'], metadata['bundle']), stdout=log, stderr=subprocess.STDOUT)
             metadata['simulator_pid'] = process.pid
             atomic_json(output / 'run.json', metadata)
             client = Client(data, metadata['build_id'], session, output, owner=owner)
             client.ready(args.ready_timeout)
+            if getattr(args, 'stress', 0):
+                summary = stress_commands(client, process, args.stress, args.timeout, args.max_frames)
+                atomic_json(output / 'stress.json', summary)
+                if summary['simulator_fd_growth'] > 0 or summary['runner_fd_growth'] > 0:
+                    raise ProtocolError(
+                        f"file descriptors grew across {args.stress} commands: "
+                        f"simulator {summary['simulator_fd_growth']}, runner {summary['runner_fd_growth']}")
+                atomic_json(output / 'outcome.json', {'ok': True, 'session_id': session, 'stress': summary})
+                print(output)
+                return 0
             if getattr(args, 'qualification', False):
                 from tools.harness.qualification import run as qualify
                 summary = qualify(client, output, sdk)
@@ -552,6 +640,7 @@ def main():
     parser.add_argument('--history-helper-sha256', help='exact private helper binary SHA256')
     parser.add_argument('--build-only', action='store_true')
     parser.add_argument('--qualification', action='store_true', help='exercise real-runtime protocol faults, cancellation and ownership')
+    parser.add_argument('--stress', type=int, default=0, help='send N sequential snapshot commands and record file-descriptor counts')
     args = parser.parse_args()
     try:
         return run(args)

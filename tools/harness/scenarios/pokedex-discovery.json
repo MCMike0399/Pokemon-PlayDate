@@ -14,7 +14,8 @@
           }
         ],
         "pokedex_seen": [
-          "ivysaur"
+          "ivysaur",
+          "pikachu"
         ],
         "quest_flags": {
           "EVENT_GOT_POKEDEX": true
@@ -47,10 +48,62 @@
     },
     {
       "op": "assert",
+      "path": "pokedex.species",
+      "equals": "bulbasaur"
+    },
+    {
+      "op": "assert",
       "path": "pokedex.owned",
       "equals": true
     },
+    {
+      "op": "assert",
+      "path": "pokedex.listCount",
+      "equals": 25
+    },
+    {
+      "op": "assert",
+      "path": "pokedex.visibleTop",
+      "equals": 1
+    },
+    {
+      "op": "assert",
+      "path": "pokedex.visibleBottom",
+      "equals": 7
+    },
     "shot pokedex-first-owned-list",
+    "press a",
+    {
+      "op": "assert",
+      "path": "pokedex.phase",
+      "equals": "side"
+    },
+    {
+      "op": "assert",
+      "path": "pokedex.side",
+      "equals": 1
+    },
+    {
+      "op": "assert",
+      "path": "pokedex.sideMenu.1",
+      "equals": "DATA"
+    },
+    {
+      "op": "assert",
+      "path": "pokedex.sideMenu.2",
+      "equals": "CRY"
+    },
+    {
+      "op": "assert",
+      "path": "pokedex.sideMenu.3",
+      "equals": "AREA"
+    },
+    {
+      "op": "assert",
+      "path": "pokedex.sideMenu.4",
+      "equals": "QUIT"
+    },
+    "shot pokedex-side-menu",
     "press a",
     {
       "op": "assert",
@@ -59,7 +112,17 @@
     },
     "shot pokedex-owned-entry",
     "press b",
+    {
+      "op": "assert",
+      "path": "pokedex.phase",
+      "equals": "list"
+    },
     "press down",
+    {
+      "op": "assert",
+      "path": "pokedex.selected",
+      "equals": 2
+    },
     {
       "op": "assert",
       "path": "pokedex.species",
@@ -76,10 +139,12 @@
       "equals": false
     },
     "shot pokedex-seen-list",
-    "press a",
-    "shot pokedex-seen-entry",
-    "press b",
     "press down",
+    {
+      "op": "assert",
+      "path": "pokedex.selected",
+      "equals": 3
+    },
     {
       "op": "assert",
       "path": "pokedex.seen",
@@ -93,28 +158,33 @@
     },
     "shot pokedex-unseen",
     "press right",
-    "press right",
-    "press right",
-    "press right",
-    "press right",
-    "press right",
-    "press right",
-    "press right",
-    "press right",
-    "press right",
-    "press right",
-    "press right",
-    "press right",
-    "press right",
-    "press right",
-    "press right",
-    "press right",
+    {
+      "op": "assert",
+      "path": "pokedex.selected",
+      "equals": 10
+    },
     "press right",
     "press right",
     {
       "op": "assert",
       "path": "pokedex.selected",
-      "equals": 151
+      "equals": 24
+    },
+    "press right",
+    {
+      "op": "assert",
+      "path": "pokedex.selected",
+      "equals": 25
+    },
+    {
+      "op": "assert",
+      "path": "pokedex.species",
+      "equals": "pikachu"
+    },
+    {
+      "op": "assert",
+      "path": "pokedex.seen",
+      "equals": true
     },
     "shot pokedex-last",
     "press down",
@@ -122,32 +192,12 @@
     {
       "op": "assert",
       "path": "pokedex.selected",
-      "equals": 151
+      "equals": 25
     },
     "press left",
     "press left",
     "press left",
     "press left",
-    "press left",
-    "press left",
-    "press left",
-    "press left",
-    "press left",
-    "press left",
-    "press left",
-    "press left",
-    "press left",
-    "press left",
-    "press left",
-    "press left",
-    "press left",
-    "press left",
-    "press up",
-    "press up",
-    "press up",
-    "press up",
-    "press up",
-    "press up",
     {
       "op": "assert",
       "path": "pokedex.selected",
@@ -171,9 +221,9 @@
   ],
   "outputs": [
     "pokedex-first-owned-list.png",
+    "pokedex-side-menu.png",
     "pokedex-owned-entry.png",
     "pokedex-seen-list.png",
-    "pokedex-seen-entry.png",
     "pokedex-unseen.png",
     "pokedex-last.png",
     "pokedex-first-boundary.png"

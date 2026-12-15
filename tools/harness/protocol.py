@@ -1,5 +1,27 @@
-"""Versioned, exclusively owned Simulator mailbox. No Simulator dependencies."""
+"""Versioned, exclusively owned Simulator mailbox. No Simulator dependencies.
+
+Runtime replies (ready.json, result.json, rejected.json, runtime-error.json,
+heartbeat.json, and every other file publish() writes) stay plain JSON. The
+runtime writes name.sha256, the lowercase hex SHA-256 of the exact body
+bytes, and then renames the body into place.
+
+Client.read returns a pending result.json only when that digest matches.
+An empty body, a truncated body, or a same-id body whose bytes do not match
+is not a reply yet, and send() keeps waiting. A JSON object with no digest
+is still a reply, so host fault injection keeps working. A digest-less body
+that does not parse is malformed.
+
+Journey drivers call Client.ready, Client.send, Client.recover,
+Client.quiesce, and Client.close. Leave the live result.json unread.
+
+switchzone <zone-key> is a harness command, not a debug teleport. From the
+overworld it calls switchZone(key) and then change("overworld", {respawn =
+true}), which is the production zone switch. The autopilot result line is
+"switchzone <stableID>". One argument, and WorldDeltas.describeZone must
+know the key.
+"""
 import fcntl
+import hashlib
 import json
 import math
 import os
@@ -168,20 +190,57 @@ class Client:
     def envelope(self, **values):
         return dict(self.identity, **values)
 
+    def _digest_matches(self, digest, raw):
+        if len(digest) != 64 or any(character not in '0123456789abcdef' for character in digest):
+            return False
+        return hashlib.sha256(raw).hexdigest() == digest
+
+    def _decode_body(self, filename, raw):
+        if raw == b'':
+            return None
+        try:
+            value = json.loads(raw.decode('utf-8'))
+        except (UnicodeDecodeError, ValueError) as error:
+            return error
+        if not isinstance(value, dict):
+            raise ProtocolError(f'malformed {filename}: object required')
+        return value
+
     def read(self, filename):
         path = self.data / filename
         if not path.exists():
             return None
         try:
-            result = json.loads(path.read_text(encoding='utf-8'))
-        except (ValueError, OSError) as error:
-            raise ProtocolError(f'malformed {filename}: {error}') from error
-        if not isinstance(result, dict):
-            raise ProtocolError(f'malformed {filename}: object required')
+            raw = path.read_bytes()
+        except OSError:
+            return None
+        parsed = self._decode_body(filename, raw)
+        digest_path = Path(str(path) + '.sha256')
+        if digest_path.exists():
+            try:
+                digest = digest_path.read_text(encoding='utf-8').strip()
+            except OSError:
+                digest = ''
+            if not self._digest_matches(digest, raw):
+                # A torn or not-yet-renamed body is not a reply. A finished
+                # JSON object with a different id stays visible so a stale
+                # reply can be archived and a host fault injection can fail.
+                if isinstance(parsed, Exception) or parsed is None:
+                    return None
+                if filename == 'result.json' and parsed.get('id') == self._pending_id:
+                    return None
+        elif isinstance(parsed, Exception):
+            raise ProtocolError(f'malformed {filename}: {parsed}') from parsed
+        elif parsed is None:
+            raise ProtocolError(f'malformed {filename}: empty reply')
+        if isinstance(parsed, Exception):
+            raise ProtocolError(f'malformed {filename}: {parsed}') from parsed
+        if parsed is None:
+            raise ProtocolError(f'malformed {filename}: empty reply')
         for key, value in self.identity.items():
-            if result.get(key) != value:
+            if parsed.get(key) != value:
                 raise ProtocolError(f'{filename}: wrong {key}')
-        return result
+        return parsed
 
     def ready(self, timeout=15):
         self._check_owner()
@@ -202,6 +261,17 @@ class Client:
                     atomic_json(self.evidence / 'ready.json', result)
                     return result
                 time.sleep(.05)
+            ready_path = self.data / 'ready.json'
+            if ready_path.exists():
+                try:
+                    text = ready_path.read_text(encoding='utf-8')
+                    if text == '':
+                        raise ProtocolError('malformed ready.json: empty reply')
+                    json.loads(text)
+                except ProtocolError:
+                    raise
+                except (UnicodeDecodeError, ValueError, OSError) as error:
+                    raise ProtocolError(f'malformed ready.json: {error}') from error
             raise ProtocolError('ready handshake timed out')
         except BaseException:
             if self.history:
