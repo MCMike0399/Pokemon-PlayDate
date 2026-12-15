@@ -18,6 +18,34 @@ end
 function SourceActors.validate(payload,world,location,flags)
     return WorldMotionData.normalize(payload,SourceActors.describe(location.zone_id,world),location,flags)
 end
+local function sameRecord(left, right)
+    if type(left) ~= type(right) then return false end
+    if type(left) ~= "table" then return left == right end
+    for key, value in pairs(left) do
+        if not sameRecord(value, right[key]) then return false end
+    end
+    for key in pairs(right) do
+        if left[key] == nil then return false end
+    end
+    return true
+end
+-- A fixed STAY actor used to be saved mid-delay off its object tile.
+-- The published record has to be that tile's static pose, recomputed here
+-- rather than trusted from the validator output.
+function SourceActors.legacyStay(id, saved, published, world, location)
+    if type(id) ~= "string" or type(saved) ~= "table" or type(published) ~= "table" then return false end
+    if saved.id ~= id or published.id ~= id then return false end
+    if type(location) ~= "table" or type(location.zone_id) ~= "string" then return false end
+    if saved.phase ~= "delay" and saved.phase ~= "ready" and saved.phase ~= "moving" then return false end
+    local descriptor = SourceActors.describe(location.zone_id, world)
+    if type(descriptor) ~= "table" or type(descriptor.actors) ~= "table" then return false end
+    local spec
+    for _, candidate in ipairs(descriptor.actors) do
+        if candidate.id == id then spec = candidate end
+    end
+    if not spec or spec.random then return false end
+    return sameRecord(published, WorldMotionData.initial(spec))
+end
 -- Oak starts on the Lance warp at source (3, 7) and leaves through the Hall of
 -- Fame warp at source (3, 0). Champions Room padding moves that column to x = 5.
 function SourceActors.championsOakMayCrossWarp(id, x, y)
