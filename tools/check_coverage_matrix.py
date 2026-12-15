@@ -60,10 +60,21 @@ def _append_evidence(facet, evidence_ids):
         if evidence_id not in facet['evidence']:
             facet['evidence'].append(evidence_id)
 
+def load_coverage_routing(project):
+    path = Path(project) / 'docs/plans/lane-manifest.json'
+    if not path.is_file():
+        return {}
+    routing = json.loads(path.read_text()).get('coverage_routing') or {}
+    if routing and routing.get('schema') != 1:
+        raise ValueError('coverage_routing schema is not 1')
+    return routing
+
 def apply_species_fragment(data, fragment, project):
-    """Merge a M1-DEX fragment. Campaign notes and the evidence catalog only. promote stays false."""
-    if fragment.get('lane') != 'M1-DEX':
-        raise ValueError('species fragment lane must be M1-DEX')
+    """Merge a dex evidence fragment. Campaign notes and the evidence catalog only. promote stays false."""
+    routing = load_coverage_routing(project)
+    owner = (routing.get('kind_owner') or {}).get('species') or 'M1-DEX-EVIDENCE'
+    if fragment.get('lane') not in {owner, 'M1-DEX', 'M1-DEX-EVIDENCE'}:
+        raise ValueError('species fragment lane must be the dex evidence lane')
     patch = fragment.get('system_update') or {}
     if patch.get('promote') is not False:
         raise ValueError('species evidence must not promote acceptance')
@@ -165,8 +176,8 @@ def validate(data,project,check_current=True):
 LANE_ORDER = (
     'W0-0', 'W0-1', 'W0-2', 'W0-3a', 'W0-3b', 'W0-3c', 'W0-4a', 'W0-4b', 'W0-4c', 'W0-5', 'W0-6', 'W0-7',
     'M1-SAVE-A', 'M1-SAVE-B', 'M1-BATRULE', 'M1-MOVE-DATA', 'M1-ITEM', 'M1-HELD', 'M1-MOVE-BEHAVIOR', 'M1-ABILITY',
-    'M1-BATUI', 'M1-PARTY-A', 'M1-BAG', 'M1-PC-DEX', 'M1-DEX', 'M1-FRONT', 'M1-LEAGUE', 'M1-HALL', 'M1-AUD-DATA', 'M1-AUD-CUES',
-    'M1-RESIDENCY', 'M1-HARNESS',
+    'M1-BATUI', 'M1-PARTY-A', 'M1-BAG', 'M1-PC-DEX-UI', 'M1-DEX-EVIDENCE', 'M1-FRONT', 'M1-LEAGUE', 'M1-HALL', 'M1-AUD-DATA', 'M1-AUD-CUES',
+    'M1-RESIDENCY', 'M1-HARNESS', 'M1-JOURNEY',
     'M2-A', 'M2-A0', 'M2-A1', 'M2-A2', 'M2-A3', 'M2-A4',
     'M2-B', 'M2-B-SILPH', 'M2-B-SAFFRON', 'M2-C1', 'M2-C2', 'M2-C3', 'M2-D1', 'M2-D2', 'M2-E', 'M2-F1',
     'M2-F2', 'M2-F2-CORNER', 'M2-F2-SERVICES', 'M2-F3', 'M2-G',
@@ -201,7 +212,7 @@ SYSTEM_LANES = {
     'system:current-reward-correctness': 'M1-BATRULE',
     'system:natural-all3-freeze': 'M4-NAT',
     'system:original-progression': 'M2-A0',
-    'system:pokedex-availability': 'M1-PC-DEX',
+    'system:pokedex-availability': 'M1-PC-DEX-UI',
     'system:npc-trades': 'M2-F1',
     'system:hm-cut': 'M2-A0',
     'system:hm-flash': 'M2-A0',
@@ -287,8 +298,15 @@ def entry_lane(entry):
     return map_lane(entry.get('map') or '')
 
 
-def row_lane(row):
+def row_lane(row, routing=None):
+    routing = routing or {}
+    kind_owner = routing.get('kind_owner') or {}
+    system_owner = routing.get('system_owner') or {}
     kind = row['kind']
+    if kind == 'system' and row['id'] in system_owner:
+        return system_owner[row['id']]
+    if kind in kind_owner:
+        return kind_owner[kind]
     if kind == 'map_slot':
         return map_lane(row['source']['constant'])
     if kind == 'move':
@@ -300,7 +318,7 @@ def row_lane(row):
     if kind == 'held_native':
         return 'M1-HELD'
     if kind == 'species':
-        return 'M1-DEX'
+        return 'M1-DEX-EVIDENCE'
     if kind == 'audio_source':
         return 'M1-AUD-DATA'
     if kind == 'system':
@@ -352,13 +370,13 @@ def source_fingerprint(project):
     return fingerprint(project)
 
 
-def dependency_findings(rows):
+def dependency_findings(rows, routing=None):
     by = {row['id']: row for row in rows}
     found = []
     for row in rows:
         for dep in row['dependencies']:
             if dep not in by:
-                found.append(finding(row_lane(row), 'unresolved_dependency', row['id'], f'Dependency {dep} is not a coverage row.'))
+                found.append(finding(row_lane(row, routing), 'unresolved_dependency', row['id'], f'Dependency {dep} is not a coverage row.'))
     color = {}
 
     def walk(row_id):
@@ -367,7 +385,7 @@ def dependency_findings(rows):
             if dep not in by:
                 continue
             if color.get(dep) == 1:
-                found.append(finding(row_lane(by[row_id]), 'unresolved_dependency', row_id, f'Dependency {dep} is part of a cycle.'))
+                found.append(finding(row_lane(by[row_id], routing), 'unresolved_dependency', row_id, f'Dependency {dep} is part of a cycle.'))
             elif dep not in color:
                 walk(dep)
         color[row_id] = 2
@@ -396,20 +414,23 @@ def parse_open_defects(text):
     return defects
 
 
-def plan_lane(owner):
+def plan_lane(owner, recognize=None):
     if owner in PLAN_LANES:
         return owner
+    matches = [lane for lane in (recognize or []) if lane.startswith(owner) and len(lane) > len(owner)]
+    if len(matches) == 1:
+        return matches[0]
     if owner == 'M3-LAT':
         return 'M3-MEAS'
     return None
 
 
-def crosswalk_from_register(register_text):
+def crosswalk_from_register(register_text, recognize=None):
     rows = []
     for defect in parse_open_defects(register_text or ''):
         rows.append({
             'id': defect['id'],
-            'lane': plan_lane(defect['owner']),
+            'lane': plan_lane(defect['owner'], recognize),
             'register_owner': defect['owner'],
             'summary': defect['check'],
             'evidence': defect['evidence'],
@@ -417,11 +438,11 @@ def crosswalk_from_register(register_text):
     return rows
 
 
-def defect_findings(register_text):
+def defect_findings(register_text, recognize=None):
     if not register_text:
         return [finding('unassigned', 'unassigned_deficiency', 'defect-register', 'The W0-2 defect register is missing.')]
     found = []
-    for row in crosswalk_from_register(register_text):
+    for row in crosswalk_from_register(register_text, recognize):
         if not row['lane']:
             found.append(finding('unassigned', 'unassigned_deficiency', row['id'], f'Register owner {row["register_owner"]} is not a plan lane.'))
             continue
@@ -570,7 +591,9 @@ def mechanics_findings(entries, keys, rows=None, data=None, project=None):
     return found
 
 
-def matrix_release_findings(data, project):
+def matrix_release_findings(data, project, routing=None):
+    if routing is None:
+        routing = load_coverage_routing(project)
     found = []
     rows = data['rows']
     try:
@@ -580,7 +603,7 @@ def matrix_release_findings(data, project):
         digest = None
     if digest is not None and data['snapshot']['source_sha256'] != digest:
         found.append(finding('W0-3c', 'stale_acceptance', 'snapshot', 'The matrix source fingerprint does not match this Source tree.'))
-    found.extend(dependency_findings(rows))
+    found.extend(dependency_findings(rows, routing))
     stale_ids = set()
     for evidence_id, proof in data['evidence'].items():
         if 'historical_source_commit' in proof:
@@ -589,7 +612,7 @@ def matrix_release_findings(data, project):
             stale_ids.add(evidence_id)
     accepted_rows = set(data.get('accepted_milestone_rows') or [])
     for row in rows:
-        lane = row_lane(row)
+        lane = row_lane(row, routing)
         for facet_name in FACETS:
             facet = row[facet_name]
             cited_stale = [evidence_id for evidence_id in facet['evidence'] if evidence_id in stale_ids]
@@ -648,8 +671,9 @@ def matrix_release_findings(data, project):
 
 
 def collect_release(data, project, world, mechanics, register_text):
+    routing = load_coverage_routing(project)
     keys, maps, row_ids = coverage_keys(data['rows'])
-    found = matrix_release_findings(data, project)
+    found = matrix_release_findings(data, project, routing)
     if world is None:
         found.append(finding('W0-3c', 'missing_inventory', 'inventory-world', 'World inventory file is missing.'))
     else:
@@ -658,7 +682,7 @@ def collect_release(data, project, world, mechanics, register_text):
         found.append(finding('W0-3c', 'missing_inventory', 'inventory-mechanics', 'Mechanics inventory file is missing.'))
     else:
         found.extend(mechanics_findings(mechanics['entries'], keys, data['rows'], data, project))
-    found.extend(defect_findings(register_text))
+    found.extend(defect_findings(register_text, routing.get('recognize_lanes')))
     order = {lane: index for index, lane in enumerate(LANE_ORDER)}
     found.sort(key=lambda item: (order.get(item['lane'], len(order)), item['code'], item['subject']))
     return found
@@ -743,7 +767,7 @@ def main(argv=None):
     register_path = args.defect_register or (args.project / 'docs/validation/defect-register.md')
     register_text = register_path.read_text() if register_path.is_file() else None
     if args.write:
-        publish_crosswalk(args.matrix, crosswalk_from_register(register_text or ''))
+        publish_crosswalk(args.matrix, crosswalk_from_register(register_text or '', load_coverage_routing(args.project).get('recognize_lanes')))
     data = json.loads(args.matrix.read_text())
     fragment = load_species_fragment(args.project)
     if fragment is not None:

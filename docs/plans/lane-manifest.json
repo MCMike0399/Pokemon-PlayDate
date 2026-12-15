@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "plan sections C.2 through C.6, Wave 0 review section 4 handoffs, Wave 1 gate section 3.C, packets based at 2d9783133fe67fc56b3f0fcb5412a564a04d2e0f, finding counts from coverage-current.md at 66457945b53fd95a64db01f67857add736388220",
+  "source": "plan sections C.2 through C.6, Wave 0 review section 4 handoffs, Wave 1 gate section 3.C, packets based at 2d9783133fe67fc56b3f0fcb5412a564a04d2e0f, finding counts from the coverage punch list",
   "coverage_routing": {
     "schema": 1,
     "consumer": "tools/check_coverage_matrix.py",
@@ -606,7 +606,7 @@
       "depends_on": [
         "W0-6"
       ],
-      "findings": 306,
+      "findings": 4,
       "evidence": "lane-evidence/M1-PC-DEX-UI"
     },
     {
@@ -627,7 +627,7 @@
         "W0-6",
         "M1-PC-DEX-UI"
       ],
-      "findings": 0,
+      "findings": 302,
       "evidence": "lane-evidence/M1-DEX-EVIDENCE"
     },
     {
@@ -853,7 +853,7 @@
         "W0-2",
         "M1-JOURNEY"
       ],
-      "findings": 1670,
+      "findings": 0,
       "evidence": "lane-evidence/M2-A"
     },
     {
@@ -875,7 +875,7 @@
         "W0-6",
         "W0-5"
       ],
-      "findings": 0,
+      "findings": 20,
       "evidence": "lane-evidence/M2-A0"
     },
     {
@@ -903,7 +903,7 @@
         "W0-5",
         "M2-A0"
       ],
-      "findings": 0,
+      "findings": 377,
       "evidence": "lane-evidence/M2-A1"
     },
     {
@@ -933,7 +933,7 @@
         "W0-5",
         "M2-A0"
       ],
-      "findings": 0,
+      "findings": 481,
       "evidence": "lane-evidence/M2-A2"
     },
     {
@@ -1018,7 +1018,7 @@
         "W0-5",
         "M2-A0"
       ],
-      "findings": 0,
+      "findings": 384,
       "evidence": "lane-evidence/M2-A3"
     },
     {
@@ -1088,7 +1088,7 @@
         "W0-5",
         "M2-A0"
       ],
-      "findings": 0,
+      "findings": 408,
       "evidence": "lane-evidence/M2-A4"
     },
     {
@@ -1112,7 +1112,7 @@
         "M2-B-SILPH",
         "M2-B-SAFFRON"
       ],
-      "findings": 336,
+      "findings": 0,
       "evidence": "lane-evidence/M2-B"
     },
     {
@@ -1134,7 +1134,7 @@
         "W0-6",
         "W0-5"
       ],
-      "findings": 0,
+      "findings": 186,
       "evidence": "lane-evidence/M2-B-SILPH"
     },
     {
@@ -1160,7 +1160,7 @@
         "M3-LAT-2",
         "M3-LAT-3"
       ],
-      "findings": 0,
+      "findings": 150,
       "evidence": "lane-evidence/M2-B-SAFFRON"
     },
     {
@@ -1335,7 +1335,7 @@
         "M2-F2-CORNER",
         "M2-F2-SERVICES"
       ],
-      "findings": 211,
+      "findings": 0,
       "evidence": "lane-evidence/M2-F2"
     },
     {
@@ -1358,7 +1358,7 @@
         "W0-6",
         "W0-5"
       ],
-      "findings": 0,
+      "findings": 71,
       "evidence": "lane-evidence/M2-F2-CORNER"
     },
     {
@@ -1381,7 +1381,7 @@
         "W0-6",
         "W0-5"
       ],
-      "findings": 0,
+      "findings": 140,
       "evidence": "lane-evidence/M2-F2-SERVICES"
     },
     {

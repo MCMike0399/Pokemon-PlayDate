@@ -139,8 +139,17 @@ class ReleaseCoverageTests(unittest.TestCase):
         report = self.run_release(MECHANICS)
         self.assertNotEqual(report.returncode, 0)
         totals = self.lane_totals(report.stdout)
-        self.assertEqual(totals['M1-DEX'], 302)
-        self.assertEqual(totals['M1-PC-DEX'], 4)
+        manifest = json.loads((ROOT / 'docs/plans/lane-manifest.json').read_text())
+        routing = manifest['coverage_routing']
+        dex = routing['kind_owner']['species']
+        ui = routing['system_owner']['system:pokedex-availability']
+        self.assertEqual('M1-DEX-EVIDENCE', dex)
+        self.assertEqual('M1-PC-DEX-UI', ui)
+        self.assertIn('M1-JOURNEY', routing['recognize_lanes'])
+        self.assertEqual(totals[dex], 302)
+        self.assertEqual(totals[ui], 4)
+        self.assertNotIn('M1-DEX', totals)
+        self.assertNotIn('M1-PC-DEX', totals)
         self.assertNotIn('M2-A', totals)
         self.assertNotIn('M2-B', totals)
         self.assertNotIn('M2-F2', totals)
@@ -151,13 +160,13 @@ class ReleaseCoverageTests(unittest.TestCase):
         self.assertEqual(totals['M2-B-SILPH'] + totals['M2-B-SAFFRON'], 336)
         self.assertEqual(totals['M2-F2-CORNER'] + totals['M2-F2-SERVICES'], 211)
         sections = self.lane_sections(report.stdout)
-        dex_lines = sections['M1-DEX']
+        dex_lines = sections[dex]
         self.assertEqual(sum(1 for line in dex_lines if 'species:' in line), 302)
         self.assertEqual(sum(1 for line in dex_lines if 'regional_fidelity' in line), 151)
         self.assertEqual(sum(1 for line in dex_lines if 'full_mechanics' in line), 151)
-        self.assertFalse(any('species:' in line for line in sections['M1-PC-DEX']))
-        self.assertTrue(any('oak-pc' in line for line in sections['M1-PC-DEX']))
-        self.assertTrue(any('system:pokedex-availability' in line for line in sections['M1-PC-DEX']))
+        self.assertFalse(any('species:' in line for line in sections[ui]))
+        self.assertTrue(any('oak-pc' in line for line in sections[ui]))
+        self.assertTrue(any('system:pokedex-availability' in line for line in sections[ui]))
         self.assertTrue(any('PALLET_TOWN' in line for line in sections['M2-A1']))
         self.assertTrue(any('CERULEAN_CITY' in line for line in sections['M2-A2']))
         self.assertTrue(any('ROCKET_HIDEOUT' in line for line in sections['M2-A3']))
@@ -170,6 +179,26 @@ class ReleaseCoverageTests(unittest.TestCase):
         self.assertTrue(any('CELADON_MART' in line or 'CELADON_DINER' in line for line in sections['M2-F2-SERVICES']))
         self.assertFalse(any('SILPH_CO' in line for line in sections['M2-B-SAFFRON']))
         self.assertFalse(any('ROUTE_16_FLY_HOUSE' in line for line in sections['M2-A4']))
+
+    def test_coverage_routing_names_the_species_and_pc_lanes(self):
+        from tools.check_coverage_matrix import plan_lane, row_lane
+        species = {"id": "species:mew", "kind": "species"}
+        system = {"id": "system:pokedex-availability", "kind": "system"}
+        routed = {
+            "kind_owner": {"species": "M1-DEX-EVIDENCE"},
+            "system_owner": {"system:pokedex-availability": "M1-PC-DEX-UI"},
+        }
+        self.assertEqual("M1-DEX-EVIDENCE", row_lane(species, routed))
+        self.assertEqual("M1-PC-DEX-UI", row_lane(system, routed))
+        alt = {
+            "kind_owner": {"species": "LANE-SPECIES"},
+            "system_owner": {"system:pokedex-availability": "LANE-PC"},
+        }
+        self.assertEqual("LANE-SPECIES", row_lane(species, alt))
+        self.assertEqual("LANE-PC", row_lane(system, alt))
+        self.assertEqual("M1-PC-DEX-UI", plan_lane("M1-PC-DEX", ["M1-PC-DEX-UI", "M2-A0", "M2-A1"]))
+        self.assertEqual("M2-A", plan_lane("M2-A", ["M2-A0", "M2-A1", "M2-A2"]))
+        self.assertIsNone(plan_lane("M2-", ["M2-A0", "M2-A1"]))
 
     def test_species_fragment_keeps_acceptance_and_scopes_method_ids(self):
         from tools.check_coverage_matrix import apply_species_fragment
@@ -238,10 +267,11 @@ class ReleaseCoverageTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 apply_species_fragment(document, promoted, ROOT)
             report = self.run_release_matrix(applied)
-            dex = self.lane_sections(report.stdout)["M1-DEX"]
-            self.assertTrue(any("species:bulbasaur regional_fidelity" in line for line in dex))
-            self.assertTrue(any("species:bulbasaur full_mechanics" in line for line in dex))
-            self.assertFalse(any("species:bulbasaur" in line for line in self.lane_sections(report.stdout)["M1-PC-DEX"]))
+            sections = self.lane_sections(report.stdout)
+            evidence = sections["M1-DEX-EVIDENCE"]
+            self.assertTrue(any("species:bulbasaur regional_fidelity" in line for line in evidence))
+            self.assertTrue(any("species:bulbasaur full_mechanics" in line for line in evidence))
+            self.assertFalse(any("species:bulbasaur" in line for line in sections["M1-PC-DEX-UI"]))
         finally:
             species_path.unlink(missing_ok=True)
             if created_dir:
@@ -294,9 +324,9 @@ class ReleaseCoverageTests(unittest.TestCase):
             closed_subjects = set(self.finding_subjects(closed.stdout, "missing_acceptance"))
             self.assertFalse(any(subject in closed_subjects for subject in watched))
             self.assertIn("species:ivysaur regional_fidelity", closed_subjects)
-            dex = self.lane_sections(closed.stdout)["M1-DEX"]
-            self.assertFalse(any("species:bulbasaur regional_fidelity" in line for line in dex))
-            self.assertEqual(300, sum(1 for line in dex if "species:" in line))
+            evidence = self.lane_sections(closed.stdout)["M1-DEX-EVIDENCE"]
+            self.assertFalse(any("species:bulbasaur regional_fidelity" in line for line in evidence))
+            self.assertEqual(300, sum(1 for line in evidence if "species:" in line))
             bulbasaur["regional_fidelity"]["evidence"] = ["profile"]
             bulbasaur["full_mechanics"]["evidence"] = ["profile"]
             document["evidence"]["species-proof"]["covers"] = []

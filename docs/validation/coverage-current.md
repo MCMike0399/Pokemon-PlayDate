@@ -29,8 +29,8 @@ Release fails. Findings: 3636.
 | M1-ABILITY | 145 |
 | M1-BATUI | 1 |
 | M1-PARTY-A | 3 |
-| M1-PC-DEX | 4 |
-| M1-DEX | 302 |
+| M1-PC-DEX-UI | 4 |
+| M1-DEX-EVIDENCE | 302 |
 | M1-FRONT | 1 |
 | M1-LEAGUE | 58 |
 | M1-HALL | 2 |
@@ -647,14 +647,14 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `system:party-domain full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `system:party-domain regional_fidelity`. regional_fidelity verification is sdk_scoped on partial implementation.
 
-## M1-PC-DEX
+## M1-PC-DEX-UI
 
 - `missing_acceptance` `system:pokedex-availability campaign_path`. campaign_path verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `system:pokedex-availability full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `system:pokedex-availability regional_fidelity`. regional_fidelity verification is sdk_scoped on partial implementation.
-- `open_defect` `oak-pc`. `PCState:top` offers `PROF.OAK'S PC` and the other branch shows `That PC service is not available yet.` Evidence is `Source/game/pcState.lua:59`.
+- `open_defect` `oak-pc`. `PCState:top` offers `PROF.OAK'S PC` and the other branch shows `That PC service is not available yet.` Register owner M1-PC-DEX is linked to M1-PC-DEX-UI. Evidence is `Source/game/pcState.lua:59`.
 
-## M1-DEX
+## M1-DEX-EVIDENCE
 
 - `missing_acceptance` `species:abra full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `species:abra regional_fidelity`. regional_fidelity verification is native_scoped on partial implementation.
