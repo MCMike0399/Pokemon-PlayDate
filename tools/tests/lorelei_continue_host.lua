@@ -1,4 +1,3 @@
--- Host proof for Continue of the lane-j Lorelei 1337 save.
 local ROOT = assert(arg[1], "repo root required")
 local SAVE = assert(arg[2], "save required")
 local SOURCE = ROOT .. "/Source/"
@@ -322,8 +321,6 @@ local function fossilByte(quests)
     return byte
 end
 
--- Observable Continue state. Every field is read from the live GameSession,
--- its Party, Storage, and Pokemon, not from the wire table just decoded.
 local function sessionView(session)
     local party = session:party()
     local members = {}

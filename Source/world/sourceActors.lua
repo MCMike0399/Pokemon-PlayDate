@@ -29,9 +29,6 @@ local function sameRecord(left, right)
     end
     return true
 end
--- A fixed STAY actor used to be saved mid-delay off its object tile.
--- The published record has to be that tile's static pose, recomputed here
--- rather than trusted from the validator output.
 function SourceActors.legacyStay(id, saved, published, world, location)
     if type(id) ~= "string" or type(saved) ~= "table" or type(published) ~= "table" then return false end
     if saved.id ~= id or published.id ~= id then return false end
