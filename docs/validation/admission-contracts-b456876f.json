@@ -1,0 +1,121 @@
+{
+  "revision": "b456876fe9072c62ffa2ff7d71d03d6419543067",
+  "environment": {
+    "verify_moves_cache_present": true,
+    "verify_moves_cache": "/workspace/tools/verify_moves/cache/b2w2/2bf639e5572812a67d2b94903fdcb9d095f5aeb2",
+    "parcel_bundle_source_set": true,
+    "PARCEL_BUNDLE_SOURCE": "/home/ubuntu/Developer/Pokemon-PlayDate-env/parcel-bundle",
+    "qualified_pure_host": {
+      "pass": 1562,
+      "fail": 12,
+      "error": 57,
+      "skip": 7
+    },
+    "cache_absent_pure_host": {
+      "pass": 1556,
+      "fail": 9,
+      "error": 66,
+      "skip": 7
+    },
+    "parcel_unset_pure_host": {
+      "pass": 1562,
+      "fail": 12,
+      "error": 53,
+      "skip": 11
+    },
+    "gaps": []
+  },
+  "tests": [
+    {
+      "id": "contracts:scripted-npc",
+      "class": "device",
+      "revision": "b456876fe9072c62ffa2ff7d71d03d6419543067",
+      "outcome": "timeout",
+      "seconds": 103.9,
+      "detail": "BOOTERROR\tdev/catalog.lua:177: not enough memory",
+      "tail": "ready handshake timed out\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/shards/b456876fe9072c62ffa2ff7d71d03d6419543067/contracts-scripted-npc\n\nBOOTTRACE\t274\terror.dev/catalog.lua:177: not enough memory\t10052\t172\t193\t13006.500\t13006.500\nBOOTERROR\tdev/catalog.lua:177: not enough memory"
+    },
+    {
+      "id": "contracts:specimen-sex-light-ball",
+      "class": "device",
+      "revision": "b456876fe9072c62ffa2ff7d71d03d6419543067",
+      "outcome": "pass",
+      "seconds": 20.0
+    },
+    {
+      "id": "contracts:pc-ui",
+      "class": "device",
+      "revision": "b456876fe9072c62ffa2ff7d71d03d6419543067",
+      "outcome": "pass",
+      "seconds": 22.3
+    },
+    {
+      "id": "contracts:kanto-scenes",
+      "class": "device",
+      "revision": "b456876fe9072c62ffa2ff7d71d03d6419543067",
+      "outcome": "pass",
+      "seconds": 20.9
+    },
+    {
+      "id": "contracts:source-map-activation",
+      "class": "device",
+      "revision": "b456876fe9072c62ffa2ff7d71d03d6419543067",
+      "outcome": "timeout",
+      "seconds": 103.6,
+      "detail": "BOOTERROR\tdev/catalog.lua:177: not enough memory",
+      "tail": "ready handshake timed out\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/shards/b456876fe9072c62ffa2ff7d71d03d6419543067/contracts-source-map-activation\n\nBOOTTRACE\t271\terror.dev/catalog.lua:177: not enough memory\t9722\t177\t198\t13006.286\t13006.286\nBOOTERROR\tdev/catalog.lua:177: not enough memory"
+    },
+    {
+      "id": "contracts:cerulean-story",
+      "class": "device",
+      "revision": "b456876fe9072c62ffa2ff7d71d03d6419543067",
+      "outcome": "timeout",
+      "seconds": 103.7,
+      "detail": "BOOTERROR\tdev/catalog.lua:177: not enough memory",
+      "tail": "ready handshake timed out\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/shards/b456876fe9072c62ffa2ff7d71d03d6419543067/contracts-cerulean-story\n\nBOOTTRACE\t278\terror.dev/catalog.lua:177: not enough memory\t10191\t173\t194\t13007.049\t13007.049\nBOOTERROR\tdev/catalog.lua:177: not enough memory"
+    },
+    {
+      "id": "contracts:pewterInstallContracts",
+      "class": "device",
+      "revision": "b456876fe9072c62ffa2ff7d71d03d6419543067",
+      "outcome": "timeout",
+      "seconds": 103.6,
+      "detail": "BOOTERROR\tdev/catalog.lua:177: not enough memory",
+      "tail": "ready handshake timed out\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/shards/b456876fe9072c62ffa2ff7d71d03d6419543067/contracts-pewterInstallContracts\n\nBOOTTRACE\t277\terror.dev/catalog.lua:177: not enough memory\t10218\t168\t188\t13006.659\t13006.659\nBOOTERROR\tdev/catalog.lua:177: not enough memory"
+    },
+    {
+      "id": "contracts:vermilion-ship",
+      "class": "device",
+      "revision": "b456876fe9072c62ffa2ff7d71d03d6419543067",
+      "outcome": "pass",
+      "seconds": 21.8
+    },
+    {
+      "id": "contracts:cerulean-ambient-dialogue",
+      "class": "device",
+      "revision": "b456876fe9072c62ffa2ff7d71d03d6419543067",
+      "outcome": "timeout",
+      "seconds": 103.6,
+      "detail": "BOOTERROR\tdev/catalog.lua:177: not enough memory",
+      "tail": "ready handshake timed out\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/shards/b456876fe9072c62ffa2ff7d71d03d6419543067/contracts-cerulean-ambient-dialogue\n\nBOOTTRACE\t275\terror.dev/catalog.lua:177: not enough memory\t9849\t158\t179\t13006.587\t13006.587\nBOOTERROR\tdev/catalog.lua:177: not enough memory"
+    },
+    {
+      "id": "contracts:field-world",
+      "class": "device",
+      "revision": "b456876fe9072c62ffa2ff7d71d03d6419543067",
+      "outcome": "fail",
+      "seconds": 36.5,
+      "detail": "runtime error: dev/harness.lua:559: runtime contracts failed: field-world: field-world: Save Continue resets Cut under tree with old position and unrelated delta => dev/contracts.lua:476: dev/fieldWorldContracts.lua:274: world/sourceMaps.lua:428: unknown canonical source tile: base:2",
+      "tail": "runtime error: dev/harness.lua:559: runtime contracts failed: field-world: field-world: Save Continue resets Cut under tree with old position and unrelated delta => dev/contracts.lua:476: dev/fieldWorldContracts.lua:274: world/sourceMaps.lua:428: unknown canonical source tile: base:2\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/shards/b456876fe9072c62ffa2ff7d71d03d6419543067/contracts-field-world\n"
+    },
+    {
+      "id": "contracts:grass-cut",
+      "class": "device",
+      "revision": "b456876fe9072c62ffa2ff7d71d03d6419543067",
+      "outcome": "timeout",
+      "seconds": 103.5,
+      "detail": "BOOTERROR\tdev/catalog.lua:177: not enough memory",
+      "tail": "ready handshake timed out\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/shards/b456876fe9072c62ffa2ff7d71d03d6419543067/contracts-grass-cut\n\nBOOTTRACE\t276\terror.dev/catalog.lua:177: not enough memory\t10034\t163\t183\t13007.821\t13007.821\nBOOTERROR\tdev/catalog.lua:177: not enough memory"
+    }
+  ]
+}

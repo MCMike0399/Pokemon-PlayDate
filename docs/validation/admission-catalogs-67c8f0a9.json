@@ -1,0 +1,84 @@
+{
+  "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "environment": {
+    "verify_moves_cache_present": true,
+    "verify_moves_cache": "/workspace/tools/verify_moves/cache/b2w2/2bf639e5572812a67d2b94903fdcb9d095f5aeb2",
+    "parcel_bundle_source_set": true,
+    "PARCEL_BUNDLE_SOURCE": "/home/ubuntu/Developer/Pokemon-PlayDate-env/parcel-bundle",
+    "qualified_pure_host": {
+      "pass": 1562,
+      "fail": 12,
+      "error": 57,
+      "skip": 7
+    },
+    "cache_absent_pure_host": {
+      "pass": 1556,
+      "fail": 9,
+      "error": 66,
+      "skip": 7
+    },
+    "parcel_unset_pure_host": {
+      "pass": 1562,
+      "fail": 12,
+      "error": 53,
+      "skip": 11
+    },
+    "gaps": []
+  },
+  "tests": [
+    {
+      "id": "contracts:cerulean-catalog",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "fail",
+      "seconds": 67.7,
+      "detail": "not enough memory",
+      "tail": "runtime error: dev/harness.lua:559: runtime contracts failed: cerulean-catalog: Exact immutable additions leave all 2494 protected names and metadata intact => dev/contracts.lua:476: not enough memory; supported live state restored | cerulean-catalog: Private unvisited map terrain and collision: BrunosRoom => dev/contracts.lua:476: dev/ceruleanCatalogContracts.lua:267: dev/ceruleanCatalogContracts.lua:6: expected 0, got 1; supported live state restored | cerulean-catalog: Private unvisited map terrain and collision: CeladonGym => dev/contracts.lua:476: dev/ceruleanCatalogContracts.lua:267: dev/ceruleanCatalogContracts.lua:6: expected 0, got 1; supported live state restored | cerulean-catalog: Private unvisited map terrain and collision: CeruleanGym => dev/contracts.lua:476: dev/ceruleanCatalogContracts.lua:267: dev/ceruleanCatalogContracts.lua:6: expected 0, got 1; supported live state restored | cerulean-catalog: Private unvisited map terrain and collision: ChampionsRoom => dev/contracts.lua:476: dev/ceruleanCatalogContracts.lua:267: dev/ceruleanCatalogContracts.lua:6: expected 0, got 1; supported live state restored | cerulean-catalog: Private unvisited map terrain and collision: FuchsiaGym => dev/contracts.lua:476: dev/ceruleanCatalogContracts.lua:267: dev/ceruleanCatalogContracts.lua:6: expected 0, got 1; supported live state restored | cerulean-catalog: Private unvisited map terrain and collision: HallOfFame => dev/contracts.lua:476: dev/ceruleanCatalogContracts.lua:267: dev/ceruleanCatalogContracts.lua:6: expected 0, got 1; supported live state restored | cerulean-catalog: Private unvisited map terrain and collision: LoreleisRoom => dev/contracts.lua:476: dev/ceruleanCatalogContracts.lua:267: dev/ceruleanCatalogContracts.lua:6: expected 0, got 1; supported live state restored\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/catalogs/contracts-cerulean-catalog\n"
+    },
+    {
+      "id": "contracts:comprehensive-catalog",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "fail",
+      "seconds": 45.3,
+      "detail": "not enough memory",
+      "tail": "runtime error: dev/harness.lua:559: runtime contracts failed: comprehensive-catalog: Full inventory declares original1635 and859 additions with all8 unvisited maps => dev/contracts.lua:476: not enough memory | comprehensive-catalog: Named exporter protocol rejects invalid sparse unsafe and duplicate inventory => dev/contracts.lua:476: dev/comprehensiveCatalogContracts.lua:12: dev/comprehensiveCatalogContracts.lua:16: not enough memory; supported live state restored | comprehensive-catalog: Two859-image native inventories cover visit eviction allocations for strict host RGBA comparison => dev/contracts.lua:476: dev/comprehensiveCatalogContracts.lua:160: not enough memory; supported live state restored\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/catalogs/contracts-comprehensive-catalog\n"
+    },
+    {
+      "id": "catalog:pewter",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "fail",
+      "seconds": 19.9,
+      "detail": "runtime error: dev/catalog.lua:829: dev/catalog.lua:816: dev/catalog.lua:242: dev/pewterCatalogExporter.lua:82: copyImage failed: out of memory; supported live state restored; supported live state restored",
+      "tail": "runtime error: dev/catalog.lua:829: dev/catalog.lua:816: dev/catalog.lua:242: dev/pewterCatalogExporter.lua:82: copyImage failed: out of memory; supported live state restored; supported live state restored\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/catalogs/catalog-pewter\n"
+    },
+    {
+      "id": "catalog:cerulean",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "fail",
+      "seconds": 19.4,
+      "detail": "not enough memory",
+      "tail": "runtime error: dev/catalog.lua:829: dev/catalog.lua:816: dev/catalog.lua:242: not enough memory; supported live state restored; supported live state restored\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/catalogs/catalog-cerulean\n"
+    },
+    {
+      "id": "catalog:vermilion",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "fail",
+      "seconds": 20.8,
+      "detail": "not enough memory",
+      "tail": "runtime error: dev/catalog.lua:829: dev/catalog.lua:816: dev/catalog.lua:242: not enough memory; supported live state restored; supported live state restored\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/catalogs/catalog-vermilion\n"
+    },
+    {
+      "id": "catalog:midgame",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "fail",
+      "seconds": 64.4,
+      "detail": "not enough memory",
+      "tail": "runtime error: dev/catalog.lua:829: dev/catalog.lua:816: dev/catalog.lua:242: not enough memory; supported live state restored; supported live state restored\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/catalogs/catalog-midgame\n"
+    }
+  ]
+}
