@@ -1,0 +1,117 @@
+{
+  "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "environment": {
+    "verify_moves_cache_present": true,
+    "verify_moves_cache": "/workspace/tools/verify_moves/cache/b2w2/2bf639e5572812a67d2b94903fdcb9d095f5aeb2",
+    "parcel_bundle_source_set": true,
+    "PARCEL_BUNDLE_SOURCE": "/home/ubuntu/Developer/Pokemon-PlayDate-env/parcel-bundle",
+    "qualified_pure_host": {
+      "pass": 1562,
+      "fail": 12,
+      "error": 57,
+      "skip": 7
+    },
+    "cache_absent_pure_host": {
+      "pass": 1556,
+      "fail": 9,
+      "error": 66,
+      "skip": 7
+    },
+    "parcel_unset_pure_host": {
+      "pass": 1562,
+      "fail": 12,
+      "error": 53,
+      "skip": 11
+    },
+    "gaps": []
+  },
+  "tests": [
+    {
+      "id": "contracts:scripted-npc",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "pass",
+      "seconds": 20.7
+    },
+    {
+      "id": "contracts:specimen-sex-light-ball",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "pass",
+      "seconds": 18.3
+    },
+    {
+      "id": "contracts:pc-ui",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "pass",
+      "seconds": 21.9
+    },
+    {
+      "id": "contracts:kanto-scenes",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "fail",
+      "seconds": 25.9,
+      "detail": "not enough memory",
+      "tail": "runtime error: dev/harness.lua:559: runtime contracts failed: kanto-scenes: world boundaries preserve registration order and first claim => dev/contracts.lua:476: dev/ceruleanSceneContracts.lua:75: not enough memory | kanto-scenes: movement traversal and overlays exclude world triggers => dev/contracts.lua:476: dev/ceruleanSceneContracts.lua:75: not enough memory | kanto-scenes: an overlay claims the hook boundary even without a return value => dev/contracts.lua:476: dev/ceruleanSceneContracts.lua:75: not enough memory | kanto-scenes: lease facing reset restores claim origin and stale attachments reject it => dev/contracts.lua:476: dev/ceruleanSceneContracts.lua:75: not enough memory | kanto-scenes: ordinary actor rebuild preserves saved timers and both RNG streams => dev/contracts.lua:476: dev/ceruleanRoutesContracts.lua:71: not enough memory | kanto-scenes: receipt rebuild restores rival pose while static metadata stays pure => dev/contracts.lua:476: dev/ceruleanRoutesContracts.lua:71: not enough memory\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/shards/67c8f0a9e29710999e73213103b99eb22efd8969/contracts-kanto-scenes\n"
+    },
+    {
+      "id": "contracts:source-map-activation",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "pass",
+      "seconds": 21.3
+    },
+    {
+      "id": "contracts:cerulean-story",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "fail",
+      "seconds": 27.5,
+      "detail": "not enough memory",
+      "tail": "runtime error: dev/harness.lua:559: runtime contracts failed: cerulean-story: pokered:CERULEAN_GYM:objects:1 unconfirmed victory cannot commit; actual victory pays once => dev/contracts.lua:476: dev/ceruleanSceneContracts.lua:75: not enough memory | cerulean-story: pokered:CERULEAN_GYM:objects:1 actual loss leaves progression and rewards available => dev/contracts.lua:476: dev/ceruleanSceneContracts.lua:75: not enough memory | cerulean-story: pokered:MT_MOON_B2F:objects:1 unconfirmed victory cannot commit; actual victory pays once => dev/contracts.lua:476: dev/ceruleanSceneContracts.lua:75: not enough memory | cerulean-story: pokered:MT_MOON_B2F:objects:1 actual loss leaves progression and rewards available => dev/contracts.lua:476: dev/ceruleanSceneContracts.lua:75: not enough memory\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/shards/67c8f0a9e29710999e73213103b99eb22efd8969/contracts-cerulean-story\n"
+    },
+    {
+      "id": "contracts:pewterInstallContracts",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "pass",
+      "seconds": 19.5
+    },
+    {
+      "id": "contracts:vermilion-ship",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "pass",
+      "seconds": 21.5
+    },
+    {
+      "id": "contracts:cerulean-ambient-dialogue",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "fail",
+      "seconds": 24.8,
+      "detail": "runtime error: dev/harness.lua:559: runtime contracts failed: cerulean-ambient-dialogue: actual ambient interaction 7 byte boundary 0 => dev/contracts.lua:476: dev/ceruleanAmbientDialogueContracts.lua:32: attempt to index a nil value (global 'CeruleanSceneContracts') | cerulean-ambient-dialogue: act",
+      "tail": "runtime error: dev/harness.lua:559: runtime contracts failed: cerulean-ambient-dialogue: actual ambient interaction 7 byte boundary 0 => dev/contracts.lua:476: dev/ceruleanAmbientDialogueContracts.lua:32: attempt to index a nil value (global 'CeruleanSceneContracts') | cerulean-ambient-dialogue: actual ambient interaction 7 byte boundary 59 => dev/contracts.lua:476: dev/ceruleanAmbientDialogueContracts.lua:32: attempt to index a nil value (global 'CeruleanSceneContracts') | cerulean-ambient-dialogue: actual ambient interaction 7 byte boundary 60 => dev/contracts.lua:476: dev/ceruleanAmbientDialogueContracts.lua:32: attempt to index a nil value (global 'CeruleanSceneContracts') | cerulean-ambient-dialogue: actual ambient interaction 7 byte boundary 99 => dev/contracts.lua:476: dev/ceruleanAmbientDialogueContracts.lua:32: attempt to index a nil value (global 'CeruleanSceneContracts') | cerulean-ambient-dialogue: actual ambient interaction 7 byte boundary 100 => dev/contracts.lua:476: dev/ceruleanAmbientDialogueContracts.lua:32: attempt to index a nil value (global 'CeruleanSceneContracts') | cerulean-ambient-dialogue: actual ambient interaction 7 byte boundary 119 => dev/contracts.lua:476: dev/ceruleanAmbientDialogueContracts.lua:32: attempt to index a nil value (global 'CeruleanSceneContracts') | cerulean-ambient-dialogue: actual ambient interaction 7 byte boundary 120 => dev/contracts.lua:476: dev/ceruleanAmbientDialogueContracts.lua:32: attempt to index a nil value (global 'CeruleanSceneContracts') | cerulean-ambient-dialogue: actual ambient interaction 7 byte boundary 179 => dev/contracts.lua:476: dev/ceruleanAmbientDialogueContracts.lua:32: attempt to index a nil value (global 'CeruleanSceneContracts')\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/shards/67c8f0a9e29710999e73213103b99eb22efd8969/contracts-cerulean-ambient-dialogue\n"
+    },
+    {
+      "id": "contracts:field-world",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "fail",
+      "seconds": 35.9,
+      "detail": "runtime error: dev/harness.lua:559: runtime contracts failed: field-world: field-world: Save Continue resets Cut under tree with old position and unrelated delta => dev/contracts.lua:476: dev/fieldWorldContracts.lua:274: world/sourceMaps.lua:428: unknown canonical source tile: base:2",
+      "tail": "runtime error: dev/harness.lua:559: runtime contracts failed: field-world: field-world: Save Continue resets Cut under tree with old position and unrelated delta => dev/contracts.lua:476: dev/fieldWorldContracts.lua:274: world/sourceMaps.lua:428: unknown canonical source tile: base:2\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/shards/67c8f0a9e29710999e73213103b99eb22efd8969/contracts-field-world\n"
+    },
+    {
+      "id": "contracts:grass-cut",
+      "class": "device",
+      "revision": "67c8f0a9e29710999e73213103b99eb22efd8969",
+      "outcome": "fail",
+      "seconds": 36.5,
+      "detail": "runtime error: dev/harness.lua:559: runtime contracts failed: grass-cut: grass-cut: reset preserves unrelated deltas and rejects a partial changed source block => dev/contracts.lua:476: dev/grassCutContracts.lua:560: world/sourceMaps.lua:428: unknown canonical source tile: base:2",
+      "tail": "runtime error: dev/harness.lua:559: runtime contracts failed: grass-cut: grass-cut: reset preserves unrelated deltas and rejects a partial changed source block => dev/contracts.lua:476: dev/grassCutContracts.lua:560: world/sourceMaps.lua:428: unknown canonical source tile: base:2\nEvidence: /home/ubuntu/Developer/Pokemon-PlayDate-env/evidence/w1-gate-a/shards/67c8f0a9e29710999e73213103b99eb22efd8969/contracts-grass-cut\n"
+    }
+  ]
+}

@@ -155,8 +155,24 @@ def self_test():
     ], "contracts")
     if not any(item["problem"] == "incomplete" and item["name"] == "alpha" for item in incomplete_ok):
         raise SystemExit("incomplete success record was accepted")
+    sample = _with_environment({"kind": "contracts", "name": "alpha"})
+    environment = sample["environment"]
+    qualified = environment["qualified_pure_host"]
+    if [qualified["pass"], qualified["fail"], qualified["error"], qualified["skip"]] != [1571, 12, 57, 7]:
+        raise SystemExit("qualified pure-host reading changed")
+    if not isinstance(environment["gaps"], list):
+        raise SystemExit("environment gaps missing")
     print("shard_gates self-test ok (%s suites, includes postgame-statics)" % len(names))
     return 0
+
+
+def _with_environment(row):
+    """Record the two host pins whose absence moves pure-host tests to error or skip."""
+    if str(PROJECT) not in sys.path:
+        sys.path.insert(0, str(PROJECT))
+    from tools.shard_gates_report import host_requirements
+    row["environment"] = host_requirements(repo=PROJECT)
+    return row
 
 
 def run_shard(kind, name, output, deadline):
@@ -186,7 +202,8 @@ def run_shard(kind, name, output, deadline):
     log = output.parent / (output.name + ".log")
     started = time.time()
     if deadline is not None and started >= deadline:
-        return {"kind": kind, "name": name, "ok": False, "error": "deadline before launch", "output": str(output)}
+        row = {"kind": kind, "name": name, "ok": False, "error": "deadline before launch", "output": str(output)}
+        return _with_environment(row)
     with log.open("w") as handle:
         process = subprocess.Popen(argv, cwd=PROJECT, stdout=handle, stderr=subprocess.STDOUT, env=env)
         try:
@@ -200,6 +217,7 @@ def run_shard(kind, name, output, deadline):
         "kind": kind, "name": name, "returncode": code, "ok": code == 0,
         "seconds": round(time.time() - started, 1), "output": str(output), "tail": tail,
     }
+    row = _with_environment(row)
     if code == 0 and kind == "catalog":
         catalog = output / "catalog.json"
         if not catalog.is_file():
