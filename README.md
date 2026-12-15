@@ -86,7 +86,7 @@ A new game boots in Red's bedroom with Oak's monologue. The global `Story` runs 
 
 `pre_oak` (walking into the Route 1 grass triggers Oak's "Don't go out!" and a fade into the lab) → `lab_greet` → `choose` (press A on a Poké Ball tile to pick a starter; the three balls sit in Gen 1 order — **Charmander, Squirtle, Bulbasaur** — and BLUE takes the type-advantaged counter pick) → `pre_rival` (heading for the lab exit triggers BLUE's challenge) → `rival_fight` → `goodbye` ("Smell you later!", BLUE leaves) → `done` (free play).
 
-The intro dialogue is kept close to the verbatim Red/Blue text. Starters are granted their **Gen V level-1 moveset only** (the first two moves), so the rival fight stays a low-level chip-damage duel. Until a starter is chosen the player has no Pokémon, so wild encounters and battles are suppressed. The debug menu (and autopilot `intro` command) can **Skip** straight to free play or **Reset** back to the bedroom.
+The intro dialogue is kept close to the verbatim Red/Blue text. At level 5, Charmander has Scratch and Growl, Bulbasaur has Tackle and Growl, and Squirtle has Tackle and Tail Whip. There is no separate story truncation. Until a starter is chosen the player has no Pokémon, so wild encounters and battles are suppressed. The debug menu (and autopilot `intro` command) can **Skip** straight to free play or **Reset** back to the bedroom.
 
 ### Battle System
 

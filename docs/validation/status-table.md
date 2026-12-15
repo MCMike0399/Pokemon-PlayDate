@@ -2,7 +2,7 @@
 
 Pinned to `1515c35cd4e919bd54b20cb8927b634a24033b69` on `integration/finish-game`.
 
-Each area has one grade. The grades are `implemented`, `host-tested`, `fixture`, `earned`, and `accepted`. This commit has no `earned` row and no `accepted` row. `docs/validation/coverage-current.json` has an empty `accepted_milestone_rows` list. No physical Playdate was attached for this table. The device-latency defect in `docs/validation/defect-register.md` stays open, with `boot_accepted` false on the recorded hardware build.
+Each area has one grade. From thinner evidence to stronger evidence, the grades are `implemented`, `host-tested`, `fixture`, `earned`, and `accepted`. `implemented` means the data or code is in the tree. It does not mean the behavior is finished. `host-tested` means a host test of that behavior passed on this commit. No area has that grade. The pure-host run is not clean, and the coverage rows for these areas are still `source_only`, unbound, or `not_applicable`. `fixture` means a constructed scenario runs. `earned` means real-input play on this commit. `accepted` means independent acceptance. This commit has no `earned` row and no `accepted` row. `docs/validation/coverage-current.json` has an empty `accepted_milestone_rows` list. No physical Playdate was attached for this table. The device-latency defect in `docs/validation/defect-register.md` stays open, with `boot_accepted` false on the recorded hardware build.
 
 A `native_scoped` or `source_only` label inside the coverage matrix is not a grade in this table. The matrix source fingerprint does not match this tree, so those labels were not re-proven here.
 
