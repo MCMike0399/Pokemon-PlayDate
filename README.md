@@ -2,7 +2,7 @@
 
 A reimagining of Pokemon Blue for the [Playdate](https://play.date) handheld. Not an emulator — a ground-up rebuild in Lua that keeps what made the original great (grid movement, turn-based battles, the world structure) and replaces what were Game Boy hardware limitations with designs that fit a 400x240 1-bit screen.
 
-> **Two generations, on purpose.** The battle engine, move data, base stats, and type chart all run **Gen V (Black 2 / White 2) mechanics**. The opening — Oak, rival BLUE, the Kanto starters, the near-verbatim dialogue — recreates the **Gen 1 (Red/Blue) Pallet Town intro**. So a Lv5 starter knowing only Tackle/Growl is the Gen V level-1 learnset, not a Gen 1 quirk.
+> **Two generations, on purpose.** The battle engine, move data, base stats, and type chart run **Gen V (Black 2 / White 2) mechanics**. The opening recreates the **Gen 1 (Red/Blue) Pallet Town intro**, including Oak, rival BLUE, the Kanto starters, and the near-verbatim dialogue. A level 5 starter keeps the B2W2 moves learned by that level. Charmander has Scratch and Growl. Bulbasaur has Tackle and Growl. Squirtle has Tackle and Tail Whip. Ember is level 7 on Charmander.
 
 ## Running it
 
@@ -14,7 +14,7 @@ PLAYDATE_SDK_PATH=/path/to/PlaydateSDK make build
 
 # Individual steps
 make clean      # rm -rf PokemonPoC.pdx
-make compile    # pdc Source PokemonPoC.pdx
+make compile    # production bundle via tools/build.py
 make run        # open the .pdx in the Simulator
 ```
 
@@ -170,29 +170,10 @@ Pallet Town has four interiors — Red's house (Mom; stairs to the 2F bedroom), 
 - **[B2W2 verifier](docs/validation/move-verifier.md)** — validates ordered level-aware learnsets and move values against immutable sources, reports unfinished mechanics, and returns a failure status for gaps.
 - **[Visual catalog](docs/validation/visual-catalog.md)** — exports assets/masks/maps and compares exact pixels with controlled mutation tests. Install `tools/requirements-dev.txt` in a venv for visual tools.
 
-Full-game implementation is active; [the progress ledger](docs/validation/progress.md) distinguishes completed checks from remaining campaign work.
+## Status
 
-## What works
+Integration commit `1515c35c` holds the Wave 0 tooling lanes. No campaign milestone is accepted on that commit. No device validation has been run.
 
-- Gen 1 Pallet Town intro: Oak's monologue, the "Don't go out!" stop, starter choice, and the rival battle
-- Tile-based overworld with directional NPCs and dialogue (runtime-generated tiles and sprites)
-- Enterable interiors (houses, Oak's lab) with step/edge doors, exit arrows, and shade-fade warps
-- Random wild encounters in tall grass with iris-out transition
-- Full turn-based battles on Gen V (B2W2) mechanics: damage formula, STAB, 17-type chart, crits, accuracy/evasion
-- Physical/special split, multi-hit, drain/recoil, priority + effective-speed turn order
-- PP system — moves cost PP and can run out
-- Status conditions: poison, burn, paralysis, sleep, freeze, plus flinch/confusion volatiles
-- Move select shows the move name and a separate TYPE/PP box
-- 151 Pokémon (Gen I dex) with Gen V base stats/types, movesets, 1-bit front/back sprites, XP and leveling
-- Trainer battles (the rival), with persistent "defeated" flags across world rebuilds
-- Debug menu: spawn any battle, heal, warp, zone select, skip/reset intro, toggle FPS/grid overlay
+Grades for maps, trainers, moves, items, abilities, systems, audio, and journeys are in [the status table](docs/validation/status-table.md). The short ledger is [progress.md](docs/validation/progress.md). The November ledger is [progress-history-2026-11.md](docs/validation/progress-history-2026-11.md).
 
-## What's next
-
-- Level scaling by route
-- Trainer battles with multi-Pokémon parties
-- Bag and item system
-- Evolution chains
-- Sound and music (synth-based)
-- More maps and routes
-- Saving to `playdate.datastore`
+Journey drivers on this commit stop in Pallet Town. Bag, evolution, audio, saving, and imported Kanto maps are in the tree. None of those areas has an `accepted` grade.
