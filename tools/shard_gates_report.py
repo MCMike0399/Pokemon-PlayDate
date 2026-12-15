@@ -32,12 +32,13 @@ CONTRACTS = (
     "specimen-sex-light-ball",
 )
 EXPORTERS = ("pewter", "cerulean", "vermilion", "midgame")
-# Measured on integration 2d978313 with both pins present, and again when each
-# pin was absent. GATE-C recorded the three readings. Do not treat a missing
-# pin as a game regression.
-QUALIFIED_PURE_HOST = {"pass": 1562, "fail": 12, "error": 57, "skip": 7}
-CACHE_ABSENT_PURE_HOST = {"pass": 1556, "fail": 9, "error": 66, "skip": 7}
-PARCEL_UNSET_PURE_HOST = {"pass": 1562, "fail": 12, "error": 53, "skip": 11}
+# Both pins set, measured on integration dba66688: 1571/12/57/7.
+# GATE-C measured the pin gaps on the previous 1638-test suite. The 9 coverage
+# tests added in GATE-B do not read either pin and passed, so only the pass
+# counts move. The error and skip counts are that earlier measurement.
+QUALIFIED_PURE_HOST = {"pass": 1571, "fail": 12, "error": 57, "skip": 7}
+CACHE_ABSENT_PURE_HOST = {"pass": 1565, "fail": 9, "error": 66, "skip": 7}
+PARCEL_UNSET_PURE_HOST = {"pass": 1571, "fail": 12, "error": 53, "skip": 11}
 
 
 def host_requirements(environ=None, repo=None):
@@ -73,13 +74,13 @@ def host_requirements(environ=None, repo=None):
     if not cache_present:
         gaps.append(
             "verify_moves cache is missing. Nine pure-host tests error. "
-            "1562 pass, 12 fail, 57 error, 7 skip becomes "
-            "1556 pass, 9 fail, 66 error, 7 skip."
+            "1571 pass, 12 fail, 57 error, 7 skip becomes "
+            "1565 pass, 9 fail, 66 error, 7 skip."
         )
     if not parcel_set:
         gaps.append(
             "PARCEL_BUNDLE_SOURCE is unset. Four pinned parcel tests skip. "
-            "The pure-host reading becomes 1562 pass, 12 fail, 53 error, 11 skip."
+            "The pure-host reading becomes 1571 pass, 12 fail, 53 error, 11 skip."
         )
     return {
         "verify_moves_cache_present": cache_present,

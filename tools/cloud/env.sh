@@ -50,7 +50,7 @@ for _pin in "${POKEMON_ENV}/references/pokeapi/b2w2"/*; do
   fi
 done
 if [ "${_cache_ready}" -ne 1 ]; then
-  printf 'cloud-env: verify_moves cache is missing. Nine pure-host tests error, and 1562 pass, 12 fail, 57 error, 7 skip becomes 1556 pass, 9 fail, 66 error, 7 skip. Run bash tools/cloud/bootstrap.sh.\n' >&2
+  printf 'cloud-env: verify_moves cache is missing. Nine pure-host tests error, and 1571 pass, 12 fail, 57 error, 7 skip becomes 1565 pass, 9 fail, 66 error, 7 skip. Run bash tools/cloud/bootstrap.sh.\n' >&2
 fi
 unset _pin _cache_ready
 
@@ -58,6 +58,6 @@ _parcel="${POKEMON_ENV}/parcel-bundle"
 if [ -f "${_parcel}/source-manifest.json" ]; then
   export PARCEL_BUNDLE_SOURCE="${_parcel}"
 else
-  printf 'cloud-env: PARCEL_BUNDLE_SOURCE is unset. Four pinned parcel tests skip, and the pure-host reading becomes 1562 pass, 12 fail, 53 error, 11 skip. Run bash tools/cloud/bootstrap.sh.\n' >&2
+  printf 'cloud-env: PARCEL_BUNDLE_SOURCE is unset. Four pinned parcel tests skip, and the pure-host reading becomes 1571 pass, 12 fail, 53 error, 11 skip. Run bash tools/cloud/bootstrap.sh.\n' >&2
 fi
 unset _parcel

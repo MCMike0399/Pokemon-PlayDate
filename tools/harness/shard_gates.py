@@ -158,7 +158,7 @@ def self_test():
     sample = _with_environment({"kind": "contracts", "name": "alpha"})
     environment = sample["environment"]
     qualified = environment["qualified_pure_host"]
-    if [qualified["pass"], qualified["fail"], qualified["error"], qualified["skip"]] != [1562, 12, 57, 7]:
+    if [qualified["pass"], qualified["fail"], qualified["error"], qualified["skip"]] != [1571, 12, 57, 7]:
         raise SystemExit("qualified pure-host reading changed")
     if not isinstance(environment["gaps"], list):
         raise SystemExit("environment gaps missing")

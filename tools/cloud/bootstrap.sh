@@ -186,7 +186,7 @@ install_venv() {
 
 install_b2w2_cache() {
   # The pin is gitignored. A worktree without it turns 9 pure-host tests
-  # into errors (1562/12/57/7 becomes 1556/9/66/7). Publish one shared copy
+  # into errors (1571/12/57/7 becomes 1565/9/66/7). Publish one shared copy
   # and point this checkout at it so every later worktree can use POKEMON_ENV.
   local repo revision shared checkout
   repo="$(repo_root)"

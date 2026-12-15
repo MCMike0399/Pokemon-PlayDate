@@ -6,11 +6,11 @@ The published rows, including failure tails, are `admission-contracts-b456876f.j
 
 ## Host pins
 
-With the gitignored verify_moves cache and `PARCEL_BUNDLE_SOURCE` both set, pure-host on integration `2d978313` reads 1562 pass, 12 fail, 57 error, 7 skip. GATE-C measured the two gaps separately.
+With the gitignored verify_moves cache and `PARCEL_BUNDLE_SOURCE` both set, pure-host on integration `dba66688` reads 1571 pass, 12 fail, 57 error, 7 skip. GATE-C measured the two gaps on the previous 1638-test suite. The 9 coverage tests added in GATE-B do not read either pin, so the pass counts below include them and the error and skip counts stay as measured.
 
-A missing cache moves 9 tests to error. The reading becomes 1556 pass, 9 fail, 66 error, 7 skip.
+A missing cache moves 9 tests to error. The reading becomes 1565 pass, 9 fail, 66 error, 7 skip.
 
-An unset `PARCEL_BUNDLE_SOURCE` makes the 4 pinned parcel tests skip. The reading becomes 1562 pass, 12 fail, 53 error, 11 skip.
+An unset `PARCEL_BUNDLE_SOURCE` makes the 4 pinned parcel tests skip. The reading becomes 1571 pass, 12 fail, 53 error, 11 skip.
 
 `tools/cloud/bootstrap.sh` installs the cache at `$POKEMON_ENV/references/pokeapi/b2w2/<revision>` and links it into `tools/verify_moves/cache` when that checkout path is absent. It also publishes the parcel bundle. `tools/cloud/env.sh` exports `POKEMON_ENV` and `PARCEL_BUNDLE_SOURCE`, and prints one line when either pin is missing. Every shard row carries the same check in `environment`.
 
@@ -78,3 +78,9 @@ The retrigger heap failure stays with RESIDENCY. This session did not re-run tha
 The 12 failures are the stone-tag hash, three lane-e patches against `battle.lua` and `gbFont.lua`, the three stale runtime-coverage assertions, the stale Protect projection, `Source/data/maps.lua`, and two substitute-art freezes. None of those files are in this change.
 
 `bash tools/cloud/smoke.sh --force` then passed. `make test-harness` ran 57 tests with 5 skipped. `make harness-smoke` passed. The Lua host subset ran 117 tests and passed.
+
+## Pure-host after GATE-B
+
+Rebased onto `dba66688`. `python3 tools/run_tests.py --class pure-host` selected 1647 tests with both pins set. Counts are 1571 pass, 12 fail, 57 error, 7 skip. All 1638 ids shared with the `49c2227c` run kept the same outcome. The 9 new ids all passed. They are the coverage-matrix schema test, seven coverage-release tests, and `test_vicegrip_matches_the_showdown_id`.
+
+`bash tools/cloud/bootstrap.sh` on this tree printed `cloud-bootstrap: ok` and republished the parcel bundle after the Source stamp changed. Sourcing `env.sh` with an empty `HOME` and no inherited `PARCEL_BUNDLE_SOURCE` leaves that variable unset and prints both missing-pin lines. Sourcing it on this machine exports the parcel manifest.
