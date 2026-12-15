@@ -9,10 +9,67 @@ fail() {
 
 note() { printf 'cloud-smoke: %s\n' "$*"; }
 
+# Newest runs kept even when they are older than a day.
+SMOKE_PARCEL_KEEP=5
+SMOKE_PARCEL_KEEP_SECONDS=86400
+
+smoke_parcel_root() {
+  printf '%s\n' "${HOME}/Developer/Pokemon-PlayDate-env/parcel-runs"
+}
+
 smoke_parcel_dir() {
-  local root="${HOME}/Developer/Pokemon-PlayDate-env/parcel-runs"
+  local root
+  root="$(smoke_parcel_root)"
   mkdir -p "${root}"
   mktemp -d "${root}/parcel.XXXXXX"
+}
+
+# Held until this process exits. Prune skips a directory it cannot lock.
+lock_parcel_dir() {
+  local dir="$1"
+  exec {SMOKE_PARCEL_FD}>"${dir}/run.lock"
+  flock "${SMOKE_PARCEL_FD}"
+}
+
+prune_parcel_runs() {
+  local root published target now count index dir mtime age rank
+  local -a dirs=()
+  root="$(smoke_parcel_root)"
+  [[ -d "${root}" ]] || return 0
+  published=""
+  target="${HOME}/Developer/Pokemon-PlayDate-env/parcel-bundle"
+  if [[ -e "${target}" ]]; then
+    target="$(readlink -f "${target}" 2>/dev/null || true)"
+    if [[ -n "${target}" && "$(basename "${target}")" == "bundle" ]]; then
+      published="$(dirname "${target}")"
+    elif [[ -n "${target}" ]]; then
+      published="${target}"
+    fi
+  fi
+  now="$(date +%s)"
+  mapfile -t dirs < <(find "${root}" -mindepth 1 -maxdepth 1 -type d -printf '%T@\t%p\n' | sort -n | cut -f2-)
+  count="${#dirs[@]}"
+  index=0
+  for dir in "${dirs[@]}"; do
+    [[ -d "${dir}" ]] || continue
+    if [[ -n "${published}" && "$(readlink -f "${dir}")" == "$(readlink -f "${published}")" ]]; then
+      index=$((index + 1))
+      continue
+    fi
+    mtime="$(stat -c %Y "${dir}")"
+    age=$((now - mtime))
+    rank=$((count - index - 1))
+    index=$((index + 1))
+    if [[ "${rank}" -lt "${SMOKE_PARCEL_KEEP}" || "${age}" -lt "${SMOKE_PARCEL_KEEP_SECONDS}" ]]; then
+      continue
+    fi
+    if ! (
+      flock -n 9 || exit 1
+      rm -rf "${dir}"
+    ) 9>"${dir}/run.lock"; then
+      continue
+    fi
+  done
 }
 
 publish_parcel_link() {
@@ -30,16 +87,101 @@ publish_parcel_link() {
   mv -Tf "${next}" "${link}"
 }
 
-if [[ "${1:-}" == "--parcel-dir" ]]; then
-  smoke_parcel_dir
+smoke_source_root() {
+  printf '%s\n' "${SMOKE_SOURCE_ROOT:-$1}"
+}
+
+smoke_bundle_file() {
+  local repo="$1"
+  printf '%s\n' "${SMOKE_BUNDLE_FILE:-${repo}/PokemonPoC.pdx/main.pdz}"
+}
+
+smoke_source_hash() {
+  local root
+  root="$(smoke_source_root "$1")"
+  (
+    cd "${root}"
+    find Source -type f ! -path 'Source/dev/*' -print0 \
+      | sort -z \
+      | xargs -0 sha256sum \
+      | sha256sum \
+      | awk '{print $1}'
+  )
+}
+
+smoke_bundle_hash() {
+  local file
+  file="$(smoke_bundle_file "$1")"
+  [[ -f "${file}" ]] || return 1
+  sha256sum "${file}" | awk '{print $1}'
+}
+
+smoke_stamp_path() {
+  printf '%s\n' "${HOME}/Developer/Pokemon-PlayDate-env/smoke-last-pass"
+}
+
+write_smoke_stamp() {
+  local repo="$1" dir tmp
+  dir="${HOME}/Developer/Pokemon-PlayDate-env"
+  mkdir -p "${dir}"
+  tmp="$(mktemp "${dir}/smoke-last-pass.XXXXXX")"
+  {
+    printf 'source %s\n' "$(smoke_source_hash "${repo}")"
+    printf 'bundle %s\n' "$(smoke_bundle_hash "${repo}")"
+  } > "${tmp}"
+  mv -f "${tmp}" "$(smoke_stamp_path)"
+}
+
+smoke_should_skip() {
+  local repo="$1" stamp recorded_source recorded_bundle source bundle parcel
+  stamp="$(smoke_stamp_path)"
+  [[ -f "${stamp}" ]] || return 1
+  parcel="${HOME}/Developer/Pokemon-PlayDate-env/parcel-bundle/source-manifest.json"
+  [[ -f "${parcel}" ]] || return 1
+  recorded_source="$(awk '$1=="source" {print $2}' "${stamp}")"
+  recorded_bundle="$(awk '$1=="bundle" {print $2}' "${stamp}")"
+  [[ -n "${recorded_source}" && -n "${recorded_bundle}" ]] || return 1
+  source="$(smoke_source_hash "${repo}")"
+  bundle="$(smoke_bundle_hash "${repo}")" || return 1
+  [[ "${source}" == "${recorded_source}" && "${bundle}" == "${recorded_bundle}" ]]
+}
+
+SMOKE_FORCE=0
+SMOKE_MODE=""
+SMOKE_MODE_ARG=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --force) SMOKE_FORCE=1; shift ;;
+    --parcel-dir) SMOKE_MODE=parcel-dir; shift ;;
+    --publish-parcel) SMOKE_MODE=publish; SMOKE_MODE_ARG="${2:?parcel directory}"; shift 2 ;;
+    --prune-parcels) SMOKE_MODE=prune; shift ;;
+    --write-stamp) SMOKE_MODE=write-stamp; shift ;;
+    --skip-decision) SMOKE_MODE=skip-decision; shift ;;
+    *) fail "unknown argument ${1}" ;;
+  esac
+done
+case "${SMOKE_MODE}" in
+  parcel-dir) smoke_parcel_dir; exit 0 ;;
+  publish) publish_parcel_link "${SMOKE_MODE_ARG}"; exit 0 ;;
+  prune) prune_parcel_runs; exit 0 ;;
+  write-stamp | skip-decision) ;;
+  "") ;;
+esac
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+if [[ "${SMOKE_MODE}" == "write-stamp" ]]; then
+  write_smoke_stamp "${REPO}"
   exit 0
 fi
-if [[ "${1:-}" == "--publish-parcel" ]]; then
-  publish_parcel_link "${2:?parcel directory}"
+if [[ "${SMOKE_MODE}" == "skip-decision" ]]; then
+  if [[ "${SMOKE_FORCE}" -eq 0 ]] && smoke_should_skip "${REPO}"; then
+    printf 'skip\n'
+  else
+    printf 'run\n'
+  fi
   exit 0
 fi
 
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=tools/cloud/env.sh
 . "${REPO}/tools/cloud/env.sh"
 cd "${REPO}"
@@ -60,6 +202,13 @@ xprop -root _NET_SUPPORTED 2>/dev/null | grep -q '_NET_ACTIVE_WINDOW' \
 failed=0
 bad() { printf 'cloud-smoke: %s\n' "$*" >&2; failed=1; }
 
+prune_parcel_runs
+if [[ "${SMOKE_FORCE}" -eq 0 ]] && smoke_should_skip "${REPO}"; then
+  note "unchanged source and main.pdz, skip"
+  note "ok"
+  exit 0
+fi
+
 compile_log="$(mktemp)"
 trap 'rm -f "${compile_log}"' EXIT
 set +e
@@ -74,6 +223,7 @@ fi
 
 # run.py creates --output itself and rejects a directory that already exists.
 parcel="$(smoke_parcel_dir)"
+lock_parcel_dir "${parcel}"
 parcel_out="${parcel}/bundle"
 if python3 tools/harness/run.py --build-only --sdk "${PLAYDATE_SDK_PATH}" --output "${parcel_out}" snapshot; then
   export PARCEL_BUNDLE_SOURCE="${parcel_out}"
@@ -167,4 +317,5 @@ fi
 if [[ "${failed}" -ne 0 ]]; then
   fail "one or more smoke steps failed"
 fi
+write_smoke_stamp "${REPO}"
 note "ok"

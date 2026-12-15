@@ -52,7 +52,15 @@ OK
 door.map.end KiB: 7081.733, 7086.865, 7870.662
 ```
 
-The guard in that test is 9216 KiB. The walk copies `Source` without `dev` and fails if the bundle contains `dev`. `git diff c83f7484 HEAD -- Source ':!Source/dev'` is empty, and `main.pdz` matches the hash above.
+The same test, run again after the parcel prune and skip changes, with openbox still on `:99`:
+
+```text
+Ran 1 test in 84.941s
+OK
+door.map.end KiB: 7082.983, 7088.115, 7871.912
+```
+
+The guard in that test is 9216 KiB. The walk copies `Source` without `dev` and fails if the bundle contains `dev`. `git diff c83f7484 HEAD -- Source ':!Source/dev'` is empty, and `main.pdz` matches the hash above. The `make compile` inside the 77.501 second smoke below left that `main.pdz` hash unchanged.
 
 The first attempt, before openbox was up, died in `xdotool windowactivate` with `Your windowmanager claims not to support _NET_ACTIVE_WINDOW`. `xprop` exits 0 when the atom is missing, so the old bootstrap check never started openbox. `display_has_wm` now requires `_NET_ACTIVE_WINDOW`. A later bootstrap with openbox absent started one openbox.
 
@@ -73,9 +81,16 @@ Ran 2 tests in 0.024s
 OK
 ```
 
-`tools/harness/run.py` creates `--output` and rejects an existing directory (`output.mkdir(exist_ok=False)`). Smoke therefore passes `parcel-runs/<id>/bundle`, which does not exist yet. A passing smoke publishes a symlink at `~/Developer/Pokemon-PlayDate-env/parcel-bundle` by writing a unique temporary link and renaming it into place. A real directory at that path is left in place. Old `parcel-runs` directories stay on disk.
+After prune and skip coverage (keep the five newest, keep anything newer than one day, keep a held `run.lock`, keep the published target, skip when both hashes match, run when `--force` is set or either hash changes):
 
-Two passing smokes left both bundle directories in place. The second symlink points at `parcel.MQOb7u/bundle`. `parcel.lWtIyd/bundle/source-manifest.json` from the first run was still present.
+```text
+Ran 4 tests in 0.134s
+OK
+```
+
+`tools/harness/run.py` creates `--output` and rejects an existing directory (`output.mkdir(exist_ok=False)`). Smoke therefore passes `parcel-runs/<id>/bundle`, which does not exist yet. A passing smoke publishes a symlink at `~/Developer/Pokemon-PlayDate-env/parcel-bundle` by writing a unique temporary link and renaming it into place. A real directory at that path is left in place.
+
+Smoke drops a `parcel-runs` directory only when it is older than one day, outside the five newest, not the published symlink target, and `flock -n` on its `run.lock` succeeds. The running smoke holds that lock until it exits. Two passing smokes left both bundle directories in place because both were newer than one day. The second symlink pointed at `parcel.MQOb7u/bundle`. `parcel.lWtIyd/bundle/source-manifest.json` from the first run was still present.
 
 ## Provisioning
 
@@ -90,5 +105,7 @@ Fresh VM. No SDK and no Simulator ini before the first bootstrap. Commands were 
 | `smoke.sh` before the bundle path fix | 74.779 | 1 | `make compile ok`, then `[Errno 17] File exists` on the `mktemp` directory. Later steps still ran. |
 | `smoke.sh` on `746aa47b` | 76.964 | 0 | compile, build-only, harness-smoke, and the Lua subset `ok`. test-harness reported `Ran 57 tests`, `OK (skipped=5)`, each skip `Linux resident guard requires a real /proc pid`. |
 | `smoke.sh` again | 77.184 | 0 | Same steps `ok`, including the same 5 skips. Previous parcel directory still present. |
+| `smoke.sh` after the skip stamp, unchanged tree | 77.501 | 0 | Full run. Wrote `smoke-last-pass` with the `Source` hash and `main.pdz` hash `00a2bd062f47bd02f9d937292723769cc3c3090c384c11419e7c814f62eac5ee`. |
+| `smoke.sh` again, same tree | 0.122 | 0 | `unchanged source and main.pdz, skip`. Did not compile. |
 
-The second bootstrap checks the install and finishes in 0.333 seconds. The second smoke runs compile, build-only, test-harness, harness-smoke, and the Lua subset again, in 77.184 seconds.
+The second bootstrap checks the install and finishes in 0.333 seconds. A second smoke on an unchanged tree skips when `smoke-last-pass` matches the current `Source` hash (every file except `Source/dev`) and the current `PokemonPoC.pdx/main.pdz` hash, and the published `source-manifest.json` is still there. That skip took 0.122 seconds. `bash tools/cloud/smoke.sh --force` runs the five steps anyway. The earlier 77.184 second rerun was before this stamp existed, so it compiled and ran the suites.
