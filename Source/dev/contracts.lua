@@ -32,7 +32,9 @@ end
 function Contracts.register(name, run)
     assert(type(name) == "string" and type(run) == "function", "contract suite requires a name and function")
     for _, suite in ipairs(suites) do assert(suite.name ~= name, "duplicate contract suite: " .. name) end
-    suites[#suites + 1] = { name = name, run = run }
+    local suite = { name = name, run = run, source = run }
+    suites[#suites + 1] = suite
+    return suite
 end
 local suiteCodeReleased = false
 -- The catalog export builds every image declaration in one pass. The contract
@@ -77,9 +79,15 @@ end
 
 -- One harness process registers every suite. The selected run only needs its
 -- own closure. The other contract modules hold about 3.3 MiB, and a fixture
--- that reloads the compact catalogue does not fit beside them. A wrapper
--- that names another module (cerulean-story, the Vermilion scene fixtures)
--- keeps that global; string.dump sees the global name in its constants.
+-- that reloads the compact catalogue does not fit beside them. string.dump
+-- sees a global named inside the suite function. cerulean-ambient-dialogue
+-- calls CeruleanSceneContracts from a helper outside that function, and the
+-- Playdate debug library has no getupvalue, so that dependency is retained
+-- by name until the selected suite has run.
+local retainedDependencies <const> = {
+    ["cerulean-ambient-dialogue"] = { "CeruleanSceneContracts" },
+}
+
 function Contracts.releaseUnselected(name)
     if suiteCodeReleased then return end
     local keep
@@ -88,14 +96,21 @@ function Contracts.releaseUnselected(name)
     end
     assert(keep and type(keep.run) == "function", "unknown contract suite: " .. tostring(name))
     local named = ""
-    local dumped, blob = pcall(string.dump, keep.run, true)
+    local dumped, blob = pcall(string.dump, keep.source or keep.run, true)
     if dumped and type(blob) == "string" then named = blob end
+    for _, dependency in ipairs(retainedDependencies[name] or {}) do
+        named = named .. dependency
+    end
     for _, suite in ipairs(suites) do
-        if suite ~= keep then suite.run = nil end
+        if suite ~= keep then
+            suite.run = nil
+            suite.source = nil
+        end
     end
     for key, value in pairs(_G) do
         if type(key) == "string" and type(value) == "table" and key:find("Contract", 1, true)
-            and key ~= "Contracts" and type(value.run) == "function" and value.run ~= keep.run
+            and key ~= "Contracts" and type(value.run) == "function"
+            and value.run ~= keep.run and value.run ~= keep.source
             and not named:find(key, 1, true) then
             _G[key] = nil
         end
@@ -456,6 +471,10 @@ function Contracts.run(only)
         if suite.name == "brock-field-items" then executed.artifact_qualifier = "field-map-v1" end
         report.suites[#report.suites + 1] = executed
         Contracts.progress(suite.name,nil,"running")
+        if (suite.name == "cerulean-catalog" or suite.name == "comprehensive-catalog")
+            and VisualCatalog and VisualCatalog.prepareCatalogMemory then
+            VisualCatalog.prepareCatalogMemory()
+        end
         local ok, child = pcall(suite.run)
         -- Counts ride on the checkpoint that already fits. The later scored
         -- open can sit in poll once the heap is near 13.9 MiB.
@@ -471,10 +490,22 @@ function Contracts.run(only)
         else
             local passed, failed = 0, 0
             for _, result in ipairs(child.tests) do
-                test(suite.name .. ": " .. tostring(result.name), function()
-                    assert(type(result.name) == "string" and type(result.ok) == "boolean", "invalid contract result")
-                    assert(result.ok, result.error or "contract failed")
-                end)
+                local caseName = suite.name .. ": " .. tostring(result.name)
+                if type(result.name) ~= "string" or type(result.ok) ~= "boolean" then
+                    test(caseName, function() error("invalid contract result") end)
+                elseif result.ok ~= true then
+                    -- Record the suite's own assertion text. Re-raising it
+                    -- through assert clips the message tail before the result
+                    -- is published.
+                    report.tests[#report.tests + 1] = {
+                        name = caseName, ok = false, error = result.error or "contract failed",
+                    }
+                    report.failed = report.failed + 1
+                    report.ok = false
+                else
+                    report.tests[#report.tests + 1] = { name = caseName, ok = true }
+                    report.passed = report.passed + 1
+                end
                 if result.ok == true then passed = passed + 1 else failed = failed + 1 end
             end
             executed.passed, executed.failed, executed.ok = passed, failed, failed == 0

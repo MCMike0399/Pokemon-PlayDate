@@ -17,7 +17,7 @@ local harnessKeepContracts <const> = {
 }
 local registerContract <const> = Contracts.register
 function Contracts.register(name, run)
-    registerContract(name, function(...)
+    local suite = registerContract(name, function(...)
         local ok, result = pcall(run, ...)
         for key, value in pairs(_G) do
             if type(key) == "string" and type(value) == "table" and not harnessKeepContracts[key]
@@ -36,6 +36,7 @@ function Contracts.register(name, run)
         if not ok then error(result, 0) end
         return result
     end)
+    suite.source = run
 end
 import "dev/sessionFixture"
 import "dev/learnsetContracts"

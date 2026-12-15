@@ -13,6 +13,12 @@ that does not parse is malformed.
 
 Journey drivers call Client.ready, Client.send, Client.recover,
 Client.quiesce, and Client.close. Leave the live result.json unread.
+
+switchzone <zone-key> is a harness command, not a debug teleport. From the
+overworld it calls switchZone(key) and then change("overworld", {respawn =
+true}), which is the production zone switch. The autopilot result line is
+"switchzone <stableID>". One argument, and WorldDeltas.describeZone must
+know the key.
 """
 import fcntl
 import hashlib

@@ -158,10 +158,40 @@ local function copyImageList(list)
     end
     return out
 end
+local function releaseSharedCatalogue()
+    local provider = WorldDeltas and WorldDeltas.definitionProvider and WorldDeltas.definitionProvider()
+    if provider and provider.releaseCatalogue then provider:releaseCatalogue() end
+    if SourceMaps and SourceMaps._releaseSharedCompact then SourceMaps._releaseSharedCompact() end
+    collectgarbage("collect")
+end
+-- Palette membership is the only catalogue read in an exporter inventory.
+-- The image rows are built after tiles() returns, so the compact table has
+-- to be gone before those rows exist or the second inventory does not fit.
+function VisualCatalog.prepareCatalogMemory()
+    for _, owner in ipairs({ CeruleanCatalogExporter, VermilionCatalogExporter, MidgameCatalogExporter }) do
+        if owner and type(owner.tiles) == "function" and not owner._tilesDropCatalogue then
+            local tiles = owner.tiles
+            owner._tilesDropCatalogue = true
+            function owner.tiles(...)
+                local result = tiles(...)
+                releaseSharedCatalogue()
+                return result
+            end
+        end
+    end
+    releaseSharedCatalogue()
+end
 local function rows(record)
+    -- The caller may already be holding another exporter inventory. Drop the
+    -- cached catalogue so this inventory can reload one copy, not two.
+    releaseSharedCatalogue()
     local inventory=CatalogRuntime.guard(record.inventory)
     assert(type(inventory)=="table" and type(inventory.images)=="table","exporter image inventory required")
     assert(Party._array(inventory.images,16384),"bounded dense exporter inventory required")
+    -- inventory() puts the compact catalogue back so the guard sees no
+    -- provider change. That table is about 1.7 MiB and the detached row copy
+    -- does not fit beside it.
+    releaseSharedCatalogue()
     -- Midgame returns 2250 rows near 13821 KiB. One path hash then resizes
     -- as a single node vector, and that vector still did not fit after the
     -- match() strings were collected. Buckets keep each vector small.
@@ -266,12 +296,10 @@ local function legacyZone(key,zone) return protection().maps[key] or not owns("o
 local function legacyNPC(key) return protection().npcs[key] or not owns("ownsNPC",key) end
 local function legacyTile(key) return protection().tiles[key] or not owns("ownsTile",key) end
 function VisualCatalog.expectedInventory()
-    -- Decode the shared map catalogue before the protected image list is
-    -- copied. Doing it afterwards asks for the catalogue while the Lua heap
-    -- is already near the 16 MiB pool, and the decode dies with
-    -- "not enough memory".
-    if SourceMaps and SourceMaps._sharedCompact then SourceMaps._sharedCompact() end
-    collectgarbage("collect")
+    -- Each exporter loads the compact catalogue inside tiles() and drops it
+    -- before declaring image rows. Keeping that table beside the rows is the
+    -- allocation that dies with "not enough memory".
+    VisualCatalog.prepareCatalogMemory()
     local result={schema=1,exporters={},protected_count=1635,review_status="additions unreviewed"}
     -- The combined export is past 8192 rows. One array of that length cannot
     -- be allocated, so each path bucket keeps its own short list.
@@ -293,6 +321,7 @@ function VisualCatalog.expectedInventory()
     -- pool for the exporter frame lists (cerulean starts near 13696 KiB and
     -- dies). Build the exporter lists while the heap is still near the
     -- post-boot live set, then copy the protected rows.
+    releaseSharedCatalogue()
     for _,name in ipairs(keys(exporters)) do
         collectgarbage("collect")
         local inventory=rows(exporters[name]);result.exporters[name]=inventory

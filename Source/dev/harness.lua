@@ -442,6 +442,7 @@ local function normalize(value)
         valid = true
     elseif op == "battle" then valid = pokemonData[args[1]] and integer(args[2], 1, 100) and #args == 2
     elseif op == "warp" then valid = integer(args[1], 0, 10000) and integer(args[2], 0, 10000) and #args == 2
+    elseif op == "switchzone" then valid = #args == 1 and WorldDeltas.describeZone(args[1]) ~= nil
     elseif op == "contracts" or op == "catalog" then
         valid = #args == 0 or (#args == 1 and type(args[1]) == "string"
             and args[1]:match("^[%w_%-]+$") ~= nil)
@@ -679,9 +680,14 @@ function Harness.beforeFrame(game)
         elseif command.op == "contracts" then
             assert(Contracts, "contracts unavailable")
             command.contracts = Contracts.run(command.parts[2])
-            assert(command.contracts.ok,
-                "runtime contracts failed: " .. Contracts.failures(command.contracts))
-            complete = true
+            if command.contracts.ok then
+                complete = true
+            else
+                -- Assign the text. assert() would clip the failure tail
+                -- before result.json is published.
+                failure = "runtime contracts failed: " .. Contracts.failures(command.contracts)
+                complete = true
+            end
         else
             complete = Autopilot.step(command.parts, game)
         end
