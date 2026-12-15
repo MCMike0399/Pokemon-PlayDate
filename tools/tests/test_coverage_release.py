@@ -35,22 +35,43 @@ class ReleaseCoverageTests(unittest.TestCase):
         ))
         self.assertFalse(any("injectedUnimplemented" in line for line in baseline.stdout.splitlines()))
 
-    def test_world_id_match_removes_the_finding(self):
-        entry_id = "pokered:PALLET_TOWN:objects:9"
+    def test_world_finding_closes_and_reopens_with_the_inventory_id(self):
+        entry_id = "pokered:PALLET_TOWN:warps:1"
         world = {
             "entries": [{
                 "id": entry_id,
-                "category": "trainer",
-                "kind": "map_trainer",
+                "category": "exit",
+                "kind": "warp",
                 "map": "PALLET_TOWN",
             }],
             "unmatched_bindings": [],
         }
+        row = self.row("map:PALLET_TOWN", "map_slot")
+        row["source"] = {"constant": "PALLET_TOWN"}
+        row["inventory_ids"] = [entry_id]
         opened = self.run_release_files(world=world, matrix_rows=[])
-        closed = self.run_release_files(world=world, matrix_rows=[self.row(entry_id, "system")])
-        self.assertNotEqual(opened.returncode, 0)
+        closed = self.run_release_files(world=world, matrix_rows=[row])
+        reopened = self.run_release_files(world=world, matrix_rows=[])
         self.assertTrue(any(entry_id in line and "missing_inventory" in line for line in opened.stdout.splitlines()))
-        self.assertFalse(any(entry_id in line for line in closed.stdout.splitlines()))
+        self.assertFalse(any(entry_id in line and "missing_inventory" in line for line in closed.stdout.splitlines()))
+        self.assertTrue(any(entry_id in line and "missing_acceptance" in line for line in closed.stdout.splitlines()))
+        self.assertTrue(any(entry_id in line and "missing_inventory" in line for line in reopened.stdout.splitlines()))
+
+    def test_installed_map_names_its_entries_and_an_uninstalled_map_names_only_itself(self):
+        from tools.coverage_inventory_ids import ids_for_map
+        entries = [
+            {"id": "pokered:PALLET_TOWN", "category": "map", "kind": "playable", "map": "PALLET_TOWN"},
+            {"id": "pokered:PALLET_TOWN:warps:1", "category": "exit", "kind": "warp", "map": "PALLET_TOWN"},
+            {"id": "pokered:PALLET_TOWN:objects:1", "category": "trainer", "kind": "map_trainer", "map": "PALLET_TOWN"},
+            {"id": "pokered:ROUTE_X", "category": "map", "kind": "playable", "map": "ROUTE_X"},
+            {"id": "pokered:ROUTE_X:warps:1", "category": "exit", "kind": "warp", "map": "ROUTE_X"},
+        ]
+        installed = {"pokered:PALLET_TOWN"}
+        self.assertEqual(
+            ids_for_map("PALLET_TOWN", entries, installed),
+            ["pokered:PALLET_TOWN", "pokered:PALLET_TOWN:objects:1", "pokered:PALLET_TOWN:warps:1"],
+        )
+        self.assertEqual(ids_for_map("ROUTE_X", entries, installed), ["pokered:ROUTE_X"])
 
     def test_reachable_mechanic_without_behavioral_evidence_is_a_finding(self):
         mechanics = {"entries": [{

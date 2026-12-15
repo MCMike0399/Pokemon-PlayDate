@@ -26,7 +26,7 @@ Base `b456876fe9072c62ffa2ff7d71d03d6419543067`. Each row has an owner lane, a f
 
 | Id | Owner | Failing check | Fixing commit | Independent acceptance | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| kanto-provenance | W0-4c | `kanto_declarations` no longer fails. `make compile` exits 0 on `1515c35c`. | `120a55b76df87b6ebd34acbcb08e28ca28f971fc` | accepted by `make compile` | `tools/generate_region_registrations.py:110` |
+| kanto-provenance | W0-4c | `kanto_declarations` no longer fails. `make compile` exits 0 on `323247d27b179a59ea7a3980e4ce6204c9a9868c`. | `323247d27b179a59ea7a3980e4ce6204c9a9868c` | accepted by `make compile` | `tools/generate_region_registrations.py:110` |
 
 ## Counts by owner
 

@@ -2403,6 +2403,22 @@
   "rows": [
     {
       "id": "map:PALLET_TOWN",
+      "inventory_ids": [
+        "pokered:PALLET_TOWN",
+        "pokered:PALLET_TOWN:background_events:1",
+        "pokered:PALLET_TOWN:background_events:2",
+        "pokered:PALLET_TOWN:background_events:3",
+        "pokered:PALLET_TOWN:background_events:4",
+        "pokered:PALLET_TOWN:connection:north",
+        "pokered:PALLET_TOWN:connection:south",
+        "pokered:PALLET_TOWN:objects:1",
+        "pokered:PALLET_TOWN:objects:2",
+        "pokered:PALLET_TOWN:objects:3",
+        "pokered:PALLET_TOWN:transport:fly",
+        "pokered:PALLET_TOWN:warps:1",
+        "pokered:PALLET_TOWN:warps:2",
+        "pokered:PALLET_TOWN:warps:3"
+      ],
       "kind": "map_slot",
       "title": "PALLET_TOWN",
       "owner": "root",
@@ -2461,6 +2477,33 @@
     },
     {
       "id": "map:VIRIDIAN_CITY",
+      "inventory_ids": [
+        "pokered:VIRIDIAN_CITY",
+        "pokered:VIRIDIAN_CITY:background_events:1",
+        "pokered:VIRIDIAN_CITY:background_events:2",
+        "pokered:VIRIDIAN_CITY:background_events:3",
+        "pokered:VIRIDIAN_CITY:background_events:4",
+        "pokered:VIRIDIAN_CITY:background_events:5",
+        "pokered:VIRIDIAN_CITY:background_events:6",
+        "pokered:VIRIDIAN_CITY:connection:north",
+        "pokered:VIRIDIAN_CITY:connection:south",
+        "pokered:VIRIDIAN_CITY:connection:west",
+        "pokered:VIRIDIAN_CITY:hidden:1",
+        "pokered:VIRIDIAN_CITY:objects:1",
+        "pokered:VIRIDIAN_CITY:objects:2",
+        "pokered:VIRIDIAN_CITY:objects:3",
+        "pokered:VIRIDIAN_CITY:objects:4",
+        "pokered:VIRIDIAN_CITY:objects:5",
+        "pokered:VIRIDIAN_CITY:objects:6",
+        "pokered:VIRIDIAN_CITY:objects:7",
+        "pokered:VIRIDIAN_CITY:script:battle:ViridianCityOldManStartCatchTrainingScript",
+        "pokered:VIRIDIAN_CITY:transport:fly",
+        "pokered:VIRIDIAN_CITY:warps:1",
+        "pokered:VIRIDIAN_CITY:warps:2",
+        "pokered:VIRIDIAN_CITY:warps:3",
+        "pokered:VIRIDIAN_CITY:warps:4",
+        "pokered:VIRIDIAN_CITY:warps:5"
+      ],
       "kind": "map_slot",
       "title": "VIRIDIAN_CITY",
       "owner": "root",
@@ -2520,6 +2563,31 @@
     },
     {
       "id": "map:PEWTER_CITY",
+      "inventory_ids": [
+        "pokered:PEWTER_CITY",
+        "pokered:PEWTER_CITY:background_events:1",
+        "pokered:PEWTER_CITY:background_events:2",
+        "pokered:PEWTER_CITY:background_events:3",
+        "pokered:PEWTER_CITY:background_events:4",
+        "pokered:PEWTER_CITY:background_events:5",
+        "pokered:PEWTER_CITY:background_events:6",
+        "pokered:PEWTER_CITY:background_events:7",
+        "pokered:PEWTER_CITY:connection:east",
+        "pokered:PEWTER_CITY:connection:south",
+        "pokered:PEWTER_CITY:objects:1",
+        "pokered:PEWTER_CITY:objects:2",
+        "pokered:PEWTER_CITY:objects:3",
+        "pokered:PEWTER_CITY:objects:4",
+        "pokered:PEWTER_CITY:objects:5",
+        "pokered:PEWTER_CITY:transport:fly",
+        "pokered:PEWTER_CITY:warps:1",
+        "pokered:PEWTER_CITY:warps:2",
+        "pokered:PEWTER_CITY:warps:3",
+        "pokered:PEWTER_CITY:warps:4",
+        "pokered:PEWTER_CITY:warps:5",
+        "pokered:PEWTER_CITY:warps:6",
+        "pokered:PEWTER_CITY:warps:7"
+      ],
       "kind": "map_slot",
       "title": "PEWTER_CITY",
       "owner": "root",
@@ -2579,6 +2647,43 @@
     },
     {
       "id": "map:CERULEAN_CITY",
+      "inventory_ids": [
+        "pokered:CERULEAN_CITY",
+        "pokered:CERULEAN_CITY:background_events:1",
+        "pokered:CERULEAN_CITY:background_events:2",
+        "pokered:CERULEAN_CITY:background_events:3",
+        "pokered:CERULEAN_CITY:background_events:4",
+        "pokered:CERULEAN_CITY:background_events:5",
+        "pokered:CERULEAN_CITY:background_events:6",
+        "pokered:CERULEAN_CITY:connection:east",
+        "pokered:CERULEAN_CITY:connection:north",
+        "pokered:CERULEAN_CITY:connection:south",
+        "pokered:CERULEAN_CITY:connection:west",
+        "pokered:CERULEAN_CITY:hidden:1",
+        "pokered:CERULEAN_CITY:objects:1",
+        "pokered:CERULEAN_CITY:objects:10",
+        "pokered:CERULEAN_CITY:objects:11",
+        "pokered:CERULEAN_CITY:objects:2",
+        "pokered:CERULEAN_CITY:objects:3",
+        "pokered:CERULEAN_CITY:objects:4",
+        "pokered:CERULEAN_CITY:objects:5",
+        "pokered:CERULEAN_CITY:objects:6",
+        "pokered:CERULEAN_CITY:objects:7",
+        "pokered:CERULEAN_CITY:objects:8",
+        "pokered:CERULEAN_CITY:objects:9",
+        "pokered:CERULEAN_CITY:script:305:TM_DIG",
+        "pokered:CERULEAN_CITY:transport:fly",
+        "pokered:CERULEAN_CITY:warps:1",
+        "pokered:CERULEAN_CITY:warps:10",
+        "pokered:CERULEAN_CITY:warps:2",
+        "pokered:CERULEAN_CITY:warps:3",
+        "pokered:CERULEAN_CITY:warps:4",
+        "pokered:CERULEAN_CITY:warps:5",
+        "pokered:CERULEAN_CITY:warps:6",
+        "pokered:CERULEAN_CITY:warps:7",
+        "pokered:CERULEAN_CITY:warps:8",
+        "pokered:CERULEAN_CITY:warps:9"
+      ],
       "kind": "map_slot",
       "title": "CERULEAN_CITY",
       "owner": "root",
@@ -2641,6 +2746,28 @@
     },
     {
       "id": "map:LAVENDER_TOWN",
+      "inventory_ids": [
+        "pokered:LAVENDER_TOWN",
+        "pokered:LAVENDER_TOWN:background_events:1",
+        "pokered:LAVENDER_TOWN:background_events:2",
+        "pokered:LAVENDER_TOWN:background_events:3",
+        "pokered:LAVENDER_TOWN:background_events:4",
+        "pokered:LAVENDER_TOWN:background_events:5",
+        "pokered:LAVENDER_TOWN:background_events:6",
+        "pokered:LAVENDER_TOWN:connection:north",
+        "pokered:LAVENDER_TOWN:connection:south",
+        "pokered:LAVENDER_TOWN:connection:west",
+        "pokered:LAVENDER_TOWN:objects:1",
+        "pokered:LAVENDER_TOWN:objects:2",
+        "pokered:LAVENDER_TOWN:objects:3",
+        "pokered:LAVENDER_TOWN:transport:fly",
+        "pokered:LAVENDER_TOWN:warps:1",
+        "pokered:LAVENDER_TOWN:warps:2",
+        "pokered:LAVENDER_TOWN:warps:3",
+        "pokered:LAVENDER_TOWN:warps:4",
+        "pokered:LAVENDER_TOWN:warps:5",
+        "pokered:LAVENDER_TOWN:warps:6"
+      ],
       "kind": "map_slot",
       "title": "LAVENDER_TOWN",
       "owner": "root",
@@ -2698,6 +2825,35 @@
     },
     {
       "id": "map:VERMILION_CITY",
+      "inventory_ids": [
+        "pokered:VERMILION_CITY",
+        "pokered:VERMILION_CITY:background_events:1",
+        "pokered:VERMILION_CITY:background_events:2",
+        "pokered:VERMILION_CITY:background_events:3",
+        "pokered:VERMILION_CITY:background_events:4",
+        "pokered:VERMILION_CITY:background_events:5",
+        "pokered:VERMILION_CITY:background_events:6",
+        "pokered:VERMILION_CITY:background_events:7",
+        "pokered:VERMILION_CITY:connection:east",
+        "pokered:VERMILION_CITY:connection:north",
+        "pokered:VERMILION_CITY:hidden:1",
+        "pokered:VERMILION_CITY:objects:1",
+        "pokered:VERMILION_CITY:objects:2",
+        "pokered:VERMILION_CITY:objects:3",
+        "pokered:VERMILION_CITY:objects:4",
+        "pokered:VERMILION_CITY:objects:5",
+        "pokered:VERMILION_CITY:objects:6",
+        "pokered:VERMILION_CITY:transport:fly",
+        "pokered:VERMILION_CITY:warps:1",
+        "pokered:VERMILION_CITY:warps:2",
+        "pokered:VERMILION_CITY:warps:3",
+        "pokered:VERMILION_CITY:warps:4",
+        "pokered:VERMILION_CITY:warps:5",
+        "pokered:VERMILION_CITY:warps:6",
+        "pokered:VERMILION_CITY:warps:7",
+        "pokered:VERMILION_CITY:warps:8",
+        "pokered:VERMILION_CITY:warps:9"
+      ],
       "kind": "map_slot",
       "title": "VERMILION_CITY",
       "owner": "root",
@@ -2755,6 +2911,44 @@
     },
     {
       "id": "map:CELADON_CITY",
+      "inventory_ids": [
+        "pokered:CELADON_CITY",
+        "pokered:CELADON_CITY:background_events:1",
+        "pokered:CELADON_CITY:background_events:2",
+        "pokered:CELADON_CITY:background_events:3",
+        "pokered:CELADON_CITY:background_events:4",
+        "pokered:CELADON_CITY:background_events:5",
+        "pokered:CELADON_CITY:background_events:6",
+        "pokered:CELADON_CITY:background_events:7",
+        "pokered:CELADON_CITY:background_events:8",
+        "pokered:CELADON_CITY:background_events:9",
+        "pokered:CELADON_CITY:connection:east",
+        "pokered:CELADON_CITY:connection:west",
+        "pokered:CELADON_CITY:hidden:1",
+        "pokered:CELADON_CITY:objects:1",
+        "pokered:CELADON_CITY:objects:2",
+        "pokered:CELADON_CITY:objects:3",
+        "pokered:CELADON_CITY:objects:4",
+        "pokered:CELADON_CITY:objects:5",
+        "pokered:CELADON_CITY:objects:6",
+        "pokered:CELADON_CITY:objects:7",
+        "pokered:CELADON_CITY:objects:8",
+        "pokered:CELADON_CITY:objects:9",
+        "pokered:CELADON_CITY:transport:fly",
+        "pokered:CELADON_CITY:warps:1",
+        "pokered:CELADON_CITY:warps:10",
+        "pokered:CELADON_CITY:warps:11",
+        "pokered:CELADON_CITY:warps:12",
+        "pokered:CELADON_CITY:warps:13",
+        "pokered:CELADON_CITY:warps:2",
+        "pokered:CELADON_CITY:warps:3",
+        "pokered:CELADON_CITY:warps:4",
+        "pokered:CELADON_CITY:warps:5",
+        "pokered:CELADON_CITY:warps:6",
+        "pokered:CELADON_CITY:warps:7",
+        "pokered:CELADON_CITY:warps:8",
+        "pokered:CELADON_CITY:warps:9"
+      ],
       "kind": "map_slot",
       "title": "CELADON_CITY",
       "owner": "root",
@@ -2812,6 +3006,46 @@
     },
     {
       "id": "map:FUCHSIA_CITY",
+      "inventory_ids": [
+        "pokered:FUCHSIA_CITY",
+        "pokered:FUCHSIA_CITY:background_events:1",
+        "pokered:FUCHSIA_CITY:background_events:10",
+        "pokered:FUCHSIA_CITY:background_events:11",
+        "pokered:FUCHSIA_CITY:background_events:12",
+        "pokered:FUCHSIA_CITY:background_events:13",
+        "pokered:FUCHSIA_CITY:background_events:14",
+        "pokered:FUCHSIA_CITY:background_events:2",
+        "pokered:FUCHSIA_CITY:background_events:3",
+        "pokered:FUCHSIA_CITY:background_events:4",
+        "pokered:FUCHSIA_CITY:background_events:5",
+        "pokered:FUCHSIA_CITY:background_events:6",
+        "pokered:FUCHSIA_CITY:background_events:7",
+        "pokered:FUCHSIA_CITY:background_events:8",
+        "pokered:FUCHSIA_CITY:background_events:9",
+        "pokered:FUCHSIA_CITY:connection:east",
+        "pokered:FUCHSIA_CITY:connection:south",
+        "pokered:FUCHSIA_CITY:connection:west",
+        "pokered:FUCHSIA_CITY:objects:1",
+        "pokered:FUCHSIA_CITY:objects:10",
+        "pokered:FUCHSIA_CITY:objects:2",
+        "pokered:FUCHSIA_CITY:objects:3",
+        "pokered:FUCHSIA_CITY:objects:4",
+        "pokered:FUCHSIA_CITY:objects:5",
+        "pokered:FUCHSIA_CITY:objects:6",
+        "pokered:FUCHSIA_CITY:objects:7",
+        "pokered:FUCHSIA_CITY:objects:8",
+        "pokered:FUCHSIA_CITY:objects:9",
+        "pokered:FUCHSIA_CITY:transport:fly",
+        "pokered:FUCHSIA_CITY:warps:1",
+        "pokered:FUCHSIA_CITY:warps:2",
+        "pokered:FUCHSIA_CITY:warps:3",
+        "pokered:FUCHSIA_CITY:warps:4",
+        "pokered:FUCHSIA_CITY:warps:5",
+        "pokered:FUCHSIA_CITY:warps:6",
+        "pokered:FUCHSIA_CITY:warps:7",
+        "pokered:FUCHSIA_CITY:warps:8",
+        "pokered:FUCHSIA_CITY:warps:9"
+      ],
       "kind": "map_slot",
       "title": "FUCHSIA_CITY",
       "owner": "root",
@@ -2870,6 +3104,25 @@
     },
     {
       "id": "map:CINNABAR_ISLAND",
+      "inventory_ids": [
+        "pokered:CINNABAR_ISLAND",
+        "pokered:CINNABAR_ISLAND:background_events:1",
+        "pokered:CINNABAR_ISLAND:background_events:2",
+        "pokered:CINNABAR_ISLAND:background_events:3",
+        "pokered:CINNABAR_ISLAND:background_events:4",
+        "pokered:CINNABAR_ISLAND:background_events:5",
+        "pokered:CINNABAR_ISLAND:connection:east",
+        "pokered:CINNABAR_ISLAND:connection:north",
+        "pokered:CINNABAR_ISLAND:objects:1",
+        "pokered:CINNABAR_ISLAND:objects:2",
+        "pokered:CINNABAR_ISLAND:transport:SECRET_KEY",
+        "pokered:CINNABAR_ISLAND:transport:fly",
+        "pokered:CINNABAR_ISLAND:warps:1",
+        "pokered:CINNABAR_ISLAND:warps:2",
+        "pokered:CINNABAR_ISLAND:warps:3",
+        "pokered:CINNABAR_ISLAND:warps:4",
+        "pokered:CINNABAR_ISLAND:warps:5"
+      ],
       "kind": "map_slot",
       "title": "CINNABAR_ISLAND",
       "owner": "root",
@@ -2926,6 +3179,15 @@
     },
     {
       "id": "map:INDIGO_PLATEAU",
+      "inventory_ids": [
+        "pokered:INDIGO_PLATEAU",
+        "pokered:INDIGO_PLATEAU:connection:south",
+        "pokered:INDIGO_PLATEAU:hidden:1",
+        "pokered:INDIGO_PLATEAU:hidden:2",
+        "pokered:INDIGO_PLATEAU:transport:fly",
+        "pokered:INDIGO_PLATEAU:warps:1",
+        "pokered:INDIGO_PLATEAU:warps:2"
+      ],
       "kind": "map_slot",
       "title": "INDIGO_PLATEAU",
       "owner": "root",
@@ -2982,6 +3244,47 @@
     },
     {
       "id": "map:SAFFRON_CITY",
+      "inventory_ids": [
+        "pokered:SAFFRON_CITY",
+        "pokered:SAFFRON_CITY:background_events:1",
+        "pokered:SAFFRON_CITY:background_events:10",
+        "pokered:SAFFRON_CITY:background_events:2",
+        "pokered:SAFFRON_CITY:background_events:3",
+        "pokered:SAFFRON_CITY:background_events:4",
+        "pokered:SAFFRON_CITY:background_events:5",
+        "pokered:SAFFRON_CITY:background_events:6",
+        "pokered:SAFFRON_CITY:background_events:7",
+        "pokered:SAFFRON_CITY:background_events:8",
+        "pokered:SAFFRON_CITY:background_events:9",
+        "pokered:SAFFRON_CITY:connection:east",
+        "pokered:SAFFRON_CITY:connection:north",
+        "pokered:SAFFRON_CITY:connection:south",
+        "pokered:SAFFRON_CITY:connection:west",
+        "pokered:SAFFRON_CITY:objects:1",
+        "pokered:SAFFRON_CITY:objects:10",
+        "pokered:SAFFRON_CITY:objects:11",
+        "pokered:SAFFRON_CITY:objects:12",
+        "pokered:SAFFRON_CITY:objects:13",
+        "pokered:SAFFRON_CITY:objects:14",
+        "pokered:SAFFRON_CITY:objects:15",
+        "pokered:SAFFRON_CITY:objects:2",
+        "pokered:SAFFRON_CITY:objects:3",
+        "pokered:SAFFRON_CITY:objects:4",
+        "pokered:SAFFRON_CITY:objects:5",
+        "pokered:SAFFRON_CITY:objects:6",
+        "pokered:SAFFRON_CITY:objects:7",
+        "pokered:SAFFRON_CITY:objects:8",
+        "pokered:SAFFRON_CITY:objects:9",
+        "pokered:SAFFRON_CITY:transport:fly",
+        "pokered:SAFFRON_CITY:warps:1",
+        "pokered:SAFFRON_CITY:warps:2",
+        "pokered:SAFFRON_CITY:warps:3",
+        "pokered:SAFFRON_CITY:warps:4",
+        "pokered:SAFFRON_CITY:warps:5",
+        "pokered:SAFFRON_CITY:warps:6",
+        "pokered:SAFFRON_CITY:warps:7",
+        "pokered:SAFFRON_CITY:warps:8"
+      ],
       "kind": "map_slot",
       "title": "SAFFRON_CITY",
       "owner": "root",
@@ -3038,6 +3341,7 @@
     },
     {
       "id": "map:UNUSED_MAP_0B",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_0B",
       "owner": "root",
@@ -3094,6 +3398,14 @@
     },
     {
       "id": "map:ROUTE_1",
+      "inventory_ids": [
+        "pokered:ROUTE_1",
+        "pokered:ROUTE_1:background_events:1",
+        "pokered:ROUTE_1:connection:north",
+        "pokered:ROUTE_1:connection:south",
+        "pokered:ROUTE_1:objects:1",
+        "pokered:ROUTE_1:objects:2"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_1",
       "owner": "root",
@@ -3153,6 +3465,21 @@
     },
     {
       "id": "map:ROUTE_2",
+      "inventory_ids": [
+        "pokered:ROUTE_2",
+        "pokered:ROUTE_2:background_events:1",
+        "pokered:ROUTE_2:background_events:2",
+        "pokered:ROUTE_2:connection:north",
+        "pokered:ROUTE_2:connection:south",
+        "pokered:ROUTE_2:objects:1",
+        "pokered:ROUTE_2:objects:2",
+        "pokered:ROUTE_2:warps:1",
+        "pokered:ROUTE_2:warps:2",
+        "pokered:ROUTE_2:warps:3",
+        "pokered:ROUTE_2:warps:4",
+        "pokered:ROUTE_2:warps:5",
+        "pokered:ROUTE_2:warps:6"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_2",
       "owner": "root",
@@ -3212,6 +3539,21 @@
     },
     {
       "id": "map:ROUTE_3",
+      "inventory_ids": [
+        "pokered:ROUTE_3",
+        "pokered:ROUTE_3:background_events:1",
+        "pokered:ROUTE_3:connection:north",
+        "pokered:ROUTE_3:connection:west",
+        "pokered:ROUTE_3:objects:1",
+        "pokered:ROUTE_3:objects:2",
+        "pokered:ROUTE_3:objects:3",
+        "pokered:ROUTE_3:objects:4",
+        "pokered:ROUTE_3:objects:5",
+        "pokered:ROUTE_3:objects:6",
+        "pokered:ROUTE_3:objects:7",
+        "pokered:ROUTE_3:objects:8",
+        "pokered:ROUTE_3:objects:9"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_3",
       "owner": "root",
@@ -3274,6 +3616,21 @@
     },
     {
       "id": "map:ROUTE_4",
+      "inventory_ids": [
+        "pokered:ROUTE_4",
+        "pokered:ROUTE_4:background_events:1",
+        "pokered:ROUTE_4:background_events:2",
+        "pokered:ROUTE_4:background_events:3",
+        "pokered:ROUTE_4:connection:east",
+        "pokered:ROUTE_4:connection:south",
+        "pokered:ROUTE_4:hidden:1",
+        "pokered:ROUTE_4:objects:1",
+        "pokered:ROUTE_4:objects:2",
+        "pokered:ROUTE_4:objects:3",
+        "pokered:ROUTE_4:warps:1",
+        "pokered:ROUTE_4:warps:2",
+        "pokered:ROUTE_4:warps:3"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_4",
       "owner": "root",
@@ -3336,6 +3693,17 @@
     },
     {
       "id": "map:ROUTE_5",
+      "inventory_ids": [
+        "pokered:ROUTE_5",
+        "pokered:ROUTE_5:background_events:1",
+        "pokered:ROUTE_5:connection:north",
+        "pokered:ROUTE_5:connection:south",
+        "pokered:ROUTE_5:warps:1",
+        "pokered:ROUTE_5:warps:2",
+        "pokered:ROUTE_5:warps:3",
+        "pokered:ROUTE_5:warps:4",
+        "pokered:ROUTE_5:warps:5"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_5",
       "owner": "root",
@@ -3393,6 +3761,22 @@
     },
     {
       "id": "map:ROUTE_6",
+      "inventory_ids": [
+        "pokered:ROUTE_6",
+        "pokered:ROUTE_6:background_events:1",
+        "pokered:ROUTE_6:connection:north",
+        "pokered:ROUTE_6:connection:south",
+        "pokered:ROUTE_6:objects:1",
+        "pokered:ROUTE_6:objects:2",
+        "pokered:ROUTE_6:objects:3",
+        "pokered:ROUTE_6:objects:4",
+        "pokered:ROUTE_6:objects:5",
+        "pokered:ROUTE_6:objects:6",
+        "pokered:ROUTE_6:warps:1",
+        "pokered:ROUTE_6:warps:2",
+        "pokered:ROUTE_6:warps:3",
+        "pokered:ROUTE_6:warps:4"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_6",
       "owner": "root",
@@ -3450,6 +3834,17 @@
     },
     {
       "id": "map:ROUTE_7",
+      "inventory_ids": [
+        "pokered:ROUTE_7",
+        "pokered:ROUTE_7:background_events:1",
+        "pokered:ROUTE_7:connection:east",
+        "pokered:ROUTE_7:connection:west",
+        "pokered:ROUTE_7:warps:1",
+        "pokered:ROUTE_7:warps:2",
+        "pokered:ROUTE_7:warps:3",
+        "pokered:ROUTE_7:warps:4",
+        "pokered:ROUTE_7:warps:5"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_7",
       "owner": "root",
@@ -3507,6 +3902,26 @@
     },
     {
       "id": "map:ROUTE_8",
+      "inventory_ids": [
+        "pokered:ROUTE_8",
+        "pokered:ROUTE_8:background_events:1",
+        "pokered:ROUTE_8:connection:east",
+        "pokered:ROUTE_8:connection:west",
+        "pokered:ROUTE_8:objects:1",
+        "pokered:ROUTE_8:objects:2",
+        "pokered:ROUTE_8:objects:3",
+        "pokered:ROUTE_8:objects:4",
+        "pokered:ROUTE_8:objects:5",
+        "pokered:ROUTE_8:objects:6",
+        "pokered:ROUTE_8:objects:7",
+        "pokered:ROUTE_8:objects:8",
+        "pokered:ROUTE_8:objects:9",
+        "pokered:ROUTE_8:warps:1",
+        "pokered:ROUTE_8:warps:2",
+        "pokered:ROUTE_8:warps:3",
+        "pokered:ROUTE_8:warps:4",
+        "pokered:ROUTE_8:warps:5"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_8",
       "owner": "root",
@@ -3564,6 +3979,23 @@
     },
     {
       "id": "map:ROUTE_9",
+      "inventory_ids": [
+        "pokered:ROUTE_9",
+        "pokered:ROUTE_9:background_events:1",
+        "pokered:ROUTE_9:connection:east",
+        "pokered:ROUTE_9:connection:west",
+        "pokered:ROUTE_9:hidden:1",
+        "pokered:ROUTE_9:objects:1",
+        "pokered:ROUTE_9:objects:10",
+        "pokered:ROUTE_9:objects:2",
+        "pokered:ROUTE_9:objects:3",
+        "pokered:ROUTE_9:objects:4",
+        "pokered:ROUTE_9:objects:5",
+        "pokered:ROUTE_9:objects:6",
+        "pokered:ROUTE_9:objects:7",
+        "pokered:ROUTE_9:objects:8",
+        "pokered:ROUTE_9:objects:9"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_9",
       "owner": "root",
@@ -3621,6 +4053,27 @@
     },
     {
       "id": "map:ROUTE_10",
+      "inventory_ids": [
+        "pokered:ROUTE_10",
+        "pokered:ROUTE_10:background_events:1",
+        "pokered:ROUTE_10:background_events:2",
+        "pokered:ROUTE_10:background_events:3",
+        "pokered:ROUTE_10:background_events:4",
+        "pokered:ROUTE_10:connection:south",
+        "pokered:ROUTE_10:connection:west",
+        "pokered:ROUTE_10:hidden:1",
+        "pokered:ROUTE_10:hidden:2",
+        "pokered:ROUTE_10:objects:1",
+        "pokered:ROUTE_10:objects:2",
+        "pokered:ROUTE_10:objects:3",
+        "pokered:ROUTE_10:objects:4",
+        "pokered:ROUTE_10:objects:5",
+        "pokered:ROUTE_10:objects:6",
+        "pokered:ROUTE_10:warps:1",
+        "pokered:ROUTE_10:warps:2",
+        "pokered:ROUTE_10:warps:3",
+        "pokered:ROUTE_10:warps:4"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_10",
       "owner": "root",
@@ -3678,6 +4131,28 @@
     },
     {
       "id": "map:ROUTE_11",
+      "inventory_ids": [
+        "pokered:ROUTE_11",
+        "pokered:ROUTE_11:background_events:1",
+        "pokered:ROUTE_11:connection:east",
+        "pokered:ROUTE_11:connection:west",
+        "pokered:ROUTE_11:hidden:1",
+        "pokered:ROUTE_11:objects:1",
+        "pokered:ROUTE_11:objects:10",
+        "pokered:ROUTE_11:objects:2",
+        "pokered:ROUTE_11:objects:3",
+        "pokered:ROUTE_11:objects:4",
+        "pokered:ROUTE_11:objects:5",
+        "pokered:ROUTE_11:objects:6",
+        "pokered:ROUTE_11:objects:7",
+        "pokered:ROUTE_11:objects:8",
+        "pokered:ROUTE_11:objects:9",
+        "pokered:ROUTE_11:warps:1",
+        "pokered:ROUTE_11:warps:2",
+        "pokered:ROUTE_11:warps:3",
+        "pokered:ROUTE_11:warps:4",
+        "pokered:ROUTE_11:warps:5"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_11",
       "owner": "root",
@@ -3735,6 +4210,29 @@
     },
     {
       "id": "map:ROUTE_12",
+      "inventory_ids": [
+        "pokered:ROUTE_12",
+        "pokered:ROUTE_12:background_events:1",
+        "pokered:ROUTE_12:background_events:2",
+        "pokered:ROUTE_12:connection:north",
+        "pokered:ROUTE_12:connection:south",
+        "pokered:ROUTE_12:connection:west",
+        "pokered:ROUTE_12:hidden:1",
+        "pokered:ROUTE_12:objects:1",
+        "pokered:ROUTE_12:objects:10",
+        "pokered:ROUTE_12:objects:2",
+        "pokered:ROUTE_12:objects:3",
+        "pokered:ROUTE_12:objects:4",
+        "pokered:ROUTE_12:objects:5",
+        "pokered:ROUTE_12:objects:6",
+        "pokered:ROUTE_12:objects:7",
+        "pokered:ROUTE_12:objects:8",
+        "pokered:ROUTE_12:objects:9",
+        "pokered:ROUTE_12:warps:1",
+        "pokered:ROUTE_12:warps:2",
+        "pokered:ROUTE_12:warps:3",
+        "pokered:ROUTE_12:warps:4"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_12",
       "owner": "root",
@@ -3793,6 +4291,26 @@
     },
     {
       "id": "map:ROUTE_13",
+      "inventory_ids": [
+        "pokered:ROUTE_13",
+        "pokered:ROUTE_13:background_events:1",
+        "pokered:ROUTE_13:background_events:2",
+        "pokered:ROUTE_13:background_events:3",
+        "pokered:ROUTE_13:connection:north",
+        "pokered:ROUTE_13:connection:west",
+        "pokered:ROUTE_13:hidden:1",
+        "pokered:ROUTE_13:hidden:2",
+        "pokered:ROUTE_13:objects:1",
+        "pokered:ROUTE_13:objects:10",
+        "pokered:ROUTE_13:objects:2",
+        "pokered:ROUTE_13:objects:3",
+        "pokered:ROUTE_13:objects:4",
+        "pokered:ROUTE_13:objects:5",
+        "pokered:ROUTE_13:objects:6",
+        "pokered:ROUTE_13:objects:7",
+        "pokered:ROUTE_13:objects:8",
+        "pokered:ROUTE_13:objects:9"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_13",
       "owner": "root",
@@ -3851,6 +4369,22 @@
     },
     {
       "id": "map:ROUTE_14",
+      "inventory_ids": [
+        "pokered:ROUTE_14",
+        "pokered:ROUTE_14:background_events:1",
+        "pokered:ROUTE_14:connection:east",
+        "pokered:ROUTE_14:connection:west",
+        "pokered:ROUTE_14:objects:1",
+        "pokered:ROUTE_14:objects:10",
+        "pokered:ROUTE_14:objects:2",
+        "pokered:ROUTE_14:objects:3",
+        "pokered:ROUTE_14:objects:4",
+        "pokered:ROUTE_14:objects:5",
+        "pokered:ROUTE_14:objects:6",
+        "pokered:ROUTE_14:objects:7",
+        "pokered:ROUTE_14:objects:8",
+        "pokered:ROUTE_14:objects:9"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_14",
       "owner": "root",
@@ -3909,6 +4443,27 @@
     },
     {
       "id": "map:ROUTE_15",
+      "inventory_ids": [
+        "pokered:ROUTE_15",
+        "pokered:ROUTE_15:background_events:1",
+        "pokered:ROUTE_15:connection:east",
+        "pokered:ROUTE_15:connection:west",
+        "pokered:ROUTE_15:objects:1",
+        "pokered:ROUTE_15:objects:10",
+        "pokered:ROUTE_15:objects:11",
+        "pokered:ROUTE_15:objects:2",
+        "pokered:ROUTE_15:objects:3",
+        "pokered:ROUTE_15:objects:4",
+        "pokered:ROUTE_15:objects:5",
+        "pokered:ROUTE_15:objects:6",
+        "pokered:ROUTE_15:objects:7",
+        "pokered:ROUTE_15:objects:8",
+        "pokered:ROUTE_15:objects:9",
+        "pokered:ROUTE_15:warps:1",
+        "pokered:ROUTE_15:warps:2",
+        "pokered:ROUTE_15:warps:3",
+        "pokered:ROUTE_15:warps:4"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_15",
       "owner": "root",
@@ -3967,6 +4522,29 @@
     },
     {
       "id": "map:ROUTE_16",
+      "inventory_ids": [
+        "pokered:ROUTE_16",
+        "pokered:ROUTE_16:background_events:1",
+        "pokered:ROUTE_16:background_events:2",
+        "pokered:ROUTE_16:connection:east",
+        "pokered:ROUTE_16:connection:south",
+        "pokered:ROUTE_16:objects:1",
+        "pokered:ROUTE_16:objects:2",
+        "pokered:ROUTE_16:objects:3",
+        "pokered:ROUTE_16:objects:4",
+        "pokered:ROUTE_16:objects:5",
+        "pokered:ROUTE_16:objects:6",
+        "pokered:ROUTE_16:objects:7",
+        "pokered:ROUTE_16:warps:1",
+        "pokered:ROUTE_16:warps:2",
+        "pokered:ROUTE_16:warps:3",
+        "pokered:ROUTE_16:warps:4",
+        "pokered:ROUTE_16:warps:5",
+        "pokered:ROUTE_16:warps:6",
+        "pokered:ROUTE_16:warps:7",
+        "pokered:ROUTE_16:warps:8",
+        "pokered:ROUTE_16:warps:9"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_16",
       "owner": "root",
@@ -4025,6 +4603,32 @@
     },
     {
       "id": "map:ROUTE_17",
+      "inventory_ids": [
+        "pokered:ROUTE_17",
+        "pokered:ROUTE_17:background_events:1",
+        "pokered:ROUTE_17:background_events:2",
+        "pokered:ROUTE_17:background_events:3",
+        "pokered:ROUTE_17:background_events:4",
+        "pokered:ROUTE_17:background_events:5",
+        "pokered:ROUTE_17:background_events:6",
+        "pokered:ROUTE_17:connection:north",
+        "pokered:ROUTE_17:connection:south",
+        "pokered:ROUTE_17:hidden:1",
+        "pokered:ROUTE_17:hidden:2",
+        "pokered:ROUTE_17:hidden:3",
+        "pokered:ROUTE_17:hidden:4",
+        "pokered:ROUTE_17:hidden:5",
+        "pokered:ROUTE_17:objects:1",
+        "pokered:ROUTE_17:objects:10",
+        "pokered:ROUTE_17:objects:2",
+        "pokered:ROUTE_17:objects:3",
+        "pokered:ROUTE_17:objects:4",
+        "pokered:ROUTE_17:objects:5",
+        "pokered:ROUTE_17:objects:6",
+        "pokered:ROUTE_17:objects:7",
+        "pokered:ROUTE_17:objects:8",
+        "pokered:ROUTE_17:objects:9"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_17",
       "owner": "root",
@@ -4083,6 +4687,20 @@
     },
     {
       "id": "map:ROUTE_18",
+      "inventory_ids": [
+        "pokered:ROUTE_18",
+        "pokered:ROUTE_18:background_events:1",
+        "pokered:ROUTE_18:background_events:2",
+        "pokered:ROUTE_18:connection:east",
+        "pokered:ROUTE_18:connection:north",
+        "pokered:ROUTE_18:objects:1",
+        "pokered:ROUTE_18:objects:2",
+        "pokered:ROUTE_18:objects:3",
+        "pokered:ROUTE_18:warps:1",
+        "pokered:ROUTE_18:warps:2",
+        "pokered:ROUTE_18:warps:3",
+        "pokered:ROUTE_18:warps:4"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_18",
       "owner": "root",
@@ -4141,6 +4759,22 @@
     },
     {
       "id": "map:ROUTE_19",
+      "inventory_ids": [
+        "pokered:ROUTE_19",
+        "pokered:ROUTE_19:background_events:1",
+        "pokered:ROUTE_19:connection:north",
+        "pokered:ROUTE_19:connection:west",
+        "pokered:ROUTE_19:objects:1",
+        "pokered:ROUTE_19:objects:10",
+        "pokered:ROUTE_19:objects:2",
+        "pokered:ROUTE_19:objects:3",
+        "pokered:ROUTE_19:objects:4",
+        "pokered:ROUTE_19:objects:5",
+        "pokered:ROUTE_19:objects:6",
+        "pokered:ROUTE_19:objects:7",
+        "pokered:ROUTE_19:objects:8",
+        "pokered:ROUTE_19:objects:9"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_19",
       "owner": "root",
@@ -4197,6 +4831,25 @@
     },
     {
       "id": "map:ROUTE_20",
+      "inventory_ids": [
+        "pokered:ROUTE_20",
+        "pokered:ROUTE_20:background_events:1",
+        "pokered:ROUTE_20:background_events:2",
+        "pokered:ROUTE_20:connection:east",
+        "pokered:ROUTE_20:connection:west",
+        "pokered:ROUTE_20:objects:1",
+        "pokered:ROUTE_20:objects:10",
+        "pokered:ROUTE_20:objects:2",
+        "pokered:ROUTE_20:objects:3",
+        "pokered:ROUTE_20:objects:4",
+        "pokered:ROUTE_20:objects:5",
+        "pokered:ROUTE_20:objects:6",
+        "pokered:ROUTE_20:objects:7",
+        "pokered:ROUTE_20:objects:8",
+        "pokered:ROUTE_20:objects:9",
+        "pokered:ROUTE_20:warps:1",
+        "pokered:ROUTE_20:warps:2"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_20",
       "owner": "root",
@@ -4253,6 +4906,20 @@
     },
     {
       "id": "map:ROUTE_21",
+      "inventory_ids": [
+        "pokered:ROUTE_21",
+        "pokered:ROUTE_21:connection:north",
+        "pokered:ROUTE_21:connection:south",
+        "pokered:ROUTE_21:objects:1",
+        "pokered:ROUTE_21:objects:2",
+        "pokered:ROUTE_21:objects:3",
+        "pokered:ROUTE_21:objects:4",
+        "pokered:ROUTE_21:objects:5",
+        "pokered:ROUTE_21:objects:6",
+        "pokered:ROUTE_21:objects:7",
+        "pokered:ROUTE_21:objects:8",
+        "pokered:ROUTE_21:objects:9"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_21",
       "owner": "root",
@@ -4309,6 +4976,15 @@
     },
     {
       "id": "map:ROUTE_22",
+      "inventory_ids": [
+        "pokered:ROUTE_22",
+        "pokered:ROUTE_22:background_events:1",
+        "pokered:ROUTE_22:connection:east",
+        "pokered:ROUTE_22:connection:north",
+        "pokered:ROUTE_22:objects:1",
+        "pokered:ROUTE_22:objects:2",
+        "pokered:ROUTE_22:warps:1"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_22",
       "owner": "root",
@@ -4371,6 +5047,26 @@
     },
     {
       "id": "map:ROUTE_23",
+      "inventory_ids": [
+        "pokered:ROUTE_23",
+        "pokered:ROUTE_23:background_events:1",
+        "pokered:ROUTE_23:connection:north",
+        "pokered:ROUTE_23:connection:south",
+        "pokered:ROUTE_23:hidden:1",
+        "pokered:ROUTE_23:hidden:2",
+        "pokered:ROUTE_23:hidden:3",
+        "pokered:ROUTE_23:objects:1",
+        "pokered:ROUTE_23:objects:2",
+        "pokered:ROUTE_23:objects:3",
+        "pokered:ROUTE_23:objects:4",
+        "pokered:ROUTE_23:objects:5",
+        "pokered:ROUTE_23:objects:6",
+        "pokered:ROUTE_23:objects:7",
+        "pokered:ROUTE_23:warps:1",
+        "pokered:ROUTE_23:warps:2",
+        "pokered:ROUTE_23:warps:3",
+        "pokered:ROUTE_23:warps:4"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_23",
       "owner": "root",
@@ -4427,6 +5123,20 @@
     },
     {
       "id": "map:ROUTE_24",
+      "inventory_ids": [
+        "pokered:ROUTE_24",
+        "pokered:ROUTE_24:connection:east",
+        "pokered:ROUTE_24:connection:south",
+        "pokered:ROUTE_24:objects:1",
+        "pokered:ROUTE_24:objects:2",
+        "pokered:ROUTE_24:objects:3",
+        "pokered:ROUTE_24:objects:4",
+        "pokered:ROUTE_24:objects:5",
+        "pokered:ROUTE_24:objects:6",
+        "pokered:ROUTE_24:objects:7",
+        "pokered:ROUTE_24:objects:8",
+        "pokered:ROUTE_24:script:115:NUGGET"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_24",
       "owner": "root",
@@ -4489,6 +5199,24 @@
     },
     {
       "id": "map:ROUTE_25",
+      "inventory_ids": [
+        "pokered:ROUTE_25",
+        "pokered:ROUTE_25:background_events:1",
+        "pokered:ROUTE_25:connection:west",
+        "pokered:ROUTE_25:hidden:1",
+        "pokered:ROUTE_25:hidden:2",
+        "pokered:ROUTE_25:objects:1",
+        "pokered:ROUTE_25:objects:10",
+        "pokered:ROUTE_25:objects:2",
+        "pokered:ROUTE_25:objects:3",
+        "pokered:ROUTE_25:objects:4",
+        "pokered:ROUTE_25:objects:5",
+        "pokered:ROUTE_25:objects:6",
+        "pokered:ROUTE_25:objects:7",
+        "pokered:ROUTE_25:objects:8",
+        "pokered:ROUTE_25:objects:9",
+        "pokered:ROUTE_25:warps:1"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_25",
       "owner": "root",
@@ -4551,6 +5279,14 @@
     },
     {
       "id": "map:REDS_HOUSE_1F",
+      "inventory_ids": [
+        "pokered:REDS_HOUSE_1F",
+        "pokered:REDS_HOUSE_1F:background_events:1",
+        "pokered:REDS_HOUSE_1F:objects:1",
+        "pokered:REDS_HOUSE_1F:warps:1",
+        "pokered:REDS_HOUSE_1F:warps:2",
+        "pokered:REDS_HOUSE_1F:warps:3"
+      ],
       "kind": "map_slot",
       "title": "REDS_HOUSE_1F",
       "owner": "root",
@@ -4609,6 +5345,12 @@
     },
     {
       "id": "map:REDS_HOUSE_2F",
+      "inventory_ids": [
+        "pokered:REDS_HOUSE_2F",
+        "pokered:REDS_HOUSE_2F:hidden:1",
+        "pokered:REDS_HOUSE_2F:hidden:2",
+        "pokered:REDS_HOUSE_2F:warps:1"
+      ],
       "kind": "map_slot",
       "title": "REDS_HOUSE_2F",
       "owner": "root",
@@ -4667,6 +5409,17 @@
     },
     {
       "id": "map:BLUES_HOUSE",
+      "inventory_ids": [
+        "pokered:BLUES_HOUSE",
+        "pokered:BLUES_HOUSE:hidden:1",
+        "pokered:BLUES_HOUSE:hidden:2",
+        "pokered:BLUES_HOUSE:hidden:3",
+        "pokered:BLUES_HOUSE:objects:1",
+        "pokered:BLUES_HOUSE:objects:2",
+        "pokered:BLUES_HOUSE:objects:3",
+        "pokered:BLUES_HOUSE:warps:1",
+        "pokered:BLUES_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "BLUES_HOUSE",
       "owner": "root",
@@ -4725,6 +5478,26 @@
     },
     {
       "id": "map:OAKS_LAB",
+      "inventory_ids": [
+        "pokered:OAKS_LAB",
+        "pokered:OAKS_LAB:hidden:1",
+        "pokered:OAKS_LAB:hidden:2",
+        "pokered:OAKS_LAB:hidden:3",
+        "pokered:OAKS_LAB:hidden:4",
+        "pokered:OAKS_LAB:objects:1",
+        "pokered:OAKS_LAB:objects:10",
+        "pokered:OAKS_LAB:objects:11",
+        "pokered:OAKS_LAB:objects:2",
+        "pokered:OAKS_LAB:objects:3",
+        "pokered:OAKS_LAB:objects:4",
+        "pokered:OAKS_LAB:objects:5",
+        "pokered:OAKS_LAB:objects:6",
+        "pokered:OAKS_LAB:objects:7",
+        "pokered:OAKS_LAB:objects:8",
+        "pokered:OAKS_LAB:objects:9",
+        "pokered:OAKS_LAB:warps:1",
+        "pokered:OAKS_LAB:warps:2"
+      ],
       "kind": "map_slot",
       "title": "OAKS_LAB",
       "owner": "root",
@@ -4783,6 +5556,16 @@
     },
     {
       "id": "map:VIRIDIAN_POKECENTER",
+      "inventory_ids": [
+        "pokered:VIRIDIAN_POKECENTER",
+        "pokered:VIRIDIAN_POKECENTER:hidden:1",
+        "pokered:VIRIDIAN_POKECENTER:hidden:2",
+        "pokered:VIRIDIAN_POKECENTER:objects:1",
+        "pokered:VIRIDIAN_POKECENTER:objects:2",
+        "pokered:VIRIDIAN_POKECENTER:objects:3",
+        "pokered:VIRIDIAN_POKECENTER:warps:1",
+        "pokered:VIRIDIAN_POKECENTER:warps:2"
+      ],
       "kind": "map_slot",
       "title": "VIRIDIAN_POKECENTER",
       "owner": "root",
@@ -4842,6 +5625,15 @@
     },
     {
       "id": "map:VIRIDIAN_MART",
+      "inventory_ids": [
+        "pokered:VIRIDIAN_MART",
+        "pokered:VIRIDIAN_MART:objects:1",
+        "pokered:VIRIDIAN_MART:objects:2",
+        "pokered:VIRIDIAN_MART:objects:3",
+        "pokered:VIRIDIAN_MART:script:57:OAKS_PARCEL",
+        "pokered:VIRIDIAN_MART:warps:1",
+        "pokered:VIRIDIAN_MART:warps:2"
+      ],
       "kind": "map_slot",
       "title": "VIRIDIAN_MART",
       "owner": "root",
@@ -4901,6 +5693,15 @@
     },
     {
       "id": "map:VIRIDIAN_SCHOOL_HOUSE",
+      "inventory_ids": [
+        "pokered:VIRIDIAN_SCHOOL_HOUSE",
+        "pokered:VIRIDIAN_SCHOOL_HOUSE:hidden:1",
+        "pokered:VIRIDIAN_SCHOOL_HOUSE:hidden:2",
+        "pokered:VIRIDIAN_SCHOOL_HOUSE:objects:1",
+        "pokered:VIRIDIAN_SCHOOL_HOUSE:objects:2",
+        "pokered:VIRIDIAN_SCHOOL_HOUSE:warps:1",
+        "pokered:VIRIDIAN_SCHOOL_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "VIRIDIAN_SCHOOL_HOUSE",
       "owner": "root",
@@ -4957,6 +5758,15 @@
     },
     {
       "id": "map:VIRIDIAN_NICKNAME_HOUSE",
+      "inventory_ids": [
+        "pokered:VIRIDIAN_NICKNAME_HOUSE",
+        "pokered:VIRIDIAN_NICKNAME_HOUSE:objects:1",
+        "pokered:VIRIDIAN_NICKNAME_HOUSE:objects:2",
+        "pokered:VIRIDIAN_NICKNAME_HOUSE:objects:3",
+        "pokered:VIRIDIAN_NICKNAME_HOUSE:objects:4",
+        "pokered:VIRIDIAN_NICKNAME_HOUSE:warps:1",
+        "pokered:VIRIDIAN_NICKNAME_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "VIRIDIAN_NICKNAME_HOUSE",
       "owner": "root",
@@ -5013,6 +5823,26 @@
     },
     {
       "id": "map:VIRIDIAN_GYM",
+      "inventory_ids": [
+        "pokered:VIRIDIAN_GYM",
+        "pokered:VIRIDIAN_GYM:hidden:1",
+        "pokered:VIRIDIAN_GYM:hidden:2",
+        "pokered:VIRIDIAN_GYM:objects:1",
+        "pokered:VIRIDIAN_GYM:objects:10",
+        "pokered:VIRIDIAN_GYM:objects:11",
+        "pokered:VIRIDIAN_GYM:objects:2",
+        "pokered:VIRIDIAN_GYM:objects:3",
+        "pokered:VIRIDIAN_GYM:objects:4",
+        "pokered:VIRIDIAN_GYM:objects:5",
+        "pokered:VIRIDIAN_GYM:objects:6",
+        "pokered:VIRIDIAN_GYM:objects:7",
+        "pokered:VIRIDIAN_GYM:objects:8",
+        "pokered:VIRIDIAN_GYM:objects:9",
+        "pokered:VIRIDIAN_GYM:puzzle:arrow_tiles",
+        "pokered:VIRIDIAN_GYM:script:144:TM_FISSURE",
+        "pokered:VIRIDIAN_GYM:warps:1",
+        "pokered:VIRIDIAN_GYM:warps:2"
+      ],
       "kind": "map_slot",
       "title": "VIRIDIAN_GYM",
       "owner": "root",
@@ -5069,6 +5899,13 @@
     },
     {
       "id": "map:DIGLETTS_CAVE_ROUTE_2",
+      "inventory_ids": [
+        "pokered:DIGLETTS_CAVE_ROUTE_2",
+        "pokered:DIGLETTS_CAVE_ROUTE_2:objects:1",
+        "pokered:DIGLETTS_CAVE_ROUTE_2:warps:1",
+        "pokered:DIGLETTS_CAVE_ROUTE_2:warps:2",
+        "pokered:DIGLETTS_CAVE_ROUTE_2:warps:3"
+      ],
       "kind": "map_slot",
       "title": "DIGLETTS_CAVE_ROUTE_2",
       "owner": "root",
@@ -5126,6 +5963,15 @@
     },
     {
       "id": "map:VIRIDIAN_FOREST_NORTH_GATE",
+      "inventory_ids": [
+        "pokered:VIRIDIAN_FOREST_NORTH_GATE",
+        "pokered:VIRIDIAN_FOREST_NORTH_GATE:objects:1",
+        "pokered:VIRIDIAN_FOREST_NORTH_GATE:objects:2",
+        "pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:1",
+        "pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:2",
+        "pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:3",
+        "pokered:VIRIDIAN_FOREST_NORTH_GATE:warps:4"
+      ],
       "kind": "map_slot",
       "title": "VIRIDIAN_FOREST_NORTH_GATE",
       "owner": "root",
@@ -5185,6 +6031,13 @@
     },
     {
       "id": "map:ROUTE_2_TRADE_HOUSE",
+      "inventory_ids": [
+        "pokered:ROUTE_2_TRADE_HOUSE",
+        "pokered:ROUTE_2_TRADE_HOUSE:objects:1",
+        "pokered:ROUTE_2_TRADE_HOUSE:objects:2",
+        "pokered:ROUTE_2_TRADE_HOUSE:warps:1",
+        "pokered:ROUTE_2_TRADE_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_2_TRADE_HOUSE",
       "owner": "root",
@@ -5242,6 +6095,15 @@
     },
     {
       "id": "map:ROUTE_2_GATE",
+      "inventory_ids": [
+        "pokered:ROUTE_2_GATE",
+        "pokered:ROUTE_2_GATE:objects:1",
+        "pokered:ROUTE_2_GATE:objects:2",
+        "pokered:ROUTE_2_GATE:warps:1",
+        "pokered:ROUTE_2_GATE:warps:2",
+        "pokered:ROUTE_2_GATE:warps:3",
+        "pokered:ROUTE_2_GATE:warps:4"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_2_GATE",
       "owner": "root",
@@ -5299,6 +6161,15 @@
     },
     {
       "id": "map:VIRIDIAN_FOREST_SOUTH_GATE",
+      "inventory_ids": [
+        "pokered:VIRIDIAN_FOREST_SOUTH_GATE",
+        "pokered:VIRIDIAN_FOREST_SOUTH_GATE:objects:1",
+        "pokered:VIRIDIAN_FOREST_SOUTH_GATE:objects:2",
+        "pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:1",
+        "pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:2",
+        "pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:3",
+        "pokered:VIRIDIAN_FOREST_SOUTH_GATE:warps:4"
+      ],
       "kind": "map_slot",
       "title": "VIRIDIAN_FOREST_SOUTH_GATE",
       "owner": "root",
@@ -5358,6 +6229,31 @@
     },
     {
       "id": "map:VIRIDIAN_FOREST",
+      "inventory_ids": [
+        "pokered:VIRIDIAN_FOREST",
+        "pokered:VIRIDIAN_FOREST:background_events:1",
+        "pokered:VIRIDIAN_FOREST:background_events:2",
+        "pokered:VIRIDIAN_FOREST:background_events:3",
+        "pokered:VIRIDIAN_FOREST:background_events:4",
+        "pokered:VIRIDIAN_FOREST:background_events:5",
+        "pokered:VIRIDIAN_FOREST:background_events:6",
+        "pokered:VIRIDIAN_FOREST:hidden:1",
+        "pokered:VIRIDIAN_FOREST:hidden:2",
+        "pokered:VIRIDIAN_FOREST:objects:1",
+        "pokered:VIRIDIAN_FOREST:objects:2",
+        "pokered:VIRIDIAN_FOREST:objects:3",
+        "pokered:VIRIDIAN_FOREST:objects:4",
+        "pokered:VIRIDIAN_FOREST:objects:5",
+        "pokered:VIRIDIAN_FOREST:objects:6",
+        "pokered:VIRIDIAN_FOREST:objects:7",
+        "pokered:VIRIDIAN_FOREST:objects:8",
+        "pokered:VIRIDIAN_FOREST:warps:1",
+        "pokered:VIRIDIAN_FOREST:warps:2",
+        "pokered:VIRIDIAN_FOREST:warps:3",
+        "pokered:VIRIDIAN_FOREST:warps:4",
+        "pokered:VIRIDIAN_FOREST:warps:5",
+        "pokered:VIRIDIAN_FOREST:warps:6"
+      ],
       "kind": "map_slot",
       "title": "VIRIDIAN_FOREST",
       "owner": "root",
@@ -5417,6 +6313,21 @@
     },
     {
       "id": "map:MUSEUM_1F",
+      "inventory_ids": [
+        "pokered:MUSEUM_1F",
+        "pokered:MUSEUM_1F:hidden:1",
+        "pokered:MUSEUM_1F:hidden:2",
+        "pokered:MUSEUM_1F:objects:1",
+        "pokered:MUSEUM_1F:objects:2",
+        "pokered:MUSEUM_1F:objects:3",
+        "pokered:MUSEUM_1F:objects:4",
+        "pokered:MUSEUM_1F:objects:5",
+        "pokered:MUSEUM_1F:warps:1",
+        "pokered:MUSEUM_1F:warps:2",
+        "pokered:MUSEUM_1F:warps:3",
+        "pokered:MUSEUM_1F:warps:4",
+        "pokered:MUSEUM_1F:warps:5"
+      ],
       "kind": "map_slot",
       "title": "MUSEUM_1F",
       "owner": "root",
@@ -5479,6 +6390,17 @@
     },
     {
       "id": "map:MUSEUM_2F",
+      "inventory_ids": [
+        "pokered:MUSEUM_2F",
+        "pokered:MUSEUM_2F:background_events:1",
+        "pokered:MUSEUM_2F:background_events:2",
+        "pokered:MUSEUM_2F:objects:1",
+        "pokered:MUSEUM_2F:objects:2",
+        "pokered:MUSEUM_2F:objects:3",
+        "pokered:MUSEUM_2F:objects:4",
+        "pokered:MUSEUM_2F:objects:5",
+        "pokered:MUSEUM_2F:warps:1"
+      ],
       "kind": "map_slot",
       "title": "MUSEUM_2F",
       "owner": "root",
@@ -5541,6 +6463,17 @@
     },
     {
       "id": "map:PEWTER_GYM",
+      "inventory_ids": [
+        "pokered:PEWTER_GYM",
+        "pokered:PEWTER_GYM:hidden:1",
+        "pokered:PEWTER_GYM:hidden:2",
+        "pokered:PEWTER_GYM:objects:1",
+        "pokered:PEWTER_GYM:objects:2",
+        "pokered:PEWTER_GYM:objects:3",
+        "pokered:PEWTER_GYM:script:52:TM_BIDE",
+        "pokered:PEWTER_GYM:warps:1",
+        "pokered:PEWTER_GYM:warps:2"
+      ],
       "kind": "map_slot",
       "title": "PEWTER_GYM",
       "owner": "root",
@@ -5600,6 +6533,14 @@
     },
     {
       "id": "map:PEWTER_NIDORAN_HOUSE",
+      "inventory_ids": [
+        "pokered:PEWTER_NIDORAN_HOUSE",
+        "pokered:PEWTER_NIDORAN_HOUSE:objects:1",
+        "pokered:PEWTER_NIDORAN_HOUSE:objects:2",
+        "pokered:PEWTER_NIDORAN_HOUSE:objects:3",
+        "pokered:PEWTER_NIDORAN_HOUSE:warps:1",
+        "pokered:PEWTER_NIDORAN_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "PEWTER_NIDORAN_HOUSE",
       "owner": "root",
@@ -5656,6 +6597,14 @@
     },
     {
       "id": "map:PEWTER_MART",
+      "inventory_ids": [
+        "pokered:PEWTER_MART",
+        "pokered:PEWTER_MART:objects:1",
+        "pokered:PEWTER_MART:objects:2",
+        "pokered:PEWTER_MART:objects:3",
+        "pokered:PEWTER_MART:warps:1",
+        "pokered:PEWTER_MART:warps:2"
+      ],
       "kind": "map_slot",
       "title": "PEWTER_MART",
       "owner": "root",
@@ -5715,6 +6664,13 @@
     },
     {
       "id": "map:PEWTER_SPEECH_HOUSE",
+      "inventory_ids": [
+        "pokered:PEWTER_SPEECH_HOUSE",
+        "pokered:PEWTER_SPEECH_HOUSE:objects:1",
+        "pokered:PEWTER_SPEECH_HOUSE:objects:2",
+        "pokered:PEWTER_SPEECH_HOUSE:warps:1",
+        "pokered:PEWTER_SPEECH_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "PEWTER_SPEECH_HOUSE",
       "owner": "root",
@@ -5771,6 +6727,16 @@
     },
     {
       "id": "map:PEWTER_POKECENTER",
+      "inventory_ids": [
+        "pokered:PEWTER_POKECENTER",
+        "pokered:PEWTER_POKECENTER:hidden:1",
+        "pokered:PEWTER_POKECENTER:hidden:2",
+        "pokered:PEWTER_POKECENTER:objects:1",
+        "pokered:PEWTER_POKECENTER:objects:2",
+        "pokered:PEWTER_POKECENTER:objects:3",
+        "pokered:PEWTER_POKECENTER:warps:1",
+        "pokered:PEWTER_POKECENTER:warps:2"
+      ],
       "kind": "map_slot",
       "title": "PEWTER_POKECENTER",
       "owner": "root",
@@ -5830,6 +6796,28 @@
     },
     {
       "id": "map:MT_MOON_1F",
+      "inventory_ids": [
+        "pokered:MT_MOON_1F",
+        "pokered:MT_MOON_1F:background_events:1",
+        "pokered:MT_MOON_1F:objects:1",
+        "pokered:MT_MOON_1F:objects:10",
+        "pokered:MT_MOON_1F:objects:11",
+        "pokered:MT_MOON_1F:objects:12",
+        "pokered:MT_MOON_1F:objects:13",
+        "pokered:MT_MOON_1F:objects:2",
+        "pokered:MT_MOON_1F:objects:3",
+        "pokered:MT_MOON_1F:objects:4",
+        "pokered:MT_MOON_1F:objects:5",
+        "pokered:MT_MOON_1F:objects:6",
+        "pokered:MT_MOON_1F:objects:7",
+        "pokered:MT_MOON_1F:objects:8",
+        "pokered:MT_MOON_1F:objects:9",
+        "pokered:MT_MOON_1F:warps:1",
+        "pokered:MT_MOON_1F:warps:2",
+        "pokered:MT_MOON_1F:warps:3",
+        "pokered:MT_MOON_1F:warps:4",
+        "pokered:MT_MOON_1F:warps:5"
+      ],
       "kind": "map_slot",
       "title": "MT_MOON_1F",
       "owner": "root",
@@ -5892,6 +6880,17 @@
     },
     {
       "id": "map:MT_MOON_B1F",
+      "inventory_ids": [
+        "pokered:MT_MOON_B1F",
+        "pokered:MT_MOON_B1F:warps:1",
+        "pokered:MT_MOON_B1F:warps:2",
+        "pokered:MT_MOON_B1F:warps:3",
+        "pokered:MT_MOON_B1F:warps:4",
+        "pokered:MT_MOON_B1F:warps:5",
+        "pokered:MT_MOON_B1F:warps:6",
+        "pokered:MT_MOON_B1F:warps:7",
+        "pokered:MT_MOON_B1F:warps:8"
+      ],
       "kind": "map_slot",
       "title": "MT_MOON_B1F",
       "owner": "root",
@@ -5954,6 +6953,24 @@
     },
     {
       "id": "map:MT_MOON_B2F",
+      "inventory_ids": [
+        "pokered:MT_MOON_B2F",
+        "pokered:MT_MOON_B2F:hidden:1",
+        "pokered:MT_MOON_B2F:hidden:2",
+        "pokered:MT_MOON_B2F:objects:1",
+        "pokered:MT_MOON_B2F:objects:2",
+        "pokered:MT_MOON_B2F:objects:3",
+        "pokered:MT_MOON_B2F:objects:4",
+        "pokered:MT_MOON_B2F:objects:5",
+        "pokered:MT_MOON_B2F:objects:6",
+        "pokered:MT_MOON_B2F:objects:7",
+        "pokered:MT_MOON_B2F:objects:8",
+        "pokered:MT_MOON_B2F:objects:9",
+        "pokered:MT_MOON_B2F:warps:1",
+        "pokered:MT_MOON_B2F:warps:2",
+        "pokered:MT_MOON_B2F:warps:3",
+        "pokered:MT_MOON_B2F:warps:4"
+      ],
       "kind": "map_slot",
       "title": "MT_MOON_B2F",
       "owner": "root",
@@ -6016,6 +7033,15 @@
     },
     {
       "id": "map:CERULEAN_TRASHED_HOUSE",
+      "inventory_ids": [
+        "pokered:CERULEAN_TRASHED_HOUSE",
+        "pokered:CERULEAN_TRASHED_HOUSE:background_events:1",
+        "pokered:CERULEAN_TRASHED_HOUSE:objects:1",
+        "pokered:CERULEAN_TRASHED_HOUSE:objects:2",
+        "pokered:CERULEAN_TRASHED_HOUSE:warps:1",
+        "pokered:CERULEAN_TRASHED_HOUSE:warps:2",
+        "pokered:CERULEAN_TRASHED_HOUSE:warps:3"
+      ],
       "kind": "map_slot",
       "title": "CERULEAN_TRASHED_HOUSE",
       "owner": "root",
@@ -6078,6 +7104,13 @@
     },
     {
       "id": "map:CERULEAN_TRADE_HOUSE",
+      "inventory_ids": [
+        "pokered:CERULEAN_TRADE_HOUSE",
+        "pokered:CERULEAN_TRADE_HOUSE:objects:1",
+        "pokered:CERULEAN_TRADE_HOUSE:objects:2",
+        "pokered:CERULEAN_TRADE_HOUSE:warps:1",
+        "pokered:CERULEAN_TRADE_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CERULEAN_TRADE_HOUSE",
       "owner": "root",
@@ -6134,6 +7167,16 @@
     },
     {
       "id": "map:CERULEAN_POKECENTER",
+      "inventory_ids": [
+        "pokered:CERULEAN_POKECENTER",
+        "pokered:CERULEAN_POKECENTER:hidden:1",
+        "pokered:CERULEAN_POKECENTER:hidden:2",
+        "pokered:CERULEAN_POKECENTER:objects:1",
+        "pokered:CERULEAN_POKECENTER:objects:2",
+        "pokered:CERULEAN_POKECENTER:objects:3",
+        "pokered:CERULEAN_POKECENTER:warps:1",
+        "pokered:CERULEAN_POKECENTER:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CERULEAN_POKECENTER",
       "owner": "root",
@@ -6196,6 +7239,18 @@
     },
     {
       "id": "map:CERULEAN_GYM",
+      "inventory_ids": [
+        "pokered:CERULEAN_GYM",
+        "pokered:CERULEAN_GYM:hidden:1",
+        "pokered:CERULEAN_GYM:hidden:2",
+        "pokered:CERULEAN_GYM:objects:1",
+        "pokered:CERULEAN_GYM:objects:2",
+        "pokered:CERULEAN_GYM:objects:3",
+        "pokered:CERULEAN_GYM:objects:4",
+        "pokered:CERULEAN_GYM:script:52:TM_BUBBLEBEAM",
+        "pokered:CERULEAN_GYM:warps:1",
+        "pokered:CERULEAN_GYM:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CERULEAN_GYM",
       "owner": "root",
@@ -6258,6 +7313,20 @@
     },
     {
       "id": "map:BIKE_SHOP",
+      "inventory_ids": [
+        "pokered:BIKE_SHOP",
+        "pokered:BIKE_SHOP:hidden:1",
+        "pokered:BIKE_SHOP:hidden:2",
+        "pokered:BIKE_SHOP:hidden:3",
+        "pokered:BIKE_SHOP:hidden:4",
+        "pokered:BIKE_SHOP:hidden:5",
+        "pokered:BIKE_SHOP:hidden:6",
+        "pokered:BIKE_SHOP:objects:1",
+        "pokered:BIKE_SHOP:objects:2",
+        "pokered:BIKE_SHOP:objects:3",
+        "pokered:BIKE_SHOP:warps:1",
+        "pokered:BIKE_SHOP:warps:2"
+      ],
       "kind": "map_slot",
       "title": "BIKE_SHOP",
       "owner": "root",
@@ -6320,6 +7389,14 @@
     },
     {
       "id": "map:CERULEAN_MART",
+      "inventory_ids": [
+        "pokered:CERULEAN_MART",
+        "pokered:CERULEAN_MART:objects:1",
+        "pokered:CERULEAN_MART:objects:2",
+        "pokered:CERULEAN_MART:objects:3",
+        "pokered:CERULEAN_MART:warps:1",
+        "pokered:CERULEAN_MART:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CERULEAN_MART",
       "owner": "root",
@@ -6382,6 +7459,18 @@
     },
     {
       "id": "map:MT_MOON_POKECENTER",
+      "inventory_ids": [
+        "pokered:MT_MOON_POKECENTER",
+        "pokered:MT_MOON_POKECENTER:hidden:1",
+        "pokered:MT_MOON_POKECENTER:hidden:2",
+        "pokered:MT_MOON_POKECENTER:objects:1",
+        "pokered:MT_MOON_POKECENTER:objects:2",
+        "pokered:MT_MOON_POKECENTER:objects:3",
+        "pokered:MT_MOON_POKECENTER:objects:4",
+        "pokered:MT_MOON_POKECENTER:objects:5",
+        "pokered:MT_MOON_POKECENTER:warps:1",
+        "pokered:MT_MOON_POKECENTER:warps:2"
+      ],
       "kind": "map_slot",
       "title": "MT_MOON_POKECENTER",
       "owner": "root",
@@ -6444,6 +7533,7 @@
     },
     {
       "id": "map:CERULEAN_TRASHED_HOUSE_COPY",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "CERULEAN_TRASHED_HOUSE_COPY",
       "owner": "root",
@@ -6500,6 +7590,15 @@
     },
     {
       "id": "map:ROUTE_5_GATE",
+      "inventory_ids": [
+        "pokered:ROUTE_5_GATE",
+        "pokered:ROUTE_5_GATE:objects:1",
+        "pokered:ROUTE_5_GATE:transport:saffron_drink",
+        "pokered:ROUTE_5_GATE:warps:1",
+        "pokered:ROUTE_5_GATE:warps:2",
+        "pokered:ROUTE_5_GATE:warps:3",
+        "pokered:ROUTE_5_GATE:warps:4"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_5_GATE",
       "owner": "root",
@@ -6557,6 +7656,13 @@
     },
     {
       "id": "map:UNDERGROUND_PATH_ROUTE_5",
+      "inventory_ids": [
+        "pokered:UNDERGROUND_PATH_ROUTE_5",
+        "pokered:UNDERGROUND_PATH_ROUTE_5:objects:1",
+        "pokered:UNDERGROUND_PATH_ROUTE_5:warps:1",
+        "pokered:UNDERGROUND_PATH_ROUTE_5:warps:2",
+        "pokered:UNDERGROUND_PATH_ROUTE_5:warps:3"
+      ],
       "kind": "map_slot",
       "title": "UNDERGROUND_PATH_ROUTE_5",
       "owner": "root",
@@ -6614,6 +7720,12 @@
     },
     {
       "id": "map:DAYCARE",
+      "inventory_ids": [
+        "pokered:DAYCARE",
+        "pokered:DAYCARE:objects:1",
+        "pokered:DAYCARE:warps:1",
+        "pokered:DAYCARE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "DAYCARE",
       "owner": "root",
@@ -6671,6 +7783,15 @@
     },
     {
       "id": "map:ROUTE_6_GATE",
+      "inventory_ids": [
+        "pokered:ROUTE_6_GATE",
+        "pokered:ROUTE_6_GATE:objects:1",
+        "pokered:ROUTE_6_GATE:transport:saffron_drink",
+        "pokered:ROUTE_6_GATE:warps:1",
+        "pokered:ROUTE_6_GATE:warps:2",
+        "pokered:ROUTE_6_GATE:warps:3",
+        "pokered:ROUTE_6_GATE:warps:4"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_6_GATE",
       "owner": "root",
@@ -6728,6 +7849,13 @@
     },
     {
       "id": "map:UNDERGROUND_PATH_ROUTE_6",
+      "inventory_ids": [
+        "pokered:UNDERGROUND_PATH_ROUTE_6",
+        "pokered:UNDERGROUND_PATH_ROUTE_6:objects:1",
+        "pokered:UNDERGROUND_PATH_ROUTE_6:warps:1",
+        "pokered:UNDERGROUND_PATH_ROUTE_6:warps:2",
+        "pokered:UNDERGROUND_PATH_ROUTE_6:warps:3"
+      ],
       "kind": "map_slot",
       "title": "UNDERGROUND_PATH_ROUTE_6",
       "owner": "root",
@@ -6785,6 +7913,7 @@
     },
     {
       "id": "map:UNDERGROUND_PATH_ROUTE_6_COPY",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNDERGROUND_PATH_ROUTE_6_COPY",
       "owner": "root",
@@ -6841,6 +7970,15 @@
     },
     {
       "id": "map:ROUTE_7_GATE",
+      "inventory_ids": [
+        "pokered:ROUTE_7_GATE",
+        "pokered:ROUTE_7_GATE:objects:1",
+        "pokered:ROUTE_7_GATE:transport:saffron_drink",
+        "pokered:ROUTE_7_GATE:warps:1",
+        "pokered:ROUTE_7_GATE:warps:2",
+        "pokered:ROUTE_7_GATE:warps:3",
+        "pokered:ROUTE_7_GATE:warps:4"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_7_GATE",
       "owner": "root",
@@ -6898,6 +8036,13 @@
     },
     {
       "id": "map:UNDERGROUND_PATH_ROUTE_7",
+      "inventory_ids": [
+        "pokered:UNDERGROUND_PATH_ROUTE_7",
+        "pokered:UNDERGROUND_PATH_ROUTE_7:objects:1",
+        "pokered:UNDERGROUND_PATH_ROUTE_7:warps:1",
+        "pokered:UNDERGROUND_PATH_ROUTE_7:warps:2",
+        "pokered:UNDERGROUND_PATH_ROUTE_7:warps:3"
+      ],
       "kind": "map_slot",
       "title": "UNDERGROUND_PATH_ROUTE_7",
       "owner": "root",
@@ -6955,6 +8100,7 @@
     },
     {
       "id": "map:UNDERGROUND_PATH_ROUTE_7_COPY",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNDERGROUND_PATH_ROUTE_7_COPY",
       "owner": "root",
@@ -7011,6 +8157,15 @@
     },
     {
       "id": "map:ROUTE_8_GATE",
+      "inventory_ids": [
+        "pokered:ROUTE_8_GATE",
+        "pokered:ROUTE_8_GATE:objects:1",
+        "pokered:ROUTE_8_GATE:transport:saffron_drink",
+        "pokered:ROUTE_8_GATE:warps:1",
+        "pokered:ROUTE_8_GATE:warps:2",
+        "pokered:ROUTE_8_GATE:warps:3",
+        "pokered:ROUTE_8_GATE:warps:4"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_8_GATE",
       "owner": "root",
@@ -7068,6 +8223,13 @@
     },
     {
       "id": "map:UNDERGROUND_PATH_ROUTE_8",
+      "inventory_ids": [
+        "pokered:UNDERGROUND_PATH_ROUTE_8",
+        "pokered:UNDERGROUND_PATH_ROUTE_8:objects:1",
+        "pokered:UNDERGROUND_PATH_ROUTE_8:warps:1",
+        "pokered:UNDERGROUND_PATH_ROUTE_8:warps:2",
+        "pokered:UNDERGROUND_PATH_ROUTE_8:warps:3"
+      ],
       "kind": "map_slot",
       "title": "UNDERGROUND_PATH_ROUTE_8",
       "owner": "root",
@@ -7125,6 +8287,16 @@
     },
     {
       "id": "map:ROCK_TUNNEL_POKECENTER",
+      "inventory_ids": [
+        "pokered:ROCK_TUNNEL_POKECENTER",
+        "pokered:ROCK_TUNNEL_POKECENTER:hidden:1",
+        "pokered:ROCK_TUNNEL_POKECENTER:hidden:2",
+        "pokered:ROCK_TUNNEL_POKECENTER:objects:1",
+        "pokered:ROCK_TUNNEL_POKECENTER:objects:2",
+        "pokered:ROCK_TUNNEL_POKECENTER:objects:3",
+        "pokered:ROCK_TUNNEL_POKECENTER:warps:1",
+        "pokered:ROCK_TUNNEL_POKECENTER:warps:2"
+      ],
       "kind": "map_slot",
       "title": "ROCK_TUNNEL_POKECENTER",
       "owner": "root",
@@ -7182,6 +8354,25 @@
     },
     {
       "id": "map:ROCK_TUNNEL_1F",
+      "inventory_ids": [
+        "pokered:ROCK_TUNNEL_1F",
+        "pokered:ROCK_TUNNEL_1F:background_events:1",
+        "pokered:ROCK_TUNNEL_1F:objects:1",
+        "pokered:ROCK_TUNNEL_1F:objects:2",
+        "pokered:ROCK_TUNNEL_1F:objects:3",
+        "pokered:ROCK_TUNNEL_1F:objects:4",
+        "pokered:ROCK_TUNNEL_1F:objects:5",
+        "pokered:ROCK_TUNNEL_1F:objects:6",
+        "pokered:ROCK_TUNNEL_1F:objects:7",
+        "pokered:ROCK_TUNNEL_1F:warps:1",
+        "pokered:ROCK_TUNNEL_1F:warps:2",
+        "pokered:ROCK_TUNNEL_1F:warps:3",
+        "pokered:ROCK_TUNNEL_1F:warps:4",
+        "pokered:ROCK_TUNNEL_1F:warps:5",
+        "pokered:ROCK_TUNNEL_1F:warps:6",
+        "pokered:ROCK_TUNNEL_1F:warps:7",
+        "pokered:ROCK_TUNNEL_1F:warps:8"
+      ],
       "kind": "map_slot",
       "title": "ROCK_TUNNEL_1F",
       "owner": "root",
@@ -7239,6 +8430,28 @@
     },
     {
       "id": "map:POWER_PLANT",
+      "inventory_ids": [
+        "pokered:POWER_PLANT",
+        "pokered:POWER_PLANT:hidden:1",
+        "pokered:POWER_PLANT:hidden:2",
+        "pokered:POWER_PLANT:objects:1",
+        "pokered:POWER_PLANT:objects:10",
+        "pokered:POWER_PLANT:objects:11",
+        "pokered:POWER_PLANT:objects:12",
+        "pokered:POWER_PLANT:objects:13",
+        "pokered:POWER_PLANT:objects:14",
+        "pokered:POWER_PLANT:objects:2",
+        "pokered:POWER_PLANT:objects:3",
+        "pokered:POWER_PLANT:objects:4",
+        "pokered:POWER_PLANT:objects:5",
+        "pokered:POWER_PLANT:objects:6",
+        "pokered:POWER_PLANT:objects:7",
+        "pokered:POWER_PLANT:objects:8",
+        "pokered:POWER_PLANT:objects:9",
+        "pokered:POWER_PLANT:warps:1",
+        "pokered:POWER_PLANT:warps:2",
+        "pokered:POWER_PLANT:warps:3"
+      ],
       "kind": "map_slot",
       "title": "POWER_PLANT",
       "owner": "root",
@@ -7295,6 +8508,15 @@
     },
     {
       "id": "map:ROUTE_11_GATE_1F",
+      "inventory_ids": [
+        "pokered:ROUTE_11_GATE_1F",
+        "pokered:ROUTE_11_GATE_1F:objects:1",
+        "pokered:ROUTE_11_GATE_1F:warps:1",
+        "pokered:ROUTE_11_GATE_1F:warps:2",
+        "pokered:ROUTE_11_GATE_1F:warps:3",
+        "pokered:ROUTE_11_GATE_1F:warps:4",
+        "pokered:ROUTE_11_GATE_1F:warps:5"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_11_GATE_1F",
       "owner": "root",
@@ -7352,6 +8574,13 @@
     },
     {
       "id": "map:DIGLETTS_CAVE_ROUTE_11",
+      "inventory_ids": [
+        "pokered:DIGLETTS_CAVE_ROUTE_11",
+        "pokered:DIGLETTS_CAVE_ROUTE_11:objects:1",
+        "pokered:DIGLETTS_CAVE_ROUTE_11:warps:1",
+        "pokered:DIGLETTS_CAVE_ROUTE_11:warps:2",
+        "pokered:DIGLETTS_CAVE_ROUTE_11:warps:3"
+      ],
       "kind": "map_slot",
       "title": "DIGLETTS_CAVE_ROUTE_11",
       "owner": "root",
@@ -7409,6 +8638,14 @@
     },
     {
       "id": "map:ROUTE_11_GATE_2F",
+      "inventory_ids": [
+        "pokered:ROUTE_11_GATE_2F",
+        "pokered:ROUTE_11_GATE_2F:background_events:1",
+        "pokered:ROUTE_11_GATE_2F:background_events:2",
+        "pokered:ROUTE_11_GATE_2F:objects:1",
+        "pokered:ROUTE_11_GATE_2F:objects:2",
+        "pokered:ROUTE_11_GATE_2F:warps:1"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_11_GATE_2F",
       "owner": "root",
@@ -7466,6 +8703,15 @@
     },
     {
       "id": "map:ROUTE_12_GATE_1F",
+      "inventory_ids": [
+        "pokered:ROUTE_12_GATE_1F",
+        "pokered:ROUTE_12_GATE_1F:objects:1",
+        "pokered:ROUTE_12_GATE_1F:warps:1",
+        "pokered:ROUTE_12_GATE_1F:warps:2",
+        "pokered:ROUTE_12_GATE_1F:warps:3",
+        "pokered:ROUTE_12_GATE_1F:warps:4",
+        "pokered:ROUTE_12_GATE_1F:warps:5"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_12_GATE_1F",
       "owner": "root",
@@ -7524,6 +8770,15 @@
     },
     {
       "id": "map:BILLS_HOUSE",
+      "inventory_ids": [
+        "pokered:BILLS_HOUSE",
+        "pokered:BILLS_HOUSE:hidden:1",
+        "pokered:BILLS_HOUSE:objects:1",
+        "pokered:BILLS_HOUSE:objects:2",
+        "pokered:BILLS_HOUSE:objects:3",
+        "pokered:BILLS_HOUSE:warps:1",
+        "pokered:BILLS_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "BILLS_HOUSE",
       "owner": "root",
@@ -7586,6 +8841,16 @@
     },
     {
       "id": "map:VERMILION_POKECENTER",
+      "inventory_ids": [
+        "pokered:VERMILION_POKECENTER",
+        "pokered:VERMILION_POKECENTER:hidden:1",
+        "pokered:VERMILION_POKECENTER:hidden:2",
+        "pokered:VERMILION_POKECENTER:objects:1",
+        "pokered:VERMILION_POKECENTER:objects:2",
+        "pokered:VERMILION_POKECENTER:objects:3",
+        "pokered:VERMILION_POKECENTER:warps:1",
+        "pokered:VERMILION_POKECENTER:warps:2"
+      ],
       "kind": "map_slot",
       "title": "VERMILION_POKECENTER",
       "owner": "root",
@@ -7643,6 +8908,18 @@
     },
     {
       "id": "map:POKEMON_FAN_CLUB",
+      "inventory_ids": [
+        "pokered:POKEMON_FAN_CLUB",
+        "pokered:POKEMON_FAN_CLUB:background_events:1",
+        "pokered:POKEMON_FAN_CLUB:background_events:2",
+        "pokered:POKEMON_FAN_CLUB:objects:1",
+        "pokered:POKEMON_FAN_CLUB:objects:2",
+        "pokered:POKEMON_FAN_CLUB:objects:3",
+        "pokered:POKEMON_FAN_CLUB:objects:4",
+        "pokered:POKEMON_FAN_CLUB:objects:5",
+        "pokered:POKEMON_FAN_CLUB:warps:1",
+        "pokered:POKEMON_FAN_CLUB:warps:2"
+      ],
       "kind": "map_slot",
       "title": "POKEMON_FAN_CLUB",
       "owner": "root",
@@ -7700,6 +8977,14 @@
     },
     {
       "id": "map:VERMILION_MART",
+      "inventory_ids": [
+        "pokered:VERMILION_MART",
+        "pokered:VERMILION_MART:objects:1",
+        "pokered:VERMILION_MART:objects:2",
+        "pokered:VERMILION_MART:objects:3",
+        "pokered:VERMILION_MART:warps:1",
+        "pokered:VERMILION_MART:warps:2"
+      ],
       "kind": "map_slot",
       "title": "VERMILION_MART",
       "owner": "root",
@@ -7757,6 +9042,35 @@
     },
     {
       "id": "map:VERMILION_GYM",
+      "inventory_ids": [
+        "pokered:VERMILION_GYM",
+        "pokered:VERMILION_GYM:hidden:1",
+        "pokered:VERMILION_GYM:hidden:10",
+        "pokered:VERMILION_GYM:hidden:11",
+        "pokered:VERMILION_GYM:hidden:12",
+        "pokered:VERMILION_GYM:hidden:13",
+        "pokered:VERMILION_GYM:hidden:14",
+        "pokered:VERMILION_GYM:hidden:15",
+        "pokered:VERMILION_GYM:hidden:16",
+        "pokered:VERMILION_GYM:hidden:17",
+        "pokered:VERMILION_GYM:hidden:18",
+        "pokered:VERMILION_GYM:hidden:2",
+        "pokered:VERMILION_GYM:hidden:3",
+        "pokered:VERMILION_GYM:hidden:4",
+        "pokered:VERMILION_GYM:hidden:5",
+        "pokered:VERMILION_GYM:hidden:6",
+        "pokered:VERMILION_GYM:hidden:7",
+        "pokered:VERMILION_GYM:hidden:8",
+        "pokered:VERMILION_GYM:hidden:9",
+        "pokered:VERMILION_GYM:objects:1",
+        "pokered:VERMILION_GYM:objects:2",
+        "pokered:VERMILION_GYM:objects:3",
+        "pokered:VERMILION_GYM:objects:4",
+        "pokered:VERMILION_GYM:objects:5",
+        "pokered:VERMILION_GYM:script:71:TM_THUNDERBOLT",
+        "pokered:VERMILION_GYM:warps:1",
+        "pokered:VERMILION_GYM:warps:2"
+      ],
       "kind": "map_slot",
       "title": "VERMILION_GYM",
       "owner": "root",
@@ -7814,6 +9128,14 @@
     },
     {
       "id": "map:VERMILION_PIDGEY_HOUSE",
+      "inventory_ids": [
+        "pokered:VERMILION_PIDGEY_HOUSE",
+        "pokered:VERMILION_PIDGEY_HOUSE:objects:1",
+        "pokered:VERMILION_PIDGEY_HOUSE:objects:2",
+        "pokered:VERMILION_PIDGEY_HOUSE:objects:3",
+        "pokered:VERMILION_PIDGEY_HOUSE:warps:1",
+        "pokered:VERMILION_PIDGEY_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "VERMILION_PIDGEY_HOUSE",
       "owner": "root",
@@ -7871,6 +9193,12 @@
     },
     {
       "id": "map:VERMILION_DOCK",
+      "inventory_ids": [
+        "pokered:VERMILION_DOCK",
+        "pokered:VERMILION_DOCK:transport:ss_anne_left",
+        "pokered:VERMILION_DOCK:warps:1",
+        "pokered:VERMILION_DOCK:warps:2"
+      ],
       "kind": "map_slot",
       "title": "VERMILION_DOCK",
       "owner": "root",
@@ -7928,6 +9256,22 @@
     },
     {
       "id": "map:SS_ANNE_1F",
+      "inventory_ids": [
+        "pokered:SS_ANNE_1F",
+        "pokered:SS_ANNE_1F:objects:1",
+        "pokered:SS_ANNE_1F:objects:2",
+        "pokered:SS_ANNE_1F:warps:1",
+        "pokered:SS_ANNE_1F:warps:10",
+        "pokered:SS_ANNE_1F:warps:11",
+        "pokered:SS_ANNE_1F:warps:2",
+        "pokered:SS_ANNE_1F:warps:3",
+        "pokered:SS_ANNE_1F:warps:4",
+        "pokered:SS_ANNE_1F:warps:5",
+        "pokered:SS_ANNE_1F:warps:6",
+        "pokered:SS_ANNE_1F:warps:7",
+        "pokered:SS_ANNE_1F:warps:8",
+        "pokered:SS_ANNE_1F:warps:9"
+      ],
       "kind": "map_slot",
       "title": "SS_ANNE_1F",
       "owner": "root",
@@ -7985,6 +9329,20 @@
     },
     {
       "id": "map:SS_ANNE_2F",
+      "inventory_ids": [
+        "pokered:SS_ANNE_2F",
+        "pokered:SS_ANNE_2F:objects:1",
+        "pokered:SS_ANNE_2F:objects:2",
+        "pokered:SS_ANNE_2F:warps:1",
+        "pokered:SS_ANNE_2F:warps:2",
+        "pokered:SS_ANNE_2F:warps:3",
+        "pokered:SS_ANNE_2F:warps:4",
+        "pokered:SS_ANNE_2F:warps:5",
+        "pokered:SS_ANNE_2F:warps:6",
+        "pokered:SS_ANNE_2F:warps:7",
+        "pokered:SS_ANNE_2F:warps:8",
+        "pokered:SS_ANNE_2F:warps:9"
+      ],
       "kind": "map_slot",
       "title": "SS_ANNE_2F",
       "owner": "root",
@@ -8042,6 +9400,12 @@
     },
     {
       "id": "map:SS_ANNE_3F",
+      "inventory_ids": [
+        "pokered:SS_ANNE_3F",
+        "pokered:SS_ANNE_3F:objects:1",
+        "pokered:SS_ANNE_3F:warps:1",
+        "pokered:SS_ANNE_3F:warps:2"
+      ],
       "kind": "map_slot",
       "title": "SS_ANNE_3F",
       "owner": "root",
@@ -8099,6 +9463,15 @@
     },
     {
       "id": "map:SS_ANNE_B1F",
+      "inventory_ids": [
+        "pokered:SS_ANNE_B1F",
+        "pokered:SS_ANNE_B1F:warps:1",
+        "pokered:SS_ANNE_B1F:warps:2",
+        "pokered:SS_ANNE_B1F:warps:3",
+        "pokered:SS_ANNE_B1F:warps:4",
+        "pokered:SS_ANNE_B1F:warps:5",
+        "pokered:SS_ANNE_B1F:warps:6"
+      ],
       "kind": "map_slot",
       "title": "SS_ANNE_B1F",
       "owner": "root",
@@ -8156,6 +9529,16 @@
     },
     {
       "id": "map:SS_ANNE_BOW",
+      "inventory_ids": [
+        "pokered:SS_ANNE_BOW",
+        "pokered:SS_ANNE_BOW:objects:1",
+        "pokered:SS_ANNE_BOW:objects:2",
+        "pokered:SS_ANNE_BOW:objects:3",
+        "pokered:SS_ANNE_BOW:objects:4",
+        "pokered:SS_ANNE_BOW:objects:5",
+        "pokered:SS_ANNE_BOW:warps:1",
+        "pokered:SS_ANNE_BOW:warps:2"
+      ],
       "kind": "map_slot",
       "title": "SS_ANNE_BOW",
       "owner": "root",
@@ -8213,6 +9596,20 @@
     },
     {
       "id": "map:SS_ANNE_KITCHEN",
+      "inventory_ids": [
+        "pokered:SS_ANNE_KITCHEN",
+        "pokered:SS_ANNE_KITCHEN:hidden:1",
+        "pokered:SS_ANNE_KITCHEN:hidden:2",
+        "pokered:SS_ANNE_KITCHEN:hidden:3",
+        "pokered:SS_ANNE_KITCHEN:objects:1",
+        "pokered:SS_ANNE_KITCHEN:objects:2",
+        "pokered:SS_ANNE_KITCHEN:objects:3",
+        "pokered:SS_ANNE_KITCHEN:objects:4",
+        "pokered:SS_ANNE_KITCHEN:objects:5",
+        "pokered:SS_ANNE_KITCHEN:objects:6",
+        "pokered:SS_ANNE_KITCHEN:objects:7",
+        "pokered:SS_ANNE_KITCHEN:warps:1"
+      ],
       "kind": "map_slot",
       "title": "SS_ANNE_KITCHEN",
       "owner": "root",
@@ -8270,6 +9667,13 @@
     },
     {
       "id": "map:SS_ANNE_CAPTAINS_ROOM",
+      "inventory_ids": [
+        "pokered:SS_ANNE_CAPTAINS_ROOM",
+        "pokered:SS_ANNE_CAPTAINS_ROOM:background_events:1",
+        "pokered:SS_ANNE_CAPTAINS_ROOM:background_events:2",
+        "pokered:SS_ANNE_CAPTAINS_ROOM:objects:1",
+        "pokered:SS_ANNE_CAPTAINS_ROOM:warps:1"
+      ],
       "kind": "map_slot",
       "title": "SS_ANNE_CAPTAINS_ROOM",
       "owner": "root",
@@ -8327,6 +9731,26 @@
     },
     {
       "id": "map:SS_ANNE_1F_ROOMS",
+      "inventory_ids": [
+        "pokered:SS_ANNE_1F_ROOMS",
+        "pokered:SS_ANNE_1F_ROOMS:objects:1",
+        "pokered:SS_ANNE_1F_ROOMS:objects:10",
+        "pokered:SS_ANNE_1F_ROOMS:objects:11",
+        "pokered:SS_ANNE_1F_ROOMS:objects:2",
+        "pokered:SS_ANNE_1F_ROOMS:objects:3",
+        "pokered:SS_ANNE_1F_ROOMS:objects:4",
+        "pokered:SS_ANNE_1F_ROOMS:objects:5",
+        "pokered:SS_ANNE_1F_ROOMS:objects:6",
+        "pokered:SS_ANNE_1F_ROOMS:objects:7",
+        "pokered:SS_ANNE_1F_ROOMS:objects:8",
+        "pokered:SS_ANNE_1F_ROOMS:objects:9",
+        "pokered:SS_ANNE_1F_ROOMS:warps:1",
+        "pokered:SS_ANNE_1F_ROOMS:warps:2",
+        "pokered:SS_ANNE_1F_ROOMS:warps:3",
+        "pokered:SS_ANNE_1F_ROOMS:warps:4",
+        "pokered:SS_ANNE_1F_ROOMS:warps:5",
+        "pokered:SS_ANNE_1F_ROOMS:warps:6"
+      ],
       "kind": "map_slot",
       "title": "SS_ANNE_1F_ROOMS",
       "owner": "root",
@@ -8384,6 +9808,34 @@
     },
     {
       "id": "map:SS_ANNE_2F_ROOMS",
+      "inventory_ids": [
+        "pokered:SS_ANNE_2F_ROOMS",
+        "pokered:SS_ANNE_2F_ROOMS:objects:1",
+        "pokered:SS_ANNE_2F_ROOMS:objects:10",
+        "pokered:SS_ANNE_2F_ROOMS:objects:11",
+        "pokered:SS_ANNE_2F_ROOMS:objects:12",
+        "pokered:SS_ANNE_2F_ROOMS:objects:13",
+        "pokered:SS_ANNE_2F_ROOMS:objects:2",
+        "pokered:SS_ANNE_2F_ROOMS:objects:3",
+        "pokered:SS_ANNE_2F_ROOMS:objects:4",
+        "pokered:SS_ANNE_2F_ROOMS:objects:5",
+        "pokered:SS_ANNE_2F_ROOMS:objects:6",
+        "pokered:SS_ANNE_2F_ROOMS:objects:7",
+        "pokered:SS_ANNE_2F_ROOMS:objects:8",
+        "pokered:SS_ANNE_2F_ROOMS:objects:9",
+        "pokered:SS_ANNE_2F_ROOMS:warps:1",
+        "pokered:SS_ANNE_2F_ROOMS:warps:10",
+        "pokered:SS_ANNE_2F_ROOMS:warps:11",
+        "pokered:SS_ANNE_2F_ROOMS:warps:12",
+        "pokered:SS_ANNE_2F_ROOMS:warps:2",
+        "pokered:SS_ANNE_2F_ROOMS:warps:3",
+        "pokered:SS_ANNE_2F_ROOMS:warps:4",
+        "pokered:SS_ANNE_2F_ROOMS:warps:5",
+        "pokered:SS_ANNE_2F_ROOMS:warps:6",
+        "pokered:SS_ANNE_2F_ROOMS:warps:7",
+        "pokered:SS_ANNE_2F_ROOMS:warps:8",
+        "pokered:SS_ANNE_2F_ROOMS:warps:9"
+      ],
       "kind": "map_slot",
       "title": "SS_ANNE_2F_ROOMS",
       "owner": "root",
@@ -8441,6 +9893,31 @@
     },
     {
       "id": "map:SS_ANNE_B1F_ROOMS",
+      "inventory_ids": [
+        "pokered:SS_ANNE_B1F_ROOMS",
+        "pokered:SS_ANNE_B1F_ROOMS:hidden:1",
+        "pokered:SS_ANNE_B1F_ROOMS:objects:1",
+        "pokered:SS_ANNE_B1F_ROOMS:objects:10",
+        "pokered:SS_ANNE_B1F_ROOMS:objects:11",
+        "pokered:SS_ANNE_B1F_ROOMS:objects:2",
+        "pokered:SS_ANNE_B1F_ROOMS:objects:3",
+        "pokered:SS_ANNE_B1F_ROOMS:objects:4",
+        "pokered:SS_ANNE_B1F_ROOMS:objects:5",
+        "pokered:SS_ANNE_B1F_ROOMS:objects:6",
+        "pokered:SS_ANNE_B1F_ROOMS:objects:7",
+        "pokered:SS_ANNE_B1F_ROOMS:objects:8",
+        "pokered:SS_ANNE_B1F_ROOMS:objects:9",
+        "pokered:SS_ANNE_B1F_ROOMS:warps:1",
+        "pokered:SS_ANNE_B1F_ROOMS:warps:10",
+        "pokered:SS_ANNE_B1F_ROOMS:warps:2",
+        "pokered:SS_ANNE_B1F_ROOMS:warps:3",
+        "pokered:SS_ANNE_B1F_ROOMS:warps:4",
+        "pokered:SS_ANNE_B1F_ROOMS:warps:5",
+        "pokered:SS_ANNE_B1F_ROOMS:warps:6",
+        "pokered:SS_ANNE_B1F_ROOMS:warps:7",
+        "pokered:SS_ANNE_B1F_ROOMS:warps:8",
+        "pokered:SS_ANNE_B1F_ROOMS:warps:9"
+      ],
       "kind": "map_slot",
       "title": "SS_ANNE_B1F_ROOMS",
       "owner": "root",
@@ -8498,6 +9975,7 @@
     },
     {
       "id": "map:UNUSED_MAP_69",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_69",
       "owner": "root",
@@ -8554,6 +10032,7 @@
     },
     {
       "id": "map:UNUSED_MAP_6A",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_6A",
       "owner": "root",
@@ -8610,6 +10089,7 @@
     },
     {
       "id": "map:UNUSED_MAP_6B",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_6B",
       "owner": "root",
@@ -8666,6 +10146,19 @@
     },
     {
       "id": "map:VICTORY_ROAD_1F",
+      "inventory_ids": [
+        "pokered:VICTORY_ROAD_1F",
+        "pokered:VICTORY_ROAD_1F:objects:1",
+        "pokered:VICTORY_ROAD_1F:objects:2",
+        "pokered:VICTORY_ROAD_1F:objects:3",
+        "pokered:VICTORY_ROAD_1F:objects:4",
+        "pokered:VICTORY_ROAD_1F:objects:5",
+        "pokered:VICTORY_ROAD_1F:objects:6",
+        "pokered:VICTORY_ROAD_1F:objects:7",
+        "pokered:VICTORY_ROAD_1F:warps:1",
+        "pokered:VICTORY_ROAD_1F:warps:2",
+        "pokered:VICTORY_ROAD_1F:warps:3"
+      ],
       "kind": "map_slot",
       "title": "VICTORY_ROAD_1F",
       "owner": "root",
@@ -8722,6 +10215,7 @@
     },
     {
       "id": "map:UNUSED_MAP_6D",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_6D",
       "owner": "root",
@@ -8778,6 +10272,7 @@
     },
     {
       "id": "map:UNUSED_MAP_6E",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_6E",
       "owner": "root",
@@ -8834,6 +10329,7 @@
     },
     {
       "id": "map:UNUSED_MAP_6F",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_6F",
       "owner": "root",
@@ -8890,6 +10386,7 @@
     },
     {
       "id": "map:UNUSED_MAP_70",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_70",
       "owner": "root",
@@ -8946,6 +10443,13 @@
     },
     {
       "id": "map:LANCES_ROOM",
+      "inventory_ids": [
+        "pokered:LANCES_ROOM",
+        "pokered:LANCES_ROOM:objects:1",
+        "pokered:LANCES_ROOM:warps:1",
+        "pokered:LANCES_ROOM:warps:2",
+        "pokered:LANCES_ROOM:warps:3"
+      ],
       "kind": "map_slot",
       "title": "LANCES_ROOM",
       "owner": "root",
@@ -9002,6 +10506,7 @@
     },
     {
       "id": "map:UNUSED_MAP_72",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_72",
       "owner": "root",
@@ -9058,6 +10563,7 @@
     },
     {
       "id": "map:UNUSED_MAP_73",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_73",
       "owner": "root",
@@ -9114,6 +10620,7 @@
     },
     {
       "id": "map:UNUSED_MAP_74",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_74",
       "owner": "root",
@@ -9170,6 +10677,7 @@
     },
     {
       "id": "map:UNUSED_MAP_75",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_75",
       "owner": "root",
@@ -9226,6 +10734,12 @@
     },
     {
       "id": "map:HALL_OF_FAME",
+      "inventory_ids": [
+        "pokered:HALL_OF_FAME",
+        "pokered:HALL_OF_FAME:objects:1",
+        "pokered:HALL_OF_FAME:warps:1",
+        "pokered:HALL_OF_FAME:warps:2"
+      ],
       "kind": "map_slot",
       "title": "HALL_OF_FAME",
       "owner": "root",
@@ -9282,6 +10796,13 @@
     },
     {
       "id": "map:UNDERGROUND_PATH_NORTH_SOUTH",
+      "inventory_ids": [
+        "pokered:UNDERGROUND_PATH_NORTH_SOUTH",
+        "pokered:UNDERGROUND_PATH_NORTH_SOUTH:hidden:1",
+        "pokered:UNDERGROUND_PATH_NORTH_SOUTH:hidden:2",
+        "pokered:UNDERGROUND_PATH_NORTH_SOUTH:warps:1",
+        "pokered:UNDERGROUND_PATH_NORTH_SOUTH:warps:2"
+      ],
       "kind": "map_slot",
       "title": "UNDERGROUND_PATH_NORTH_SOUTH",
       "owner": "root",
@@ -9339,6 +10860,15 @@
     },
     {
       "id": "map:CHAMPIONS_ROOM",
+      "inventory_ids": [
+        "pokered:CHAMPIONS_ROOM",
+        "pokered:CHAMPIONS_ROOM:objects:1",
+        "pokered:CHAMPIONS_ROOM:objects:2",
+        "pokered:CHAMPIONS_ROOM:warps:1",
+        "pokered:CHAMPIONS_ROOM:warps:2",
+        "pokered:CHAMPIONS_ROOM:warps:3",
+        "pokered:CHAMPIONS_ROOM:warps:4"
+      ],
       "kind": "map_slot",
       "title": "CHAMPIONS_ROOM",
       "owner": "root",
@@ -9395,6 +10925,13 @@
     },
     {
       "id": "map:UNDERGROUND_PATH_WEST_EAST",
+      "inventory_ids": [
+        "pokered:UNDERGROUND_PATH_WEST_EAST",
+        "pokered:UNDERGROUND_PATH_WEST_EAST:hidden:1",
+        "pokered:UNDERGROUND_PATH_WEST_EAST:hidden:2",
+        "pokered:UNDERGROUND_PATH_WEST_EAST:warps:1",
+        "pokered:UNDERGROUND_PATH_WEST_EAST:warps:2"
+      ],
       "kind": "map_slot",
       "title": "UNDERGROUND_PATH_WEST_EAST",
       "owner": "root",
@@ -9452,6 +10989,17 @@
     },
     {
       "id": "map:CELADON_MART_1F",
+      "inventory_ids": [
+        "pokered:CELADON_MART_1F",
+        "pokered:CELADON_MART_1F:background_events:1",
+        "pokered:CELADON_MART_1F:background_events:2",
+        "pokered:CELADON_MART_1F:warps:1",
+        "pokered:CELADON_MART_1F:warps:2",
+        "pokered:CELADON_MART_1F:warps:3",
+        "pokered:CELADON_MART_1F:warps:4",
+        "pokered:CELADON_MART_1F:warps:5",
+        "pokered:CELADON_MART_1F:warps:6"
+      ],
       "kind": "map_slot",
       "title": "CELADON_MART_1F",
       "owner": "root",
@@ -9509,6 +11057,17 @@
     },
     {
       "id": "map:CELADON_MART_2F",
+      "inventory_ids": [
+        "pokered:CELADON_MART_2F",
+        "pokered:CELADON_MART_2F:background_events:1",
+        "pokered:CELADON_MART_2F:objects:1",
+        "pokered:CELADON_MART_2F:objects:2",
+        "pokered:CELADON_MART_2F:objects:3",
+        "pokered:CELADON_MART_2F:objects:4",
+        "pokered:CELADON_MART_2F:warps:1",
+        "pokered:CELADON_MART_2F:warps:2",
+        "pokered:CELADON_MART_2F:warps:3"
+      ],
       "kind": "map_slot",
       "title": "CELADON_MART_2F",
       "owner": "root",
@@ -9566,6 +11125,29 @@
     },
     {
       "id": "map:CELADON_MART_3F",
+      "inventory_ids": [
+        "pokered:CELADON_MART_3F",
+        "pokered:CELADON_MART_3F:background_events:1",
+        "pokered:CELADON_MART_3F:background_events:10",
+        "pokered:CELADON_MART_3F:background_events:11",
+        "pokered:CELADON_MART_3F:background_events:12",
+        "pokered:CELADON_MART_3F:background_events:2",
+        "pokered:CELADON_MART_3F:background_events:3",
+        "pokered:CELADON_MART_3F:background_events:4",
+        "pokered:CELADON_MART_3F:background_events:5",
+        "pokered:CELADON_MART_3F:background_events:6",
+        "pokered:CELADON_MART_3F:background_events:7",
+        "pokered:CELADON_MART_3F:background_events:8",
+        "pokered:CELADON_MART_3F:background_events:9",
+        "pokered:CELADON_MART_3F:objects:1",
+        "pokered:CELADON_MART_3F:objects:2",
+        "pokered:CELADON_MART_3F:objects:3",
+        "pokered:CELADON_MART_3F:objects:4",
+        "pokered:CELADON_MART_3F:objects:5",
+        "pokered:CELADON_MART_3F:warps:1",
+        "pokered:CELADON_MART_3F:warps:2",
+        "pokered:CELADON_MART_3F:warps:3"
+      ],
       "kind": "map_slot",
       "title": "CELADON_MART_3F",
       "owner": "root",
@@ -9623,6 +11205,16 @@
     },
     {
       "id": "map:CELADON_MART_4F",
+      "inventory_ids": [
+        "pokered:CELADON_MART_4F",
+        "pokered:CELADON_MART_4F:background_events:1",
+        "pokered:CELADON_MART_4F:objects:1",
+        "pokered:CELADON_MART_4F:objects:2",
+        "pokered:CELADON_MART_4F:objects:3",
+        "pokered:CELADON_MART_4F:warps:1",
+        "pokered:CELADON_MART_4F:warps:2",
+        "pokered:CELADON_MART_4F:warps:3"
+      ],
       "kind": "map_slot",
       "title": "CELADON_MART_4F",
       "owner": "root",
@@ -9680,6 +11272,19 @@
     },
     {
       "id": "map:CELADON_MART_ROOF",
+      "inventory_ids": [
+        "pokered:CELADON_MART_ROOF",
+        "pokered:CELADON_MART_ROOF:background_events:1",
+        "pokered:CELADON_MART_ROOF:background_events:2",
+        "pokered:CELADON_MART_ROOF:background_events:3",
+        "pokered:CELADON_MART_ROOF:background_events:4",
+        "pokered:CELADON_MART_ROOF:objects:1",
+        "pokered:CELADON_MART_ROOF:objects:2",
+        "pokered:CELADON_MART_ROOF:script:108:TM_ROCK_SLIDE",
+        "pokered:CELADON_MART_ROOF:script:121:TM_ICE_BEAM",
+        "pokered:CELADON_MART_ROOF:script:95:TM_TRI_ATTACK",
+        "pokered:CELADON_MART_ROOF:warps:1"
+      ],
       "kind": "map_slot",
       "title": "CELADON_MART_ROOF",
       "owner": "root",
@@ -9737,6 +11342,13 @@
     },
     {
       "id": "map:CELADON_MART_ELEVATOR",
+      "inventory_ids": [
+        "pokered:CELADON_MART_ELEVATOR",
+        "pokered:CELADON_MART_ELEVATOR:background_events:1",
+        "pokered:CELADON_MART_ELEVATOR:transport:elevator",
+        "pokered:CELADON_MART_ELEVATOR:warps:1",
+        "pokered:CELADON_MART_ELEVATOR:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CELADON_MART_ELEVATOR",
       "owner": "root",
@@ -9794,6 +11406,19 @@
     },
     {
       "id": "map:CELADON_MANSION_1F",
+      "inventory_ids": [
+        "pokered:CELADON_MANSION_1F",
+        "pokered:CELADON_MANSION_1F:background_events:1",
+        "pokered:CELADON_MANSION_1F:objects:1",
+        "pokered:CELADON_MANSION_1F:objects:2",
+        "pokered:CELADON_MANSION_1F:objects:3",
+        "pokered:CELADON_MANSION_1F:objects:4",
+        "pokered:CELADON_MANSION_1F:warps:1",
+        "pokered:CELADON_MANSION_1F:warps:2",
+        "pokered:CELADON_MANSION_1F:warps:3",
+        "pokered:CELADON_MANSION_1F:warps:4",
+        "pokered:CELADON_MANSION_1F:warps:5"
+      ],
       "kind": "map_slot",
       "title": "CELADON_MANSION_1F",
       "owner": "root",
@@ -9851,6 +11476,15 @@
     },
     {
       "id": "map:CELADON_MANSION_2F",
+      "inventory_ids": [
+        "pokered:CELADON_MANSION_2F",
+        "pokered:CELADON_MANSION_2F:background_events:1",
+        "pokered:CELADON_MANSION_2F:hidden:1",
+        "pokered:CELADON_MANSION_2F:warps:1",
+        "pokered:CELADON_MANSION_2F:warps:2",
+        "pokered:CELADON_MANSION_2F:warps:3",
+        "pokered:CELADON_MANSION_2F:warps:4"
+      ],
       "kind": "map_slot",
       "title": "CELADON_MANSION_2F",
       "owner": "root",
@@ -9908,6 +11542,21 @@
     },
     {
       "id": "map:CELADON_MANSION_3F",
+      "inventory_ids": [
+        "pokered:CELADON_MANSION_3F",
+        "pokered:CELADON_MANSION_3F:background_events:1",
+        "pokered:CELADON_MANSION_3F:background_events:2",
+        "pokered:CELADON_MANSION_3F:background_events:3",
+        "pokered:CELADON_MANSION_3F:background_events:4",
+        "pokered:CELADON_MANSION_3F:objects:1",
+        "pokered:CELADON_MANSION_3F:objects:2",
+        "pokered:CELADON_MANSION_3F:objects:3",
+        "pokered:CELADON_MANSION_3F:objects:4",
+        "pokered:CELADON_MANSION_3F:warps:1",
+        "pokered:CELADON_MANSION_3F:warps:2",
+        "pokered:CELADON_MANSION_3F:warps:3",
+        "pokered:CELADON_MANSION_3F:warps:4"
+      ],
       "kind": "map_slot",
       "title": "CELADON_MANSION_3F",
       "owner": "root",
@@ -9965,6 +11614,13 @@
     },
     {
       "id": "map:CELADON_MANSION_ROOF",
+      "inventory_ids": [
+        "pokered:CELADON_MANSION_ROOF",
+        "pokered:CELADON_MANSION_ROOF:background_events:1",
+        "pokered:CELADON_MANSION_ROOF:warps:1",
+        "pokered:CELADON_MANSION_ROOF:warps:2",
+        "pokered:CELADON_MANSION_ROOF:warps:3"
+      ],
       "kind": "map_slot",
       "title": "CELADON_MANSION_ROOF",
       "owner": "root",
@@ -10022,6 +11678,16 @@
     },
     {
       "id": "map:CELADON_MANSION_ROOF_HOUSE",
+      "inventory_ids": [
+        "pokered:CELADON_MANSION_ROOF_HOUSE",
+        "pokered:CELADON_MANSION_ROOF_HOUSE:hidden:1",
+        "pokered:CELADON_MANSION_ROOF_HOUSE:hidden:2",
+        "pokered:CELADON_MANSION_ROOF_HOUSE:hidden:3",
+        "pokered:CELADON_MANSION_ROOF_HOUSE:objects:1",
+        "pokered:CELADON_MANSION_ROOF_HOUSE:objects:2",
+        "pokered:CELADON_MANSION_ROOF_HOUSE:warps:1",
+        "pokered:CELADON_MANSION_ROOF_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CELADON_MANSION_ROOF_HOUSE",
       "owner": "root",
@@ -10079,6 +11745,16 @@
     },
     {
       "id": "map:CELADON_POKECENTER",
+      "inventory_ids": [
+        "pokered:CELADON_POKECENTER",
+        "pokered:CELADON_POKECENTER:hidden:1",
+        "pokered:CELADON_POKECENTER:hidden:2",
+        "pokered:CELADON_POKECENTER:objects:1",
+        "pokered:CELADON_POKECENTER:objects:2",
+        "pokered:CELADON_POKECENTER:objects:3",
+        "pokered:CELADON_POKECENTER:warps:1",
+        "pokered:CELADON_POKECENTER:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CELADON_POKECENTER",
       "owner": "root",
@@ -10136,6 +11812,22 @@
     },
     {
       "id": "map:CELADON_GYM",
+      "inventory_ids": [
+        "pokered:CELADON_GYM",
+        "pokered:CELADON_GYM:hidden:1",
+        "pokered:CELADON_GYM:hidden:2",
+        "pokered:CELADON_GYM:objects:1",
+        "pokered:CELADON_GYM:objects:2",
+        "pokered:CELADON_GYM:objects:3",
+        "pokered:CELADON_GYM:objects:4",
+        "pokered:CELADON_GYM:objects:5",
+        "pokered:CELADON_GYM:objects:6",
+        "pokered:CELADON_GYM:objects:7",
+        "pokered:CELADON_GYM:objects:8",
+        "pokered:CELADON_GYM:script:52:TM_MEGA_DRAIN",
+        "pokered:CELADON_GYM:warps:1",
+        "pokered:CELADON_GYM:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CELADON_GYM",
       "owner": "root",
@@ -10193,6 +11885,72 @@
     },
     {
       "id": "map:GAME_CORNER",
+      "inventory_ids": [
+        "pokered:GAME_CORNER",
+        "pokered:GAME_CORNER:background_events:1",
+        "pokered:GAME_CORNER:hidden:1",
+        "pokered:GAME_CORNER:hidden:10",
+        "pokered:GAME_CORNER:hidden:11",
+        "pokered:GAME_CORNER:hidden:12",
+        "pokered:GAME_CORNER:hidden:13",
+        "pokered:GAME_CORNER:hidden:14",
+        "pokered:GAME_CORNER:hidden:15",
+        "pokered:GAME_CORNER:hidden:16",
+        "pokered:GAME_CORNER:hidden:17",
+        "pokered:GAME_CORNER:hidden:18",
+        "pokered:GAME_CORNER:hidden:19",
+        "pokered:GAME_CORNER:hidden:2",
+        "pokered:GAME_CORNER:hidden:20",
+        "pokered:GAME_CORNER:hidden:21",
+        "pokered:GAME_CORNER:hidden:22",
+        "pokered:GAME_CORNER:hidden:23",
+        "pokered:GAME_CORNER:hidden:24",
+        "pokered:GAME_CORNER:hidden:25",
+        "pokered:GAME_CORNER:hidden:26",
+        "pokered:GAME_CORNER:hidden:27",
+        "pokered:GAME_CORNER:hidden:28",
+        "pokered:GAME_CORNER:hidden:29",
+        "pokered:GAME_CORNER:hidden:3",
+        "pokered:GAME_CORNER:hidden:30",
+        "pokered:GAME_CORNER:hidden:31",
+        "pokered:GAME_CORNER:hidden:32",
+        "pokered:GAME_CORNER:hidden:33",
+        "pokered:GAME_CORNER:hidden:34",
+        "pokered:GAME_CORNER:hidden:35",
+        "pokered:GAME_CORNER:hidden:36",
+        "pokered:GAME_CORNER:hidden:37",
+        "pokered:GAME_CORNER:hidden:38",
+        "pokered:GAME_CORNER:hidden:39",
+        "pokered:GAME_CORNER:hidden:4",
+        "pokered:GAME_CORNER:hidden:40",
+        "pokered:GAME_CORNER:hidden:41",
+        "pokered:GAME_CORNER:hidden:42",
+        "pokered:GAME_CORNER:hidden:43",
+        "pokered:GAME_CORNER:hidden:44",
+        "pokered:GAME_CORNER:hidden:45",
+        "pokered:GAME_CORNER:hidden:46",
+        "pokered:GAME_CORNER:hidden:47",
+        "pokered:GAME_CORNER:hidden:48",
+        "pokered:GAME_CORNER:hidden:5",
+        "pokered:GAME_CORNER:hidden:6",
+        "pokered:GAME_CORNER:hidden:7",
+        "pokered:GAME_CORNER:hidden:8",
+        "pokered:GAME_CORNER:hidden:9",
+        "pokered:GAME_CORNER:objects:1",
+        "pokered:GAME_CORNER:objects:10",
+        "pokered:GAME_CORNER:objects:11",
+        "pokered:GAME_CORNER:objects:2",
+        "pokered:GAME_CORNER:objects:3",
+        "pokered:GAME_CORNER:objects:4",
+        "pokered:GAME_CORNER:objects:5",
+        "pokered:GAME_CORNER:objects:6",
+        "pokered:GAME_CORNER:objects:7",
+        "pokered:GAME_CORNER:objects:8",
+        "pokered:GAME_CORNER:objects:9",
+        "pokered:GAME_CORNER:warps:1",
+        "pokered:GAME_CORNER:warps:2",
+        "pokered:GAME_CORNER:warps:3"
+      ],
       "kind": "map_slot",
       "title": "GAME_CORNER",
       "owner": "root",
@@ -10250,6 +12008,17 @@
     },
     {
       "id": "map:CELADON_MART_5F",
+      "inventory_ids": [
+        "pokered:CELADON_MART_5F",
+        "pokered:CELADON_MART_5F:background_events:1",
+        "pokered:CELADON_MART_5F:objects:1",
+        "pokered:CELADON_MART_5F:objects:2",
+        "pokered:CELADON_MART_5F:objects:3",
+        "pokered:CELADON_MART_5F:objects:4",
+        "pokered:CELADON_MART_5F:warps:1",
+        "pokered:CELADON_MART_5F:warps:2",
+        "pokered:CELADON_MART_5F:warps:3"
+      ],
       "kind": "map_slot",
       "title": "CELADON_MART_5F",
       "owner": "root",
@@ -10307,6 +12076,16 @@
     },
     {
       "id": "map:GAME_CORNER_PRIZE_ROOM",
+      "inventory_ids": [
+        "pokered:GAME_CORNER_PRIZE_ROOM",
+        "pokered:GAME_CORNER_PRIZE_ROOM:background_events:1",
+        "pokered:GAME_CORNER_PRIZE_ROOM:background_events:2",
+        "pokered:GAME_CORNER_PRIZE_ROOM:background_events:3",
+        "pokered:GAME_CORNER_PRIZE_ROOM:objects:1",
+        "pokered:GAME_CORNER_PRIZE_ROOM:objects:2",
+        "pokered:GAME_CORNER_PRIZE_ROOM:warps:1",
+        "pokered:GAME_CORNER_PRIZE_ROOM:warps:2"
+      ],
       "kind": "map_slot",
       "title": "GAME_CORNER_PRIZE_ROOM",
       "owner": "root",
@@ -10364,6 +12143,16 @@
     },
     {
       "id": "map:CELADON_DINER",
+      "inventory_ids": [
+        "pokered:CELADON_DINER",
+        "pokered:CELADON_DINER:objects:1",
+        "pokered:CELADON_DINER:objects:2",
+        "pokered:CELADON_DINER:objects:3",
+        "pokered:CELADON_DINER:objects:4",
+        "pokered:CELADON_DINER:objects:5",
+        "pokered:CELADON_DINER:warps:1",
+        "pokered:CELADON_DINER:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CELADON_DINER",
       "owner": "root",
@@ -10421,6 +12210,14 @@
     },
     {
       "id": "map:CELADON_CHIEF_HOUSE",
+      "inventory_ids": [
+        "pokered:CELADON_CHIEF_HOUSE",
+        "pokered:CELADON_CHIEF_HOUSE:objects:1",
+        "pokered:CELADON_CHIEF_HOUSE:objects:2",
+        "pokered:CELADON_CHIEF_HOUSE:objects:3",
+        "pokered:CELADON_CHIEF_HOUSE:warps:1",
+        "pokered:CELADON_CHIEF_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CELADON_CHIEF_HOUSE",
       "owner": "root",
@@ -10478,6 +12275,16 @@
     },
     {
       "id": "map:CELADON_HOTEL",
+      "inventory_ids": [
+        "pokered:CELADON_HOTEL",
+        "pokered:CELADON_HOTEL:hidden:1",
+        "pokered:CELADON_HOTEL:hidden:2",
+        "pokered:CELADON_HOTEL:objects:1",
+        "pokered:CELADON_HOTEL:objects:2",
+        "pokered:CELADON_HOTEL:objects:3",
+        "pokered:CELADON_HOTEL:warps:1",
+        "pokered:CELADON_HOTEL:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CELADON_HOTEL",
       "owner": "root",
@@ -10535,6 +12342,16 @@
     },
     {
       "id": "map:LAVENDER_POKECENTER",
+      "inventory_ids": [
+        "pokered:LAVENDER_POKECENTER",
+        "pokered:LAVENDER_POKECENTER:hidden:1",
+        "pokered:LAVENDER_POKECENTER:hidden:2",
+        "pokered:LAVENDER_POKECENTER:objects:1",
+        "pokered:LAVENDER_POKECENTER:objects:2",
+        "pokered:LAVENDER_POKECENTER:objects:3",
+        "pokered:LAVENDER_POKECENTER:warps:1",
+        "pokered:LAVENDER_POKECENTER:warps:2"
+      ],
       "kind": "map_slot",
       "title": "LAVENDER_POKECENTER",
       "owner": "root",
@@ -10592,6 +12409,16 @@
     },
     {
       "id": "map:POKEMON_TOWER_1F",
+      "inventory_ids": [
+        "pokered:POKEMON_TOWER_1F",
+        "pokered:POKEMON_TOWER_1F:objects:2",
+        "pokered:POKEMON_TOWER_1F:objects:3",
+        "pokered:POKEMON_TOWER_1F:objects:4",
+        "pokered:POKEMON_TOWER_1F:objects:5",
+        "pokered:POKEMON_TOWER_1F:warps:1",
+        "pokered:POKEMON_TOWER_1F:warps:2",
+        "pokered:POKEMON_TOWER_1F:warps:3"
+      ],
       "kind": "map_slot",
       "title": "POKEMON_TOWER_1F",
       "owner": "root",
@@ -10650,6 +12477,13 @@
     },
     {
       "id": "map:POKEMON_TOWER_2F",
+      "inventory_ids": [
+        "pokered:POKEMON_TOWER_2F",
+        "pokered:POKEMON_TOWER_2F:objects:1",
+        "pokered:POKEMON_TOWER_2F:objects:2",
+        "pokered:POKEMON_TOWER_2F:warps:1",
+        "pokered:POKEMON_TOWER_2F:warps:2"
+      ],
       "kind": "map_slot",
       "title": "POKEMON_TOWER_2F",
       "owner": "root",
@@ -10708,6 +12542,15 @@
     },
     {
       "id": "map:POKEMON_TOWER_3F",
+      "inventory_ids": [
+        "pokered:POKEMON_TOWER_3F",
+        "pokered:POKEMON_TOWER_3F:objects:1",
+        "pokered:POKEMON_TOWER_3F:objects:2",
+        "pokered:POKEMON_TOWER_3F:objects:3",
+        "pokered:POKEMON_TOWER_3F:objects:4",
+        "pokered:POKEMON_TOWER_3F:warps:1",
+        "pokered:POKEMON_TOWER_3F:warps:2"
+      ],
       "kind": "map_slot",
       "title": "POKEMON_TOWER_3F",
       "owner": "root",
@@ -10766,6 +12609,17 @@
     },
     {
       "id": "map:POKEMON_TOWER_4F",
+      "inventory_ids": [
+        "pokered:POKEMON_TOWER_4F",
+        "pokered:POKEMON_TOWER_4F:objects:1",
+        "pokered:POKEMON_TOWER_4F:objects:2",
+        "pokered:POKEMON_TOWER_4F:objects:3",
+        "pokered:POKEMON_TOWER_4F:objects:4",
+        "pokered:POKEMON_TOWER_4F:objects:5",
+        "pokered:POKEMON_TOWER_4F:objects:6",
+        "pokered:POKEMON_TOWER_4F:warps:1",
+        "pokered:POKEMON_TOWER_4F:warps:2"
+      ],
       "kind": "map_slot",
       "title": "POKEMON_TOWER_4F",
       "owner": "root",
@@ -10824,6 +12678,18 @@
     },
     {
       "id": "map:POKEMON_TOWER_5F",
+      "inventory_ids": [
+        "pokered:POKEMON_TOWER_5F",
+        "pokered:POKEMON_TOWER_5F:hidden:1",
+        "pokered:POKEMON_TOWER_5F:objects:1",
+        "pokered:POKEMON_TOWER_5F:objects:2",
+        "pokered:POKEMON_TOWER_5F:objects:3",
+        "pokered:POKEMON_TOWER_5F:objects:4",
+        "pokered:POKEMON_TOWER_5F:objects:5",
+        "pokered:POKEMON_TOWER_5F:objects:6",
+        "pokered:POKEMON_TOWER_5F:warps:1",
+        "pokered:POKEMON_TOWER_5F:warps:2"
+      ],
       "kind": "map_slot",
       "title": "POKEMON_TOWER_5F",
       "owner": "root",
@@ -10882,6 +12748,17 @@
     },
     {
       "id": "map:POKEMON_TOWER_6F",
+      "inventory_ids": [
+        "pokered:POKEMON_TOWER_6F",
+        "pokered:POKEMON_TOWER_6F:objects:1",
+        "pokered:POKEMON_TOWER_6F:objects:2",
+        "pokered:POKEMON_TOWER_6F:objects:3",
+        "pokered:POKEMON_TOWER_6F:objects:4",
+        "pokered:POKEMON_TOWER_6F:objects:5",
+        "pokered:POKEMON_TOWER_6F:script:battle:PokemonTower6FDefaultScript",
+        "pokered:POKEMON_TOWER_6F:warps:1",
+        "pokered:POKEMON_TOWER_6F:warps:2"
+      ],
       "kind": "map_slot",
       "title": "POKEMON_TOWER_6F",
       "owner": "root",
@@ -10940,6 +12817,14 @@
     },
     {
       "id": "map:POKEMON_TOWER_7F",
+      "inventory_ids": [
+        "pokered:POKEMON_TOWER_7F",
+        "pokered:POKEMON_TOWER_7F:objects:1",
+        "pokered:POKEMON_TOWER_7F:objects:2",
+        "pokered:POKEMON_TOWER_7F:objects:3",
+        "pokered:POKEMON_TOWER_7F:objects:4",
+        "pokered:POKEMON_TOWER_7F:warps:1"
+      ],
       "kind": "map_slot",
       "title": "POKEMON_TOWER_7F",
       "owner": "root",
@@ -10998,6 +12883,20 @@
     },
     {
       "id": "map:MR_FUJIS_HOUSE",
+      "inventory_ids": [
+        "pokered:MR_FUJIS_HOUSE",
+        "pokered:MR_FUJIS_HOUSE:hidden:1",
+        "pokered:MR_FUJIS_HOUSE:hidden:2",
+        "pokered:MR_FUJIS_HOUSE:hidden:3",
+        "pokered:MR_FUJIS_HOUSE:objects:1",
+        "pokered:MR_FUJIS_HOUSE:objects:2",
+        "pokered:MR_FUJIS_HOUSE:objects:3",
+        "pokered:MR_FUJIS_HOUSE:objects:4",
+        "pokered:MR_FUJIS_HOUSE:objects:5",
+        "pokered:MR_FUJIS_HOUSE:objects:6",
+        "pokered:MR_FUJIS_HOUSE:warps:1",
+        "pokered:MR_FUJIS_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "MR_FUJIS_HOUSE",
       "owner": "root",
@@ -11055,6 +12954,14 @@
     },
     {
       "id": "map:LAVENDER_MART",
+      "inventory_ids": [
+        "pokered:LAVENDER_MART",
+        "pokered:LAVENDER_MART:objects:1",
+        "pokered:LAVENDER_MART:objects:2",
+        "pokered:LAVENDER_MART:objects:3",
+        "pokered:LAVENDER_MART:warps:1",
+        "pokered:LAVENDER_MART:warps:2"
+      ],
       "kind": "map_slot",
       "title": "LAVENDER_MART",
       "owner": "root",
@@ -11112,6 +13019,13 @@
     },
     {
       "id": "map:LAVENDER_CUBONE_HOUSE",
+      "inventory_ids": [
+        "pokered:LAVENDER_CUBONE_HOUSE",
+        "pokered:LAVENDER_CUBONE_HOUSE:objects:1",
+        "pokered:LAVENDER_CUBONE_HOUSE:objects:2",
+        "pokered:LAVENDER_CUBONE_HOUSE:warps:1",
+        "pokered:LAVENDER_CUBONE_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "LAVENDER_CUBONE_HOUSE",
       "owner": "root",
@@ -11169,6 +13083,14 @@
     },
     {
       "id": "map:FUCHSIA_MART",
+      "inventory_ids": [
+        "pokered:FUCHSIA_MART",
+        "pokered:FUCHSIA_MART:objects:1",
+        "pokered:FUCHSIA_MART:objects:2",
+        "pokered:FUCHSIA_MART:objects:3",
+        "pokered:FUCHSIA_MART:warps:1",
+        "pokered:FUCHSIA_MART:warps:2"
+      ],
       "kind": "map_slot",
       "title": "FUCHSIA_MART",
       "owner": "root",
@@ -11227,6 +13149,14 @@
     },
     {
       "id": "map:FUCHSIA_BILLS_GRANDPAS_HOUSE",
+      "inventory_ids": [
+        "pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE",
+        "pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:1",
+        "pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:2",
+        "pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:objects:3",
+        "pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:warps:1",
+        "pokered:FUCHSIA_BILLS_GRANDPAS_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "FUCHSIA_BILLS_GRANDPAS_HOUSE",
       "owner": "root",
@@ -11285,6 +13215,16 @@
     },
     {
       "id": "map:FUCHSIA_POKECENTER",
+      "inventory_ids": [
+        "pokered:FUCHSIA_POKECENTER",
+        "pokered:FUCHSIA_POKECENTER:hidden:1",
+        "pokered:FUCHSIA_POKECENTER:hidden:2",
+        "pokered:FUCHSIA_POKECENTER:objects:1",
+        "pokered:FUCHSIA_POKECENTER:objects:2",
+        "pokered:FUCHSIA_POKECENTER:objects:3",
+        "pokered:FUCHSIA_POKECENTER:warps:1",
+        "pokered:FUCHSIA_POKECENTER:warps:2"
+      ],
       "kind": "map_slot",
       "title": "FUCHSIA_POKECENTER",
       "owner": "root",
@@ -11343,6 +13283,16 @@
     },
     {
       "id": "map:WARDENS_HOUSE",
+      "inventory_ids": [
+        "pokered:WARDENS_HOUSE",
+        "pokered:WARDENS_HOUSE:background_events:1",
+        "pokered:WARDENS_HOUSE:background_events:2",
+        "pokered:WARDENS_HOUSE:objects:1",
+        "pokered:WARDENS_HOUSE:objects:2",
+        "pokered:WARDENS_HOUSE:objects:3",
+        "pokered:WARDENS_HOUSE:warps:1",
+        "pokered:WARDENS_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "WARDENS_HOUSE",
       "owner": "root",
@@ -11401,6 +13351,17 @@
     },
     {
       "id": "map:SAFARI_ZONE_GATE",
+      "inventory_ids": [
+        "pokered:SAFARI_ZONE_GATE",
+        "pokered:SAFARI_ZONE_GATE:hidden:1",
+        "pokered:SAFARI_ZONE_GATE:objects:1",
+        "pokered:SAFARI_ZONE_GATE:objects:2",
+        "pokered:SAFARI_ZONE_GATE:transport:safari_steps",
+        "pokered:SAFARI_ZONE_GATE:warps:1",
+        "pokered:SAFARI_ZONE_GATE:warps:2",
+        "pokered:SAFARI_ZONE_GATE:warps:3",
+        "pokered:SAFARI_ZONE_GATE:warps:4"
+      ],
       "kind": "map_slot",
       "title": "SAFARI_ZONE_GATE",
       "owner": "root",
@@ -11459,6 +13420,22 @@
     },
     {
       "id": "map:FUCHSIA_GYM",
+      "inventory_ids": [
+        "pokered:FUCHSIA_GYM",
+        "pokered:FUCHSIA_GYM:hidden:1",
+        "pokered:FUCHSIA_GYM:hidden:2",
+        "pokered:FUCHSIA_GYM:objects:1",
+        "pokered:FUCHSIA_GYM:objects:2",
+        "pokered:FUCHSIA_GYM:objects:3",
+        "pokered:FUCHSIA_GYM:objects:4",
+        "pokered:FUCHSIA_GYM:objects:5",
+        "pokered:FUCHSIA_GYM:objects:6",
+        "pokered:FUCHSIA_GYM:objects:7",
+        "pokered:FUCHSIA_GYM:objects:8",
+        "pokered:FUCHSIA_GYM:script:54:TM_TOXIC",
+        "pokered:FUCHSIA_GYM:warps:1",
+        "pokered:FUCHSIA_GYM:warps:2"
+      ],
       "kind": "map_slot",
       "title": "FUCHSIA_GYM",
       "owner": "root",
@@ -11517,6 +13494,14 @@
     },
     {
       "id": "map:FUCHSIA_MEETING_ROOM",
+      "inventory_ids": [
+        "pokered:FUCHSIA_MEETING_ROOM",
+        "pokered:FUCHSIA_MEETING_ROOM:objects:1",
+        "pokered:FUCHSIA_MEETING_ROOM:objects:2",
+        "pokered:FUCHSIA_MEETING_ROOM:objects:3",
+        "pokered:FUCHSIA_MEETING_ROOM:warps:1",
+        "pokered:FUCHSIA_MEETING_ROOM:warps:2"
+      ],
       "kind": "map_slot",
       "title": "FUCHSIA_MEETING_ROOM",
       "owner": "root",
@@ -11575,6 +13560,18 @@
     },
     {
       "id": "map:SEAFOAM_ISLANDS_B1F",
+      "inventory_ids": [
+        "pokered:SEAFOAM_ISLANDS_B1F",
+        "pokered:SEAFOAM_ISLANDS_B1F:objects:1",
+        "pokered:SEAFOAM_ISLANDS_B1F:objects:2",
+        "pokered:SEAFOAM_ISLANDS_B1F:warps:1",
+        "pokered:SEAFOAM_ISLANDS_B1F:warps:2",
+        "pokered:SEAFOAM_ISLANDS_B1F:warps:3",
+        "pokered:SEAFOAM_ISLANDS_B1F:warps:4",
+        "pokered:SEAFOAM_ISLANDS_B1F:warps:5",
+        "pokered:SEAFOAM_ISLANDS_B1F:warps:6",
+        "pokered:SEAFOAM_ISLANDS_B1F:warps:7"
+      ],
       "kind": "map_slot",
       "title": "SEAFOAM_ISLANDS_B1F",
       "owner": "root",
@@ -11631,6 +13628,19 @@
     },
     {
       "id": "map:SEAFOAM_ISLANDS_B2F",
+      "inventory_ids": [
+        "pokered:SEAFOAM_ISLANDS_B2F",
+        "pokered:SEAFOAM_ISLANDS_B2F:hidden:1",
+        "pokered:SEAFOAM_ISLANDS_B2F:objects:1",
+        "pokered:SEAFOAM_ISLANDS_B2F:objects:2",
+        "pokered:SEAFOAM_ISLANDS_B2F:warps:1",
+        "pokered:SEAFOAM_ISLANDS_B2F:warps:2",
+        "pokered:SEAFOAM_ISLANDS_B2F:warps:3",
+        "pokered:SEAFOAM_ISLANDS_B2F:warps:4",
+        "pokered:SEAFOAM_ISLANDS_B2F:warps:5",
+        "pokered:SEAFOAM_ISLANDS_B2F:warps:6",
+        "pokered:SEAFOAM_ISLANDS_B2F:warps:7"
+      ],
       "kind": "map_slot",
       "title": "SEAFOAM_ISLANDS_B2F",
       "owner": "root",
@@ -11687,6 +13697,23 @@
     },
     {
       "id": "map:SEAFOAM_ISLANDS_B3F",
+      "inventory_ids": [
+        "pokered:SEAFOAM_ISLANDS_B3F",
+        "pokered:SEAFOAM_ISLANDS_B3F:hidden:1",
+        "pokered:SEAFOAM_ISLANDS_B3F:objects:1",
+        "pokered:SEAFOAM_ISLANDS_B3F:objects:2",
+        "pokered:SEAFOAM_ISLANDS_B3F:objects:3",
+        "pokered:SEAFOAM_ISLANDS_B3F:objects:4",
+        "pokered:SEAFOAM_ISLANDS_B3F:objects:5",
+        "pokered:SEAFOAM_ISLANDS_B3F:objects:6",
+        "pokered:SEAFOAM_ISLANDS_B3F:warps:1",
+        "pokered:SEAFOAM_ISLANDS_B3F:warps:2",
+        "pokered:SEAFOAM_ISLANDS_B3F:warps:3",
+        "pokered:SEAFOAM_ISLANDS_B3F:warps:4",
+        "pokered:SEAFOAM_ISLANDS_B3F:warps:5",
+        "pokered:SEAFOAM_ISLANDS_B3F:warps:6",
+        "pokered:SEAFOAM_ISLANDS_B3F:warps:7"
+      ],
       "kind": "map_slot",
       "title": "SEAFOAM_ISLANDS_B3F",
       "owner": "root",
@@ -11743,6 +13770,19 @@
     },
     {
       "id": "map:SEAFOAM_ISLANDS_B4F",
+      "inventory_ids": [
+        "pokered:SEAFOAM_ISLANDS_B4F",
+        "pokered:SEAFOAM_ISLANDS_B4F:background_events:1",
+        "pokered:SEAFOAM_ISLANDS_B4F:background_events:2",
+        "pokered:SEAFOAM_ISLANDS_B4F:hidden:1",
+        "pokered:SEAFOAM_ISLANDS_B4F:objects:1",
+        "pokered:SEAFOAM_ISLANDS_B4F:objects:2",
+        "pokered:SEAFOAM_ISLANDS_B4F:objects:3",
+        "pokered:SEAFOAM_ISLANDS_B4F:warps:1",
+        "pokered:SEAFOAM_ISLANDS_B4F:warps:2",
+        "pokered:SEAFOAM_ISLANDS_B4F:warps:3",
+        "pokered:SEAFOAM_ISLANDS_B4F:warps:4"
+      ],
       "kind": "map_slot",
       "title": "SEAFOAM_ISLANDS_B4F",
       "owner": "root",
@@ -11799,6 +13839,12 @@
     },
     {
       "id": "map:VERMILION_OLD_ROD_HOUSE",
+      "inventory_ids": [
+        "pokered:VERMILION_OLD_ROD_HOUSE",
+        "pokered:VERMILION_OLD_ROD_HOUSE:objects:1",
+        "pokered:VERMILION_OLD_ROD_HOUSE:warps:1",
+        "pokered:VERMILION_OLD_ROD_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "VERMILION_OLD_ROD_HOUSE",
       "owner": "root",
@@ -11856,6 +13902,13 @@
     },
     {
       "id": "map:FUCHSIA_GOOD_ROD_HOUSE",
+      "inventory_ids": [
+        "pokered:FUCHSIA_GOOD_ROD_HOUSE",
+        "pokered:FUCHSIA_GOOD_ROD_HOUSE:objects:1",
+        "pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:1",
+        "pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:2",
+        "pokered:FUCHSIA_GOOD_ROD_HOUSE:warps:3"
+      ],
       "kind": "map_slot",
       "title": "FUCHSIA_GOOD_ROD_HOUSE",
       "owner": "root",
@@ -11914,6 +13967,22 @@
     },
     {
       "id": "map:POKEMON_MANSION_1F",
+      "inventory_ids": [
+        "pokered:POKEMON_MANSION_1F",
+        "pokered:POKEMON_MANSION_1F:hidden:1",
+        "pokered:POKEMON_MANSION_1F:hidden:2",
+        "pokered:POKEMON_MANSION_1F:objects:1",
+        "pokered:POKEMON_MANSION_1F:objects:2",
+        "pokered:POKEMON_MANSION_1F:objects:3",
+        "pokered:POKEMON_MANSION_1F:warps:1",
+        "pokered:POKEMON_MANSION_1F:warps:2",
+        "pokered:POKEMON_MANSION_1F:warps:3",
+        "pokered:POKEMON_MANSION_1F:warps:4",
+        "pokered:POKEMON_MANSION_1F:warps:5",
+        "pokered:POKEMON_MANSION_1F:warps:6",
+        "pokered:POKEMON_MANSION_1F:warps:7",
+        "pokered:POKEMON_MANSION_1F:warps:8"
+      ],
       "kind": "map_slot",
       "title": "POKEMON_MANSION_1F",
       "owner": "root",
@@ -11970,6 +14039,28 @@
     },
     {
       "id": "map:CINNABAR_GYM",
+      "inventory_ids": [
+        "pokered:CINNABAR_GYM",
+        "pokered:CINNABAR_GYM:hidden:1",
+        "pokered:CINNABAR_GYM:hidden:2",
+        "pokered:CINNABAR_GYM:hidden:3",
+        "pokered:CINNABAR_GYM:hidden:4",
+        "pokered:CINNABAR_GYM:hidden:5",
+        "pokered:CINNABAR_GYM:hidden:6",
+        "pokered:CINNABAR_GYM:hidden:7",
+        "pokered:CINNABAR_GYM:objects:1",
+        "pokered:CINNABAR_GYM:objects:2",
+        "pokered:CINNABAR_GYM:objects:3",
+        "pokered:CINNABAR_GYM:objects:4",
+        "pokered:CINNABAR_GYM:objects:5",
+        "pokered:CINNABAR_GYM:objects:6",
+        "pokered:CINNABAR_GYM:objects:7",
+        "pokered:CINNABAR_GYM:objects:8",
+        "pokered:CINNABAR_GYM:objects:9",
+        "pokered:CINNABAR_GYM:script:152:TM_FIRE_BLAST",
+        "pokered:CINNABAR_GYM:warps:1",
+        "pokered:CINNABAR_GYM:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CINNABAR_GYM",
       "owner": "root",
@@ -12026,6 +14117,19 @@
     },
     {
       "id": "map:CINNABAR_LAB",
+      "inventory_ids": [
+        "pokered:CINNABAR_LAB",
+        "pokered:CINNABAR_LAB:background_events:1",
+        "pokered:CINNABAR_LAB:background_events:2",
+        "pokered:CINNABAR_LAB:background_events:3",
+        "pokered:CINNABAR_LAB:background_events:4",
+        "pokered:CINNABAR_LAB:objects:1",
+        "pokered:CINNABAR_LAB:warps:1",
+        "pokered:CINNABAR_LAB:warps:2",
+        "pokered:CINNABAR_LAB:warps:3",
+        "pokered:CINNABAR_LAB:warps:4",
+        "pokered:CINNABAR_LAB:warps:5"
+      ],
       "kind": "map_slot",
       "title": "CINNABAR_LAB",
       "owner": "root",
@@ -12082,6 +14186,14 @@
     },
     {
       "id": "map:CINNABAR_LAB_TRADE_ROOM",
+      "inventory_ids": [
+        "pokered:CINNABAR_LAB_TRADE_ROOM",
+        "pokered:CINNABAR_LAB_TRADE_ROOM:objects:1",
+        "pokered:CINNABAR_LAB_TRADE_ROOM:objects:2",
+        "pokered:CINNABAR_LAB_TRADE_ROOM:objects:3",
+        "pokered:CINNABAR_LAB_TRADE_ROOM:warps:1",
+        "pokered:CINNABAR_LAB_TRADE_ROOM:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CINNABAR_LAB_TRADE_ROOM",
       "owner": "root",
@@ -12138,6 +14250,16 @@
     },
     {
       "id": "map:CINNABAR_LAB_METRONOME_ROOM",
+      "inventory_ids": [
+        "pokered:CINNABAR_LAB_METRONOME_ROOM",
+        "pokered:CINNABAR_LAB_METRONOME_ROOM:background_events:1",
+        "pokered:CINNABAR_LAB_METRONOME_ROOM:background_events:2",
+        "pokered:CINNABAR_LAB_METRONOME_ROOM:background_events:3",
+        "pokered:CINNABAR_LAB_METRONOME_ROOM:objects:1",
+        "pokered:CINNABAR_LAB_METRONOME_ROOM:objects:2",
+        "pokered:CINNABAR_LAB_METRONOME_ROOM:warps:1",
+        "pokered:CINNABAR_LAB_METRONOME_ROOM:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CINNABAR_LAB_METRONOME_ROOM",
       "owner": "root",
@@ -12194,6 +14316,15 @@
     },
     {
       "id": "map:CINNABAR_LAB_FOSSIL_ROOM",
+      "inventory_ids": [
+        "pokered:CINNABAR_LAB_FOSSIL_ROOM",
+        "pokered:CINNABAR_LAB_FOSSIL_ROOM:hidden:1",
+        "pokered:CINNABAR_LAB_FOSSIL_ROOM:hidden:2",
+        "pokered:CINNABAR_LAB_FOSSIL_ROOM:objects:1",
+        "pokered:CINNABAR_LAB_FOSSIL_ROOM:objects:2",
+        "pokered:CINNABAR_LAB_FOSSIL_ROOM:warps:1",
+        "pokered:CINNABAR_LAB_FOSSIL_ROOM:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CINNABAR_LAB_FOSSIL_ROOM",
       "owner": "root",
@@ -12250,6 +14381,16 @@
     },
     {
       "id": "map:CINNABAR_POKECENTER",
+      "inventory_ids": [
+        "pokered:CINNABAR_POKECENTER",
+        "pokered:CINNABAR_POKECENTER:hidden:1",
+        "pokered:CINNABAR_POKECENTER:hidden:2",
+        "pokered:CINNABAR_POKECENTER:objects:1",
+        "pokered:CINNABAR_POKECENTER:objects:2",
+        "pokered:CINNABAR_POKECENTER:objects:3",
+        "pokered:CINNABAR_POKECENTER:warps:1",
+        "pokered:CINNABAR_POKECENTER:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CINNABAR_POKECENTER",
       "owner": "root",
@@ -12306,6 +14447,14 @@
     },
     {
       "id": "map:CINNABAR_MART",
+      "inventory_ids": [
+        "pokered:CINNABAR_MART",
+        "pokered:CINNABAR_MART:objects:1",
+        "pokered:CINNABAR_MART:objects:2",
+        "pokered:CINNABAR_MART:objects:3",
+        "pokered:CINNABAR_MART:warps:1",
+        "pokered:CINNABAR_MART:warps:2"
+      ],
       "kind": "map_slot",
       "title": "CINNABAR_MART",
       "owner": "root",
@@ -12362,6 +14511,7 @@
     },
     {
       "id": "map:CINNABAR_MART_COPY",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "CINNABAR_MART_COPY",
       "owner": "root",
@@ -12418,6 +14568,17 @@
     },
     {
       "id": "map:INDIGO_PLATEAU_LOBBY",
+      "inventory_ids": [
+        "pokered:INDIGO_PLATEAU_LOBBY",
+        "pokered:INDIGO_PLATEAU_LOBBY:hidden:1",
+        "pokered:INDIGO_PLATEAU_LOBBY:objects:1",
+        "pokered:INDIGO_PLATEAU_LOBBY:objects:2",
+        "pokered:INDIGO_PLATEAU_LOBBY:objects:3",
+        "pokered:INDIGO_PLATEAU_LOBBY:objects:4",
+        "pokered:INDIGO_PLATEAU_LOBBY:warps:1",
+        "pokered:INDIGO_PLATEAU_LOBBY:warps:2",
+        "pokered:INDIGO_PLATEAU_LOBBY:warps:3"
+      ],
       "kind": "map_slot",
       "title": "INDIGO_PLATEAU_LOBBY",
       "owner": "root",
@@ -12474,6 +14635,15 @@
     },
     {
       "id": "map:COPYCATS_HOUSE_1F",
+      "inventory_ids": [
+        "pokered:COPYCATS_HOUSE_1F",
+        "pokered:COPYCATS_HOUSE_1F:objects:1",
+        "pokered:COPYCATS_HOUSE_1F:objects:2",
+        "pokered:COPYCATS_HOUSE_1F:objects:3",
+        "pokered:COPYCATS_HOUSE_1F:warps:1",
+        "pokered:COPYCATS_HOUSE_1F:warps:2",
+        "pokered:COPYCATS_HOUSE_1F:warps:3"
+      ],
       "kind": "map_slot",
       "title": "COPYCATS_HOUSE_1F",
       "owner": "root",
@@ -12530,6 +14700,18 @@
     },
     {
       "id": "map:COPYCATS_HOUSE_2F",
+      "inventory_ids": [
+        "pokered:COPYCATS_HOUSE_2F",
+        "pokered:COPYCATS_HOUSE_2F:background_events:1",
+        "pokered:COPYCATS_HOUSE_2F:background_events:2",
+        "pokered:COPYCATS_HOUSE_2F:hidden:1",
+        "pokered:COPYCATS_HOUSE_2F:objects:1",
+        "pokered:COPYCATS_HOUSE_2F:objects:2",
+        "pokered:COPYCATS_HOUSE_2F:objects:3",
+        "pokered:COPYCATS_HOUSE_2F:objects:4",
+        "pokered:COPYCATS_HOUSE_2F:objects:5",
+        "pokered:COPYCATS_HOUSE_2F:warps:1"
+      ],
       "kind": "map_slot",
       "title": "COPYCATS_HOUSE_2F",
       "owner": "root",
@@ -12586,6 +14768,22 @@
     },
     {
       "id": "map:FIGHTING_DOJO",
+      "inventory_ids": [
+        "pokered:FIGHTING_DOJO",
+        "pokered:FIGHTING_DOJO:hidden:1",
+        "pokered:FIGHTING_DOJO:hidden:2",
+        "pokered:FIGHTING_DOJO:hidden:3",
+        "pokered:FIGHTING_DOJO:hidden:4",
+        "pokered:FIGHTING_DOJO:objects:1",
+        "pokered:FIGHTING_DOJO:objects:2",
+        "pokered:FIGHTING_DOJO:objects:3",
+        "pokered:FIGHTING_DOJO:objects:4",
+        "pokered:FIGHTING_DOJO:objects:5",
+        "pokered:FIGHTING_DOJO:objects:6",
+        "pokered:FIGHTING_DOJO:objects:7",
+        "pokered:FIGHTING_DOJO:warps:1",
+        "pokered:FIGHTING_DOJO:warps:2"
+      ],
       "kind": "map_slot",
       "title": "FIGHTING_DOJO",
       "owner": "root",
@@ -12642,6 +14840,53 @@
     },
     {
       "id": "map:SAFFRON_GYM",
+      "inventory_ids": [
+        "pokered:SAFFRON_GYM",
+        "pokered:SAFFRON_GYM:hidden:1",
+        "pokered:SAFFRON_GYM:objects:1",
+        "pokered:SAFFRON_GYM:objects:2",
+        "pokered:SAFFRON_GYM:objects:3",
+        "pokered:SAFFRON_GYM:objects:4",
+        "pokered:SAFFRON_GYM:objects:5",
+        "pokered:SAFFRON_GYM:objects:6",
+        "pokered:SAFFRON_GYM:objects:7",
+        "pokered:SAFFRON_GYM:objects:8",
+        "pokered:SAFFRON_GYM:objects:9",
+        "pokered:SAFFRON_GYM:puzzle:same_map_warps",
+        "pokered:SAFFRON_GYM:script:52:TM_PSYWAVE",
+        "pokered:SAFFRON_GYM:warps:1",
+        "pokered:SAFFRON_GYM:warps:10",
+        "pokered:SAFFRON_GYM:warps:11",
+        "pokered:SAFFRON_GYM:warps:12",
+        "pokered:SAFFRON_GYM:warps:13",
+        "pokered:SAFFRON_GYM:warps:14",
+        "pokered:SAFFRON_GYM:warps:15",
+        "pokered:SAFFRON_GYM:warps:16",
+        "pokered:SAFFRON_GYM:warps:17",
+        "pokered:SAFFRON_GYM:warps:18",
+        "pokered:SAFFRON_GYM:warps:19",
+        "pokered:SAFFRON_GYM:warps:2",
+        "pokered:SAFFRON_GYM:warps:20",
+        "pokered:SAFFRON_GYM:warps:21",
+        "pokered:SAFFRON_GYM:warps:22",
+        "pokered:SAFFRON_GYM:warps:23",
+        "pokered:SAFFRON_GYM:warps:24",
+        "pokered:SAFFRON_GYM:warps:25",
+        "pokered:SAFFRON_GYM:warps:26",
+        "pokered:SAFFRON_GYM:warps:27",
+        "pokered:SAFFRON_GYM:warps:28",
+        "pokered:SAFFRON_GYM:warps:29",
+        "pokered:SAFFRON_GYM:warps:3",
+        "pokered:SAFFRON_GYM:warps:30",
+        "pokered:SAFFRON_GYM:warps:31",
+        "pokered:SAFFRON_GYM:warps:32",
+        "pokered:SAFFRON_GYM:warps:4",
+        "pokered:SAFFRON_GYM:warps:5",
+        "pokered:SAFFRON_GYM:warps:6",
+        "pokered:SAFFRON_GYM:warps:7",
+        "pokered:SAFFRON_GYM:warps:8",
+        "pokered:SAFFRON_GYM:warps:9"
+      ],
       "kind": "map_slot",
       "title": "SAFFRON_GYM",
       "owner": "root",
@@ -12698,6 +14943,15 @@
     },
     {
       "id": "map:SAFFRON_PIDGEY_HOUSE",
+      "inventory_ids": [
+        "pokered:SAFFRON_PIDGEY_HOUSE",
+        "pokered:SAFFRON_PIDGEY_HOUSE:objects:1",
+        "pokered:SAFFRON_PIDGEY_HOUSE:objects:2",
+        "pokered:SAFFRON_PIDGEY_HOUSE:objects:3",
+        "pokered:SAFFRON_PIDGEY_HOUSE:objects:4",
+        "pokered:SAFFRON_PIDGEY_HOUSE:warps:1",
+        "pokered:SAFFRON_PIDGEY_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "SAFFRON_PIDGEY_HOUSE",
       "owner": "root",
@@ -12754,6 +15008,14 @@
     },
     {
       "id": "map:SAFFRON_MART",
+      "inventory_ids": [
+        "pokered:SAFFRON_MART",
+        "pokered:SAFFRON_MART:objects:1",
+        "pokered:SAFFRON_MART:objects:2",
+        "pokered:SAFFRON_MART:objects:3",
+        "pokered:SAFFRON_MART:warps:1",
+        "pokered:SAFFRON_MART:warps:2"
+      ],
       "kind": "map_slot",
       "title": "SAFFRON_MART",
       "owner": "root",
@@ -12810,6 +15072,14 @@
     },
     {
       "id": "map:SILPH_CO_1F",
+      "inventory_ids": [
+        "pokered:SILPH_CO_1F",
+        "pokered:SILPH_CO_1F:warps:1",
+        "pokered:SILPH_CO_1F:warps:2",
+        "pokered:SILPH_CO_1F:warps:3",
+        "pokered:SILPH_CO_1F:warps:4",
+        "pokered:SILPH_CO_1F:warps:5"
+      ],
       "kind": "map_slot",
       "title": "SILPH_CO_1F",
       "owner": "root",
@@ -12866,6 +15136,16 @@
     },
     {
       "id": "map:SAFFRON_POKECENTER",
+      "inventory_ids": [
+        "pokered:SAFFRON_POKECENTER",
+        "pokered:SAFFRON_POKECENTER:hidden:1",
+        "pokered:SAFFRON_POKECENTER:hidden:2",
+        "pokered:SAFFRON_POKECENTER:objects:1",
+        "pokered:SAFFRON_POKECENTER:objects:2",
+        "pokered:SAFFRON_POKECENTER:objects:3",
+        "pokered:SAFFRON_POKECENTER:warps:1",
+        "pokered:SAFFRON_POKECENTER:warps:2"
+      ],
       "kind": "map_slot",
       "title": "SAFFRON_POKECENTER",
       "owner": "root",
@@ -12922,6 +15202,12 @@
     },
     {
       "id": "map:MR_PSYCHICS_HOUSE",
+      "inventory_ids": [
+        "pokered:MR_PSYCHICS_HOUSE",
+        "pokered:MR_PSYCHICS_HOUSE:objects:1",
+        "pokered:MR_PSYCHICS_HOUSE:warps:1",
+        "pokered:MR_PSYCHICS_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "MR_PSYCHICS_HOUSE",
       "owner": "root",
@@ -12978,6 +15264,15 @@
     },
     {
       "id": "map:ROUTE_15_GATE_1F",
+      "inventory_ids": [
+        "pokered:ROUTE_15_GATE_1F",
+        "pokered:ROUTE_15_GATE_1F:objects:1",
+        "pokered:ROUTE_15_GATE_1F:warps:1",
+        "pokered:ROUTE_15_GATE_1F:warps:2",
+        "pokered:ROUTE_15_GATE_1F:warps:3",
+        "pokered:ROUTE_15_GATE_1F:warps:4",
+        "pokered:ROUTE_15_GATE_1F:warps:5"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_15_GATE_1F",
       "owner": "root",
@@ -13036,6 +15331,13 @@
     },
     {
       "id": "map:ROUTE_15_GATE_2F",
+      "inventory_ids": [
+        "pokered:ROUTE_15_GATE_2F",
+        "pokered:ROUTE_15_GATE_2F:background_events:1",
+        "pokered:ROUTE_15_GATE_2F:hidden:1",
+        "pokered:ROUTE_15_GATE_2F:objects:1",
+        "pokered:ROUTE_15_GATE_2F:warps:1"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_15_GATE_2F",
       "owner": "root",
@@ -13094,6 +15396,20 @@
     },
     {
       "id": "map:ROUTE_16_GATE_1F",
+      "inventory_ids": [
+        "pokered:ROUTE_16_GATE_1F",
+        "pokered:ROUTE_16_GATE_1F:objects:1",
+        "pokered:ROUTE_16_GATE_1F:objects:2",
+        "pokered:ROUTE_16_GATE_1F:warps:1",
+        "pokered:ROUTE_16_GATE_1F:warps:2",
+        "pokered:ROUTE_16_GATE_1F:warps:3",
+        "pokered:ROUTE_16_GATE_1F:warps:4",
+        "pokered:ROUTE_16_GATE_1F:warps:5",
+        "pokered:ROUTE_16_GATE_1F:warps:6",
+        "pokered:ROUTE_16_GATE_1F:warps:7",
+        "pokered:ROUTE_16_GATE_1F:warps:8",
+        "pokered:ROUTE_16_GATE_1F:warps:9"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_16_GATE_1F",
       "owner": "root",
@@ -13152,6 +15468,14 @@
     },
     {
       "id": "map:ROUTE_16_GATE_2F",
+      "inventory_ids": [
+        "pokered:ROUTE_16_GATE_2F",
+        "pokered:ROUTE_16_GATE_2F:background_events:1",
+        "pokered:ROUTE_16_GATE_2F:background_events:2",
+        "pokered:ROUTE_16_GATE_2F:objects:1",
+        "pokered:ROUTE_16_GATE_2F:objects:2",
+        "pokered:ROUTE_16_GATE_2F:warps:1"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_16_GATE_2F",
       "owner": "root",
@@ -13210,6 +15534,13 @@
     },
     {
       "id": "map:ROUTE_16_FLY_HOUSE",
+      "inventory_ids": [
+        "pokered:ROUTE_16_FLY_HOUSE",
+        "pokered:ROUTE_16_FLY_HOUSE:objects:1",
+        "pokered:ROUTE_16_FLY_HOUSE:objects:2",
+        "pokered:ROUTE_16_FLY_HOUSE:warps:1",
+        "pokered:ROUTE_16_FLY_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_16_FLY_HOUSE",
       "owner": "root",
@@ -13266,6 +15597,12 @@
     },
     {
       "id": "map:ROUTE_12_SUPER_ROD_HOUSE",
+      "inventory_ids": [
+        "pokered:ROUTE_12_SUPER_ROD_HOUSE",
+        "pokered:ROUTE_12_SUPER_ROD_HOUSE:objects:1",
+        "pokered:ROUTE_12_SUPER_ROD_HOUSE:warps:1",
+        "pokered:ROUTE_12_SUPER_ROD_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_12_SUPER_ROD_HOUSE",
       "owner": "root",
@@ -13324,6 +15661,15 @@
     },
     {
       "id": "map:ROUTE_18_GATE_1F",
+      "inventory_ids": [
+        "pokered:ROUTE_18_GATE_1F",
+        "pokered:ROUTE_18_GATE_1F:objects:1",
+        "pokered:ROUTE_18_GATE_1F:warps:1",
+        "pokered:ROUTE_18_GATE_1F:warps:2",
+        "pokered:ROUTE_18_GATE_1F:warps:3",
+        "pokered:ROUTE_18_GATE_1F:warps:4",
+        "pokered:ROUTE_18_GATE_1F:warps:5"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_18_GATE_1F",
       "owner": "root",
@@ -13382,6 +15728,13 @@
     },
     {
       "id": "map:ROUTE_18_GATE_2F",
+      "inventory_ids": [
+        "pokered:ROUTE_18_GATE_2F",
+        "pokered:ROUTE_18_GATE_2F:background_events:1",
+        "pokered:ROUTE_18_GATE_2F:background_events:2",
+        "pokered:ROUTE_18_GATE_2F:objects:1",
+        "pokered:ROUTE_18_GATE_2F:warps:1"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_18_GATE_2F",
       "owner": "root",
@@ -13440,6 +15793,18 @@
     },
     {
       "id": "map:SEAFOAM_ISLANDS_1F",
+      "inventory_ids": [
+        "pokered:SEAFOAM_ISLANDS_1F",
+        "pokered:SEAFOAM_ISLANDS_1F:objects:1",
+        "pokered:SEAFOAM_ISLANDS_1F:objects:2",
+        "pokered:SEAFOAM_ISLANDS_1F:warps:1",
+        "pokered:SEAFOAM_ISLANDS_1F:warps:2",
+        "pokered:SEAFOAM_ISLANDS_1F:warps:3",
+        "pokered:SEAFOAM_ISLANDS_1F:warps:4",
+        "pokered:SEAFOAM_ISLANDS_1F:warps:5",
+        "pokered:SEAFOAM_ISLANDS_1F:warps:6",
+        "pokered:SEAFOAM_ISLANDS_1F:warps:7"
+      ],
       "kind": "map_slot",
       "title": "SEAFOAM_ISLANDS_1F",
       "owner": "root",
@@ -13496,6 +15861,14 @@
     },
     {
       "id": "map:ROUTE_22_GATE",
+      "inventory_ids": [
+        "pokered:ROUTE_22_GATE",
+        "pokered:ROUTE_22_GATE:objects:1",
+        "pokered:ROUTE_22_GATE:warps:1",
+        "pokered:ROUTE_22_GATE:warps:2",
+        "pokered:ROUTE_22_GATE:warps:3",
+        "pokered:ROUTE_22_GATE:warps:4"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_22_GATE",
       "owner": "root",
@@ -13557,6 +15930,31 @@
     },
     {
       "id": "map:VICTORY_ROAD_2F",
+      "inventory_ids": [
+        "pokered:VICTORY_ROAD_2F",
+        "pokered:VICTORY_ROAD_2F:hidden:1",
+        "pokered:VICTORY_ROAD_2F:hidden:2",
+        "pokered:VICTORY_ROAD_2F:objects:1",
+        "pokered:VICTORY_ROAD_2F:objects:10",
+        "pokered:VICTORY_ROAD_2F:objects:11",
+        "pokered:VICTORY_ROAD_2F:objects:12",
+        "pokered:VICTORY_ROAD_2F:objects:13",
+        "pokered:VICTORY_ROAD_2F:objects:2",
+        "pokered:VICTORY_ROAD_2F:objects:3",
+        "pokered:VICTORY_ROAD_2F:objects:4",
+        "pokered:VICTORY_ROAD_2F:objects:5",
+        "pokered:VICTORY_ROAD_2F:objects:6",
+        "pokered:VICTORY_ROAD_2F:objects:7",
+        "pokered:VICTORY_ROAD_2F:objects:8",
+        "pokered:VICTORY_ROAD_2F:objects:9",
+        "pokered:VICTORY_ROAD_2F:warps:1",
+        "pokered:VICTORY_ROAD_2F:warps:2",
+        "pokered:VICTORY_ROAD_2F:warps:3",
+        "pokered:VICTORY_ROAD_2F:warps:4",
+        "pokered:VICTORY_ROAD_2F:warps:5",
+        "pokered:VICTORY_ROAD_2F:warps:6",
+        "pokered:VICTORY_ROAD_2F:warps:7"
+      ],
       "kind": "map_slot",
       "title": "VICTORY_ROAD_2F",
       "owner": "root",
@@ -13613,6 +16011,13 @@
     },
     {
       "id": "map:ROUTE_12_GATE_2F",
+      "inventory_ids": [
+        "pokered:ROUTE_12_GATE_2F",
+        "pokered:ROUTE_12_GATE_2F:background_events:1",
+        "pokered:ROUTE_12_GATE_2F:background_events:2",
+        "pokered:ROUTE_12_GATE_2F:objects:1",
+        "pokered:ROUTE_12_GATE_2F:warps:1"
+      ],
       "kind": "map_slot",
       "title": "ROUTE_12_GATE_2F",
       "owner": "root",
@@ -13671,6 +16076,12 @@
     },
     {
       "id": "map:VERMILION_TRADE_HOUSE",
+      "inventory_ids": [
+        "pokered:VERMILION_TRADE_HOUSE",
+        "pokered:VERMILION_TRADE_HOUSE:objects:1",
+        "pokered:VERMILION_TRADE_HOUSE:warps:1",
+        "pokered:VERMILION_TRADE_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "VERMILION_TRADE_HOUSE",
       "owner": "root",
@@ -13728,6 +16139,11 @@
     },
     {
       "id": "map:DIGLETTS_CAVE",
+      "inventory_ids": [
+        "pokered:DIGLETTS_CAVE",
+        "pokered:DIGLETTS_CAVE:warps:1",
+        "pokered:DIGLETTS_CAVE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "DIGLETTS_CAVE",
       "owner": "root",
@@ -13785,6 +16201,23 @@
     },
     {
       "id": "map:VICTORY_ROAD_3F",
+      "inventory_ids": [
+        "pokered:VICTORY_ROAD_3F",
+        "pokered:VICTORY_ROAD_3F:objects:1",
+        "pokered:VICTORY_ROAD_3F:objects:10",
+        "pokered:VICTORY_ROAD_3F:objects:2",
+        "pokered:VICTORY_ROAD_3F:objects:3",
+        "pokered:VICTORY_ROAD_3F:objects:4",
+        "pokered:VICTORY_ROAD_3F:objects:5",
+        "pokered:VICTORY_ROAD_3F:objects:6",
+        "pokered:VICTORY_ROAD_3F:objects:7",
+        "pokered:VICTORY_ROAD_3F:objects:8",
+        "pokered:VICTORY_ROAD_3F:objects:9",
+        "pokered:VICTORY_ROAD_3F:warps:1",
+        "pokered:VICTORY_ROAD_3F:warps:2",
+        "pokered:VICTORY_ROAD_3F:warps:3",
+        "pokered:VICTORY_ROAD_3F:warps:4"
+      ],
       "kind": "map_slot",
       "title": "VICTORY_ROAD_3F",
       "owner": "root",
@@ -13841,6 +16274,22 @@
     },
     {
       "id": "map:ROCKET_HIDEOUT_B1F",
+      "inventory_ids": [
+        "pokered:ROCKET_HIDEOUT_B1F",
+        "pokered:ROCKET_HIDEOUT_B1F:hidden:1",
+        "pokered:ROCKET_HIDEOUT_B1F:objects:1",
+        "pokered:ROCKET_HIDEOUT_B1F:objects:2",
+        "pokered:ROCKET_HIDEOUT_B1F:objects:3",
+        "pokered:ROCKET_HIDEOUT_B1F:objects:4",
+        "pokered:ROCKET_HIDEOUT_B1F:objects:5",
+        "pokered:ROCKET_HIDEOUT_B1F:objects:6",
+        "pokered:ROCKET_HIDEOUT_B1F:objects:7",
+        "pokered:ROCKET_HIDEOUT_B1F:warps:1",
+        "pokered:ROCKET_HIDEOUT_B1F:warps:2",
+        "pokered:ROCKET_HIDEOUT_B1F:warps:3",
+        "pokered:ROCKET_HIDEOUT_B1F:warps:4",
+        "pokered:ROCKET_HIDEOUT_B1F:warps:5"
+      ],
       "kind": "map_slot",
       "title": "ROCKET_HIDEOUT_B1F",
       "owner": "root",
@@ -13898,6 +16347,20 @@
     },
     {
       "id": "map:ROCKET_HIDEOUT_B2F",
+      "inventory_ids": [
+        "pokered:ROCKET_HIDEOUT_B2F",
+        "pokered:ROCKET_HIDEOUT_B2F:objects:1",
+        "pokered:ROCKET_HIDEOUT_B2F:objects:2",
+        "pokered:ROCKET_HIDEOUT_B2F:objects:3",
+        "pokered:ROCKET_HIDEOUT_B2F:objects:4",
+        "pokered:ROCKET_HIDEOUT_B2F:objects:5",
+        "pokered:ROCKET_HIDEOUT_B2F:puzzle:arrow_tiles",
+        "pokered:ROCKET_HIDEOUT_B2F:warps:1",
+        "pokered:ROCKET_HIDEOUT_B2F:warps:2",
+        "pokered:ROCKET_HIDEOUT_B2F:warps:3",
+        "pokered:ROCKET_HIDEOUT_B2F:warps:4",
+        "pokered:ROCKET_HIDEOUT_B2F:warps:5"
+      ],
       "kind": "map_slot",
       "title": "ROCKET_HIDEOUT_B2F",
       "owner": "root",
@@ -13955,6 +16418,17 @@
     },
     {
       "id": "map:ROCKET_HIDEOUT_B3F",
+      "inventory_ids": [
+        "pokered:ROCKET_HIDEOUT_B3F",
+        "pokered:ROCKET_HIDEOUT_B3F:hidden:1",
+        "pokered:ROCKET_HIDEOUT_B3F:objects:1",
+        "pokered:ROCKET_HIDEOUT_B3F:objects:2",
+        "pokered:ROCKET_HIDEOUT_B3F:objects:3",
+        "pokered:ROCKET_HIDEOUT_B3F:objects:4",
+        "pokered:ROCKET_HIDEOUT_B3F:puzzle:arrow_tiles",
+        "pokered:ROCKET_HIDEOUT_B3F:warps:1",
+        "pokered:ROCKET_HIDEOUT_B3F:warps:2"
+      ],
       "kind": "map_slot",
       "title": "ROCKET_HIDEOUT_B3F",
       "owner": "root",
@@ -14012,6 +16486,22 @@
     },
     {
       "id": "map:ROCKET_HIDEOUT_B4F",
+      "inventory_ids": [
+        "pokered:ROCKET_HIDEOUT_B4F",
+        "pokered:ROCKET_HIDEOUT_B4F:hidden:1",
+        "pokered:ROCKET_HIDEOUT_B4F:objects:1",
+        "pokered:ROCKET_HIDEOUT_B4F:objects:2",
+        "pokered:ROCKET_HIDEOUT_B4F:objects:3",
+        "pokered:ROCKET_HIDEOUT_B4F:objects:4",
+        "pokered:ROCKET_HIDEOUT_B4F:objects:5",
+        "pokered:ROCKET_HIDEOUT_B4F:objects:6",
+        "pokered:ROCKET_HIDEOUT_B4F:objects:7",
+        "pokered:ROCKET_HIDEOUT_B4F:objects:8",
+        "pokered:ROCKET_HIDEOUT_B4F:objects:9",
+        "pokered:ROCKET_HIDEOUT_B4F:warps:1",
+        "pokered:ROCKET_HIDEOUT_B4F:warps:2",
+        "pokered:ROCKET_HIDEOUT_B4F:warps:3"
+      ],
       "kind": "map_slot",
       "title": "ROCKET_HIDEOUT_B4F",
       "owner": "root",
@@ -14069,6 +16559,14 @@
     },
     {
       "id": "map:ROCKET_HIDEOUT_ELEVATOR",
+      "inventory_ids": [
+        "pokered:ROCKET_HIDEOUT_ELEVATOR",
+        "pokered:ROCKET_HIDEOUT_ELEVATOR:background_events:1",
+        "pokered:ROCKET_HIDEOUT_ELEVATOR:transport:LIFT_KEY",
+        "pokered:ROCKET_HIDEOUT_ELEVATOR:transport:elevator",
+        "pokered:ROCKET_HIDEOUT_ELEVATOR:warps:1",
+        "pokered:ROCKET_HIDEOUT_ELEVATOR:warps:2"
+      ],
       "kind": "map_slot",
       "title": "ROCKET_HIDEOUT_ELEVATOR",
       "owner": "root",
@@ -14126,6 +16624,7 @@
     },
     {
       "id": "map:UNUSED_MAP_CC",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_CC",
       "owner": "root",
@@ -14182,6 +16681,7 @@
     },
     {
       "id": "map:UNUSED_MAP_CD",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_CD",
       "owner": "root",
@@ -14238,6 +16738,7 @@
     },
     {
       "id": "map:UNUSED_MAP_CE",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_CE",
       "owner": "root",
@@ -14294,6 +16795,23 @@
     },
     {
       "id": "map:SILPH_CO_2F",
+      "inventory_ids": [
+        "pokered:SILPH_CO_2F",
+        "pokered:SILPH_CO_2F:objects:1",
+        "pokered:SILPH_CO_2F:objects:2",
+        "pokered:SILPH_CO_2F:objects:3",
+        "pokered:SILPH_CO_2F:objects:4",
+        "pokered:SILPH_CO_2F:objects:5",
+        "pokered:SILPH_CO_2F:transport:card_door:1",
+        "pokered:SILPH_CO_2F:transport:card_door:2",
+        "pokered:SILPH_CO_2F:warps:1",
+        "pokered:SILPH_CO_2F:warps:2",
+        "pokered:SILPH_CO_2F:warps:3",
+        "pokered:SILPH_CO_2F:warps:4",
+        "pokered:SILPH_CO_2F:warps:5",
+        "pokered:SILPH_CO_2F:warps:6",
+        "pokered:SILPH_CO_2F:warps:7"
+      ],
       "kind": "map_slot",
       "title": "SILPH_CO_2F",
       "owner": "root",
@@ -14350,6 +16868,26 @@
     },
     {
       "id": "map:SILPH_CO_3F",
+      "inventory_ids": [
+        "pokered:SILPH_CO_3F",
+        "pokered:SILPH_CO_3F:objects:1",
+        "pokered:SILPH_CO_3F:objects:2",
+        "pokered:SILPH_CO_3F:objects:3",
+        "pokered:SILPH_CO_3F:objects:4",
+        "pokered:SILPH_CO_3F:puzzle:same_map_warps",
+        "pokered:SILPH_CO_3F:transport:card_door:1",
+        "pokered:SILPH_CO_3F:transport:card_door:2",
+        "pokered:SILPH_CO_3F:warps:1",
+        "pokered:SILPH_CO_3F:warps:10",
+        "pokered:SILPH_CO_3F:warps:2",
+        "pokered:SILPH_CO_3F:warps:3",
+        "pokered:SILPH_CO_3F:warps:4",
+        "pokered:SILPH_CO_3F:warps:5",
+        "pokered:SILPH_CO_3F:warps:6",
+        "pokered:SILPH_CO_3F:warps:7",
+        "pokered:SILPH_CO_3F:warps:8",
+        "pokered:SILPH_CO_3F:warps:9"
+      ],
       "kind": "map_slot",
       "title": "SILPH_CO_3F",
       "owner": "root",
@@ -14406,6 +16944,25 @@
     },
     {
       "id": "map:SILPH_CO_4F",
+      "inventory_ids": [
+        "pokered:SILPH_CO_4F",
+        "pokered:SILPH_CO_4F:objects:1",
+        "pokered:SILPH_CO_4F:objects:2",
+        "pokered:SILPH_CO_4F:objects:3",
+        "pokered:SILPH_CO_4F:objects:4",
+        "pokered:SILPH_CO_4F:objects:5",
+        "pokered:SILPH_CO_4F:objects:6",
+        "pokered:SILPH_CO_4F:objects:7",
+        "pokered:SILPH_CO_4F:transport:card_door:1",
+        "pokered:SILPH_CO_4F:transport:card_door:2",
+        "pokered:SILPH_CO_4F:warps:1",
+        "pokered:SILPH_CO_4F:warps:2",
+        "pokered:SILPH_CO_4F:warps:3",
+        "pokered:SILPH_CO_4F:warps:4",
+        "pokered:SILPH_CO_4F:warps:5",
+        "pokered:SILPH_CO_4F:warps:6",
+        "pokered:SILPH_CO_4F:warps:7"
+      ],
       "kind": "map_slot",
       "title": "SILPH_CO_4F",
       "owner": "root",
@@ -14462,6 +17019,31 @@
     },
     {
       "id": "map:SILPH_CO_5F",
+      "inventory_ids": [
+        "pokered:SILPH_CO_5F",
+        "pokered:SILPH_CO_5F:hidden:1",
+        "pokered:SILPH_CO_5F:objects:1",
+        "pokered:SILPH_CO_5F:objects:10",
+        "pokered:SILPH_CO_5F:objects:11",
+        "pokered:SILPH_CO_5F:objects:2",
+        "pokered:SILPH_CO_5F:objects:3",
+        "pokered:SILPH_CO_5F:objects:4",
+        "pokered:SILPH_CO_5F:objects:5",
+        "pokered:SILPH_CO_5F:objects:6",
+        "pokered:SILPH_CO_5F:objects:7",
+        "pokered:SILPH_CO_5F:objects:8",
+        "pokered:SILPH_CO_5F:objects:9",
+        "pokered:SILPH_CO_5F:transport:card_door:1",
+        "pokered:SILPH_CO_5F:transport:card_door:2",
+        "pokered:SILPH_CO_5F:transport:card_door:3",
+        "pokered:SILPH_CO_5F:warps:1",
+        "pokered:SILPH_CO_5F:warps:2",
+        "pokered:SILPH_CO_5F:warps:3",
+        "pokered:SILPH_CO_5F:warps:4",
+        "pokered:SILPH_CO_5F:warps:5",
+        "pokered:SILPH_CO_5F:warps:6",
+        "pokered:SILPH_CO_5F:warps:7"
+      ],
       "kind": "map_slot",
       "title": "SILPH_CO_5F",
       "owner": "root",
@@ -14518,6 +17100,25 @@
     },
     {
       "id": "map:SILPH_CO_6F",
+      "inventory_ids": [
+        "pokered:SILPH_CO_6F",
+        "pokered:SILPH_CO_6F:objects:1",
+        "pokered:SILPH_CO_6F:objects:10",
+        "pokered:SILPH_CO_6F:objects:2",
+        "pokered:SILPH_CO_6F:objects:3",
+        "pokered:SILPH_CO_6F:objects:4",
+        "pokered:SILPH_CO_6F:objects:5",
+        "pokered:SILPH_CO_6F:objects:6",
+        "pokered:SILPH_CO_6F:objects:7",
+        "pokered:SILPH_CO_6F:objects:8",
+        "pokered:SILPH_CO_6F:objects:9",
+        "pokered:SILPH_CO_6F:transport:card_door:1",
+        "pokered:SILPH_CO_6F:warps:1",
+        "pokered:SILPH_CO_6F:warps:2",
+        "pokered:SILPH_CO_6F:warps:3",
+        "pokered:SILPH_CO_6F:warps:4",
+        "pokered:SILPH_CO_6F:warps:5"
+      ],
       "kind": "map_slot",
       "title": "SILPH_CO_6F",
       "owner": "root",
@@ -14574,6 +17175,29 @@
     },
     {
       "id": "map:SILPH_CO_7F",
+      "inventory_ids": [
+        "pokered:SILPH_CO_7F",
+        "pokered:SILPH_CO_7F:objects:1",
+        "pokered:SILPH_CO_7F:objects:10",
+        "pokered:SILPH_CO_7F:objects:11",
+        "pokered:SILPH_CO_7F:objects:2",
+        "pokered:SILPH_CO_7F:objects:3",
+        "pokered:SILPH_CO_7F:objects:4",
+        "pokered:SILPH_CO_7F:objects:5",
+        "pokered:SILPH_CO_7F:objects:6",
+        "pokered:SILPH_CO_7F:objects:7",
+        "pokered:SILPH_CO_7F:objects:8",
+        "pokered:SILPH_CO_7F:objects:9",
+        "pokered:SILPH_CO_7F:transport:card_door:1",
+        "pokered:SILPH_CO_7F:transport:card_door:2",
+        "pokered:SILPH_CO_7F:transport:card_door:3",
+        "pokered:SILPH_CO_7F:warps:1",
+        "pokered:SILPH_CO_7F:warps:2",
+        "pokered:SILPH_CO_7F:warps:3",
+        "pokered:SILPH_CO_7F:warps:4",
+        "pokered:SILPH_CO_7F:warps:5",
+        "pokered:SILPH_CO_7F:warps:6"
+      ],
       "kind": "map_slot",
       "title": "SILPH_CO_7F",
       "owner": "root",
@@ -14630,6 +17254,22 @@
     },
     {
       "id": "map:SILPH_CO_8F",
+      "inventory_ids": [
+        "pokered:SILPH_CO_8F",
+        "pokered:SILPH_CO_8F:objects:1",
+        "pokered:SILPH_CO_8F:objects:2",
+        "pokered:SILPH_CO_8F:objects:3",
+        "pokered:SILPH_CO_8F:objects:4",
+        "pokered:SILPH_CO_8F:puzzle:same_map_warps",
+        "pokered:SILPH_CO_8F:transport:card_door:1",
+        "pokered:SILPH_CO_8F:warps:1",
+        "pokered:SILPH_CO_8F:warps:2",
+        "pokered:SILPH_CO_8F:warps:3",
+        "pokered:SILPH_CO_8F:warps:4",
+        "pokered:SILPH_CO_8F:warps:5",
+        "pokered:SILPH_CO_8F:warps:6",
+        "pokered:SILPH_CO_8F:warps:7"
+      ],
       "kind": "map_slot",
       "title": "SILPH_CO_8F",
       "owner": "root",
@@ -14686,6 +17326,18 @@
     },
     {
       "id": "map:POKEMON_MANSION_2F",
+      "inventory_ids": [
+        "pokered:POKEMON_MANSION_2F",
+        "pokered:POKEMON_MANSION_2F:hidden:1",
+        "pokered:POKEMON_MANSION_2F:objects:1",
+        "pokered:POKEMON_MANSION_2F:objects:2",
+        "pokered:POKEMON_MANSION_2F:objects:3",
+        "pokered:POKEMON_MANSION_2F:objects:4",
+        "pokered:POKEMON_MANSION_2F:warps:1",
+        "pokered:POKEMON_MANSION_2F:warps:2",
+        "pokered:POKEMON_MANSION_2F:warps:3",
+        "pokered:POKEMON_MANSION_2F:warps:4"
+      ],
       "kind": "map_slot",
       "title": "POKEMON_MANSION_2F",
       "owner": "root",
@@ -14742,6 +17394,19 @@
     },
     {
       "id": "map:POKEMON_MANSION_3F",
+      "inventory_ids": [
+        "pokered:POKEMON_MANSION_3F",
+        "pokered:POKEMON_MANSION_3F:hidden:1",
+        "pokered:POKEMON_MANSION_3F:hidden:2",
+        "pokered:POKEMON_MANSION_3F:objects:1",
+        "pokered:POKEMON_MANSION_3F:objects:2",
+        "pokered:POKEMON_MANSION_3F:objects:3",
+        "pokered:POKEMON_MANSION_3F:objects:4",
+        "pokered:POKEMON_MANSION_3F:objects:5",
+        "pokered:POKEMON_MANSION_3F:warps:1",
+        "pokered:POKEMON_MANSION_3F:warps:2",
+        "pokered:POKEMON_MANSION_3F:warps:3"
+      ],
       "kind": "map_slot",
       "title": "POKEMON_MANSION_3F",
       "owner": "root",
@@ -14798,6 +17463,21 @@
     },
     {
       "id": "map:POKEMON_MANSION_B1F",
+      "inventory_ids": [
+        "pokered:POKEMON_MANSION_B1F",
+        "pokered:POKEMON_MANSION_B1F:hidden:1",
+        "pokered:POKEMON_MANSION_B1F:hidden:2",
+        "pokered:POKEMON_MANSION_B1F:hidden:3",
+        "pokered:POKEMON_MANSION_B1F:objects:1",
+        "pokered:POKEMON_MANSION_B1F:objects:2",
+        "pokered:POKEMON_MANSION_B1F:objects:3",
+        "pokered:POKEMON_MANSION_B1F:objects:4",
+        "pokered:POKEMON_MANSION_B1F:objects:5",
+        "pokered:POKEMON_MANSION_B1F:objects:6",
+        "pokered:POKEMON_MANSION_B1F:objects:7",
+        "pokered:POKEMON_MANSION_B1F:objects:8",
+        "pokered:POKEMON_MANSION_B1F:warps:1"
+      ],
       "kind": "map_slot",
       "title": "POKEMON_MANSION_B1F",
       "owner": "root",
@@ -14854,6 +17534,21 @@
     },
     {
       "id": "map:SAFARI_ZONE_EAST",
+      "inventory_ids": [
+        "pokered:SAFARI_ZONE_EAST",
+        "pokered:SAFARI_ZONE_EAST:background_events:1",
+        "pokered:SAFARI_ZONE_EAST:background_events:2",
+        "pokered:SAFARI_ZONE_EAST:background_events:3",
+        "pokered:SAFARI_ZONE_EAST:objects:1",
+        "pokered:SAFARI_ZONE_EAST:objects:2",
+        "pokered:SAFARI_ZONE_EAST:objects:3",
+        "pokered:SAFARI_ZONE_EAST:objects:4",
+        "pokered:SAFARI_ZONE_EAST:warps:1",
+        "pokered:SAFARI_ZONE_EAST:warps:2",
+        "pokered:SAFARI_ZONE_EAST:warps:3",
+        "pokered:SAFARI_ZONE_EAST:warps:4",
+        "pokered:SAFARI_ZONE_EAST:warps:5"
+      ],
       "kind": "map_slot",
       "title": "SAFARI_ZONE_EAST",
       "owner": "root",
@@ -14912,6 +17607,25 @@
     },
     {
       "id": "map:SAFARI_ZONE_NORTH",
+      "inventory_ids": [
+        "pokered:SAFARI_ZONE_NORTH",
+        "pokered:SAFARI_ZONE_NORTH:background_events:1",
+        "pokered:SAFARI_ZONE_NORTH:background_events:2",
+        "pokered:SAFARI_ZONE_NORTH:background_events:3",
+        "pokered:SAFARI_ZONE_NORTH:background_events:4",
+        "pokered:SAFARI_ZONE_NORTH:background_events:5",
+        "pokered:SAFARI_ZONE_NORTH:objects:1",
+        "pokered:SAFARI_ZONE_NORTH:objects:2",
+        "pokered:SAFARI_ZONE_NORTH:warps:1",
+        "pokered:SAFARI_ZONE_NORTH:warps:2",
+        "pokered:SAFARI_ZONE_NORTH:warps:3",
+        "pokered:SAFARI_ZONE_NORTH:warps:4",
+        "pokered:SAFARI_ZONE_NORTH:warps:5",
+        "pokered:SAFARI_ZONE_NORTH:warps:6",
+        "pokered:SAFARI_ZONE_NORTH:warps:7",
+        "pokered:SAFARI_ZONE_NORTH:warps:8",
+        "pokered:SAFARI_ZONE_NORTH:warps:9"
+      ],
       "kind": "map_slot",
       "title": "SAFARI_ZONE_NORTH",
       "owner": "root",
@@ -14970,6 +17684,26 @@
     },
     {
       "id": "map:SAFARI_ZONE_WEST",
+      "inventory_ids": [
+        "pokered:SAFARI_ZONE_WEST",
+        "pokered:SAFARI_ZONE_WEST:background_events:1",
+        "pokered:SAFARI_ZONE_WEST:background_events:2",
+        "pokered:SAFARI_ZONE_WEST:background_events:3",
+        "pokered:SAFARI_ZONE_WEST:background_events:4",
+        "pokered:SAFARI_ZONE_WEST:hidden:1",
+        "pokered:SAFARI_ZONE_WEST:objects:1",
+        "pokered:SAFARI_ZONE_WEST:objects:2",
+        "pokered:SAFARI_ZONE_WEST:objects:3",
+        "pokered:SAFARI_ZONE_WEST:objects:4",
+        "pokered:SAFARI_ZONE_WEST:warps:1",
+        "pokered:SAFARI_ZONE_WEST:warps:2",
+        "pokered:SAFARI_ZONE_WEST:warps:3",
+        "pokered:SAFARI_ZONE_WEST:warps:4",
+        "pokered:SAFARI_ZONE_WEST:warps:5",
+        "pokered:SAFARI_ZONE_WEST:warps:6",
+        "pokered:SAFARI_ZONE_WEST:warps:7",
+        "pokered:SAFARI_ZONE_WEST:warps:8"
+      ],
       "kind": "map_slot",
       "title": "SAFARI_ZONE_WEST",
       "owner": "root",
@@ -15028,6 +17762,21 @@
     },
     {
       "id": "map:SAFARI_ZONE_CENTER",
+      "inventory_ids": [
+        "pokered:SAFARI_ZONE_CENTER",
+        "pokered:SAFARI_ZONE_CENTER:background_events:1",
+        "pokered:SAFARI_ZONE_CENTER:background_events:2",
+        "pokered:SAFARI_ZONE_CENTER:objects:1",
+        "pokered:SAFARI_ZONE_CENTER:warps:1",
+        "pokered:SAFARI_ZONE_CENTER:warps:2",
+        "pokered:SAFARI_ZONE_CENTER:warps:3",
+        "pokered:SAFARI_ZONE_CENTER:warps:4",
+        "pokered:SAFARI_ZONE_CENTER:warps:5",
+        "pokered:SAFARI_ZONE_CENTER:warps:6",
+        "pokered:SAFARI_ZONE_CENTER:warps:7",
+        "pokered:SAFARI_ZONE_CENTER:warps:8",
+        "pokered:SAFARI_ZONE_CENTER:warps:9"
+      ],
       "kind": "map_slot",
       "title": "SAFARI_ZONE_CENTER",
       "owner": "root",
@@ -15086,6 +17835,13 @@
     },
     {
       "id": "map:SAFARI_ZONE_CENTER_REST_HOUSE",
+      "inventory_ids": [
+        "pokered:SAFARI_ZONE_CENTER_REST_HOUSE",
+        "pokered:SAFARI_ZONE_CENTER_REST_HOUSE:objects:1",
+        "pokered:SAFARI_ZONE_CENTER_REST_HOUSE:objects:2",
+        "pokered:SAFARI_ZONE_CENTER_REST_HOUSE:warps:1",
+        "pokered:SAFARI_ZONE_CENTER_REST_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "SAFARI_ZONE_CENTER_REST_HOUSE",
       "owner": "root",
@@ -15144,6 +17900,12 @@
     },
     {
       "id": "map:SAFARI_ZONE_SECRET_HOUSE",
+      "inventory_ids": [
+        "pokered:SAFARI_ZONE_SECRET_HOUSE",
+        "pokered:SAFARI_ZONE_SECRET_HOUSE:objects:1",
+        "pokered:SAFARI_ZONE_SECRET_HOUSE:warps:1",
+        "pokered:SAFARI_ZONE_SECRET_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "SAFARI_ZONE_SECRET_HOUSE",
       "owner": "root",
@@ -15202,6 +17964,16 @@
     },
     {
       "id": "map:SAFARI_ZONE_WEST_REST_HOUSE",
+      "inventory_ids": [
+        "pokered:SAFARI_ZONE_WEST_REST_HOUSE",
+        "pokered:SAFARI_ZONE_WEST_REST_HOUSE:hidden:1",
+        "pokered:SAFARI_ZONE_WEST_REST_HOUSE:hidden:2",
+        "pokered:SAFARI_ZONE_WEST_REST_HOUSE:objects:1",
+        "pokered:SAFARI_ZONE_WEST_REST_HOUSE:objects:2",
+        "pokered:SAFARI_ZONE_WEST_REST_HOUSE:objects:3",
+        "pokered:SAFARI_ZONE_WEST_REST_HOUSE:warps:1",
+        "pokered:SAFARI_ZONE_WEST_REST_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "SAFARI_ZONE_WEST_REST_HOUSE",
       "owner": "root",
@@ -15260,6 +18032,16 @@
     },
     {
       "id": "map:SAFARI_ZONE_EAST_REST_HOUSE",
+      "inventory_ids": [
+        "pokered:SAFARI_ZONE_EAST_REST_HOUSE",
+        "pokered:SAFARI_ZONE_EAST_REST_HOUSE:hidden:1",
+        "pokered:SAFARI_ZONE_EAST_REST_HOUSE:hidden:2",
+        "pokered:SAFARI_ZONE_EAST_REST_HOUSE:objects:1",
+        "pokered:SAFARI_ZONE_EAST_REST_HOUSE:objects:2",
+        "pokered:SAFARI_ZONE_EAST_REST_HOUSE:objects:3",
+        "pokered:SAFARI_ZONE_EAST_REST_HOUSE:warps:1",
+        "pokered:SAFARI_ZONE_EAST_REST_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "SAFARI_ZONE_EAST_REST_HOUSE",
       "owner": "root",
@@ -15318,6 +18100,16 @@
     },
     {
       "id": "map:SAFARI_ZONE_NORTH_REST_HOUSE",
+      "inventory_ids": [
+        "pokered:SAFARI_ZONE_NORTH_REST_HOUSE",
+        "pokered:SAFARI_ZONE_NORTH_REST_HOUSE:hidden:1",
+        "pokered:SAFARI_ZONE_NORTH_REST_HOUSE:hidden:2",
+        "pokered:SAFARI_ZONE_NORTH_REST_HOUSE:objects:1",
+        "pokered:SAFARI_ZONE_NORTH_REST_HOUSE:objects:2",
+        "pokered:SAFARI_ZONE_NORTH_REST_HOUSE:objects:3",
+        "pokered:SAFARI_ZONE_NORTH_REST_HOUSE:warps:1",
+        "pokered:SAFARI_ZONE_NORTH_REST_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "SAFARI_ZONE_NORTH_REST_HOUSE",
       "owner": "root",
@@ -15376,6 +18168,18 @@
     },
     {
       "id": "map:CERULEAN_CAVE_2F",
+      "inventory_ids": [
+        "pokered:CERULEAN_CAVE_2F",
+        "pokered:CERULEAN_CAVE_2F:objects:1",
+        "pokered:CERULEAN_CAVE_2F:objects:2",
+        "pokered:CERULEAN_CAVE_2F:objects:3",
+        "pokered:CERULEAN_CAVE_2F:warps:1",
+        "pokered:CERULEAN_CAVE_2F:warps:2",
+        "pokered:CERULEAN_CAVE_2F:warps:3",
+        "pokered:CERULEAN_CAVE_2F:warps:4",
+        "pokered:CERULEAN_CAVE_2F:warps:5",
+        "pokered:CERULEAN_CAVE_2F:warps:6"
+      ],
       "kind": "map_slot",
       "title": "CERULEAN_CAVE_2F",
       "owner": "root",
@@ -15432,6 +18236,14 @@
     },
     {
       "id": "map:CERULEAN_CAVE_B1F",
+      "inventory_ids": [
+        "pokered:CERULEAN_CAVE_B1F",
+        "pokered:CERULEAN_CAVE_B1F:hidden:1",
+        "pokered:CERULEAN_CAVE_B1F:objects:1",
+        "pokered:CERULEAN_CAVE_B1F:objects:2",
+        "pokered:CERULEAN_CAVE_B1F:objects:3",
+        "pokered:CERULEAN_CAVE_B1F:warps:1"
+      ],
       "kind": "map_slot",
       "title": "CERULEAN_CAVE_B1F",
       "owner": "root",
@@ -15488,6 +18300,22 @@
     },
     {
       "id": "map:CERULEAN_CAVE_1F",
+      "inventory_ids": [
+        "pokered:CERULEAN_CAVE_1F",
+        "pokered:CERULEAN_CAVE_1F:hidden:1",
+        "pokered:CERULEAN_CAVE_1F:objects:1",
+        "pokered:CERULEAN_CAVE_1F:objects:2",
+        "pokered:CERULEAN_CAVE_1F:objects:3",
+        "pokered:CERULEAN_CAVE_1F:warps:1",
+        "pokered:CERULEAN_CAVE_1F:warps:2",
+        "pokered:CERULEAN_CAVE_1F:warps:3",
+        "pokered:CERULEAN_CAVE_1F:warps:4",
+        "pokered:CERULEAN_CAVE_1F:warps:5",
+        "pokered:CERULEAN_CAVE_1F:warps:6",
+        "pokered:CERULEAN_CAVE_1F:warps:7",
+        "pokered:CERULEAN_CAVE_1F:warps:8",
+        "pokered:CERULEAN_CAVE_1F:warps:9"
+      ],
       "kind": "map_slot",
       "title": "CERULEAN_CAVE_1F",
       "owner": "root",
@@ -15544,6 +18372,12 @@
     },
     {
       "id": "map:NAME_RATERS_HOUSE",
+      "inventory_ids": [
+        "pokered:NAME_RATERS_HOUSE",
+        "pokered:NAME_RATERS_HOUSE:objects:1",
+        "pokered:NAME_RATERS_HOUSE:warps:1",
+        "pokered:NAME_RATERS_HOUSE:warps:2"
+      ],
       "kind": "map_slot",
       "title": "NAME_RATERS_HOUSE",
       "owner": "root",
@@ -15601,6 +18435,13 @@
     },
     {
       "id": "map:CERULEAN_BADGE_HOUSE",
+      "inventory_ids": [
+        "pokered:CERULEAN_BADGE_HOUSE",
+        "pokered:CERULEAN_BADGE_HOUSE:objects:1",
+        "pokered:CERULEAN_BADGE_HOUSE:warps:1",
+        "pokered:CERULEAN_BADGE_HOUSE:warps:2",
+        "pokered:CERULEAN_BADGE_HOUSE:warps:3"
+      ],
       "kind": "map_slot",
       "title": "CERULEAN_BADGE_HOUSE",
       "owner": "root",
@@ -15657,6 +18498,7 @@
     },
     {
       "id": "map:UNUSED_MAP_E7",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_E7",
       "owner": "root",
@@ -15713,6 +18555,21 @@
     },
     {
       "id": "map:ROCK_TUNNEL_B1F",
+      "inventory_ids": [
+        "pokered:ROCK_TUNNEL_B1F",
+        "pokered:ROCK_TUNNEL_B1F:objects:1",
+        "pokered:ROCK_TUNNEL_B1F:objects:2",
+        "pokered:ROCK_TUNNEL_B1F:objects:3",
+        "pokered:ROCK_TUNNEL_B1F:objects:4",
+        "pokered:ROCK_TUNNEL_B1F:objects:5",
+        "pokered:ROCK_TUNNEL_B1F:objects:6",
+        "pokered:ROCK_TUNNEL_B1F:objects:7",
+        "pokered:ROCK_TUNNEL_B1F:objects:8",
+        "pokered:ROCK_TUNNEL_B1F:warps:1",
+        "pokered:ROCK_TUNNEL_B1F:warps:2",
+        "pokered:ROCK_TUNNEL_B1F:warps:3",
+        "pokered:ROCK_TUNNEL_B1F:warps:4"
+      ],
       "kind": "map_slot",
       "title": "ROCK_TUNNEL_B1F",
       "owner": "root",
@@ -15770,6 +18627,23 @@
     },
     {
       "id": "map:SILPH_CO_9F",
+      "inventory_ids": [
+        "pokered:SILPH_CO_9F",
+        "pokered:SILPH_CO_9F:hidden:1",
+        "pokered:SILPH_CO_9F:objects:1",
+        "pokered:SILPH_CO_9F:objects:2",
+        "pokered:SILPH_CO_9F:objects:3",
+        "pokered:SILPH_CO_9F:objects:4",
+        "pokered:SILPH_CO_9F:transport:card_door:1",
+        "pokered:SILPH_CO_9F:transport:card_door:2",
+        "pokered:SILPH_CO_9F:transport:card_door:3",
+        "pokered:SILPH_CO_9F:transport:card_door:4",
+        "pokered:SILPH_CO_9F:warps:1",
+        "pokered:SILPH_CO_9F:warps:2",
+        "pokered:SILPH_CO_9F:warps:3",
+        "pokered:SILPH_CO_9F:warps:4",
+        "pokered:SILPH_CO_9F:warps:5"
+      ],
       "kind": "map_slot",
       "title": "SILPH_CO_9F",
       "owner": "root",
@@ -15826,6 +18700,22 @@
     },
     {
       "id": "map:SILPH_CO_10F",
+      "inventory_ids": [
+        "pokered:SILPH_CO_10F",
+        "pokered:SILPH_CO_10F:objects:1",
+        "pokered:SILPH_CO_10F:objects:2",
+        "pokered:SILPH_CO_10F:objects:3",
+        "pokered:SILPH_CO_10F:objects:4",
+        "pokered:SILPH_CO_10F:objects:5",
+        "pokered:SILPH_CO_10F:objects:6",
+        "pokered:SILPH_CO_10F:transport:card_door:1",
+        "pokered:SILPH_CO_10F:warps:1",
+        "pokered:SILPH_CO_10F:warps:2",
+        "pokered:SILPH_CO_10F:warps:3",
+        "pokered:SILPH_CO_10F:warps:4",
+        "pokered:SILPH_CO_10F:warps:5",
+        "pokered:SILPH_CO_10F:warps:6"
+      ],
       "kind": "map_slot",
       "title": "SILPH_CO_10F",
       "owner": "root",
@@ -15882,6 +18772,20 @@
     },
     {
       "id": "map:SILPH_CO_11F",
+      "inventory_ids": [
+        "pokered:SILPH_CO_11F",
+        "pokered:SILPH_CO_11F:hidden:1",
+        "pokered:SILPH_CO_11F:objects:1",
+        "pokered:SILPH_CO_11F:objects:2",
+        "pokered:SILPH_CO_11F:objects:3",
+        "pokered:SILPH_CO_11F:objects:4",
+        "pokered:SILPH_CO_11F:objects:5",
+        "pokered:SILPH_CO_11F:transport:card_door:1",
+        "pokered:SILPH_CO_11F:warps:1",
+        "pokered:SILPH_CO_11F:warps:2",
+        "pokered:SILPH_CO_11F:warps:3",
+        "pokered:SILPH_CO_11F:warps:4"
+      ],
       "kind": "map_slot",
       "title": "SILPH_CO_11F",
       "owner": "root",
@@ -15938,6 +18842,13 @@
     },
     {
       "id": "map:SILPH_CO_ELEVATOR",
+      "inventory_ids": [
+        "pokered:SILPH_CO_ELEVATOR",
+        "pokered:SILPH_CO_ELEVATOR:background_events:1",
+        "pokered:SILPH_CO_ELEVATOR:transport:elevator",
+        "pokered:SILPH_CO_ELEVATOR:warps:1",
+        "pokered:SILPH_CO_ELEVATOR:warps:2"
+      ],
       "kind": "map_slot",
       "title": "SILPH_CO_ELEVATOR",
       "owner": "root",
@@ -15994,6 +18905,7 @@
     },
     {
       "id": "map:UNUSED_MAP_ED",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_ED",
       "owner": "root",
@@ -16050,6 +18962,7 @@
     },
     {
       "id": "map:UNUSED_MAP_EE",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_EE",
       "owner": "root",
@@ -16106,6 +19019,7 @@
     },
     {
       "id": "map:TRADE_CENTER",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "TRADE_CENTER",
       "owner": "root",
@@ -16162,6 +19076,7 @@
     },
     {
       "id": "map:COLOSSEUM",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "COLOSSEUM",
       "owner": "root",
@@ -16218,6 +19133,7 @@
     },
     {
       "id": "map:UNUSED_MAP_F1",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_F1",
       "owner": "root",
@@ -16274,6 +19190,7 @@
     },
     {
       "id": "map:UNUSED_MAP_F2",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_F2",
       "owner": "root",
@@ -16330,6 +19247,7 @@
     },
     {
       "id": "map:UNUSED_MAP_F3",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_F3",
       "owner": "root",
@@ -16386,6 +19304,7 @@
     },
     {
       "id": "map:UNUSED_MAP_F4",
+      "inventory_ids": [],
       "kind": "map_slot",
       "title": "UNUSED_MAP_F4",
       "owner": "root",
@@ -16442,6 +19361,14 @@
     },
     {
       "id": "map:LORELEIS_ROOM",
+      "inventory_ids": [
+        "pokered:LORELEIS_ROOM",
+        "pokered:LORELEIS_ROOM:objects:1",
+        "pokered:LORELEIS_ROOM:warps:1",
+        "pokered:LORELEIS_ROOM:warps:2",
+        "pokered:LORELEIS_ROOM:warps:3",
+        "pokered:LORELEIS_ROOM:warps:4"
+      ],
       "kind": "map_slot",
       "title": "LORELEIS_ROOM",
       "owner": "root",
@@ -16498,6 +19425,14 @@
     },
     {
       "id": "map:BRUNOS_ROOM",
+      "inventory_ids": [
+        "pokered:BRUNOS_ROOM",
+        "pokered:BRUNOS_ROOM:objects:1",
+        "pokered:BRUNOS_ROOM:warps:1",
+        "pokered:BRUNOS_ROOM:warps:2",
+        "pokered:BRUNOS_ROOM:warps:3",
+        "pokered:BRUNOS_ROOM:warps:4"
+      ],
       "kind": "map_slot",
       "title": "BRUNOS_ROOM",
       "owner": "root",
@@ -16554,6 +19489,14 @@
     },
     {
       "id": "map:AGATHAS_ROOM",
+      "inventory_ids": [
+        "pokered:AGATHAS_ROOM",
+        "pokered:AGATHAS_ROOM:objects:1",
+        "pokered:AGATHAS_ROOM:warps:1",
+        "pokered:AGATHAS_ROOM:warps:2",
+        "pokered:AGATHAS_ROOM:warps:3",
+        "pokered:AGATHAS_ROOM:warps:4"
+      ],
       "kind": "map_slot",
       "title": "AGATHAS_ROOM",
       "owner": "root",

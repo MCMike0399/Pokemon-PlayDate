@@ -13,7 +13,7 @@ def validate(data,project,check_current=True):
  assert data['schema_version']==1
  if check_current:assert fingerprint(project)==data['snapshot']['source_sha256'],'matrix stale: Source fingerprint differs; regenerate/review, never relabel evidence'
  assert data['schedule']['layers_independent']is True and data['schedule']['all_grind_rows_retained']is True
- allowed_row={'id','kind','title','owner','dependencies','due_milestone','source','campaign_path','regional_fidelity','full_mechanics','notes','staged','capabilities'}
+ allowed_row={'id','kind','title','owner','dependencies','due_milestone','source','campaign_path','regional_fidelity','full_mechanics','notes','staged','capabilities','inventory_ids'}
  rows=data['rows'];assert all(set(row)<=allowed_row for row in rows),'unknown row field'
  ids={r['id']for r in rows};assert len(ids)==len(rows),'duplicate row id'
  for row in rows:
@@ -21,6 +21,11 @@ def validate(data,project,check_current=True):
   assert set(row['due_milestone'])==set(FACETS)
   assert all(m in data['milestones']for m in row['due_milestone'].values()),'unknown due milestone'
   assert set(row['dependencies'])<=ids,'missing dependency'
+  if 'inventory_ids' in row:
+   named=row['inventory_ids']
+   assert isinstance(named,list) and named==sorted(set(named)) and all(isinstance(item,str) and item for item in named),'inventory_ids'
+  if row['kind']=='map_slot':
+   assert 'inventory_ids' in row,'map slot has no inventory ids'
   for key in FACETS:
    f=row[key];assert set(f)=={'implementation','verification','evidence','notes'},'facet shape'
    assert f['implementation']in IMPLEMENTATIONS and f['verification']in VERIFICATIONS,'facet state'
@@ -333,8 +338,36 @@ def _mechanics_rows(rows):
     return found
 
 
-def world_findings(world, maps, row_ids=None):
-    row_ids = set() if row_ids is None else set(row_ids)
+def covered_inventory(rows):
+    found = {}
+    for row in rows or []:
+        for ident in row.get('inventory_ids') or []:
+            found.setdefault(ident, row)
+    return found
+
+
+def _accepted_world_row(row, accepted_ids):
+    facet = row.get('full_mechanics') or {}
+    return facet.get('verification') == 'accepted_milestone' and row.get('id') in accepted_ids
+
+
+def _world_gap(entry, row, accepted_ids, lane, missing_detail):
+    if exclusion_reason(entry):
+        return None
+    if row is None:
+        return finding(lane, 'missing_inventory', entry['id'], missing_detail)
+    if _accepted_world_row(row, accepted_ids):
+        return None
+    verification = (row.get('full_mechanics') or {}).get('verification') or 'unreviewed'
+    return finding(
+        lane, 'missing_acceptance', entry['id'],
+        f"Covered by {row['id']}. full_mechanics verification is {verification}.",
+    )
+
+
+def world_findings(world, maps, rows=None, accepted_ids=None):
+    covered = covered_inventory(rows)
+    accepted_ids = set() if accepted_ids is None else set(accepted_ids)
     found = []
     for item in world.get('unmatched_bindings') or []:
         found.append(finding('W0-3c', 'unresolved_dependency', item.get('id', 'unmatched'), 'A SourceEvents binding has no world inventory entry.'))
@@ -343,18 +376,18 @@ def world_findings(world, maps, row_ids=None):
         if entry['category'] != 'map':
             continue
         seen.add(entry['map'])
-        if entry['id'] in row_ids or entry['map'] in maps or exclusion_reason(entry):
-            continue
-        found.append(finding(entry_lane(entry), 'missing_inventory', entry['id'], 'The world map has no coverage row.'))
+        gap = _world_gap(entry, covered.get(entry['id']), accepted_ids, entry_lane(entry), 'The world map has no coverage row.')
+        if gap:
+            found.append(gap)
     for name in sorted(set(maps) - seen):
         found.append(finding(map_lane(name), 'missing_inventory', f'map:{name}', 'The coverage map has no world inventory entry.'))
     for entry in world['entries']:
-        if entry['category'] == 'map' or exclusion_reason(entry) or entry['id'] in row_ids:
+        if entry['category'] == 'map':
             continue
-        found.append(finding(
-            entry_lane(entry), 'missing_inventory', entry['id'],
-            f"{entry['category']} {entry['kind']} on {entry.get('map')} has no coverage row.",
-        ))
+        detail = f"{entry['category']} {entry['kind']} on {entry.get('map')} has no coverage row."
+        gap = _world_gap(entry, covered.get(entry['id']), accepted_ids, entry_lane(entry), detail)
+        if gap:
+            found.append(gap)
     return found
 
 
@@ -451,7 +484,7 @@ def collect_release(data, project, world, mechanics, register_text):
     if world is None:
         found.append(finding('W0-3c', 'missing_inventory', 'inventory-world', 'World inventory file is missing.'))
     else:
-        found.extend(world_findings(world, maps, row_ids))
+        found.extend(world_findings(world, maps, data['rows'], data.get('accepted_milestone_rows') or []))
     if mechanics is None:
         found.append(finding('W0-3c', 'missing_inventory', 'inventory-mechanics', 'Mechanics inventory file is missing.'))
     else:
