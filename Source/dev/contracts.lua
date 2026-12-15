@@ -37,15 +37,14 @@ function Contracts.register(name, run)
     return suite
 end
 local suiteCodeReleased = false
--- The catalog export builds every image declaration in one pass. The contract
--- modules are already registered and are not read by that export. Their
--- closures hold about 3.3 MiB, which is the difference between the inventory
--- fitting and dying at "not enough memory". Releasing them is process-local:
--- the catalog command does not run suites afterward.
+-- The catalog export needs the pool the contract functions occupy. Clearing
+-- the function leaves the staged source and global name, so a later contracts
+-- command can load that one suite again.
 function Contracts.releaseSuiteCode()
-    if suiteCodeReleased then return end
-    suiteCodeReleased = true
-    for _, suite in ipairs(suites) do suite.run = nil end
+    for _, suite in ipairs(suites) do
+        suite.run = nil
+        suite.source = nil
+    end
     for key, value in pairs(_G) do
         if type(key) == "string" and type(value) == "table" and key:find("Contract", 1, true) and key ~= "Contracts" then
             _G[key] = nil
@@ -77,16 +76,33 @@ local function settle(battle)
     end
 end
 
--- One harness process registers every suite. The selected run only needs its
--- own closure. The other contract modules hold about 3.3 MiB, and a fixture
--- that reloads the compact catalogue does not fit beside them. string.dump
+-- One harness process registers every suite. A later contracts command still
+-- calls those functions, so selection must not clear suite.run. string.dump
 -- sees a global named inside the suite function. cerulean-ambient-dialogue
 -- calls CeruleanSceneContracts from a helper outside that function, and the
 -- Playdate debug library has no getupvalue, so that dependency is retained
--- by name until the selected suite has run.
+-- by name. Other contract globals are dropped so a scene can rebuild a map.
 local retainedDependencies <const> = {
     ["cerulean-ambient-dialogue"] = { "CeruleanSceneContracts" },
 }
+
+function Contracts.reloadSuite(suite)
+    if type(suite.run) == "function" then return true end
+    if type(suite.file) ~= "string" or type(suite.globalName) ~= "string" or type(playdate.file.load) ~= "function" then
+        return false, "suite source was not staged"
+    end
+    local okLoad, chunk = pcall(playdate.file.load, "data/harness-suite-source/" .. suite.file)
+    if not okLoad or type(chunk) ~= "function" then return false, tostring(chunk) end
+    local ok, problem = pcall(chunk)
+    if not ok then return false, tostring(problem) end
+    local global = _G[suite.globalName]
+    if type(global) ~= "table" or type(global.run) ~= "function" then
+        return false, "reloaded suite has no run"
+    end
+    suite.source = global.run
+    suite.run = global.run
+    return true
+end
 
 function Contracts.releaseUnselected(name)
     if suiteCodeReleased then return end
@@ -94,7 +110,16 @@ function Contracts.releaseUnselected(name)
     for _, suite in ipairs(suites) do
         if suite.name == name then keep = suite end
     end
+    if keep and type(keep.run) ~= "function" then
+        local reloaded, problem = Contracts.reloadSuite(keep)
+        if not reloaded then
+            error("unknown contract suite: " .. tostring(name) .. ": " .. tostring(problem))
+        end
+    end
     assert(keep and type(keep.run) == "function", "unknown contract suite: " .. tostring(name))
+    if SourceMaps and SourceMaps._releaseSharedCompact then SourceMaps._releaseSharedCompact() end
+    if SourceMaps and SourceMaps.releaseRetainedExcept then SourceMaps.releaseRetainedExcept(nil) end
+    if WorldTiles and WorldTiles.releaseRenderedImages then WorldTiles:releaseRenderedImages() end
     local named = ""
     local dumped, blob = pcall(string.dump, keep.source or keep.run, true)
     if dumped and type(blob) == "string" then named = blob end
@@ -117,6 +142,39 @@ function Contracts.releaseUnselected(name)
     end
     collectgarbage("collect")
     collectgarbage("collect")
+end
+
+-- Cerulean withScene keeps the built map in the two-slot runtime cache. The
+-- next contract then allocates another city on a boot floor already near
+-- 13073 KiB. Drop those tables before the scene is built and again after
+-- the contract returns, so the suite does not accumulate them.
+local streamedScenes = {}
+
+function Contracts.streamSceneTables()
+    local function release()
+        if SourceMaps and SourceMaps.releaseRetainedExcept then SourceMaps.releaseRetainedExcept(nil) end
+        if SourceMaps and SourceMaps._releaseTileGrids then SourceMaps._releaseTileGrids() end
+        if SourceMaps and SourceMaps._releaseSharedCompact then SourceMaps._releaseSharedCompact() end
+        if WorldTiles and WorldTiles.releaseRenderedImages then WorldTiles:releaseRenderedImages() end
+        collectgarbage("collect")
+        collectgarbage("collect")
+    end
+    local function wrap(owner, method)
+        if type(owner) ~= "table" then return end
+        local inner = owner[method]
+        if type(inner) ~= "function" or streamedScenes[inner] then return end
+        local function outer(...)
+            release()
+            local ok, problem = pcall(inner, ...)
+            release()
+            if not ok then error(problem, 0) end
+        end
+        streamedScenes[inner] = true
+        streamedScenes[outer] = true
+        owner[method] = outer
+    end
+    wrap(CeruleanSceneContracts, "withScene")
+    wrap(CeruleanRoutesContracts, "withScene")
 end
 
 function Contracts.run(only)
@@ -475,6 +533,7 @@ function Contracts.run(only)
             and VisualCatalog and VisualCatalog.prepareCatalogMemory then
             VisualCatalog.prepareCatalogMemory()
         end
+        Contracts.streamSceneTables()
         local ok, child = pcall(suite.run)
         -- Counts ride on the checkpoint that already fits. The later scored
         -- open can sit in poll once the heap is near 13.9 MiB.

@@ -234,21 +234,34 @@ function VisualCatalog.runExporter(name,consume,prepared)
     local record=assert(exporters[name],"unknown exporter")
     -- The catalog command already built this inventory. Building it again
     -- beside the retained declarations does not fit in the pool.
-    local inventory=prepared or rows(record);local allowed,seen={},{}
-    for _,entry in ipairs(inventory.images) do allowed[entry.path]=entry end
+    local inventory=prepared or rows(record)
+    -- One hash of every declaration resizes as a single node vector and does
+    -- not fit beside a city bitmap. Buckets keep each vector small, and the
+    -- source row array is dropped before the writer allocates that bitmap.
+    local allowed,seen=pathBuckets(),pathBuckets()
+    for _,entry in ipairs(inventory.images) do
+        local slot=assert(pathSlot(entry.path),"unsafe exporter path: "..tostring(entry.path))
+        assert(not allowed[slot][entry.path],"duplicate exporter path: "..entry.path)
+        allowed[slot][entry.path]=entry
+    end
+    inventory.images, inventory.shared_images = nil, nil
+    if SourceMaps and SourceMaps._releaseSharedCompact then SourceMaps._releaseSharedCompact() end
+    collectgarbage("collect")
     assert(not collecting,"exporter already collecting");collecting=true
     local values=table.pack(pcall(function() return CatalogRuntime.guard(function()
         local sink={}
         function sink.save(stem,image,category,mask)
             local path=stem..".png"
+            local slot=assert(pathSlot(path),"unsafe exporter path: "..path)
             -- A saved path is removed from the declaration list so the final
             -- pass can report anything never written. A second save must still
             -- be the duplicate, which is why that check comes first.
-            assert(not seen[path],"duplicate exporter path: "..path)
-            local declared=assert(allowed[path],"undeclared exporter path: "..path)
+            assert(not seen[slot][path],"duplicate exporter path: "..path)
+            local declared=assert(allowed[slot][path],"undeclared exporter path: "..path)
             local w,h=image:getSize()
             assert(w==declared.width and h==declared.height and category==declared.category and (mask or false)==declared.mask,"exporter dimensions/metadata mismatch: "..path)
-            seen[path]=true;consume(stem,image,category,mask);allowed[path]=nil
+            seen[slot][path]=true;consume(stem,image,category,mask);allowed[slot][path]=nil
+            if w*h>400*240 then collectgarbage("collect") end
         end
         function sink.asset(stem,image,category,backgrounds)
             sink.save(stem,image,category)
@@ -263,7 +276,7 @@ function VisualCatalog.runExporter(name,consume,prepared)
             end end
         end
         local metadata=record.writer(sink)
-        for path in pairs(allowed) do assert(seen[path],"missing declared exporter output: "..path) end
+        for slot=1,PATH_BUCKETS do for path in pairs(allowed[slot]) do assert(seen[slot][path],"missing declared exporter output: "..path) end end
         allowed=nil
         inventory.images, inventory.shared_images = nil, nil
         if VisualCatalog._dropSavedDeclarations then VisualCatalog._dropSavedDeclarations() end

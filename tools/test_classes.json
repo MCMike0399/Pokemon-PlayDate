@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1658,
+    "pure-host": 1663,
     "sdk-compile": 12,
     "simulator": 16,
     "device": 0
@@ -260,6 +260,11 @@
     "tools.tests.test_catalog_qualification.CatalogTests.test_stale_archives_do_not_count_and_numbered_repeat_fails": "pure-host",
     "tools.tests.test_catalog_qualification.CatalogTests.test_unrelated_named_contract_does_not_require_catalog_artifacts": "pure-host",
     "tools.tests.test_catalog_qualification.CatalogTests.test_wrong_png_size_and_invalid_standalone_mask_reject": "pure-host",
+    "tools.tests.test_catalog_qualification.HarnessMemoryTests.test_ambient_dialogue_retains_the_scene_module": "pure-host",
+    "tools.tests.test_catalog_qualification.HarnessMemoryTests.test_contract_failure_text_is_stored_without_assert": "pure-host",
+    "tools.tests.test_catalog_qualification.HarnessMemoryTests.test_scene_tables_release_around_each_with_scene": "pure-host",
+    "tools.tests.test_catalog_qualification.HarnessMemoryTests.test_second_contract_command_keeps_later_registered_suites": "pure-host",
+    "tools.tests.test_catalog_qualification.HarnessMemoryTests.test_simulator_log_is_not_block_buffered": "pure-host",
     "tools.tests.test_celadon_services_sources.CeladonSourceTests.test_blue_prize_versions_levels_prices_and_order": "pure-host",
     "tools.tests.test_celadon_services_sources.CeladonSourceTests.test_checked_in_data_matches_verified_external_source": "pure-host",
     "tools.tests.test_celadon_services_sources.CeladonSourceTests.test_elevator_source_zero_based_destinations_are_not_guessed": "pure-host",

@@ -181,4 +181,57 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(len([name for name in expected if name.startswith('pewter-pose-')]),600)
             self.assertEqual(len([name for name in expected if name.startswith('pewter-sprite-')]),64)
 
+class HarnessMemoryTests(unittest.TestCase):
+    def test_second_contract_command_keeps_later_registered_suites(self):
+        text = (STAGE / "Source/dev/contracts.lua").read_text(encoding="utf-8")
+        body = text[text.index("function Contracts.releaseUnselected"):text.index("function Contracts.streamSceneTables")]
+        self.assertLess(body.index("Contracts.reloadSuite(keep)"), body.index("unknown contract suite:"))
+        self.assertIn("suite.run = nil", body)
+        self.assertIn('data/harness-suite-source/', text)
+        runner = (STAGE / "tools/harness/run.py").read_text(encoding="utf-8")
+        self.assertIn("harness-suite-source", runner)
+        imports = (STAGE / "tools/harness/dev_imports.lua").read_text(encoding="utf-8")
+        self.assertIn("suite.globalName = key", imports)
+        self.assertIn("suite.file = origin:match", imports)
+
+    def test_ambient_dialogue_retains_the_scene_module(self):
+        text = (STAGE / "Source/dev/contracts.lua").read_text(encoding="utf-8")
+        deps = text[text.index("local retainedDependencies"):text.index("function Contracts.releaseUnselected")]
+        self.assertIn('["cerulean-ambient-dialogue"]', deps)
+        self.assertIn('"CeruleanSceneContracts"', deps)
+        ambient = (STAGE / "Source/dev/ceruleanAmbientDialogueContracts.lua").read_text(encoding="utf-8")
+        scene = ambient.index("local function scene")
+        run = ambient.index("function CeruleanAmbientDialogueContracts.run")
+        self.assertLess(scene, run)
+        self.assertIn("CeruleanSceneContracts.withScene", ambient[scene:run])
+
+    def test_contract_failure_text_is_stored_without_assert(self):
+        harness = (STAGE / "Source/dev/harness.lua").read_text(encoding="utf-8")
+        command = harness[harness.index('command.op == "contracts"'):harness.index('command.op == "contracts"') + 700]
+        self.assertIn('failure = "runtime contracts failed: " .. Contracts.failures(command.contracts)', command)
+        self.assertNotIn("assert(", command[command.index("runtime contracts failed"):])
+        contracts = (STAGE / "Source/dev/contracts.lua").read_text(encoding="utf-8")
+        record = contracts[contracts.index("result.ok ~= true"):contracts.index("result.ok ~= true") + 500]
+        self.assertIn("error = result.error", record)
+
+    def test_scene_tables_release_around_each_with_scene(self):
+        text = (STAGE / "Source/dev/contracts.lua").read_text(encoding="utf-8")
+        body = text[text.index("function Contracts.streamSceneTables"):text.index("function Contracts.run")]
+        call = body.index("pcall(inner")
+        self.assertLess(body.index("releaseRetainedExcept"), call)
+        self.assertGreater(body.rindex("release()"), call)
+        self.assertIn('wrap(CeruleanSceneContracts, "withScene")', body)
+        self.assertIn('wrap(CeruleanRoutesContracts, "withScene")', body)
+        run = text[text.index("function Contracts.run"):text.index("function Contracts.failures")]
+        self.assertLess(run.index("Contracts.streamSceneTables()"), run.index("suite.run"))
+
+    def test_simulator_log_is_not_block_buffered(self):
+        runner = (STAGE / "tools/harness/run.py").read_text(encoding="utf-8")
+        self.assertIn("stdbuf", runner)
+        self.assertIn("'-o0'", runner)
+        launch = runner[runner.index("simulator.log').open"):runner.index("simulator.log').open") + 250]
+        self.assertIn("buffering=0", launch)
+        self.assertIn("simulator_command", launch)
+
+
 if __name__=='__main__':unittest.main()

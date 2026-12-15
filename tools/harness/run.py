@@ -169,6 +169,16 @@ def simulator_preflight():
         raise ProtocolError('Select Playdate > Malloc Pool > 16MB in the Simulator before runtime checks.')
 
 
+def simulator_command(simulator, bundle):
+    # stdout is a file, so the simulator block-buffers it. SIGTERM then leaves
+    # simulator.log at the last flushed prefix (24930 bytes on a contract boot).
+    command = [simulator, bundle]
+    stdbuf = shutil.which('stdbuf')
+    if stdbuf:
+        command = [stdbuf, '-o0', '-e0', *command]
+    return command
+
+
 def fingerprint(project, exclude_generated=True):
     digest = hashlib.sha256()
     for path in sorted((project / 'Source').rglob('*')):
@@ -259,6 +269,13 @@ def prepare(project, sdk, output, session, recent_interval=1, journey=False, his
     recent_interval = validate_recent_interval(recent_interval)
     source = output / 'Source'
     shutil.copytree(project / 'Source', source)
+    # The named-suite release drops other contract functions so a map fixture
+    # fits. The next contracts command reloads one suite from this copy. The
+    # text lives beside the data files; pdc does not compile it into the pdz.
+    staged_suites = source / 'data' / 'harness-suite-source'
+    staged_suites.mkdir(parents=True)
+    for contract in sorted((source / 'dev').glob('*.lua')):
+        (staged_suites / contract.name).write_bytes(contract.read_bytes())
     # Workers may edit live Source during copy. Identify only the immutable
     # staged bytes that this invocation actually compiles.
     source_hash = fingerprint(output)
@@ -517,9 +534,9 @@ def _run(args):
             finally:
                 owner.__exit__()
     try:
-        with (output / 'simulator.log').open('w') as log:
+        with (output / 'simulator.log').open('wb', buffering=0) as log:
             simulator_preflight()
-            process = subprocess.Popen([metadata['simulator'], metadata['bundle']], stdout=log, stderr=subprocess.STDOUT)
+            process = subprocess.Popen(simulator_command(metadata['simulator'], metadata['bundle']), stdout=log, stderr=subprocess.STDOUT)
             metadata['simulator_pid'] = process.pid
             atomic_json(output / 'run.json', metadata)
             client = Client(data, metadata['build_id'], session, output, owner=owner)

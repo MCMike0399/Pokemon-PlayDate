@@ -37,6 +37,14 @@ function Contracts.register(name, run)
         return result
     end)
     suite.source = run
+    local info = debug.getinfo(run, "S")
+    local origin = info and (info.source or info.short_src) or ""
+    suite.file = origin:match("([%w_]+)%.lua")
+    for key, value in pairs(_G) do
+        if type(key) == "string" and type(value) == "table" and value.run == run then
+            suite.globalName = key
+        end
+    end
 end
 import "dev/sessionFixture"
 import "dev/learnsetContracts"
