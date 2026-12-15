@@ -22,6 +22,23 @@ EXCLUDED={'SURFBOARD':'unused','SAFARI_BALL':'safari-mode-resource','POKEDEX':'d
 HEAL={'POTION':20,'SUPER_POTION':50,'HYPER_POTION':200,'FRESH_WATER':50,'SODA_POP':60,'LEMONADE':80}
 DISPLAY_NAMES={"POKE_BALL":("POKé BALL","POKE BALL"),"POKE_DOLL":("POKé DOLL","POKE DOLL"),"POKE_FLUTE":("POKé FLUTE","POKE FLUTE")}
 CURES={'ANTIDOTE':'poison','BURN_HEAL':'burn','ICE_HEAL':'freeze','AWAKENING':'sleep','PARLYZ_HEAL':'paralyze'}
+# Field and vitamin effects the bag can commit. X items stay a one-stage battle tag.
+FIELD={
+ 'HP_UP':{'effect':'vitamin','stat':'hp','amount':10,'cap':100},
+ 'PROTEIN':{'effect':'vitamin','stat':'atk','amount':10,'cap':100},
+ 'IRON':{'effect':'vitamin','stat':'def','amount':10,'cap':100},
+ 'CARBOS':{'effect':'vitamin','stat':'spe','amount':10,'cap':100},
+ 'CALCIUM':{'effect':'vitamin','stat':'spa','amount':10,'cap':100},
+ 'RARE_CANDY':{'effect':'level'},
+ 'REPEL':{'effect':'repel','steps':100},
+ 'SUPER_REPEL':{'effect':'repel','steps':200},
+ 'MAX_REPEL':{'effect':'repel','steps':250},
+ 'ESCAPE_ROPE':{'effect':'escape'},
+ 'POKE_DOLL':{'effect':'doll'},
+ 'NUGGET':{'effect':'passive','passive':'unusable-in-blue'},
+ 'EXP_ALL':{'effect':'passive','passive':'unusable-in-blue'},
+}
+STAGES={'X_ACCURACY':'acc','X_ATTACK':'atk','X_DEFEND':'def','X_SPEED':'spe','X_SPECIAL':'spa'}
 
 class GenerationError(ValueError):pass
 
@@ -96,6 +113,9 @@ def collect(raw):
         if symbol in {"MOON_STONE","FIRE_STONE","THUNDER_STONE","WATER_STONE","LEAF_STONE"}:
             entry['category']='evolution';entry['effect']='evolution'
         if symbol.endswith('_BALL'):entry['category']='ball'
+        if symbol in FIELD:entry.update(FIELD[symbol])
+        if symbol in STAGES:
+            entry['effect'],entry['stat'],entry['stages']='statStage',STAGES[symbol],1
         entry['sellPrice']=entry['price']//2 if not entry['keyItem'] else None
         items[identity]=entry;symbols[symbol]=identity
     tm_prices=[int(x)*1000 for x in re.findall(r'^\s*nybble\s+(\d+)\s*;',raw['data/items/tm_prices.asm'],re.M)]
@@ -117,7 +137,9 @@ def collect(raw):
         key=label[0].lower()+label[1:]
         tokens=[x.strip() for x in stock.split(',')]
         if any(token not in symbols for token in tokens):raise GenerationError(f'unknown mart item {label}')
+        # Pokered script labels are the shop join. They are not item ids.
         marts[key]=[symbols[token] for token in tokens]
+        if key in items:raise GenerationError('mart key is an item id: '+key)
     if len(marts)!=14:raise GenerationError('incomplete referenced Blue mart catalog')
     return items,symbols,marts
 
