@@ -1,24 +1,27 @@
 {
-  "const": "ALAKAZAM",
-  "defect": {
-    "dex": 65,
-    "game_only": [],
-    "kind": "link_cable",
-    "pokered_only": [],
-    "reason": "pokered trade evolution needs a second cartridge; the installed mart sells LINK CABLE",
-    "species": "alakazam"
+  "approved": {
+    "decision": "Miguel 2026-11-12",
+    "path": "docs/validation/fidelity-ledger.md",
+    "rows": [
+      38,
+      39
+    ]
   },
+  "const": "ALAKAZAM",
+  "defect": null,
   "dex": 65,
   "game": [
+    "evolution:link_cable:kadabra",
     "evolution:trade:kadabra"
   ],
   "game_playthrough": true,
   "game_sources": {
+    "evolution:link_cable:kadabra": "Source/data/evolutionData.lua",
     "evolution:trade:kadabra": "Source/data/evolutionData.lua"
   },
   "kind": "species-availability",
-  "match": false,
-  "method_match": true,
+  "match": true,
+  "method_match": false,
   "pokered": [
     "evolution:trade:kadabra"
   ],

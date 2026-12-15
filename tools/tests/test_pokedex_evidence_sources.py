@@ -528,7 +528,7 @@ def _lua_edges(text):
             if trigger == "level":
                 method = "evolution:level:%s:%s" % (prevo, fields["minimum"])
             elif trigger == "stone" and fields.get("item") == "linkCable":
-                method = "evolution:trade:%s" % prevo
+                method = "evolution:link_cable:%s" % prevo
             elif trigger == "stone":
                 method = "evolution:stone:%s:%s" % (prevo, fields["item"])
             elif trigger == "trade":
@@ -640,18 +640,44 @@ def _sorted(methods):
     return tuple(sorted(methods))
 
 
+LEDGER = "docs/validation/fidelity-ledger.md"
+LINK_CABLE_SPECIES = {
+    "alakazam": "kadabra",
+    "machamp": "machoke",
+    "golem": "graveler",
+    "gengar": "haunter",
+}
+
+
+def approved_record(key, pokered_only, game_only):
+    if key == "mew" and pokered_only == ["event:unreleased"] and game_only == ["gift:event:CERULEAN_CAVE_1F:5"]:
+        return {
+            "path": LEDGER,
+            "rows": [37, 39],
+            "decision": "Nov 12 Mew approval a7347868",
+        }
+    prevo = LINK_CABLE_SPECIES.get(key)
+    if prevo and pokered_only == [] and game_only == ["evolution:link_cable:%s" % prevo]:
+        return {
+            "path": LEDGER,
+            "rows": [38, 39],
+            "decision": "Miguel 2026-11-12",
+        }
+    return None
+
+
 def link_cable_sold(root):
     items = _read(root / "Source/data/items.lua")
     return "linkCable" in items and re.search(r'celadonMart4FClerkText = \{[^}]*"linkCable"', items) is not None
 
 
-def playthrough(methods_by_key, allow_trade_evolution):
+def playthrough(methods_by_key, allow_link_cable):
     """Species one cartridge can reach.
 
-    trade:link and event:unreleased do not count. A level or stone evolution
-    counts when a previous form is reachable. Trade evolution counts only when
-    allow_trade_evolution is set. Pokered has no Link Cable item, so that flag
-    stays false there. The installed game sells LINK CABLE at Celadon Mart.
+    trade:link, event:unreleased, and evolution:trade do not count. Cable Club
+    is excluded, and pokered trade evolution needs a second cartridge. A level
+    or stone evolution counts when a previous form is reachable. LINK CABLE
+    counts only when allow_link_cable is set, which is the Celadon Mart sale.
     """
     direct = {}
     evo = {}
@@ -662,7 +688,9 @@ def playthrough(methods_by_key, allow_trade_evolution):
             if not item.startswith("evolution:"):
                 continue
             _kind, trigger, rest = item.split(":", 2)
-            if trigger == "trade" and not allow_trade_evolution:
+            if trigger == "trade":
+                continue
+            if trigger == "link_cable" and not allow_link_cable:
                 continue
             prevo = rest.split(":", 1)[0]
             evo[key].append(prevo)
@@ -689,23 +717,27 @@ def compare(root=None, pokered=None):
     _maps, by_norm = load_map_constants(pokered)
     expected, expected_sources = pokered_methods(pokered, species, by_const)
     actual, actual_sources = game_methods(root, species, by_norm, by_const)
-    expected_reach = playthrough(expected, allow_trade_evolution=False)
-    actual_reach = playthrough(actual, allow_trade_evolution=link_cable_sold(root))
+    cable = link_cable_sold(root)
+    expected_reach = playthrough(expected, allow_link_cable=False)
+    actual_reach = playthrough(actual, allow_link_cable=cable)
     rows = []
     for row in species:
         key = row["key"]
         pokered_ids = _sorted(expected[key])
         game_ids = _sorted(actual[key])
+        pokered_only = [item for item in pokered_ids if item not in game_ids]
+        game_only = [item for item in game_ids if item not in pokered_ids]
+        approved = approved_record(key, pokered_only, game_only)
         defect = None
-        if pokered_ids != game_ids:
+        if approved is None and pokered_ids != game_ids:
             defect = {
                 "species": key,
                 "dex": row["dex"],
                 "kind": "method_mismatch",
-                "pokered_only": [item for item in pokered_ids if item not in game_ids],
-                "game_only": [item for item in game_ids if item not in pokered_ids],
+                "pokered_only": pokered_only,
+                "game_only": game_only,
             }
-        elif key not in actual_reach:
+        elif approved is None and key not in actual_reach:
             defect = {
                 "species": key,
                 "dex": row["dex"],
@@ -713,15 +745,6 @@ def compare(root=None, pokered=None):
                 "pokered_only": [],
                 "game_only": [],
                 "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
-            }
-        elif key not in expected_reach:
-            defect = {
-                "species": key,
-                "dex": row["dex"],
-                "kind": "link_cable",
-                "pokered_only": [],
-                "game_only": [],
-                "reason": "pokered trade evolution needs a second cartridge; the installed mart sells LINK CABLE",
             }
         rows.append({
             "dex": row["dex"],
@@ -737,6 +760,7 @@ def compare(root=None, pokered=None):
             "match": defect is None,
             "pokered_playthrough": key in expected_reach,
             "game_playthrough": key in actual_reach,
+            "approved": approved,
             "defect": defect,
         })
     return {
@@ -748,7 +772,7 @@ def compare(root=None, pokered=None):
 
 
 def evidence_document(row):
-    return {
+    document = {
         "schema": 1,
         "kind": "species-availability",
         "source_revision": row["source_revision"],
@@ -765,6 +789,9 @@ def evidence_document(row):
         "game_playthrough": row["game_playthrough"],
         "defect": row["defect"],
     }
+    if row["approved"]:
+        document["approved"] = row["approved"]
+    return document
 
 
 def _sha256(path):
@@ -809,42 +836,12 @@ def write_evidence(report, directory=None):
         "lane": "M1-DEX",
         "source_revision": REVISION,
         "evidence": evidence,
-        "row_updates": row_updates(report),
-        "system_update": system_update(),
         "pending_species_proofs": pending_species_proofs(report),
+        "promote": False,
     }
     fragment_path = directory / FRAGMENT_NAME
     fragment_path.write_text(json.dumps(fragment, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return fragment_path
-
-
-def row_updates(report):
-    updates = []
-    for row in report["species"]:
-        if not row["method_match"]:
-            note = "English Blue obtainability differs from pokered %s. See the species evidence defect." % REVISION[:12]
-        elif row["defect"] and row["defect"].get("kind") == "link_cable":
-            note = "Methods match pokered %s. Pokered needs a second cartridge. The installed mart sells LINK CABLE." % REVISION[:12]
-        elif not row["game_playthrough"]:
-            note = "Methods match pokered %s. A single Blue cartridge does not provide this species." % REVISION[:12]
-        else:
-            note = "English Blue obtainability matches pokered %s." % REVISION[:12]
-        updates.append({
-            "id": "species:%s" % row["species"],
-            "facet": "campaign_path",
-            "evidence_add": ["m1-dex-%s" % row["species"]],
-            "notes": note,
-        })
-    return updates
-
-
-def system_update():
-    return {
-        "id": "system:pokedex-availability",
-        "evidence_add": ["m1-dex-pokedex-availability"],
-        "notes": "Host obtainability record for English Blue at pokered af519899. Acceptance stays deferred until W1-GATE-B scopes evidence to the claimed behavior.",
-        "promote": False,
-    }
 
 
 def pending_species_proofs(report):
@@ -861,27 +858,14 @@ def pending_species_proofs(report):
 
 
 def apply_fragment(matrix, fragment):
-    data = json.loads(json.dumps(matrix))
-    data["evidence"].update(fragment["evidence"])
-    by_id = {row["id"]: row for row in data["rows"]}
-    for update in fragment["row_updates"]:
-        facet = by_id[update["id"]][update["facet"]]
-        for evidence_id in update["evidence_add"]:
-            if evidence_id not in facet["evidence"]:
-                facet["evidence"].append(evidence_id)
-        facet["notes"] = update["notes"]
-    patch = fragment["system_update"]
-    if patch.get("promote") is not False:
+    if fragment.get("promote") is not False:
         raise ValueError("species evidence must not promote acceptance")
-    facet = by_id[patch["id"]]["campaign_path"]
-    for evidence_id in patch["evidence_add"]:
-        if evidence_id not in facet["evidence"]:
-            facet["evidence"].append(evidence_id)
-    facet["notes"] = patch["notes"]
+    if fragment.get("row_updates") or fragment.get("system_update"):
+        raise ValueError("species evidence must not write coverage notes or catalog entries")
     for pending in fragment.get("pending_species_proofs") or []:
         if pending.get("promote") is not False:
             raise ValueError("pending species proof %s must not promote" % pending["id"])
-    return data
+    return json.loads(json.dumps(matrix))
 
 
 def release_findings(matrix, root=None):

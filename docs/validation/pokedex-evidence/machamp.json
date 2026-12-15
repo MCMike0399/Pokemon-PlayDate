@@ -1,24 +1,27 @@
 {
-  "const": "MACHAMP",
-  "defect": {
-    "dex": 68,
-    "game_only": [],
-    "kind": "link_cable",
-    "pokered_only": [],
-    "reason": "pokered trade evolution needs a second cartridge; the installed mart sells LINK CABLE",
-    "species": "machamp"
+  "approved": {
+    "decision": "Miguel 2026-11-12",
+    "path": "docs/validation/fidelity-ledger.md",
+    "rows": [
+      38,
+      39
+    ]
   },
+  "const": "MACHAMP",
+  "defect": null,
   "dex": 68,
   "game": [
+    "evolution:link_cable:machoke",
     "evolution:trade:machoke"
   ],
   "game_playthrough": true,
   "game_sources": {
+    "evolution:link_cable:machoke": "Source/data/evolutionData.lua",
     "evolution:trade:machoke": "Source/data/evolutionData.lua"
   },
   "kind": "species-availability",
-  "match": false,
-  "method_match": true,
+  "match": true,
+  "method_match": false,
   "pokered": [
     "evolution:trade:machoke"
   ],

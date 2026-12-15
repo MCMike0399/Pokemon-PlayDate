@@ -1,16 +1,14 @@
 {
-  "const": "MEW",
-  "defect": {
-    "dex": 151,
-    "game_only": [
-      "gift:event:CERULEAN_CAVE_1F:5"
-    ],
-    "kind": "method_mismatch",
-    "pokered_only": [
-      "event:unreleased"
-    ],
-    "species": "mew"
+  "approved": {
+    "decision": "Nov 12 Mew approval a7347868",
+    "path": "docs/validation/fidelity-ledger.md",
+    "rows": [
+      37,
+      39
+    ]
   },
+  "const": "MEW",
+  "defect": null,
   "dex": 151,
   "game": [
     "gift:event:CERULEAN_CAVE_1F:5"
@@ -20,7 +18,7 @@
     "gift:event:CERULEAN_CAVE_1F:5": "Source/data/postgame/story.json"
   },
   "kind": "species-availability",
-  "match": false,
+  "match": true,
   "method_match": false,
   "pokered": [
     "event:unreleased"

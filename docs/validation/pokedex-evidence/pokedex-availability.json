@@ -73,38 +73,6 @@
       "species": "arcanine"
     },
     {
-      "dex": 65,
-      "game_only": [],
-      "kind": "link_cable",
-      "pokered_only": [],
-      "reason": "pokered trade evolution needs a second cartridge; the installed mart sells LINK CABLE",
-      "species": "alakazam"
-    },
-    {
-      "dex": 68,
-      "game_only": [],
-      "kind": "link_cable",
-      "pokered_only": [],
-      "reason": "pokered trade evolution needs a second cartridge; the installed mart sells LINK CABLE",
-      "species": "machamp"
-    },
-    {
-      "dex": 76,
-      "game_only": [],
-      "kind": "link_cable",
-      "pokered_only": [],
-      "reason": "pokered trade evolution needs a second cartridge; the installed mart sells LINK CABLE",
-      "species": "golem"
-    },
-    {
-      "dex": 94,
-      "game_only": [],
-      "kind": "link_cable",
-      "pokered_only": [],
-      "reason": "pokered trade evolution needs a second cartridge; the installed mart sells LINK CABLE",
-      "species": "gengar"
-    },
-    {
       "dex": 123,
       "game_only": [],
       "kind": "unprovided",
@@ -119,22 +87,11 @@
       "pokered_only": [],
       "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
       "species": "electabuzz"
-    },
-    {
-      "dex": 151,
-      "game_only": [
-        "gift:event:CERULEAN_CAVE_1F:5"
-      ],
-      "kind": "method_mismatch",
-      "pokered_only": [
-        "event:unreleased"
-      ],
-      "species": "mew"
     }
   ],
   "kind": "pokedex-availability",
-  "matches": 135,
-  "method_matches": 150,
+  "matches": 140,
+  "method_matches": 146,
   "schema": 1,
   "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
   "species": 151,
