@@ -2,7 +2,7 @@
   "id": "M2-F2",
   "wave": 2,
   "summary": "Economy checkpoint. Paths are split across M2-F2-CORNER and M2-F2-SERVICES.",
-  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
   "depends_on": [
     "W0-6",
     "W0-5",

@@ -2,7 +2,7 @@
   "id": "M1-MOVE-BEHAVIOR",
   "wave": 1,
   "summary": "Move behavior. effects.lua is handed to M1-ABILITY. moveSupport.lua stays with M1-MOVE-DATA. Owns the runtime-move coverage registry and its tests.",
-  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
   "depends_on": [
     "W0-6",
     "M1-BATRULE",

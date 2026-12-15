@@ -2,7 +2,7 @@
   "id": "M3-MEAS",
   "wave": 3,
   "summary": "Measurement owner. Patches go through the owning lanes.",
-  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
   "depends_on": [
     "W0-6",
     "M1-RESIDENCY",

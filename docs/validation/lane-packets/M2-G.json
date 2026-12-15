@@ -2,7 +2,7 @@
   "id": "M2-G",
   "wave": 2,
   "summary": "Player-facing systems QA. Validator only. Fixes go to the M1 owners.",
-  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
   "depends_on": [
     "W0-6",
     "W0-5"
