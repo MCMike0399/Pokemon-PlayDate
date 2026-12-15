@@ -22,6 +22,8 @@
         "docs/plans/lane-manifest.json",
         "docs/validation/baseline-b456876f.md",
         "docs/validation/baseline-b456876f.json",
+        "docs/validation/compare-f5ce3dfd.md",
+        "docs/validation/compare-f5ce3dfd.json",
         "tools/tests/test_production_door_budget.py",
         "tools/tests/test_lane_e_party_import.py",
         "tools/tests/test_lane_e_revisit_leak.py",

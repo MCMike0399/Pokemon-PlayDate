@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1620,
+    "pure-host": 1623,
     "sdk-compile": 12,
     "simulator": 16,
     "device": 0
@@ -377,6 +377,7 @@
     "tools.tests.test_coverage_matrix.CurrentMatrixTests.test_dependency_missing_cycle_and_inventory_deletion_rejected": "pure-host",
     "tools.tests.test_coverage_matrix.CurrentMatrixTests.test_layer_mutants_and_unknown_evidence_rejected": "pure-host",
     "tools.tests.test_coverage_matrix.CurrentMatrixTests.test_old_false_missing_private_conflation_and_stale_source_rejected": "pure-host",
+    "tools.tests.test_coverage_release.ReleaseCoverageTests.test_release_fails_on_injected_reachable_unimplemented_move": "pure-host",
     "tools.tests.test_current1091_refresh.Current1091RefreshTests.test_all48_scopes_definitions_assertions_and_declared_states_retained": "pure-host",
     "tools.tests.test_dark_maps.DarkMapTests.test_only_rock_tunnel_is_dark": "pure-host",
     "tools.tests.test_daycare.DaycarePreparationTests.test_checked_generation_is_exact": "pure-host",
@@ -603,6 +604,7 @@
     "tools.tests.test_journey_history.JourneyHistoryTests.test_startup_helper_failure_or_deadline_never_acknowledges_or_replays": "pure-host",
     "tools.tests.test_journey_history.JourneyHistoryTests.test_startup_stale_ack_and_replayed_publication_refuse": "pure-host",
     "tools.tests.test_journey_history.JourneyHistoryTests.test_startup_wrong_identity_stage_or_generation_poison_without_ack": "pure-host",
+    "tools.tests.test_journey_parcel_fainted_lead.FaintedLeadParcelTests.test_fainted_lead_presses_the_party_slot_before_run": "pure-host",
     "tools.tests.test_journey_paths.JourneySnapshotPaths.test_nested_records_and_false_values_are_retained": "pure-host",
     "tools.tests.test_journey_paths.JourneySnapshotPaths.test_one_based_moves_match_runtime_paths": "pure-host",
     "tools.tests.test_jump_art.JumpArtTests.test_candidate_rejects_source_and_reference_mutation_and_never_overwrites": "pure-host",
@@ -1108,6 +1110,7 @@
     "tools.tests.test_move_verifier.SourceTests.test_truncated_row_fails_schema": "pure-host",
     "tools.tests.test_move_verifier.SourceTests.test_valid_cache_requires_no_network": "pure-host",
     "tools.tests.test_move_verifier.SourceTests.test_wrong_download_hash_is_not_cached": "pure-host",
+    "tools.tests.test_name_rater_bounds.NameRaterBoundsTests.test_off_map_event_is_skipped_and_in_map_event_is_dispatched": "pure-host",
     "tools.tests.test_native_cerulean_text.NativeCeruleanTextTests.test_clipboard_is_exact_source_empty_body": "pure-host",
     "tools.tests.test_native_cerulean_text.NativeCeruleanTextTests.test_global_boundaries_preserve_unknown_controls_and_line_numbers": "pure-host",
     "tools.tests.test_native_cerulean_text.NativeCeruleanTextTests.test_literal_utf8_and_only_text_artifacts_change": "pure-host",

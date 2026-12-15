@@ -296,9 +296,9 @@ def load_classes(project=None, path=None):
 
 
 def _outcome_from_exc(err):
-    text = ""
-    if err is not None:
-        text = str(err[1])
+    if err is None or isinstance(err[1], AssertionError):
+        return None
+    text = str(err[1])
     lowered = text.lower()
     if any(marker in lowered for marker in RESOURCE_MARKERS):
         return "resource-failure", text.splitlines()[0][:300] if text else ""
