@@ -125,6 +125,12 @@ function WorldMotionData.normalize(payload,descriptor,location,flags)
         intrinsic(value,spec,descriptor)
         if WorldMotionData.visible(spec,flags)then
             placed(value,spec,descriptor,reserve)
+            if not spec.random and spec.role ~= "boulder" then
+                local cell = value.y * descriptor.width + value.x + 1
+                local onRoute = value.x == spec.x and value.y == spec.y
+                    or spec.script_positions and spec.script_positions[cell] == true
+                assert(onRoute, "scripted actor left its source route")
+            end
             result.actors[#result.actors+1]=copy(value)
         else
             -- A corrected source visibility rule must keep an older saved actor

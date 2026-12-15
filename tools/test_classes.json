@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1647,
+    "pure-host": 1649,
     "sdk-compile": 12,
     "simulator": 16,
     "device": 0
@@ -1016,6 +1016,8 @@
     "tools.tests.test_linux_malloc_history.LinuxMallocHistoryTests.test_malloc_row_is_the_show_log_line_even_when_ocr_mangles_the_name": "pure-host",
     "tools.tests.test_linux_malloc_history.LinuxMallocHistoryTests.test_pool_guard_refuses_any_other_size_and_does_not_write_the_ini": "pure-host",
     "tools.tests.test_linux_malloc_history.LinuxMallocHistoryTests.test_refresh_point_is_left_of_the_clear_icon": "pure-host",
+    "tools.tests.test_lorelei_continue.LoreleiContinueTests.test_continue_keeps_lorelei_and_starts_her_fight": "pure-host",
+    "tools.tests.test_lorelei_continue.LoreleiContinueTests.test_fixture_is_the_lane_j_save": "pure-host",
     "tools.tests.test_lorelei_warp_arrival.LoreleiWarpArrivalTests.test_return_stands_on_the_solid_exit_and_a_sealed_exit_fails": "pure-host",
     "tools.tests.test_low_kick_payday_taunt_weather.LowKickPayDayTauntWeatherTests.test_weight_coins_taunt_and_weather": "pure-host",
     "tools.tests.test_map_generator.GeneratorTests.test_all_source_png_filters_preserve_four_shades": "pure-host",
