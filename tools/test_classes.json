@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1655,
+    "pure-host": 1658,
     "sdk-compile": 12,
     "simulator": 16,
     "device": 0
@@ -1215,6 +1215,7 @@
     "tools.tests.test_protocol.ProtocolTests.test_atomic_json_preserves_multibyte_text_and_json_escaping": "pure-host",
     "tools.tests.test_protocol.ProtocolTests.test_closed_owner_cannot_send": "pure-host",
     "tools.tests.test_protocol.ProtocolTests.test_corrupt_reply_blocks_next_send_until_recovery": "pure-host",
+    "tools.tests.test_protocol.ProtocolTests.test_empty_reply_is_not_accepted_until_the_checksum_matches": "pure-host",
     "tools.tests.test_protocol.ProtocolTests.test_exclusive_lock_and_recovery": "pure-host",
     "tools.tests.test_protocol.ProtocolTests.test_fatal_error_during_request_stops_wait_without_publishing_cancellation": "pure-host",
     "tools.tests.test_protocol.ProtocolTests.test_fingerprint_uses_staged_source_after_copy": "pure-host",
@@ -1228,9 +1229,11 @@
     "tools.tests.test_protocol.ProtocolTests.test_ready_handshake_and_wrong_build": "pure-host",
     "tools.tests.test_protocol.ProtocolTests.test_second_client_cannot_bypass_ownership": "pure-host",
     "tools.tests.test_protocol.ProtocolTests.test_second_runner_rejected_before_prepare": "pure-host",
+    "tools.tests.test_protocol.ProtocolTests.test_short_result_with_the_same_id_waits_for_the_checksummed_body": "pure-host",
     "tools.tests.test_protocol.ProtocolTests.test_stale_id_is_never_accepted": "pure-host",
     "tools.tests.test_protocol.ProtocolTests.test_success_missing_snapshot_is_failure": "pure-host",
     "tools.tests.test_protocol.ProtocolTests.test_timeout_sends_cancel_and_requires_ack": "pure-host",
+    "tools.tests.test_protocol.ProtocolTests.test_truncated_reply_is_not_accepted_until_the_checksum_matches": "pure-host",
     "tools.tests.test_protocol.ProtocolTests.test_unconfirmed_timeout_blocks_reuse": "pure-host",
     "tools.tests.test_protocol.ProtocolTests.test_unicode_request_uses_literal_utf8_and_matching_evidence_bytes": "pure-host",
     "tools.tests.test_protocol.ProtocolTests.test_wrong_identity_fatal_error_refuses_before_input_publication": "pure-host",
