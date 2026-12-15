@@ -20024,7 +20024,7 @@
         "evidence": [
           "main950"
         ],
-        "notes": "Record actual acquisition; original151technical support does not mean all151catchable in Blue. No inventedMew or hiddenability source. Original event-onlyMew/exclusives policy explicit."
+        "notes": "Host obtainability record for English Blue at pokered af519899. Acceptance stays deferred until W1-GATE-B scopes evidence to the claimed behavior."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46042,6 +46042,9 @@
     },
     {
       "id": "species:bulbasaur",
+      "inventory_ids": [
+        "gift:starter:OAKS_LAB:5"
+      ],
       "kind": "species",
       "title": "BULBASAUR",
       "owner": "rules",
@@ -46064,7 +46067,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46086,6 +46089,9 @@
     },
     {
       "id": "species:ivysaur",
+      "inventory_ids": [
+        "evolution:level:bulbasaur:16"
+      ],
       "kind": "species",
       "title": "IVYSAUR",
       "owner": "rules",
@@ -46108,7 +46114,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46130,6 +46136,9 @@
     },
     {
       "id": "species:venusaur",
+      "inventory_ids": [
+        "evolution:level:ivysaur:32"
+      ],
       "kind": "species",
       "title": "VENUSAUR",
       "owner": "rules",
@@ -46152,7 +46161,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46174,6 +46183,9 @@
     },
     {
       "id": "species:charmander",
+      "inventory_ids": [
+        "gift:starter:OAKS_LAB:5"
+      ],
       "kind": "species",
       "title": "CHARMANDER",
       "owner": "rules",
@@ -46196,7 +46208,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46218,6 +46230,9 @@
     },
     {
       "id": "species:charmeleon",
+      "inventory_ids": [
+        "evolution:level:charmander:16"
+      ],
       "kind": "species",
       "title": "CHARMELEON",
       "owner": "rules",
@@ -46240,7 +46255,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46262,6 +46277,9 @@
     },
     {
       "id": "species:charizard",
+      "inventory_ids": [
+        "evolution:level:charmeleon:36"
+      ],
       "kind": "species",
       "title": "CHARIZARD",
       "owner": "rules",
@@ -46284,7 +46302,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46306,6 +46324,9 @@
     },
     {
       "id": "species:squirtle",
+      "inventory_ids": [
+        "gift:starter:OAKS_LAB:5"
+      ],
       "kind": "species",
       "title": "SQUIRTLE",
       "owner": "rules",
@@ -46328,7 +46349,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46350,6 +46371,9 @@
     },
     {
       "id": "species:wartortle",
+      "inventory_ids": [
+        "evolution:level:squirtle:16"
+      ],
       "kind": "species",
       "title": "WARTORTLE",
       "owner": "rules",
@@ -46372,7 +46396,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46394,6 +46418,9 @@
     },
     {
       "id": "species:blastoise",
+      "inventory_ids": [
+        "evolution:level:wartortle:36"
+      ],
       "kind": "species",
       "title": "BLASTOISE",
       "owner": "rules",
@@ -46416,7 +46443,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46438,6 +46465,16 @@
     },
     {
       "id": "species:caterpie",
+      "inventory_ids": [
+        "wild:grass:ROUTE_24:7",
+        "wild:grass:ROUTE_25:8",
+        "wild:grass:ROUTE_2:3",
+        "wild:grass:ROUTE_2:4",
+        "wild:grass:ROUTE_2:5",
+        "wild:grass:VIRIDIAN_FOREST:3",
+        "wild:grass:VIRIDIAN_FOREST:4",
+        "wild:grass:VIRIDIAN_FOREST:5"
+      ],
       "kind": "species",
       "title": "CATERPIE",
       "owner": "rules",
@@ -46460,7 +46497,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46482,6 +46519,14 @@
     },
     {
       "id": "species:metapod",
+      "inventory_ids": [
+        "evolution:level:caterpie:7",
+        "wild:grass:ROUTE_24:8",
+        "wild:grass:ROUTE_25:9",
+        "wild:grass:VIRIDIAN_FOREST:4",
+        "wild:grass:VIRIDIAN_FOREST:5",
+        "wild:grass:VIRIDIAN_FOREST:6"
+      ],
       "kind": "species",
       "title": "METAPOD",
       "owner": "rules",
@@ -46504,7 +46549,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46526,6 +46571,9 @@
     },
     {
       "id": "species:butterfree",
+      "inventory_ids": [
+        "evolution:level:metapod:10"
+      ],
       "kind": "species",
       "title": "BUTTERFREE",
       "owner": "rules",
@@ -46548,7 +46596,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46570,6 +46618,10 @@
     },
     {
       "id": "species:weedle",
+      "inventory_ids": [
+        "wild:grass:ROUTE_25:8",
+        "wild:grass:VIRIDIAN_FOREST:3"
+      ],
       "kind": "species",
       "title": "WEEDLE",
       "owner": "rules",
@@ -46592,7 +46644,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46614,6 +46666,11 @@
     },
     {
       "id": "species:kakuna",
+      "inventory_ids": [
+        "evolution:level:weedle:7",
+        "wild:grass:ROUTE_25:7",
+        "wild:grass:VIRIDIAN_FOREST:4"
+      ],
       "kind": "species",
       "title": "KAKUNA",
       "owner": "rules",
@@ -46636,7 +46693,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46658,6 +46715,9 @@
     },
     {
       "id": "species:beedrill",
+      "inventory_ids": [
+        "evolution:level:kakuna:10"
+      ],
       "kind": "species",
       "title": "BEEDRILL",
       "owner": "rules",
@@ -46680,7 +46740,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46702,6 +46762,40 @@
     },
     {
       "id": "species:pidgey",
+      "inventory_ids": [
+        "wild:grass:ROUTE_12:23",
+        "wild:grass:ROUTE_12:25",
+        "wild:grass:ROUTE_12:27",
+        "wild:grass:ROUTE_13:25",
+        "wild:grass:ROUTE_13:27",
+        "wild:grass:ROUTE_14:26",
+        "wild:grass:ROUTE_15:23",
+        "wild:grass:ROUTE_1:2",
+        "wild:grass:ROUTE_1:3",
+        "wild:grass:ROUTE_1:4",
+        "wild:grass:ROUTE_1:5",
+        "wild:grass:ROUTE_21:21",
+        "wild:grass:ROUTE_21:23",
+        "wild:grass:ROUTE_24:12",
+        "wild:grass:ROUTE_24:13",
+        "wild:grass:ROUTE_25:13",
+        "wild:grass:ROUTE_2:3",
+        "wild:grass:ROUTE_2:4",
+        "wild:grass:ROUTE_2:5",
+        "wild:grass:ROUTE_3:6",
+        "wild:grass:ROUTE_3:7",
+        "wild:grass:ROUTE_3:8",
+        "wild:grass:ROUTE_5:13",
+        "wild:grass:ROUTE_5:15",
+        "wild:grass:ROUTE_5:16",
+        "wild:grass:ROUTE_6:13",
+        "wild:grass:ROUTE_6:15",
+        "wild:grass:ROUTE_6:16",
+        "wild:grass:ROUTE_7:19",
+        "wild:grass:ROUTE_7:22",
+        "wild:grass:ROUTE_8:18",
+        "wild:grass:ROUTE_8:20"
+      ],
       "kind": "species",
       "title": "PIDGEY",
       "owner": "rules",
@@ -46724,7 +46818,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46746,6 +46840,15 @@
     },
     {
       "id": "species:pidgeotto",
+      "inventory_ids": [
+        "evolution:level:pidgey:18",
+        "wild:grass:ROUTE_14:28",
+        "wild:grass:ROUTE_14:30",
+        "wild:grass:ROUTE_15:28",
+        "wild:grass:ROUTE_15:30",
+        "wild:grass:ROUTE_21:30",
+        "wild:grass:ROUTE_21:32"
+      ],
       "kind": "species",
       "title": "PIDGEOTTO",
       "owner": "rules",
@@ -46768,7 +46871,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46790,6 +46893,9 @@
     },
     {
       "id": "species:pidgeot",
+      "inventory_ids": [
+        "evolution:level:pidgeotto:36"
+      ],
       "kind": "species",
       "title": "PIDGEOT",
       "owner": "rules",
@@ -46812,7 +46918,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46834,6 +46940,29 @@
     },
     {
       "id": "species:rattata",
+      "inventory_ids": [
+        "wild:grass:ROUTE_16:18",
+        "wild:grass:ROUTE_16:20",
+        "wild:grass:ROUTE_16:22",
+        "wild:grass:ROUTE_1:2",
+        "wild:grass:ROUTE_1:3",
+        "wild:grass:ROUTE_1:4",
+        "wild:grass:ROUTE_21:21",
+        "wild:grass:ROUTE_21:23",
+        "wild:grass:ROUTE_22:2",
+        "wild:grass:ROUTE_22:3",
+        "wild:grass:ROUTE_22:4",
+        "wild:grass:ROUTE_2:2",
+        "wild:grass:ROUTE_2:3",
+        "wild:grass:ROUTE_2:4",
+        "wild:grass:ROUTE_2:5",
+        "wild:grass:ROUTE_4:10",
+        "wild:grass:ROUTE_4:12",
+        "wild:grass:ROUTE_4:8",
+        "wild:grass:ROUTE_9:14",
+        "wild:grass:ROUTE_9:16",
+        "wild:grass:ROUTE_9:17"
+      ],
       "kind": "species",
       "title": "RATTATA",
       "owner": "rules",
@@ -46856,7 +46985,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46878,6 +47007,17 @@
     },
     {
       "id": "species:raticate",
+      "inventory_ids": [
+        "evolution:level:rattata:20",
+        "wild:grass:ROUTE_16:23",
+        "wild:grass:ROUTE_16:25",
+        "wild:grass:ROUTE_17:25",
+        "wild:grass:ROUTE_17:27",
+        "wild:grass:ROUTE_17:29",
+        "wild:grass:ROUTE_18:25",
+        "wild:grass:ROUTE_18:29",
+        "wild:grass:ROUTE_21:30"
+      ],
       "kind": "species",
       "title": "RATICATE",
       "owner": "rules",
@@ -46900,7 +47040,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46922,6 +47062,33 @@
     },
     {
       "id": "species:spearow",
+      "inventory_ids": [
+        "wild:grass:ROUTE_10:13",
+        "wild:grass:ROUTE_10:16",
+        "wild:grass:ROUTE_10:17",
+        "wild:grass:ROUTE_11:13",
+        "wild:grass:ROUTE_11:15",
+        "wild:grass:ROUTE_11:17",
+        "wild:grass:ROUTE_16:20",
+        "wild:grass:ROUTE_16:22",
+        "wild:grass:ROUTE_17:20",
+        "wild:grass:ROUTE_17:22",
+        "wild:grass:ROUTE_18:20",
+        "wild:grass:ROUTE_18:22",
+        "wild:grass:ROUTE_22:3",
+        "wild:grass:ROUTE_22:5",
+        "wild:grass:ROUTE_23:26",
+        "wild:grass:ROUTE_3:5",
+        "wild:grass:ROUTE_3:6",
+        "wild:grass:ROUTE_3:7",
+        "wild:grass:ROUTE_3:8",
+        "wild:grass:ROUTE_4:10",
+        "wild:grass:ROUTE_4:12",
+        "wild:grass:ROUTE_4:8",
+        "wild:grass:ROUTE_9:13",
+        "wild:grass:ROUTE_9:16",
+        "wild:grass:ROUTE_9:17"
+      ],
       "kind": "species",
       "title": "SPEAROW",
       "owner": "rules",
@@ -46944,7 +47111,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -46966,6 +47133,17 @@
     },
     {
       "id": "species:fearow",
+      "inventory_ids": [
+        "evolution:level:spearow:20",
+        "wild:grass:ROUTE_17:25",
+        "wild:grass:ROUTE_17:27",
+        "wild:grass:ROUTE_18:25",
+        "wild:grass:ROUTE_18:27",
+        "wild:grass:ROUTE_18:29",
+        "wild:grass:ROUTE_23:38",
+        "wild:grass:ROUTE_23:41",
+        "wild:grass:ROUTE_23:43"
+      ],
       "kind": "species",
       "title": "FEAROW",
       "owner": "rules",
@@ -46988,7 +47166,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47010,6 +47188,9 @@
     },
     {
       "id": "species:ekans",
+      "inventory_ids": [
+        "trade:link"
+      ],
       "kind": "species",
       "title": "EKANS",
       "owner": "rules",
@@ -47032,7 +47213,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "Methods match pokered af519899719f. A single Blue cartridge does not provide this species."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47054,6 +47235,9 @@
     },
     {
       "id": "species:arbok",
+      "inventory_ids": [
+        "evolution:level:ekans:22"
+      ],
       "kind": "species",
       "title": "ARBOK",
       "owner": "rules",
@@ -47076,7 +47260,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "Methods match pokered af519899719f. A single Blue cartridge does not provide this species."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47098,6 +47282,12 @@
     },
     {
       "id": "species:pikachu",
+      "inventory_ids": [
+        "wild:grass:POWER_PLANT:20",
+        "wild:grass:POWER_PLANT:24",
+        "wild:grass:VIRIDIAN_FOREST:3",
+        "wild:grass:VIRIDIAN_FOREST:5"
+      ],
       "kind": "species",
       "title": "PIKACHU",
       "owner": "rules",
@@ -47120,7 +47310,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47142,6 +47332,13 @@
     },
     {
       "id": "species:raichu",
+      "inventory_ids": [
+        "evolution:stone:pikachu:thunderStone",
+        "wild:grass:CERULEAN_CAVE_1F:53",
+        "wild:grass:CERULEAN_CAVE_B1F:64",
+        "wild:grass:POWER_PLANT:33",
+        "wild:grass:POWER_PLANT:36"
+      ],
       "kind": "species",
       "title": "RAICHU",
       "owner": "rules",
@@ -47164,7 +47361,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47186,6 +47383,26 @@
     },
     {
       "id": "species:sandshrew",
+      "inventory_ids": [
+        "wild:grass:ROUTE_10:11",
+        "wild:grass:ROUTE_10:13",
+        "wild:grass:ROUTE_10:15",
+        "wild:grass:ROUTE_10:17",
+        "wild:grass:ROUTE_11:12",
+        "wild:grass:ROUTE_11:14",
+        "wild:grass:ROUTE_11:15",
+        "wild:grass:ROUTE_23:26",
+        "wild:grass:ROUTE_4:10",
+        "wild:grass:ROUTE_4:12",
+        "wild:grass:ROUTE_4:6",
+        "wild:grass:ROUTE_4:8",
+        "wild:grass:ROUTE_8:17",
+        "wild:grass:ROUTE_8:19",
+        "wild:grass:ROUTE_9:11",
+        "wild:grass:ROUTE_9:13",
+        "wild:grass:ROUTE_9:15",
+        "wild:grass:ROUTE_9:17"
+      ],
       "kind": "species",
       "title": "SANDSHREW",
       "owner": "rules",
@@ -47208,7 +47425,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47230,6 +47447,12 @@
     },
     {
       "id": "species:sandslash",
+      "inventory_ids": [
+        "evolution:level:sandshrew:22",
+        "wild:grass:CERULEAN_CAVE_1F:52",
+        "wild:grass:CERULEAN_CAVE_B1F:57",
+        "wild:grass:ROUTE_23:41"
+      ],
       "kind": "species",
       "title": "SANDSLASH",
       "owner": "rules",
@@ -47252,7 +47475,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47274,6 +47497,16 @@
     },
     {
       "id": "species:nidoranF",
+      "inventory_ids": [
+        "in_game_trade:SPOT:nidoranM",
+        "wild:grass:ROUTE_22:2",
+        "wild:grass:ROUTE_22:3",
+        "wild:grass:ROUTE_22:4",
+        "wild:grass:SAFARI_ZONE_CENTER:22",
+        "wild:grass:SAFARI_ZONE_EAST:24",
+        "wild:grass:SAFARI_ZONE_NORTH:22",
+        "wild:grass:SAFARI_ZONE_WEST:25"
+      ],
       "kind": "species",
       "title": "NIDORAN F",
       "owner": "rules",
@@ -47296,7 +47529,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47318,6 +47551,14 @@
     },
     {
       "id": "species:nidorina",
+      "inventory_ids": [
+        "evolution:level:nidoranF:16",
+        "in_game_trade:TERRY:nidorino",
+        "wild:grass:SAFARI_ZONE_CENTER:31",
+        "wild:grass:SAFARI_ZONE_EAST:33",
+        "wild:grass:SAFARI_ZONE_NORTH:30",
+        "wild:grass:SAFARI_ZONE_WEST:33"
+      ],
       "kind": "species",
       "title": "NIDORINA",
       "owner": "rules",
@@ -47340,7 +47581,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47362,6 +47603,9 @@
     },
     {
       "id": "species:nidoqueen",
+      "inventory_ids": [
+        "evolution:stone:nidorina:moonStone"
+      ],
       "kind": "species",
       "title": "NIDOQUEEN",
       "owner": "rules",
@@ -47384,7 +47628,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47406,6 +47650,12 @@
     },
     {
       "id": "species:nidoranM",
+      "inventory_ids": [
+        "wild:grass:ROUTE_22:3",
+        "wild:grass:ROUTE_22:4",
+        "wild:grass:SAFARI_ZONE_EAST:24",
+        "wild:grass:SAFARI_ZONE_WEST:25"
+      ],
       "kind": "species",
       "title": "NIDORAN M",
       "owner": "rules",
@@ -47428,7 +47678,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47450,6 +47700,12 @@
     },
     {
       "id": "species:nidorino",
+      "inventory_ids": [
+        "evolution:level:nidoranM:16",
+        "gift:prize:GAME_CORNER:17",
+        "wild:grass:SAFARI_ZONE_CENTER:31",
+        "wild:grass:SAFARI_ZONE_NORTH:30"
+      ],
       "kind": "species",
       "title": "NIDORINO",
       "owner": "rules",
@@ -47472,7 +47728,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47494,6 +47750,9 @@
     },
     {
       "id": "species:nidoking",
+      "inventory_ids": [
+        "evolution:stone:nidorino:moonStone"
+      ],
       "kind": "species",
       "title": "NIDOKING",
       "owner": "rules",
@@ -47516,7 +47775,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47538,6 +47797,13 @@
     },
     {
       "id": "species:clefairy",
+      "inventory_ids": [
+        "gift:prize:GAME_CORNER:12",
+        "wild:grass:MT_MOON_1F:8",
+        "wild:grass:MT_MOON_B1F:9",
+        "wild:grass:MT_MOON_B2F:10",
+        "wild:grass:MT_MOON_B2F:12"
+      ],
       "kind": "species",
       "title": "CLEFAIRY",
       "owner": "rules",
@@ -47560,7 +47826,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47582,6 +47848,9 @@
     },
     {
       "id": "species:clefable",
+      "inventory_ids": [
+        "evolution:stone:clefairy:moonStone"
+      ],
       "kind": "species",
       "title": "CLEFABLE",
       "owner": "rules",
@@ -47604,7 +47873,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47626,6 +47895,18 @@
     },
     {
       "id": "species:vulpix",
+      "inventory_ids": [
+        "wild:grass:POKEMON_MANSION_1F:34",
+        "wild:grass:POKEMON_MANSION_2F:32",
+        "wild:grass:POKEMON_MANSION_3F:33",
+        "wild:grass:POKEMON_MANSION_B1F:35",
+        "wild:grass:ROUTE_7:18",
+        "wild:grass:ROUTE_7:20",
+        "wild:grass:ROUTE_8:15",
+        "wild:grass:ROUTE_8:16",
+        "wild:grass:ROUTE_8:17",
+        "wild:grass:ROUTE_8:18"
+      ],
       "kind": "species",
       "title": "VULPIX",
       "owner": "rules",
@@ -47648,7 +47929,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47670,6 +47951,9 @@
     },
     {
       "id": "species:ninetales",
+      "inventory_ids": [
+        "evolution:stone:vulpix:fireStone"
+      ],
       "kind": "species",
       "title": "NINETALES",
       "owner": "rules",
@@ -47692,7 +47976,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47714,6 +47998,11 @@
     },
     {
       "id": "species:jigglypuff",
+      "inventory_ids": [
+        "wild:grass:ROUTE_3:3",
+        "wild:grass:ROUTE_3:5",
+        "wild:grass:ROUTE_3:7"
+      ],
       "kind": "species",
       "title": "JIGGLYPUFF",
       "owner": "rules",
@@ -47736,7 +48025,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47758,6 +48047,10 @@
     },
     {
       "id": "species:wigglytuff",
+      "inventory_ids": [
+        "evolution:stone:jigglypuff:moonStone",
+        "wild:grass:CERULEAN_CAVE_2F:54"
+      ],
       "kind": "species",
       "title": "WIGGLYTUFF",
       "owner": "rules",
@@ -47780,7 +48073,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47802,6 +48095,34 @@
     },
     {
       "id": "species:zubat",
+      "inventory_ids": [
+        "wild:grass:MT_MOON_1F:10",
+        "wild:grass:MT_MOON_1F:11",
+        "wild:grass:MT_MOON_1F:6",
+        "wild:grass:MT_MOON_1F:7",
+        "wild:grass:MT_MOON_1F:8",
+        "wild:grass:MT_MOON_1F:9",
+        "wild:grass:MT_MOON_B1F:10",
+        "wild:grass:MT_MOON_B1F:11",
+        "wild:grass:MT_MOON_B1F:7",
+        "wild:grass:MT_MOON_B1F:8",
+        "wild:grass:MT_MOON_B1F:9",
+        "wild:grass:MT_MOON_B2F:10",
+        "wild:grass:MT_MOON_B2F:11",
+        "wild:grass:MT_MOON_B2F:12",
+        "wild:grass:MT_MOON_B2F:9",
+        "wild:grass:ROCK_TUNNEL_1F:15",
+        "wild:grass:ROCK_TUNNEL_1F:16",
+        "wild:grass:ROCK_TUNNEL_1F:17",
+        "wild:grass:ROCK_TUNNEL_1F:18",
+        "wild:grass:ROCK_TUNNEL_B1F:16",
+        "wild:grass:ROCK_TUNNEL_B1F:17",
+        "wild:grass:ROCK_TUNNEL_B1F:18",
+        "wild:grass:SEAFOAM_ISLANDS_1F:21",
+        "wild:grass:VICTORY_ROAD_1F:22",
+        "wild:grass:VICTORY_ROAD_2F:26",
+        "wild:grass:VICTORY_ROAD_3F:22"
+      ],
       "kind": "species",
       "title": "ZUBAT",
       "owner": "rules",
@@ -47824,7 +48145,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47846,6 +48167,16 @@
     },
     {
       "id": "species:golbat",
+      "inventory_ids": [
+        "evolution:level:zubat:22",
+        "wild:grass:CERULEAN_CAVE_1F:46",
+        "wild:grass:SEAFOAM_ISLANDS_1F:29",
+        "wild:grass:SEAFOAM_ISLANDS_B2F:30",
+        "wild:grass:SEAFOAM_ISLANDS_B4F:32",
+        "wild:grass:VICTORY_ROAD_1F:41",
+        "wild:grass:VICTORY_ROAD_2F:40",
+        "wild:grass:VICTORY_ROAD_3F:41"
+      ],
       "kind": "species",
       "title": "GOLBAT",
       "owner": "rules",
@@ -47868,7 +48199,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47890,6 +48221,9 @@
     },
     {
       "id": "species:oddish",
+      "inventory_ids": [
+        "trade:link"
+      ],
       "kind": "species",
       "title": "ODDISH",
       "owner": "rules",
@@ -47912,7 +48246,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "Methods match pokered af519899719f. A single Blue cartridge does not provide this species."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47934,6 +48268,9 @@
     },
     {
       "id": "species:gloom",
+      "inventory_ids": [
+        "evolution:level:oddish:21"
+      ],
       "kind": "species",
       "title": "GLOOM",
       "owner": "rules",
@@ -47956,7 +48293,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "Methods match pokered af519899719f. A single Blue cartridge does not provide this species."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -47978,6 +48315,9 @@
     },
     {
       "id": "species:vileplume",
+      "inventory_ids": [
+        "evolution:stone:gloom:leafStone"
+      ],
       "kind": "species",
       "title": "VILEPLUME",
       "owner": "rules",
@@ -48000,7 +48340,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "Methods match pokered af519899719f. A single Blue cartridge does not provide this species."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48022,6 +48362,14 @@
     },
     {
       "id": "species:paras",
+      "inventory_ids": [
+        "wild:grass:MT_MOON_1F:8",
+        "wild:grass:MT_MOON_B1F:10",
+        "wild:grass:MT_MOON_B2F:10",
+        "wild:grass:MT_MOON_B2F:12",
+        "wild:grass:SAFARI_ZONE_EAST:22",
+        "wild:grass:SAFARI_ZONE_NORTH:23"
+      ],
       "kind": "species",
       "title": "PARAS",
       "owner": "rules",
@@ -48044,7 +48392,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48066,6 +48414,13 @@
     },
     {
       "id": "species:parasect",
+      "inventory_ids": [
+        "evolution:level:paras:24",
+        "wild:grass:CERULEAN_CAVE_1F:52",
+        "wild:grass:CERULEAN_CAVE_B1F:64",
+        "wild:grass:SAFARI_ZONE_CENTER:30",
+        "wild:grass:SAFARI_ZONE_EAST:25"
+      ],
       "kind": "species",
       "title": "PARASECT",
       "owner": "rules",
@@ -48088,7 +48443,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48110,6 +48465,18 @@
     },
     {
       "id": "species:venonat",
+      "inventory_ids": [
+        "wild:grass:ROUTE_12:24",
+        "wild:grass:ROUTE_12:26",
+        "wild:grass:ROUTE_13:24",
+        "wild:grass:ROUTE_13:26",
+        "wild:grass:ROUTE_14:24",
+        "wild:grass:ROUTE_14:26",
+        "wild:grass:ROUTE_15:26",
+        "wild:grass:ROUTE_15:28",
+        "wild:grass:SAFARI_ZONE_CENTER:22",
+        "wild:grass:SAFARI_ZONE_WEST:23"
+      ],
       "kind": "species",
       "title": "VENONAT",
       "owner": "rules",
@@ -48132,7 +48499,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48154,6 +48521,14 @@
     },
     {
       "id": "species:venomoth",
+      "inventory_ids": [
+        "evolution:level:venonat:31",
+        "wild:grass:CERULEAN_CAVE_1F:49",
+        "wild:grass:CERULEAN_CAVE_2F:51",
+        "wild:grass:SAFARI_ZONE_NORTH:32",
+        "wild:grass:SAFARI_ZONE_WEST:31",
+        "wild:grass:VICTORY_ROAD_3F:40"
+      ],
       "kind": "species",
       "title": "VENOMOTH",
       "owner": "rules",
@@ -48176,7 +48551,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48198,6 +48573,16 @@
     },
     {
       "id": "species:diglett",
+      "inventory_ids": [
+        "wild:grass:DIGLETTS_CAVE:15",
+        "wild:grass:DIGLETTS_CAVE:16",
+        "wild:grass:DIGLETTS_CAVE:17",
+        "wild:grass:DIGLETTS_CAVE:18",
+        "wild:grass:DIGLETTS_CAVE:19",
+        "wild:grass:DIGLETTS_CAVE:20",
+        "wild:grass:DIGLETTS_CAVE:21",
+        "wild:grass:DIGLETTS_CAVE:22"
+      ],
       "kind": "species",
       "title": "DIGLETT",
       "owner": "rules",
@@ -48220,7 +48605,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48242,6 +48627,11 @@
     },
     {
       "id": "species:dugtrio",
+      "inventory_ids": [
+        "evolution:level:diglett:26",
+        "wild:grass:DIGLETTS_CAVE:29",
+        "wild:grass:DIGLETTS_CAVE:31"
+      ],
       "kind": "species",
       "title": "DUGTRIO",
       "owner": "rules",
@@ -48264,7 +48654,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48286,6 +48676,22 @@
     },
     {
       "id": "species:meowth",
+      "inventory_ids": [
+        "wild:grass:ROUTE_5:10",
+        "wild:grass:ROUTE_5:12",
+        "wild:grass:ROUTE_5:14",
+        "wild:grass:ROUTE_5:16",
+        "wild:grass:ROUTE_6:10",
+        "wild:grass:ROUTE_6:12",
+        "wild:grass:ROUTE_6:14",
+        "wild:grass:ROUTE_6:16",
+        "wild:grass:ROUTE_7:17",
+        "wild:grass:ROUTE_7:18",
+        "wild:grass:ROUTE_7:19",
+        "wild:grass:ROUTE_7:20",
+        "wild:grass:ROUTE_8:18",
+        "wild:grass:ROUTE_8:20"
+      ],
       "kind": "species",
       "title": "MEOWTH",
       "owner": "rules",
@@ -48308,7 +48714,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48330,6 +48736,9 @@
     },
     {
       "id": "species:persian",
+      "inventory_ids": [
+        "evolution:level:meowth:28"
+      ],
       "kind": "species",
       "title": "PERSIAN",
       "owner": "rules",
@@ -48352,7 +48761,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48374,6 +48783,26 @@
     },
     {
       "id": "species:psyduck",
+      "inventory_ids": [
+        "wild:grass:SEAFOAM_ISLANDS_1F:30",
+        "wild:grass:SEAFOAM_ISLANDS_B1F:28",
+        "wild:grass:SEAFOAM_ISLANDS_B1F:30",
+        "wild:grass:SEAFOAM_ISLANDS_B2F:30",
+        "wild:grass:SEAFOAM_ISLANDS_B2F:32",
+        "wild:grass:SEAFOAM_ISLANDS_B3F:31",
+        "wild:grass:SEAFOAM_ISLANDS_B3F:33",
+        "wild:grass:SEAFOAM_ISLANDS_B4F:29",
+        "wild:grass:SEAFOAM_ISLANDS_B4F:31",
+        "wild:super_rod:CERULEAN_CITY:15",
+        "wild:super_rod:CERULEAN_GYM:15",
+        "wild:super_rod:ROUTE_24:15",
+        "wild:super_rod:ROUTE_25:15",
+        "wild:super_rod:ROUTE_4:15",
+        "wild:super_rod:SAFARI_ZONE_CENTER:15",
+        "wild:super_rod:SAFARI_ZONE_EAST:15",
+        "wild:super_rod:SAFARI_ZONE_NORTH:15",
+        "wild:super_rod:SAFARI_ZONE_WEST:15"
+      ],
       "kind": "species",
       "title": "PSYDUCK",
       "owner": "rules",
@@ -48396,7 +48825,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48418,6 +48847,11 @@
     },
     {
       "id": "species:golduck",
+      "inventory_ids": [
+        "evolution:level:psyduck:33",
+        "wild:grass:SEAFOAM_ISLANDS_B2F:37",
+        "wild:grass:SEAFOAM_ISLANDS_B4F:39"
+      ],
       "kind": "species",
       "title": "GOLDUCK",
       "owner": "rules",
@@ -48440,7 +48874,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48462,6 +48896,9 @@
     },
     {
       "id": "species:mankey",
+      "inventory_ids": [
+        "trade:link"
+      ],
       "kind": "species",
       "title": "MANKEY",
       "owner": "rules",
@@ -48484,7 +48921,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "Methods match pokered af519899719f. A single Blue cartridge does not provide this species."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48506,6 +48943,9 @@
     },
     {
       "id": "species:primeape",
+      "inventory_ids": [
+        "evolution:level:mankey:28"
+      ],
       "kind": "species",
       "title": "PRIMEAPE",
       "owner": "rules",
@@ -48528,7 +48968,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "Methods match pokered af519899719f. A single Blue cartridge does not provide this species."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48550,6 +48990,9 @@
     },
     {
       "id": "species:growlithe",
+      "inventory_ids": [
+        "trade:link"
+      ],
       "kind": "species",
       "title": "GROWLITHE",
       "owner": "rules",
@@ -48572,7 +49015,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "Methods match pokered af519899719f. A single Blue cartridge does not provide this species."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48594,6 +49037,9 @@
     },
     {
       "id": "species:arcanine",
+      "inventory_ids": [
+        "evolution:stone:growlithe:fireStone"
+      ],
       "kind": "species",
       "title": "ARCANINE",
       "owner": "rules",
@@ -48616,7 +49062,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "Methods match pokered af519899719f. A single Blue cartridge does not provide this species."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48638,6 +49084,12 @@
     },
     {
       "id": "species:poliwag",
+      "inventory_ids": [
+        "wild:good_rod:10",
+        "wild:super_rod:PALLET_TOWN:15",
+        "wild:super_rod:ROUTE_22:15",
+        "wild:super_rod:VIRIDIAN_CITY:15"
+      ],
       "kind": "species",
       "title": "POLIWAG",
       "owner": "rules",
@@ -48660,7 +49112,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48682,6 +49134,11 @@
     },
     {
       "id": "species:poliwhirl",
+      "inventory_ids": [
+        "evolution:level:poliwag:25",
+        "wild:super_rod:CELADON_CITY:23",
+        "wild:super_rod:ROUTE_10:23"
+      ],
       "kind": "species",
       "title": "POLIWHIRL",
       "owner": "rules",
@@ -48704,7 +49161,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48726,6 +49183,9 @@
     },
     {
       "id": "species:poliwrath",
+      "inventory_ids": [
+        "evolution:stone:poliwhirl:waterStone"
+      ],
       "kind": "species",
       "title": "POLIWRATH",
       "owner": "rules",
@@ -48748,7 +49208,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48770,6 +49230,14 @@
     },
     {
       "id": "species:abra",
+      "inventory_ids": [
+        "gift:prize:GAME_CORNER:6",
+        "wild:grass:ROUTE_24:10",
+        "wild:grass:ROUTE_24:12",
+        "wild:grass:ROUTE_24:8",
+        "wild:grass:ROUTE_25:10",
+        "wild:grass:ROUTE_25:12"
+      ],
       "kind": "species",
       "title": "ABRA",
       "owner": "rules",
@@ -48792,7 +49260,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48814,6 +49282,11 @@
     },
     {
       "id": "species:kadabra",
+      "inventory_ids": [
+        "evolution:level:abra:16",
+        "wild:grass:CERULEAN_CAVE_1F:49",
+        "wild:grass:CERULEAN_CAVE_2F:51"
+      ],
       "kind": "species",
       "title": "KADABRA",
       "owner": "rules",
@@ -48836,7 +49309,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48858,6 +49331,9 @@
     },
     {
       "id": "species:alakazam",
+      "inventory_ids": [
+        "evolution:trade:kadabra"
+      ],
       "kind": "species",
       "title": "ALAKAZAM",
       "owner": "rules",
@@ -48880,7 +49356,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "Methods match pokered af519899719f. Pokered needs a second cartridge. The installed mart sells LINK CABLE."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48902,6 +49378,15 @@
     },
     {
       "id": "species:machop",
+      "inventory_ids": [
+        "wild:grass:ROCK_TUNNEL_1F:15",
+        "wild:grass:ROCK_TUNNEL_1F:17",
+        "wild:grass:ROCK_TUNNEL_B1F:15",
+        "wild:grass:ROCK_TUNNEL_B1F:17",
+        "wild:grass:VICTORY_ROAD_1F:24",
+        "wild:grass:VICTORY_ROAD_2F:22",
+        "wild:grass:VICTORY_ROAD_3F:24"
+      ],
       "kind": "species",
       "title": "MACHOP",
       "owner": "rules",
@@ -48924,7 +49409,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48946,6 +49431,13 @@
     },
     {
       "id": "species:machoke",
+      "inventory_ids": [
+        "evolution:level:machop:28",
+        "wild:grass:VICTORY_ROAD_1F:42",
+        "wild:grass:VICTORY_ROAD_2F:41",
+        "wild:grass:VICTORY_ROAD_3F:42",
+        "wild:grass:VICTORY_ROAD_3F:45"
+      ],
       "kind": "species",
       "title": "MACHOKE",
       "owner": "rules",
@@ -48968,7 +49460,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -48990,6 +49482,9 @@
     },
     {
       "id": "species:machamp",
+      "inventory_ids": [
+        "evolution:trade:machoke"
+      ],
       "kind": "species",
       "title": "MACHAMP",
       "owner": "rules",
@@ -49012,7 +49507,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "Methods match pokered af519899719f. Pokered needs a second cartridge. The installed mart sells LINK CABLE."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49034,6 +49529,34 @@
     },
     {
       "id": "species:bellsprout",
+      "inventory_ids": [
+        "wild:grass:ROUTE_12:22",
+        "wild:grass:ROUTE_12:24",
+        "wild:grass:ROUTE_12:26",
+        "wild:grass:ROUTE_13:22",
+        "wild:grass:ROUTE_13:24",
+        "wild:grass:ROUTE_13:26",
+        "wild:grass:ROUTE_14:22",
+        "wild:grass:ROUTE_14:24",
+        "wild:grass:ROUTE_14:26",
+        "wild:grass:ROUTE_15:22",
+        "wild:grass:ROUTE_15:24",
+        "wild:grass:ROUTE_15:26",
+        "wild:grass:ROUTE_24:12",
+        "wild:grass:ROUTE_24:13",
+        "wild:grass:ROUTE_24:14",
+        "wild:grass:ROUTE_25:12",
+        "wild:grass:ROUTE_25:13",
+        "wild:grass:ROUTE_25:14",
+        "wild:grass:ROUTE_5:13",
+        "wild:grass:ROUTE_5:15",
+        "wild:grass:ROUTE_5:16",
+        "wild:grass:ROUTE_6:13",
+        "wild:grass:ROUTE_6:15",
+        "wild:grass:ROUTE_6:16",
+        "wild:grass:ROUTE_7:19",
+        "wild:grass:ROUTE_7:22"
+      ],
       "kind": "species",
       "title": "BELLSPROUT",
       "owner": "rules",
@@ -49056,7 +49579,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49078,6 +49601,15 @@
     },
     {
       "id": "species:weepinbell",
+      "inventory_ids": [
+        "evolution:level:bellsprout:21",
+        "wild:grass:ROUTE_12:28",
+        "wild:grass:ROUTE_12:30",
+        "wild:grass:ROUTE_13:28",
+        "wild:grass:ROUTE_13:30",
+        "wild:grass:ROUTE_14:30",
+        "wild:grass:ROUTE_15:30"
+      ],
       "kind": "species",
       "title": "WEEPINBELL",
       "owner": "rules",
@@ -49100,7 +49632,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49122,6 +49654,9 @@
     },
     {
       "id": "species:victreebel",
+      "inventory_ids": [
+        "evolution:stone:weepinbell:leafStone"
+      ],
       "kind": "species",
       "title": "VICTREEBEL",
       "owner": "rules",
@@ -49144,7 +49679,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49166,6 +49701,35 @@
     },
     {
       "id": "species:tentacool",
+      "inventory_ids": [
+        "wild:super_rod:PALLET_TOWN:15",
+        "wild:super_rod:ROUTE_12:5",
+        "wild:super_rod:ROUTE_13:5",
+        "wild:super_rod:ROUTE_17:5",
+        "wild:super_rod:ROUTE_18:5",
+        "wild:super_rod:VIRIDIAN_CITY:15",
+        "wild:water:ROUTE_19:10",
+        "wild:water:ROUTE_19:15",
+        "wild:water:ROUTE_19:20",
+        "wild:water:ROUTE_19:30",
+        "wild:water:ROUTE_19:35",
+        "wild:water:ROUTE_19:40",
+        "wild:water:ROUTE_19:5",
+        "wild:water:ROUTE_20:10",
+        "wild:water:ROUTE_20:15",
+        "wild:water:ROUTE_20:20",
+        "wild:water:ROUTE_20:30",
+        "wild:water:ROUTE_20:35",
+        "wild:water:ROUTE_20:40",
+        "wild:water:ROUTE_20:5",
+        "wild:water:ROUTE_21:10",
+        "wild:water:ROUTE_21:15",
+        "wild:water:ROUTE_21:20",
+        "wild:water:ROUTE_21:30",
+        "wild:water:ROUTE_21:35",
+        "wild:water:ROUTE_21:40",
+        "wild:water:ROUTE_21:5"
+      ],
       "kind": "species",
       "title": "TENTACOOL",
       "owner": "rules",
@@ -49188,7 +49752,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49210,6 +49774,9 @@
     },
     {
       "id": "species:tentacruel",
+      "inventory_ids": [
+        "evolution:level:tentacool:30"
+      ],
       "kind": "species",
       "title": "TENTACRUEL",
       "owner": "rules",
@@ -49232,7 +49799,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49254,6 +49821,23 @@
     },
     {
       "id": "species:geodude",
+      "inventory_ids": [
+        "wild:grass:MT_MOON_1F:10",
+        "wild:grass:MT_MOON_1F:8",
+        "wild:grass:MT_MOON_B1F:7",
+        "wild:grass:MT_MOON_B1F:8",
+        "wild:grass:MT_MOON_B1F:9",
+        "wild:grass:MT_MOON_B2F:10",
+        "wild:grass:MT_MOON_B2F:9",
+        "wild:grass:ROCK_TUNNEL_1F:16",
+        "wild:grass:ROCK_TUNNEL_1F:17",
+        "wild:grass:ROCK_TUNNEL_B1F:16",
+        "wild:grass:ROCK_TUNNEL_B1F:17",
+        "wild:grass:ROCK_TUNNEL_B1F:18",
+        "wild:grass:VICTORY_ROAD_1F:26",
+        "wild:grass:VICTORY_ROAD_2F:24",
+        "wild:grass:VICTORY_ROAD_3F:26"
+      ],
       "kind": "species",
       "title": "GEODUDE",
       "owner": "rules",
@@ -49276,7 +49860,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49298,6 +49882,12 @@
     },
     {
       "id": "species:graveler",
+      "inventory_ids": [
+        "evolution:level:geodude:25",
+        "wild:grass:VICTORY_ROAD_1F:41",
+        "wild:grass:VICTORY_ROAD_2F:43",
+        "wild:grass:VICTORY_ROAD_3F:43"
+      ],
       "kind": "species",
       "title": "GRAVELER",
       "owner": "rules",
@@ -49320,7 +49910,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49342,6 +49932,9 @@
     },
     {
       "id": "species:golem",
+      "inventory_ids": [
+        "evolution:trade:graveler"
+      ],
       "kind": "species",
       "title": "GOLEM",
       "owner": "rules",
@@ -49364,7 +49957,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "Methods match pokered af519899719f. Pokered needs a second cartridge. The installed mart sells LINK CABLE."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49386,6 +49979,19 @@
     },
     {
       "id": "species:ponyta",
+      "inventory_ids": [
+        "wild:grass:POKEMON_MANSION_1F:28",
+        "wild:grass:POKEMON_MANSION_1F:30",
+        "wild:grass:POKEMON_MANSION_1F:32",
+        "wild:grass:POKEMON_MANSION_1F:34",
+        "wild:grass:POKEMON_MANSION_2F:28",
+        "wild:grass:POKEMON_MANSION_2F:30",
+        "wild:grass:POKEMON_MANSION_2F:32",
+        "wild:grass:POKEMON_MANSION_3F:32",
+        "wild:grass:POKEMON_MANSION_3F:36",
+        "wild:grass:POKEMON_MANSION_B1F:32",
+        "wild:grass:POKEMON_MANSION_B1F:34"
+      ],
       "kind": "species",
       "title": "PONYTA",
       "owner": "rules",
@@ -49408,7 +50014,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49430,6 +50036,9 @@
     },
     {
       "id": "species:rapidash",
+      "inventory_ids": [
+        "evolution:level:ponyta:40"
+      ],
       "kind": "species",
       "title": "RAPIDASH",
       "owner": "rules",
@@ -49452,7 +50061,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49474,6 +50083,15 @@
     },
     {
       "id": "species:slowpoke",
+      "inventory_ids": [
+        "wild:grass:SEAFOAM_ISLANDS_1F:28",
+        "wild:super_rod:CELADON_CITY:15",
+        "wild:super_rod:ROUTE_10:15",
+        "wild:super_rod:SAFARI_ZONE_CENTER:15",
+        "wild:super_rod:SAFARI_ZONE_EAST:15",
+        "wild:super_rod:SAFARI_ZONE_NORTH:15",
+        "wild:super_rod:SAFARI_ZONE_WEST:15"
+      ],
       "kind": "species",
       "title": "SLOWPOKE",
       "owner": "rules",
@@ -49496,7 +50114,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49518,6 +50136,14 @@
     },
     {
       "id": "species:slowbro",
+      "inventory_ids": [
+        "evolution:level:slowpoke:37",
+        "wild:grass:SEAFOAM_ISLANDS_1F:38",
+        "wild:super_rod:CERULEAN_CAVE_1F:23",
+        "wild:super_rod:CERULEAN_CAVE_2F:23",
+        "wild:super_rod:CERULEAN_CAVE_B1F:23",
+        "wild:super_rod:ROUTE_23:23"
+      ],
       "kind": "species",
       "title": "SLOWBRO",
       "owner": "rules",
@@ -49540,7 +50166,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49562,6 +50188,10 @@
     },
     {
       "id": "species:magnemite",
+      "inventory_ids": [
+        "wild:grass:POWER_PLANT:21",
+        "wild:grass:POWER_PLANT:23"
+      ],
       "kind": "species",
       "title": "MAGNEMITE",
       "owner": "rules",
@@ -49584,7 +50214,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49606,6 +50236,12 @@
     },
     {
       "id": "species:magneton",
+      "inventory_ids": [
+        "evolution:level:magnemite:30",
+        "wild:grass:CERULEAN_CAVE_1F:46",
+        "wild:grass:POWER_PLANT:32",
+        "wild:grass:POWER_PLANT:35"
+      ],
       "kind": "species",
       "title": "MAGNETON",
       "owner": "rules",
@@ -49628,7 +50264,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49650,6 +50286,9 @@
     },
     {
       "id": "species:farfetchd",
+      "inventory_ids": [
+        "in_game_trade:DUX:spearow"
+      ],
       "kind": "species",
       "title": "FARFETCHD",
       "owner": "rules",
@@ -49672,7 +50311,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49694,6 +50333,19 @@
     },
     {
       "id": "species:doduo",
+      "inventory_ids": [
+        "wild:grass:ROUTE_16:18",
+        "wild:grass:ROUTE_16:20",
+        "wild:grass:ROUTE_16:22",
+        "wild:grass:ROUTE_17:24",
+        "wild:grass:ROUTE_17:26",
+        "wild:grass:ROUTE_17:28",
+        "wild:grass:ROUTE_18:24",
+        "wild:grass:ROUTE_18:26",
+        "wild:grass:ROUTE_18:28",
+        "wild:grass:SAFARI_ZONE_EAST:26",
+        "wild:grass:SAFARI_ZONE_WEST:26"
+      ],
       "kind": "species",
       "title": "DODUO",
       "owner": "rules",
@@ -49716,7 +50368,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49738,6 +50390,11 @@
     },
     {
       "id": "species:dodrio",
+      "inventory_ids": [
+        "evolution:level:doduo:31",
+        "wild:grass:CERULEAN_CAVE_1F:49",
+        "wild:grass:CERULEAN_CAVE_2F:51"
+      ],
       "kind": "species",
       "title": "DODRIO",
       "owner": "rules",
@@ -49760,7 +50417,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49782,6 +50439,18 @@
     },
     {
       "id": "species:seel",
+      "inventory_ids": [
+        "in_game_trade:SAILOR:ponyta",
+        "wild:grass:SEAFOAM_ISLANDS_1F:30",
+        "wild:grass:SEAFOAM_ISLANDS_B1F:28",
+        "wild:grass:SEAFOAM_ISLANDS_B1F:30",
+        "wild:grass:SEAFOAM_ISLANDS_B2F:30",
+        "wild:grass:SEAFOAM_ISLANDS_B2F:32",
+        "wild:grass:SEAFOAM_ISLANDS_B3F:31",
+        "wild:grass:SEAFOAM_ISLANDS_B3F:33",
+        "wild:grass:SEAFOAM_ISLANDS_B4F:29",
+        "wild:grass:SEAFOAM_ISLANDS_B4F:31"
+      ],
       "kind": "species",
       "title": "SEEL",
       "owner": "rules",
@@ -49804,7 +50473,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49826,6 +50495,11 @@
     },
     {
       "id": "species:dewgong",
+      "inventory_ids": [
+        "evolution:level:seel:34",
+        "wild:grass:SEAFOAM_ISLANDS_B1F:38",
+        "wild:grass:SEAFOAM_ISLANDS_B3F:37"
+      ],
       "kind": "species",
       "title": "DEWGONG",
       "owner": "rules",
@@ -49848,7 +50522,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49870,6 +50544,16 @@
     },
     {
       "id": "species:grimer",
+      "inventory_ids": [
+        "wild:grass:POKEMON_MANSION_1F:30",
+        "wild:grass:POKEMON_MANSION_1F:32",
+        "wild:grass:POKEMON_MANSION_2F:30",
+        "wild:grass:POKEMON_MANSION_2F:34",
+        "wild:grass:POKEMON_MANSION_3F:31",
+        "wild:grass:POKEMON_MANSION_3F:35",
+        "wild:grass:POKEMON_MANSION_B1F:31",
+        "wild:grass:POKEMON_MANSION_B1F:33"
+      ],
       "kind": "species",
       "title": "GRIMER",
       "owner": "rules",
@@ -49892,7 +50576,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49914,6 +50598,14 @@
     },
     {
       "id": "species:muk",
+      "inventory_ids": [
+        "evolution:level:grimer:38",
+        "wild:grass:POKEMON_MANSION_1F:37",
+        "wild:grass:POKEMON_MANSION_2F:39",
+        "wild:grass:POKEMON_MANSION_3F:38",
+        "wild:grass:POKEMON_MANSION_3F:40",
+        "wild:grass:POKEMON_MANSION_B1F:40"
+      ],
       "kind": "species",
       "title": "MUK",
       "owner": "rules",
@@ -49936,7 +50628,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -49958,6 +50650,20 @@
     },
     {
       "id": "species:shellder",
+      "inventory_ids": [
+        "wild:grass:SEAFOAM_ISLANDS_B1F:30",
+        "wild:grass:SEAFOAM_ISLANDS_B2F:30",
+        "wild:super_rod:CINNABAR_ISLAND:15",
+        "wild:super_rod:ROUTE_11:15",
+        "wild:super_rod:ROUTE_19:15",
+        "wild:super_rod:ROUTE_20:15",
+        "wild:super_rod:ROUTE_21:15",
+        "wild:super_rod:ROUTE_6:15",
+        "wild:super_rod:SEAFOAM_ISLANDS_B3F:15",
+        "wild:super_rod:SEAFOAM_ISLANDS_B4F:15",
+        "wild:super_rod:VERMILION_CITY:15",
+        "wild:super_rod:VERMILION_DOCK:15"
+      ],
       "kind": "species",
       "title": "SHELLDER",
       "owner": "rules",
@@ -49980,7 +50686,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50002,6 +50708,9 @@
     },
     {
       "id": "species:cloyster",
+      "inventory_ids": [
+        "evolution:stone:shellder:waterStone"
+      ],
       "kind": "species",
       "title": "CLOYSTER",
       "owner": "rules",
@@ -50024,7 +50733,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50046,6 +50755,40 @@
     },
     {
       "id": "species:gastly",
+      "inventory_ids": [
+        "wild:grass:POKEMON_TOWER_3F:18",
+        "wild:grass:POKEMON_TOWER_3F:19",
+        "wild:grass:POKEMON_TOWER_3F:20",
+        "wild:grass:POKEMON_TOWER_3F:21",
+        "wild:grass:POKEMON_TOWER_3F:22",
+        "wild:grass:POKEMON_TOWER_3F:23",
+        "wild:grass:POKEMON_TOWER_3F:24",
+        "wild:grass:POKEMON_TOWER_4F:18",
+        "wild:grass:POKEMON_TOWER_4F:19",
+        "wild:grass:POKEMON_TOWER_4F:20",
+        "wild:grass:POKEMON_TOWER_4F:21",
+        "wild:grass:POKEMON_TOWER_4F:22",
+        "wild:grass:POKEMON_TOWER_4F:23",
+        "wild:grass:POKEMON_TOWER_4F:24",
+        "wild:grass:POKEMON_TOWER_5F:18",
+        "wild:grass:POKEMON_TOWER_5F:19",
+        "wild:grass:POKEMON_TOWER_5F:20",
+        "wild:grass:POKEMON_TOWER_5F:21",
+        "wild:grass:POKEMON_TOWER_5F:22",
+        "wild:grass:POKEMON_TOWER_5F:23",
+        "wild:grass:POKEMON_TOWER_5F:24",
+        "wild:grass:POKEMON_TOWER_6F:19",
+        "wild:grass:POKEMON_TOWER_6F:20",
+        "wild:grass:POKEMON_TOWER_6F:21",
+        "wild:grass:POKEMON_TOWER_6F:22",
+        "wild:grass:POKEMON_TOWER_6F:23",
+        "wild:grass:POKEMON_TOWER_6F:24",
+        "wild:grass:POKEMON_TOWER_7F:20",
+        "wild:grass:POKEMON_TOWER_7F:21",
+        "wild:grass:POKEMON_TOWER_7F:22",
+        "wild:grass:POKEMON_TOWER_7F:23",
+        "wild:grass:POKEMON_TOWER_7F:24"
+      ],
       "kind": "species",
       "title": "GASTLY",
       "owner": "rules",
@@ -50068,7 +50811,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50090,6 +50833,16 @@
     },
     {
       "id": "species:haunter",
+      "inventory_ids": [
+        "evolution:level:gastly:25",
+        "wild:grass:POKEMON_TOWER_3F:25",
+        "wild:grass:POKEMON_TOWER_4F:25",
+        "wild:grass:POKEMON_TOWER_5F:25",
+        "wild:grass:POKEMON_TOWER_6F:26",
+        "wild:grass:POKEMON_TOWER_6F:28",
+        "wild:grass:POKEMON_TOWER_7F:28",
+        "wild:grass:POKEMON_TOWER_7F:30"
+      ],
       "kind": "species",
       "title": "HAUNTER",
       "owner": "rules",
@@ -50112,7 +50865,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50134,6 +50887,9 @@
     },
     {
       "id": "species:gengar",
+      "inventory_ids": [
+        "evolution:trade:haunter"
+      ],
       "kind": "species",
       "title": "GENGAR",
       "owner": "rules",
@@ -50156,7 +50912,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "Methods match pokered af519899719f. Pokered needs a second cartridge. The installed mart sells LINK CABLE."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50178,6 +50934,20 @@
     },
     {
       "id": "species:onix",
+      "inventory_ids": [
+        "wild:grass:ROCK_TUNNEL_1F:13",
+        "wild:grass:ROCK_TUNNEL_1F:15",
+        "wild:grass:ROCK_TUNNEL_B1F:13",
+        "wild:grass:ROCK_TUNNEL_B1F:17",
+        "wild:grass:VICTORY_ROAD_1F:36",
+        "wild:grass:VICTORY_ROAD_1F:39",
+        "wild:grass:VICTORY_ROAD_1F:42",
+        "wild:grass:VICTORY_ROAD_2F:36",
+        "wild:grass:VICTORY_ROAD_2F:39",
+        "wild:grass:VICTORY_ROAD_2F:42",
+        "wild:grass:VICTORY_ROAD_3F:42",
+        "wild:grass:VICTORY_ROAD_3F:45"
+      ],
       "kind": "species",
       "title": "ONIX",
       "owner": "rules",
@@ -50200,7 +50970,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50222,6 +50992,12 @@
     },
     {
       "id": "species:drowzee",
+      "inventory_ids": [
+        "wild:grass:ROUTE_11:11",
+        "wild:grass:ROUTE_11:13",
+        "wild:grass:ROUTE_11:15",
+        "wild:grass:ROUTE_11:9"
+      ],
       "kind": "species",
       "title": "DROWZEE",
       "owner": "rules",
@@ -50244,7 +51020,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50266,6 +51042,10 @@
     },
     {
       "id": "species:hypno",
+      "inventory_ids": [
+        "evolution:level:drowzee:26",
+        "wild:grass:CERULEAN_CAVE_1F:46"
+      ],
       "kind": "species",
       "title": "HYPNO",
       "owner": "rules",
@@ -50288,7 +51068,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50310,6 +51090,36 @@
     },
     {
       "id": "species:krabby",
+      "inventory_ids": [
+        "wild:grass:SEAFOAM_ISLANDS_1F:28",
+        "wild:grass:SEAFOAM_ISLANDS_1F:30",
+        "wild:grass:SEAFOAM_ISLANDS_B1F:30",
+        "wild:grass:SEAFOAM_ISLANDS_B1F:32",
+        "wild:grass:SEAFOAM_ISLANDS_B2F:28",
+        "wild:grass:SEAFOAM_ISLANDS_B2F:30",
+        "wild:grass:SEAFOAM_ISLANDS_B3F:29",
+        "wild:grass:SEAFOAM_ISLANDS_B3F:31",
+        "wild:grass:SEAFOAM_ISLANDS_B4F:31",
+        "wild:grass:SEAFOAM_ISLANDS_B4F:33",
+        "wild:super_rod:CERULEAN_CITY:15",
+        "wild:super_rod:CERULEAN_GYM:15",
+        "wild:super_rod:FUCHSIA_CITY:15",
+        "wild:super_rod:ROUTE_11:15",
+        "wild:super_rod:ROUTE_12:15",
+        "wild:super_rod:ROUTE_13:15",
+        "wild:super_rod:ROUTE_17:15",
+        "wild:super_rod:ROUTE_18:15",
+        "wild:super_rod:ROUTE_24:15",
+        "wild:super_rod:ROUTE_25:15",
+        "wild:super_rod:ROUTE_4:15",
+        "wild:super_rod:ROUTE_6:15",
+        "wild:super_rod:SAFARI_ZONE_CENTER:15",
+        "wild:super_rod:SAFARI_ZONE_EAST:15",
+        "wild:super_rod:SAFARI_ZONE_NORTH:15",
+        "wild:super_rod:SAFARI_ZONE_WEST:15",
+        "wild:super_rod:VERMILION_CITY:15",
+        "wild:super_rod:VERMILION_DOCK:15"
+      ],
       "kind": "species",
       "title": "KRABBY",
       "owner": "rules",
@@ -50332,7 +51142,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50354,6 +51164,15 @@
     },
     {
       "id": "species:kingler",
+      "inventory_ids": [
+        "evolution:level:krabby:28",
+        "wild:grass:SEAFOAM_ISLANDS_B1F:37",
+        "wild:grass:SEAFOAM_ISLANDS_B3F:39",
+        "wild:super_rod:CERULEAN_CAVE_1F:23",
+        "wild:super_rod:CERULEAN_CAVE_2F:23",
+        "wild:super_rod:CERULEAN_CAVE_B1F:23",
+        "wild:super_rod:ROUTE_23:23"
+      ],
       "kind": "species",
       "title": "KINGLER",
       "owner": "rules",
@@ -50376,7 +51195,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50398,6 +51217,14 @@
     },
     {
       "id": "species:voltorb",
+      "inventory_ids": [
+        "wild:grass:POWER_PLANT:21",
+        "wild:grass:POWER_PLANT:23",
+        "wild:grass:ROUTE_10:14",
+        "wild:grass:ROUTE_10:16",
+        "wild:grass:ROUTE_10:17",
+        "wild:static:POWER_PLANT:40"
+      ],
       "kind": "species",
       "title": "VOLTORB",
       "owner": "rules",
@@ -50420,7 +51247,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50442,6 +51269,13 @@
     },
     {
       "id": "species:electrode",
+      "inventory_ids": [
+        "evolution:level:voltorb:30",
+        "in_game_trade:DORIS:raichu",
+        "wild:grass:CERULEAN_CAVE_2F:52",
+        "wild:grass:CERULEAN_CAVE_B1F:55",
+        "wild:static:POWER_PLANT:43"
+      ],
       "kind": "species",
       "title": "ELECTRODE",
       "owner": "rules",
@@ -50464,7 +51298,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50486,6 +51320,16 @@
     },
     {
       "id": "species:exeggcute",
+      "inventory_ids": [
+        "wild:grass:SAFARI_ZONE_CENTER:24",
+        "wild:grass:SAFARI_ZONE_CENTER:25",
+        "wild:grass:SAFARI_ZONE_EAST:23",
+        "wild:grass:SAFARI_ZONE_EAST:25",
+        "wild:grass:SAFARI_ZONE_NORTH:25",
+        "wild:grass:SAFARI_ZONE_NORTH:27",
+        "wild:grass:SAFARI_ZONE_WEST:24",
+        "wild:grass:SAFARI_ZONE_WEST:26"
+      ],
       "kind": "species",
       "title": "EXEGGCUTE",
       "owner": "rules",
@@ -50508,7 +51352,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50530,6 +51374,9 @@
     },
     {
       "id": "species:exeggutor",
+      "inventory_ids": [
+        "evolution:stone:exeggcute:leafStone"
+      ],
       "kind": "species",
       "title": "EXEGGUTOR",
       "owner": "rules",
@@ -50552,7 +51399,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50574,6 +51421,18 @@
     },
     {
       "id": "species:cubone",
+      "inventory_ids": [
+        "wild:grass:POKEMON_TOWER_3F:20",
+        "wild:grass:POKEMON_TOWER_3F:22",
+        "wild:grass:POKEMON_TOWER_4F:20",
+        "wild:grass:POKEMON_TOWER_4F:22",
+        "wild:grass:POKEMON_TOWER_5F:20",
+        "wild:grass:POKEMON_TOWER_5F:22",
+        "wild:grass:POKEMON_TOWER_6F:22",
+        "wild:grass:POKEMON_TOWER_6F:24",
+        "wild:grass:POKEMON_TOWER_7F:22",
+        "wild:grass:POKEMON_TOWER_7F:24"
+      ],
       "kind": "species",
       "title": "CUBONE",
       "owner": "rules",
@@ -50596,7 +51455,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50618,6 +51477,13 @@
     },
     {
       "id": "species:marowak",
+      "inventory_ids": [
+        "evolution:level:cubone:28",
+        "wild:grass:CERULEAN_CAVE_2F:52",
+        "wild:grass:CERULEAN_CAVE_B1F:55",
+        "wild:grass:VICTORY_ROAD_1F:43",
+        "wild:grass:VICTORY_ROAD_2F:40"
+      ],
       "kind": "species",
       "title": "MAROWAK",
       "owner": "rules",
@@ -50640,7 +51506,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50662,6 +51528,9 @@
     },
     {
       "id": "species:hitmonlee",
+      "inventory_ids": [
+        "gift:npc:FIGHTING_DOJO:30"
+      ],
       "kind": "species",
       "title": "HITMONLEE",
       "owner": "rules",
@@ -50684,7 +51553,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50706,6 +51575,9 @@
     },
     {
       "id": "species:hitmonchan",
+      "inventory_ids": [
+        "gift:npc:FIGHTING_DOJO:30"
+      ],
       "kind": "species",
       "title": "HITMONCHAN",
       "owner": "rules",
@@ -50728,7 +51600,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50750,6 +51622,9 @@
     },
     {
       "id": "species:lickitung",
+      "inventory_ids": [
+        "in_game_trade:MARC:slowbro"
+      ],
       "kind": "species",
       "title": "LICKITUNG",
       "owner": "rules",
@@ -50772,7 +51647,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50794,6 +51669,12 @@
     },
     {
       "id": "species:koffing",
+      "inventory_ids": [
+        "wild:grass:POKEMON_MANSION_1F:30",
+        "wild:grass:POKEMON_MANSION_2F:30",
+        "wild:grass:POKEMON_MANSION_3F:34",
+        "wild:grass:POKEMON_MANSION_B1F:35"
+      ],
       "kind": "species",
       "title": "KOFFING",
       "owner": "rules",
@@ -50816,7 +51697,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50838,6 +51719,13 @@
     },
     {
       "id": "species:weezing",
+      "inventory_ids": [
+        "evolution:level:koffing:35",
+        "wild:grass:POKEMON_MANSION_1F:39",
+        "wild:grass:POKEMON_MANSION_2F:37",
+        "wild:grass:POKEMON_MANSION_3F:42",
+        "wild:grass:POKEMON_MANSION_B1F:42"
+      ],
       "kind": "species",
       "title": "WEEZING",
       "owner": "rules",
@@ -50860,7 +51748,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50882,6 +51770,10 @@
     },
     {
       "id": "species:rhyhorn",
+      "inventory_ids": [
+        "wild:grass:SAFARI_ZONE_CENTER:25",
+        "wild:grass:SAFARI_ZONE_NORTH:26"
+      ],
       "kind": "species",
       "title": "RHYHORN",
       "owner": "rules",
@@ -50904,7 +51796,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50926,6 +51818,11 @@
     },
     {
       "id": "species:rhydon",
+      "inventory_ids": [
+        "evolution:level:rhyhorn:42",
+        "wild:grass:CERULEAN_CAVE_2F:52",
+        "wild:grass:CERULEAN_CAVE_B1F:55"
+      ],
       "kind": "species",
       "title": "RHYDON",
       "owner": "rules",
@@ -50948,7 +51845,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -50970,6 +51867,12 @@
     },
     {
       "id": "species:chansey",
+      "inventory_ids": [
+        "wild:grass:CERULEAN_CAVE_2F:56",
+        "wild:grass:CERULEAN_CAVE_B1F:64",
+        "wild:grass:SAFARI_ZONE_CENTER:23",
+        "wild:grass:SAFARI_ZONE_NORTH:26"
+      ],
       "kind": "species",
       "title": "CHANSEY",
       "owner": "rules",
@@ -50992,7 +51895,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51014,6 +51917,12 @@
     },
     {
       "id": "species:tangela",
+      "inventory_ids": [
+        "in_game_trade:CRINKLES:venonat",
+        "wild:grass:ROUTE_21:28",
+        "wild:grass:ROUTE_21:30",
+        "wild:grass:ROUTE_21:32"
+      ],
       "kind": "species",
       "title": "TANGELA",
       "owner": "rules",
@@ -51036,7 +51945,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51058,6 +51967,10 @@
     },
     {
       "id": "species:kangaskhan",
+      "inventory_ids": [
+        "wild:grass:SAFARI_ZONE_EAST:25",
+        "wild:grass:SAFARI_ZONE_WEST:28"
+      ],
       "kind": "species",
       "title": "KANGASKHAN",
       "owner": "rules",
@@ -51080,7 +51993,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51102,6 +52015,14 @@
     },
     {
       "id": "species:horsea",
+      "inventory_ids": [
+        "wild:super_rod:CINNABAR_ISLAND:15",
+        "wild:super_rod:ROUTE_19:15",
+        "wild:super_rod:ROUTE_20:15",
+        "wild:super_rod:ROUTE_21:15",
+        "wild:super_rod:SEAFOAM_ISLANDS_B3F:15",
+        "wild:super_rod:SEAFOAM_ISLANDS_B4F:15"
+      ],
       "kind": "species",
       "title": "HORSEA",
       "owner": "rules",
@@ -51124,7 +52045,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51146,6 +52067,13 @@
     },
     {
       "id": "species:seadra",
+      "inventory_ids": [
+        "evolution:level:horsea:32",
+        "wild:super_rod:CERULEAN_CAVE_1F:23",
+        "wild:super_rod:CERULEAN_CAVE_2F:23",
+        "wild:super_rod:CERULEAN_CAVE_B1F:23",
+        "wild:super_rod:ROUTE_23:23"
+      ],
       "kind": "species",
       "title": "SEADRA",
       "owner": "rules",
@@ -51168,7 +52096,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51190,6 +52118,26 @@
     },
     {
       "id": "species:goldeen",
+      "inventory_ids": [
+        "wild:good_rod:10",
+        "wild:super_rod:CERULEAN_CITY:15",
+        "wild:super_rod:CERULEAN_GYM:15",
+        "wild:super_rod:CINNABAR_ISLAND:15",
+        "wild:super_rod:FUCHSIA_CITY:15",
+        "wild:super_rod:ROUTE_12:15",
+        "wild:super_rod:ROUTE_13:15",
+        "wild:super_rod:ROUTE_17:15",
+        "wild:super_rod:ROUTE_18:15",
+        "wild:super_rod:ROUTE_19:15",
+        "wild:super_rod:ROUTE_20:15",
+        "wild:super_rod:ROUTE_21:15",
+        "wild:super_rod:ROUTE_22:15",
+        "wild:super_rod:ROUTE_24:15",
+        "wild:super_rod:ROUTE_25:15",
+        "wild:super_rod:ROUTE_4:15",
+        "wild:super_rod:SEAFOAM_ISLANDS_B3F:15",
+        "wild:super_rod:SEAFOAM_ISLANDS_B4F:15"
+      ],
       "kind": "species",
       "title": "GOLDEEN",
       "owner": "rules",
@@ -51212,7 +52160,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51234,6 +52182,14 @@
     },
     {
       "id": "species:seaking",
+      "inventory_ids": [
+        "evolution:level:goldeen:33",
+        "wild:super_rod:CERULEAN_CAVE_1F:23",
+        "wild:super_rod:CERULEAN_CAVE_2F:23",
+        "wild:super_rod:CERULEAN_CAVE_B1F:23",
+        "wild:super_rod:FUCHSIA_CITY:23",
+        "wild:super_rod:ROUTE_23:23"
+      ],
       "kind": "species",
       "title": "SEAKING",
       "owner": "rules",
@@ -51256,7 +52212,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51278,6 +52234,22 @@
     },
     {
       "id": "species:staryu",
+      "inventory_ids": [
+        "wild:grass:SEAFOAM_ISLANDS_1F:28",
+        "wild:grass:SEAFOAM_ISLANDS_1F:30",
+        "wild:grass:SEAFOAM_ISLANDS_B1F:32",
+        "wild:grass:SEAFOAM_ISLANDS_B2F:28",
+        "wild:grass:SEAFOAM_ISLANDS_B3F:29",
+        "wild:grass:SEAFOAM_ISLANDS_B3F:31",
+        "wild:grass:SEAFOAM_ISLANDS_B4F:31",
+        "wild:grass:SEAFOAM_ISLANDS_B4F:33",
+        "wild:super_rod:CINNABAR_ISLAND:15",
+        "wild:super_rod:ROUTE_19:15",
+        "wild:super_rod:ROUTE_20:15",
+        "wild:super_rod:ROUTE_21:15",
+        "wild:super_rod:SEAFOAM_ISLANDS_B3F:15",
+        "wild:super_rod:SEAFOAM_ISLANDS_B4F:15"
+      ],
       "kind": "species",
       "title": "STARYU",
       "owner": "rules",
@@ -51300,7 +52272,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51322,6 +52294,9 @@
     },
     {
       "id": "species:starmie",
+      "inventory_ids": [
+        "evolution:stone:staryu:waterStone"
+      ],
       "kind": "species",
       "title": "STARMIE",
       "owner": "rules",
@@ -51344,7 +52319,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51366,6 +52341,9 @@
     },
     {
       "id": "species:mr",
+      "inventory_ids": [
+        "in_game_trade:MARCEL:abra"
+      ],
       "kind": "species",
       "title": "MR",
       "owner": "rules",
@@ -51388,7 +52366,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51410,6 +52388,9 @@
     },
     {
       "id": "species:scyther",
+      "inventory_ids": [
+        "trade:link"
+      ],
       "kind": "species",
       "title": "SCYTHER",
       "owner": "rules",
@@ -51432,7 +52413,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "Methods match pokered af519899719f. A single Blue cartridge does not provide this species."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51454,6 +52435,9 @@
     },
     {
       "id": "species:jynx",
+      "inventory_ids": [
+        "in_game_trade:LOLA:poliwhirl"
+      ],
       "kind": "species",
       "title": "JYNX",
       "owner": "rules",
@@ -51476,7 +52460,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51498,6 +52482,9 @@
     },
     {
       "id": "species:electabuzz",
+      "inventory_ids": [
+        "trade:link"
+      ],
       "kind": "species",
       "title": "ELECTABUZZ",
       "owner": "rules",
@@ -51520,7 +52507,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "Methods match pokered af519899719f. A single Blue cartridge does not provide this species."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51542,6 +52529,10 @@
     },
     {
       "id": "species:magmar",
+      "inventory_ids": [
+        "wild:grass:POKEMON_MANSION_3F:34",
+        "wild:grass:POKEMON_MANSION_B1F:38"
+      ],
       "kind": "species",
       "title": "MAGMAR",
       "owner": "rules",
@@ -51564,7 +52555,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51586,6 +52577,11 @@
     },
     {
       "id": "species:pinsir",
+      "inventory_ids": [
+        "gift:prize:GAME_CORNER:20",
+        "wild:grass:SAFARI_ZONE_CENTER:23",
+        "wild:grass:SAFARI_ZONE_EAST:28"
+      ],
       "kind": "species",
       "title": "PINSIR",
       "owner": "rules",
@@ -51608,7 +52604,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51630,6 +52626,10 @@
     },
     {
       "id": "species:tauros",
+      "inventory_ids": [
+        "wild:grass:SAFARI_ZONE_NORTH:28",
+        "wild:grass:SAFARI_ZONE_WEST:26"
+      ],
       "kind": "species",
       "title": "TAUROS",
       "owner": "rules",
@@ -51652,7 +52652,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51674,6 +52674,15 @@
     },
     {
       "id": "species:magikarp",
+      "inventory_ids": [
+        "gift:npc:MT_MOON_POKECENTER:5",
+        "wild:old_rod:5",
+        "wild:super_rod:FUCHSIA_CITY:15",
+        "wild:super_rod:ROUTE_12:15",
+        "wild:super_rod:ROUTE_13:15",
+        "wild:super_rod:ROUTE_17:15",
+        "wild:super_rod:ROUTE_18:15"
+      ],
       "kind": "species",
       "title": "MAGIKARP",
       "owner": "rules",
@@ -51696,7 +52705,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51718,6 +52727,9 @@
     },
     {
       "id": "species:gyarados",
+      "inventory_ids": [
+        "evolution:level:magikarp:20"
+      ],
       "kind": "species",
       "title": "GYARADOS",
       "owner": "rules",
@@ -51740,7 +52752,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51762,6 +52774,9 @@
     },
     {
       "id": "species:lapras",
+      "inventory_ids": [
+        "gift:npc:SILPH_CO_7F:15"
+      ],
       "kind": "species",
       "title": "LAPRAS",
       "owner": "rules",
@@ -51784,7 +52799,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51806,6 +52821,20 @@
     },
     {
       "id": "species:ditto",
+      "inventory_ids": [
+        "wild:grass:CERULEAN_CAVE_1F:53",
+        "wild:grass:CERULEAN_CAVE_2F:55",
+        "wild:grass:CERULEAN_CAVE_2F:60",
+        "wild:grass:CERULEAN_CAVE_B1F:63",
+        "wild:grass:CERULEAN_CAVE_B1F:65",
+        "wild:grass:CERULEAN_CAVE_B1F:67",
+        "wild:grass:ROUTE_13:25",
+        "wild:grass:ROUTE_14:23",
+        "wild:grass:ROUTE_15:26",
+        "wild:grass:ROUTE_23:33",
+        "wild:grass:ROUTE_23:38",
+        "wild:grass:ROUTE_23:43"
+      ],
       "kind": "species",
       "title": "DITTO",
       "owner": "rules",
@@ -51828,7 +52857,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51850,6 +52879,9 @@
     },
     {
       "id": "species:eevee",
+      "inventory_ids": [
+        "gift:npc:CELADON_MANSION_ROOF_HOUSE:25"
+      ],
       "kind": "species",
       "title": "EEVEE",
       "owner": "rules",
@@ -51872,7 +52904,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51894,6 +52926,9 @@
     },
     {
       "id": "species:vaporeon",
+      "inventory_ids": [
+        "evolution:stone:eevee:waterStone"
+      ],
       "kind": "species",
       "title": "VAPOREON",
       "owner": "rules",
@@ -51916,7 +52951,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51938,6 +52973,9 @@
     },
     {
       "id": "species:jolteon",
+      "inventory_ids": [
+        "evolution:stone:eevee:thunderStone"
+      ],
       "kind": "species",
       "title": "JOLTEON",
       "owner": "rules",
@@ -51960,7 +52998,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -51982,6 +53020,9 @@
     },
     {
       "id": "species:flareon",
+      "inventory_ids": [
+        "evolution:stone:eevee:fireStone"
+      ],
       "kind": "species",
       "title": "FLAREON",
       "owner": "rules",
@@ -52004,7 +53045,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -52026,6 +53067,9 @@
     },
     {
       "id": "species:porygon",
+      "inventory_ids": [
+        "gift:prize:GAME_CORNER:18"
+      ],
       "kind": "species",
       "title": "PORYGON",
       "owner": "rules",
@@ -52048,7 +53092,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -52070,6 +53114,9 @@
     },
     {
       "id": "species:omanyte",
+      "inventory_ids": [
+        "gift:fossil:HELIX_FOSSIL:30"
+      ],
       "kind": "species",
       "title": "OMANYTE",
       "owner": "rules",
@@ -52092,7 +53139,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -52114,6 +53161,9 @@
     },
     {
       "id": "species:omastar",
+      "inventory_ids": [
+        "evolution:level:omanyte:40"
+      ],
       "kind": "species",
       "title": "OMASTAR",
       "owner": "rules",
@@ -52136,7 +53186,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -52158,6 +53208,9 @@
     },
     {
       "id": "species:kabuto",
+      "inventory_ids": [
+        "gift:fossil:DOME_FOSSIL:30"
+      ],
       "kind": "species",
       "title": "KABUTO",
       "owner": "rules",
@@ -52180,7 +53233,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -52202,6 +53255,9 @@
     },
     {
       "id": "species:kabutops",
+      "inventory_ids": [
+        "evolution:level:kabuto:40"
+      ],
       "kind": "species",
       "title": "KABUTOPS",
       "owner": "rules",
@@ -52224,7 +53280,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -52246,6 +53302,9 @@
     },
     {
       "id": "species:aerodactyl",
+      "inventory_ids": [
+        "gift:fossil:OLD_AMBER:30"
+      ],
       "kind": "species",
       "title": "AERODACTYL",
       "owner": "rules",
@@ -52268,7 +53327,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -52290,6 +53349,10 @@
     },
     {
       "id": "species:snorlax",
+      "inventory_ids": [
+        "wild:static:ROUTE_12:30",
+        "wild:static:ROUTE_16:30"
+      ],
       "kind": "species",
       "title": "SNORLAX",
       "owner": "rules",
@@ -52312,7 +53375,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -52334,6 +53397,9 @@
     },
     {
       "id": "species:articuno",
+      "inventory_ids": [
+        "wild:static:SEAFOAM_ISLANDS_B4F:50"
+      ],
       "kind": "species",
       "title": "ARTICUNO",
       "owner": "rules",
@@ -52356,7 +53422,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -52378,6 +53444,9 @@
     },
     {
       "id": "species:zapdos",
+      "inventory_ids": [
+        "wild:static:POWER_PLANT:50"
+      ],
       "kind": "species",
       "title": "ZAPDOS",
       "owner": "rules",
@@ -52400,7 +53469,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -52422,6 +53491,9 @@
     },
     {
       "id": "species:moltres",
+      "inventory_ids": [
+        "wild:static:VICTORY_ROAD_2F:50"
+      ],
       "kind": "species",
       "title": "MOLTRES",
       "owner": "rules",
@@ -52444,7 +53516,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -52466,6 +53538,13 @@
     },
     {
       "id": "species:dratini",
+      "inventory_ids": [
+        "gift:prize:GAME_CORNER:24",
+        "wild:super_rod:SAFARI_ZONE_CENTER:15",
+        "wild:super_rod:SAFARI_ZONE_EAST:15",
+        "wild:super_rod:SAFARI_ZONE_NORTH:15",
+        "wild:super_rod:SAFARI_ZONE_WEST:15"
+      ],
       "kind": "species",
       "title": "DRATINI",
       "owner": "rules",
@@ -52488,7 +53567,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -52510,6 +53589,9 @@
     },
     {
       "id": "species:dragonair",
+      "inventory_ids": [
+        "evolution:level:dratini:30"
+      ],
       "kind": "species",
       "title": "DRAGONAIR",
       "owner": "rules",
@@ -52532,7 +53614,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -52554,6 +53636,9 @@
     },
     {
       "id": "species:dragonite",
+      "inventory_ids": [
+        "evolution:level:dragonair:55"
+      ],
       "kind": "species",
       "title": "DRAGONITE",
       "owner": "rules",
@@ -52576,7 +53661,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -52598,6 +53683,9 @@
     },
     {
       "id": "species:mewtwo",
+      "inventory_ids": [
+        "wild:static:CERULEAN_CAVE_B1F:70"
+      ],
       "kind": "species",
       "title": "MEWTWO",
       "owner": "rules",
@@ -52620,7 +53708,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability matches pokered af519899719f."
       },
       "regional_fidelity": {
         "implementation": "partial",
@@ -52642,6 +53730,9 @@
     },
     {
       "id": "species:mew",
+      "inventory_ids": [
+        "gift:event:CERULEAN_CAVE_1F:5"
+      ],
       "kind": "species",
       "title": "MEW",
       "owner": "rules",
@@ -52664,7 +53755,7 @@
         "evidence": [
           "exposure-current"
         ],
-        "notes": "Technical151 support \u2260 naturalBlue availability; see source encounter/gift/trade policy."
+        "notes": "English Blue obtainability differs from pokered af519899719f. See the species evidence defect."
       },
       "regional_fidelity": {
         "implementation": "partial",

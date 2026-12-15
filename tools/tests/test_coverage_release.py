@@ -76,6 +76,37 @@ class ReleaseCoverageTests(unittest.TestCase):
         )
         self.assertEqual(ids_for_map("ROUTE_X", entries, installed), ["pokered:ROUTE_X"])
 
+    def test_move_id_join_matches_vicegrip_spellings_and_rejects_an_unknown_move(self):
+        from tools.inventory.mechanics_showdown import showdown_move_id
+        self.assertEqual(showdown_move_id("viceGrip"), "visegrip")
+        self.assertEqual(showdown_move_id("VICE GRIP"), "visegrip")
+        self.assertEqual(showdown_move_id("visegrip"), "visegrip")
+        self.assertEqual(showdown_move_id("Solar Beam"), "solarbeam")
+        mechanics = {"entries": [
+            {
+                "key": "VICE GRIP",
+                "kind": "move",
+                "name": "VICE GRIP",
+                "reachable": True,
+                "status": {"verdict": "aligned"},
+            },
+            {
+                "key": "notAMove",
+                "kind": "move",
+                "name": "NOT A MOVE",
+                "reachable": False,
+                "status": {"verdict": "no_showdown"},
+            },
+        ]}
+        report = self.run_release_files(
+            mechanics=mechanics,
+            matrix_rows=[self.move_row("viceGrip", "host")],
+        )
+        missing = self.finding_subjects(report.stdout, "missing_inventory")
+        self.assertNotIn("move:VICE GRIP", missing)
+        self.assertNotIn("move:viceGrip", missing)
+        self.assertIn("move:notAMove", missing)
+
     def test_reachable_mechanic_without_behavioral_evidence_is_a_finding(self):
         mechanics = {"entries": [{
             "key": "absorb",
@@ -120,7 +151,10 @@ class ReleaseCoverageTests(unittest.TestCase):
         self.assertEqual(totals['M2-B-SILPH'] + totals['M2-B-SAFFRON'], 336)
         self.assertEqual(totals['M2-F2-CORNER'] + totals['M2-F2-SERVICES'], 211)
         sections = self.lane_sections(report.stdout)
-        self.assertEqual(sum(1 for line in sections['M1-DEX'] if 'species:' in line), 302)
+        dex_lines = sections['M1-DEX']
+        self.assertEqual(sum(1 for line in dex_lines if 'species:' in line), 302)
+        self.assertEqual(sum(1 for line in dex_lines if 'regional_fidelity' in line), 151)
+        self.assertEqual(sum(1 for line in dex_lines if 'full_mechanics' in line), 151)
         self.assertFalse(any('species:' in line for line in sections['M1-PC-DEX']))
         self.assertTrue(any('oak-pc' in line for line in sections['M1-PC-DEX']))
         self.assertTrue(any('system:pokedex-availability' in line for line in sections['M1-PC-DEX']))
@@ -136,6 +170,143 @@ class ReleaseCoverageTests(unittest.TestCase):
         self.assertTrue(any('CELADON_MART' in line or 'CELADON_DINER' in line for line in sections['M2-F2-SERVICES']))
         self.assertFalse(any('SILPH_CO' in line for line in sections['M2-B-SAFFRON']))
         self.assertFalse(any('ROUTE_16_FLY_HOUSE' in line for line in sections['M2-A4']))
+
+    def test_species_fragment_keeps_acceptance_and_scopes_method_ids(self):
+        from tools.check_coverage_matrix import apply_species_fragment
+        evidence_dir = ROOT / "docs/validation/pokedex-evidence"
+        species_path = evidence_dir / "bulbasaur.json"
+        created_dir = not evidence_dir.exists()
+        evidence_dir.mkdir(parents=True, exist_ok=True)
+        body = json.dumps({"game": ["wild:old_rod:5", "gift:starter:OAKS_LAB:5"]}, sort_keys=True).encode()
+        document = json.loads(MATRIX.read_text())
+        original = next(row for row in document["rows"] if row["id"] == "species:bulbasaur")
+        system_before = next(row for row in document["rows"] if row["id"] == "system:pokedex-availability")
+        fragment = {
+            "lane": "M1-DEX",
+            "evidence": {
+                "m1-dex-bulbasaur": {
+                    "path": "docs/validation/pokedex-evidence/bulbasaur.json",
+                    "sha256": hashlib.sha256(body).hexdigest(),
+                    "kind": "host",
+                    "scope": "English Blue obtainability for BULBASAUR.",
+                }
+            },
+            "row_updates": [{
+                "id": "species:bulbasaur",
+                "facet": "campaign_path",
+                "evidence_add": ["m1-dex-bulbasaur"],
+                "notes": "English Blue obtainability matches pokered af519899719f.",
+            }],
+            "system_update": {
+                "id": "system:pokedex-availability",
+                "evidence_add": ["m1-dex-bulbasaur"],
+                "notes": "Host obtainability record. Acceptance stays deferred.",
+                "promote": False,
+            },
+            "pending_species_proofs": [{
+                "id": "species:bulbasaur",
+                "facet": "regional_fidelity",
+                "promote": False,
+                "blocked_by": "W1-GATE-B",
+            }],
+        }
+        try:
+            species_path.write_bytes(body)
+            applied = apply_species_fragment(document, fragment, ROOT)
+            row = next(item for item in applied["rows"] if item["id"] == "species:bulbasaur")
+            system = next(item for item in applied["rows"] if item["id"] == "system:pokedex-availability")
+            self.assertEqual(
+                ["gift:starter:OAKS_LAB:5", "wild:old_rod:5"],
+                row["inventory_ids"],
+            )
+            self.assertEqual("English Blue obtainability matches pokered af519899719f.", row["campaign_path"]["notes"])
+            self.assertEqual(original["campaign_path"]["verification"], row["campaign_path"]["verification"])
+            self.assertEqual(["exposure-current", "m1-dex-bulbasaur"], row["campaign_path"]["evidence"])
+            self.assertEqual(original["regional_fidelity"], row["regional_fidelity"])
+            self.assertEqual(original["full_mechanics"], row["full_mechanics"])
+            self.assertEqual("Host obtainability record. Acceptance stays deferred.", system["campaign_path"]["notes"])
+            self.assertEqual(system_before["campaign_path"]["verification"], system["campaign_path"]["verification"])
+            self.assertEqual(system_before["regional_fidelity"], system["regional_fidelity"])
+            self.assertEqual(system_before["full_mechanics"], system["full_mechanics"])
+            self.assertEqual(document.get("accepted_milestone_rows"), applied.get("accepted_milestone_rows"))
+            self.assertIn("m1-dex-bulbasaur", applied["evidence"])
+            again = apply_species_fragment(applied, fragment, ROOT)
+            cited = next(item for item in again["rows"] if item["id"] == "species:bulbasaur")
+            self.assertEqual(["exposure-current", "m1-dex-bulbasaur"], cited["campaign_path"]["evidence"])
+            promoted = json.loads(json.dumps(fragment))
+            promoted["pending_species_proofs"][0]["promote"] = True
+            with self.assertRaises(ValueError):
+                apply_species_fragment(document, promoted, ROOT)
+            report = self.run_release_matrix(applied)
+            dex = self.lane_sections(report.stdout)["M1-DEX"]
+            self.assertTrue(any("species:bulbasaur regional_fidelity" in line for line in dex))
+            self.assertTrue(any("species:bulbasaur full_mechanics" in line for line in dex))
+            self.assertFalse(any("species:bulbasaur" in line for line in self.lane_sections(report.stdout)["M1-PC-DEX"]))
+        finally:
+            species_path.unlink(missing_ok=True)
+            if created_dir:
+                evidence_dir.rmdir()
+
+    def test_scoped_species_proof_closes_only_the_named_dex_facets(self):
+        from tools.check_coverage_matrix import validate
+        document = json.loads(MATRIX.read_text())
+        bulbasaur = next(row for row in document["rows"] if row["id"] == "species:bulbasaur")
+        magikarp = next(row for row in document["rows"] if row["id"] == "species:magikarp")
+        self.assertEqual(["gift:starter:OAKS_LAB:5"], bulbasaur["inventory_ids"])
+        self.assertEqual([
+            "gift:npc:MT_MOON_POKECENTER:5",
+            "wild:old_rod:5",
+            "wild:super_rod:FUCHSIA_CITY:15",
+            "wild:super_rod:ROUTE_12:15",
+            "wild:super_rod:ROUTE_13:15",
+            "wild:super_rod:ROUTE_17:15",
+            "wild:super_rod:ROUTE_18:15",
+        ], magikarp["inventory_ids"])
+        self.assertEqual(
+            "English Blue obtainability matches pokered af519899719f.",
+            bulbasaur["campaign_path"]["notes"],
+        )
+        watched = ["species:bulbasaur regional_fidelity", "species:bulbasaur full_mechanics"]
+        proof = ROOT / "docs/validation/coverage-evidence/w1-gate-b-species-proof.json"
+        body = json.dumps({"species": "bulbasaur"}, sort_keys=True).encode()
+        try:
+            proof.write_bytes(body)
+            document["evidence"]["species-proof"] = {
+                "path": "docs/validation/coverage-evidence/w1-gate-b-species-proof.json",
+                "sha256": hashlib.sha256(body).hexdigest(),
+                "kind": "host",
+                "covers": [
+                    {
+                        "row": "species:bulbasaur",
+                        "behavior": facet_name,
+                        "implementation": bulbasaur[facet_name]["implementation"],
+                        "inventory_ids": list(bulbasaur["inventory_ids"]),
+                    }
+                    for facet_name in ("regional_fidelity", "full_mechanics")
+                ],
+            }
+            document["accepted_milestone_rows"] = ["species:bulbasaur"]
+            for facet_name in ("regional_fidelity", "full_mechanics"):
+                bulbasaur[facet_name]["verification"] = "accepted_milestone"
+                bulbasaur[facet_name]["evidence"] = ["species-proof"]
+            validate(document, ROOT)
+            closed = self.run_release_matrix(document)
+            closed_subjects = set(self.finding_subjects(closed.stdout, "missing_acceptance"))
+            self.assertFalse(any(subject in closed_subjects for subject in watched))
+            self.assertIn("species:ivysaur regional_fidelity", closed_subjects)
+            dex = self.lane_sections(closed.stdout)["M1-DEX"]
+            self.assertFalse(any("species:bulbasaur regional_fidelity" in line for line in dex))
+            self.assertEqual(300, sum(1 for line in dex if "species:" in line))
+            bulbasaur["regional_fidelity"]["evidence"] = ["profile"]
+            bulbasaur["full_mechanics"]["evidence"] = ["profile"]
+            document["evidence"]["species-proof"]["covers"] = []
+            with self.assertRaises(AssertionError):
+                validate(document, ROOT)
+            reopened = self.run_release_matrix(document)
+            reopened_subjects = set(self.finding_subjects(reopened.stdout, "missing_acceptance"))
+            self.assertTrue(all(subject in reopened_subjects for subject in watched))
+        finally:
+            proof.unlink(missing_ok=True)
 
     def test_invalid_profile_hash_reopens_every_citing_facet(self):
         document = json.loads(MATRIX.read_text())

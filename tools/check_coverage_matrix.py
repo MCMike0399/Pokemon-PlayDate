@@ -2,9 +2,102 @@
 import argparse,hashlib,json,re,sys
 from pathlib import Path
 sys.dont_write_bytecode=True
+
+def showdown_move_id(key):
+    root = Path(__file__).resolve().parents[1]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from tools.inventory.mechanics_showdown import showdown_move_id as _move_id
+    return _move_id(key)
 FACETS=('campaign_path','regional_fidelity','full_mechanics')
 IMPLEMENTATIONS={'indexed','partial','integrated','not_applicable'}
 VERIFICATIONS={'unreviewed','unrun','source_only','host','sdk_scoped','native_scoped','accepted_milestone'}
+
+def evidence_bytes_match(project, proof):
+    if 'historical_source_commit' in proof:
+        return True
+    path = Path(project) / proof['path']
+    if not path.is_file():
+        return False
+    return hashlib.sha256(path.read_bytes()).hexdigest() == proof.get('sha256')
+
+def proof_qualifies(proof, row, facet_name, facet):
+    covers = proof.get('covers')
+    if not isinstance(covers, list):
+        return False
+    inventory = row.get('inventory_ids') or []
+    for cover in covers:
+        if not isinstance(cover, dict):
+            continue
+        named = cover.get('inventory_ids')
+        if cover.get('row') != row['id'] or cover.get('behavior') != facet_name:
+            continue
+        if cover.get('implementation') != facet.get('implementation'):
+            continue
+        if isinstance(named, list) and named == inventory:
+            return True
+    return False
+
+SPECIES_FRAGMENT = Path('docs/validation/pokedex-evidence/fragment.json')
+
+def load_species_fragment(project):
+    path = Path(project) / SPECIES_FRAGMENT
+    if not path.is_file():
+        return None
+    return json.loads(path.read_text())
+
+def species_method_ids(project, proof):
+    path = Path(project) / proof['path']
+    if not path.is_file():
+        return None
+    methods = json.loads(path.read_text()).get('game')
+    if not isinstance(methods, list):
+        return None
+    return sorted({item for item in methods if isinstance(item, str) and item})
+
+def _append_evidence(facet, evidence_ids):
+    for evidence_id in evidence_ids:
+        if evidence_id not in facet['evidence']:
+            facet['evidence'].append(evidence_id)
+
+def apply_species_fragment(data, fragment, project):
+    """Merge a M1-DEX fragment. Campaign notes and the evidence catalog only. promote stays false."""
+    if fragment.get('lane') != 'M1-DEX':
+        raise ValueError('species fragment lane must be M1-DEX')
+    patch = fragment.get('system_update') or {}
+    if patch.get('promote') is not False:
+        raise ValueError('species evidence must not promote acceptance')
+    pending = fragment.get('pending_species_proofs') or []
+    for item in pending:
+        if item.get('promote') is not False:
+            raise ValueError('pending species proof %s must not promote' % item.get('id'))
+        if item.get('facet') not in ('regional_fidelity', 'full_mechanics'):
+            raise ValueError('pending species proof %s facet is not regional_fidelity or full_mechanics' % item.get('id'))
+    data = json.loads(json.dumps(data))
+    evidence = fragment.get('evidence') or {}
+    data.setdefault('evidence', {}).update(evidence)
+    by_id = {row['id']: row for row in data['rows']}
+    for update in fragment.get('row_updates') or []:
+        if update.get('facet') != 'campaign_path':
+            raise ValueError('species fragment updates campaign_path only')
+        row = by_id[update['id']]
+        if row.get('kind') != 'species':
+            raise ValueError('species fragment row is not a species: %s' % update['id'])
+        facet = row['campaign_path']
+        _append_evidence(facet, update.get('evidence_add') or [])
+        facet['notes'] = update['notes']
+        for evidence_id in update.get('evidence_add') or []:
+            proof = evidence.get(evidence_id)
+            if not proof:
+                continue
+            named = species_method_ids(project, proof)
+            if named:
+                row['inventory_ids'] = named
+    system = by_id[patch['id']]
+    facet = system['campaign_path']
+    _append_evidence(facet, patch.get('evidence_add') or [])
+    facet['notes'] = patch['notes']
+    return data
 
 def validate(data,project,check_current=True):
  project=Path(project);sys.path.insert(0,str(project))
@@ -33,6 +126,7 @@ def validate(data,project,check_current=True):
    if f['verification']=='accepted_milestone':
     assert row['id']in data.get('accepted_milestone_rows',[]),'no explicit current milestone acceptance'
     assert all(data['evidence'][e]['kind']not in('historical','private_verified','source','production')for e in f['evidence']),'private/source/history cannot qualify main milestone'
+    assert any(proof_qualifies(data['evidence'][e],row,key,f)for e in f['evidence']),'acceptance evidence does not name the row, behavior, implementation, and inventory ids'
  # Dependencies are acceptance requirements, not bidirectional map connections.
  done=set();active=set();by={r['id']:r for r in rows}
  def visit(id):
@@ -71,9 +165,11 @@ def validate(data,project,check_current=True):
 LANE_ORDER = (
     'W0-0', 'W0-1', 'W0-2', 'W0-3a', 'W0-3b', 'W0-3c', 'W0-4a', 'W0-4b', 'W0-4c', 'W0-5', 'W0-6', 'W0-7',
     'M1-SAVE-A', 'M1-SAVE-B', 'M1-BATRULE', 'M1-MOVE-DATA', 'M1-ITEM', 'M1-HELD', 'M1-MOVE-BEHAVIOR', 'M1-ABILITY',
-    'M1-BATUI', 'M1-PARTY-A', 'M1-BAG', 'M1-PC-DEX', 'M1-FRONT', 'M1-LEAGUE', 'M1-HALL', 'M1-AUD-DATA', 'M1-AUD-CUES',
+    'M1-BATUI', 'M1-PARTY-A', 'M1-BAG', 'M1-PC-DEX', 'M1-DEX', 'M1-FRONT', 'M1-LEAGUE', 'M1-HALL', 'M1-AUD-DATA', 'M1-AUD-CUES',
     'M1-RESIDENCY', 'M1-HARNESS',
-    'M2-A', 'M2-B', 'M2-C1', 'M2-C2', 'M2-C3', 'M2-D1', 'M2-D2', 'M2-E', 'M2-F1', 'M2-F2', 'M2-F3', 'M2-G',
+    'M2-A', 'M2-A0', 'M2-A1', 'M2-A2', 'M2-A3', 'M2-A4',
+    'M2-B', 'M2-B-SILPH', 'M2-B-SAFFRON', 'M2-C1', 'M2-C2', 'M2-C3', 'M2-D1', 'M2-D2', 'M2-E', 'M2-F1',
+    'M2-F2', 'M2-F2-CORNER', 'M2-F2-SERVICES', 'M2-F3', 'M2-G',
     'M3-MEAS', 'M3-LAT-1', 'M3-LAT-2', 'M3-LAT-3', 'M3-DEV', 'M3-SOAK',
     'M4-FREEZE', 'M4-NAT', 'M4-DEVICE', 'M4-REG', 'M5',
 )
@@ -94,7 +190,6 @@ POSTGAME_MAPS = frozenset({'CERULEAN_CAVE_1F', 'CERULEAN_CAVE_2F', 'CERULEAN_CAV
 SURF_MAPS = frozenset({'ROUTE_19', 'ROUTE_20', 'ROUTE_21'})
 LATE_MAPS = frozenset({'ROUTE_22', 'ROUTE_22_GATE', 'ROUTE_23', 'VIRIDIAN_GYM'})
 SAFFRON_MAPS = frozenset({'FIGHTING_DOJO', 'COPYCATS_HOUSE_1F', 'COPYCATS_HOUSE_2F', 'MR_PSYCHICS_HOUSE', 'ROUTE_16_FLY_HOUSE'})
-CELADON_SERVICE_MAPS = frozenset({'GAME_CORNER', 'GAME_CORNER_PRIZE_ROOM', 'CELADON_DINER', 'CELADON_HOTEL'})
 SYSTEM_LANES = {
     'system:harness': 'M1-HARNESS',
     'system:source-art': 'M4-REG',
@@ -105,16 +200,16 @@ SYSTEM_LANES = {
     'system:safe-newgame-recovery': 'M1-SAVE-B',
     'system:current-reward-correctness': 'M1-BATRULE',
     'system:natural-all3-freeze': 'M4-NAT',
-    'system:original-progression': 'M2-A',
+    'system:original-progression': 'M2-A0',
     'system:pokedex-availability': 'M1-PC-DEX',
     'system:npc-trades': 'M2-F1',
-    'system:hm-cut': 'M2-A',
-    'system:hm-flash': 'M2-A',
-    'system:hm-fly': 'M2-B',
+    'system:hm-cut': 'M2-A0',
+    'system:hm-flash': 'M2-A0',
+    'system:hm-fly': 'M2-B-SAFFRON',
     'system:hm-surf-strength': 'M2-C1',
-    'system:fishing-cycling-safari': 'M2-A',
-    'system:puzzles-key-blockers': 'M2-B',
-    'system:gyms-obedience': 'M2-A',
+    'system:fishing-cycling-safari': 'M2-A0',
+    'system:puzzles-key-blockers': 'M2-B-SILPH',
+    'system:gyms-obedience': 'M2-A0',
     'system:league-credits': 'M1-LEAGUE',
     'system:postgame-legends': 'M2-E',
     'system:naming': 'M1-FRONT',
@@ -129,6 +224,27 @@ def finding(lane, code, subject, detail):
     return {'lane': lane, 'code': code, 'subject': subject, 'detail': detail}
 
 
+A1_EXACT = frozenset({'PALLET_TOWN', 'BLUES_HOUSE', 'OAKS_LAB', 'ROUTE_1', 'ROUTE_2', 'ROUTE_3', 'ROUTE_4'})
+A1_PREFIX = ('REDS_HOUSE_', 'VIRIDIAN_', 'PEWTER_', 'MUSEUM_', 'MT_MOON_')
+A2_EXACT = frozenset({
+    'BIKE_SHOP', 'BILLS_HOUSE', 'POKEMON_FAN_CLUB', 'ROUTE_5', 'ROUTE_6', 'ROUTE_11', 'ROUTE_24', 'ROUTE_25',
+    'UNDERGROUND_PATH_NORTH_SOUTH', 'UNDERGROUND_PATH_ROUTE_5', 'UNDERGROUND_PATH_ROUTE_6', 'UNDERGROUND_PATH_ROUTE_6_COPY',
+})
+A2_PREFIX = ('CERULEAN_', 'VERMILION_', 'SS_ANNE_', 'DIGLETTS_CAVE', 'ROUTE_5_', 'ROUTE_6_', 'ROUTE_11_')
+A3_EXACT = frozenset({
+    'MR_FUJIS_HOUSE', 'CELADON_CHIEF_HOUSE', 'CELADON_CITY', 'CELADON_GYM', 'CELADON_POKECENTER',
+    'ROUTE_7', 'ROUTE_8', 'ROUTE_9', 'ROUTE_10',
+})
+A3_PREFIX = (
+    'ROCK_TUNNEL_', 'LAVENDER_', 'POKEMON_TOWER_', 'ROCKET_HIDEOUT_', 'ROUTE_7_', 'ROUTE_8_', 'ROUTE_9_', 'ROUTE_10_',
+    'UNDERGROUND_PATH_ROUTE_7', 'UNDERGROUND_PATH_ROUTE_8', 'UNDERGROUND_PATH_WEST_EAST',
+)
+A4_EXACT = frozenset({'WARDENS_HOUSE'})
+A4_PREFIX = ('FUCHSIA_', 'SAFARI_ZONE_', 'ROUTE_12', 'ROUTE_13', 'ROUTE_14', 'ROUTE_15', 'ROUTE_16', 'ROUTE_17', 'ROUTE_18')
+
+def _prefixed(name, prefixes):
+    return any(name.startswith(prefix) for prefix in prefixes)
+
 def map_lane(name):
     if name in LEAGUE_MAPS:
         return 'M1-LEAGUE'
@@ -142,13 +258,25 @@ def map_lane(name):
         return 'M2-C3'
     if name.startswith('VICTORY_ROAD') or name in LATE_MAPS:
         return 'M2-D1'
-    if name.startswith('SAFFRON_') or name.startswith('SILPH_CO') or name in SAFFRON_MAPS:
-        return 'M2-B'
-    if name.startswith('CELADON_MART') or name.startswith('CELADON_MANSION') or name in CELADON_SERVICE_MAPS:
-        return 'M2-F2'
+    if name.startswith('SILPH_CO'):
+        return 'M2-B-SILPH'
+    if name.startswith('SAFFRON_') or name in SAFFRON_MAPS:
+        return 'M2-B-SAFFRON'
+    if name in {'GAME_CORNER', 'GAME_CORNER_PRIZE_ROOM'}:
+        return 'M2-F2-CORNER'
+    if name.startswith('CELADON_MART') or name.startswith('CELADON_MANSION') or name in {'CELADON_DINER', 'CELADON_HOTEL'}:
+        return 'M2-F2-SERVICES'
     if name == 'DAYCARE':
         return 'M2-F1'
-    return 'M2-A'
+    if name in A1_EXACT or _prefixed(name, A1_PREFIX):
+        return 'M2-A1'
+    if name in A2_EXACT or _prefixed(name, A2_PREFIX):
+        return 'M2-A2'
+    if name in A3_EXACT or _prefixed(name, A3_PREFIX):
+        return 'M2-A3'
+    if name in A4_EXACT or _prefixed(name, A4_PREFIX):
+        return 'M2-A4'
+    return 'M2-A0'
 
 
 def entry_lane(entry):
@@ -156,8 +284,6 @@ def entry_lane(entry):
         return 'M2-F1'
     if entry.get('category') == 'gift':
         return 'M2-F3'
-    if entry.get('category') == 'hidden_coin':
-        return 'M2-F2'
     return map_lane(entry.get('map') or '')
 
 
@@ -174,7 +300,7 @@ def row_lane(row):
     if kind == 'held_native':
         return 'M1-HELD'
     if kind == 'species':
-        return 'M1-PC-DEX'
+        return 'M1-DEX'
     if kind == 'audio_source':
         return 'M1-AUD-DATA'
     if kind == 'system':
@@ -311,7 +437,7 @@ def coverage_keys(rows):
     maps = {}
     for row in rows:
         if row['kind'] == 'move':
-            keys['move'].add(row['source']['canonical_key'])
+            keys['move'].add(showdown_move_id(row['source']['canonical_key']))
         elif row['kind'] == 'item':
             keys['item'].add(row['source']['canonical_key'])
         elif row['kind'] == 'ability':
@@ -328,7 +454,7 @@ def _mechanics_rows(rows):
     for row in rows:
         kind = row['kind']
         if kind == 'move':
-            found[('move', row['source']['canonical_key'])] = row
+            found[('move', showdown_move_id(row['source']['canonical_key']))] = row
         elif kind == 'item':
             found[('item', row['source']['canonical_key'])] = row
         elif kind == 'ability':
@@ -346,17 +472,30 @@ def covered_inventory(rows):
     return found
 
 
-def _accepted_world_row(row, accepted_ids):
-    facet = row.get('full_mechanics') or {}
-    return facet.get('verification') == 'accepted_milestone' and row.get('id') in accepted_ids
+def facet_accepted(data, project, row, facet_name):
+    facet = row.get(facet_name) or {}
+    if facet.get('verification') != 'accepted_milestone':
+        return False
+    if row.get('id') not in set(data.get('accepted_milestone_rows') or []):
+        return False
+    evidence = data.get('evidence') or {}
+    for evidence_id in facet.get('evidence') or []:
+        proof = evidence.get(evidence_id)
+        if not isinstance(proof, dict) or proof.get('kind') in DISQUALIFIED_EVIDENCE:
+            continue
+        if not evidence_bytes_match(project, proof):
+            continue
+        if proof_qualifies(proof, row, facet_name, facet):
+            return True
+    return False
 
 
-def _world_gap(entry, row, accepted_ids, lane, missing_detail):
+def _world_gap(entry, row, data, project, lane, missing_detail):
     if exclusion_reason(entry):
         return None
     if row is None:
         return finding(lane, 'missing_inventory', entry['id'], missing_detail)
-    if _accepted_world_row(row, accepted_ids):
+    if data is not None and facet_accepted(data, project, row, 'full_mechanics'):
         return None
     verification = (row.get('full_mechanics') or {}).get('verification') or 'unreviewed'
     return finding(
@@ -365,9 +504,8 @@ def _world_gap(entry, row, accepted_ids, lane, missing_detail):
     )
 
 
-def world_findings(world, maps, rows=None, accepted_ids=None):
+def world_findings(world, maps, rows=None, data=None, project=None):
     covered = covered_inventory(rows)
-    accepted_ids = set() if accepted_ids is None else set(accepted_ids)
     found = []
     for item in world.get('unmatched_bindings') or []:
         found.append(finding('W0-3c', 'unresolved_dependency', item.get('id', 'unmatched'), 'A SourceEvents binding has no world inventory entry.'))
@@ -376,7 +514,7 @@ def world_findings(world, maps, rows=None, accepted_ids=None):
         if entry['category'] != 'map':
             continue
         seen.add(entry['map'])
-        gap = _world_gap(entry, covered.get(entry['id']), accepted_ids, entry_lane(entry), 'The world map has no coverage row.')
+        gap = _world_gap(entry, covered.get(entry['id']), data, project, entry_lane(entry), 'The world map has no coverage row.')
         if gap:
             found.append(gap)
     for name in sorted(set(maps) - seen):
@@ -385,32 +523,40 @@ def world_findings(world, maps, rows=None, accepted_ids=None):
         if entry['category'] == 'map':
             continue
         detail = f"{entry['category']} {entry['kind']} on {entry.get('map')} has no coverage row."
-        gap = _world_gap(entry, covered.get(entry['id']), accepted_ids, entry_lane(entry), detail)
+        gap = _world_gap(entry, covered.get(entry['id']), data, project, entry_lane(entry), detail)
         if gap:
             found.append(gap)
     return found
 
 
-def mechanics_findings(entries, keys, rows=None):
+def _behavioral_claim(row, data, project):
+    verification = row['full_mechanics']['verification']
+    if verification == 'accepted_milestone':
+        return data is not None and facet_accepted(data, project, row, 'full_mechanics')
+    return verification in CLAIMED_VERIFICATION
+
+
+def mechanics_findings(entries, keys, rows=None, data=None, project=None):
     found = []
     indexed = _mechanics_rows(rows or [])
     present = {kind: set() for kind in keys}
     for entry in entries:
         kind = entry['kind']
         key = entry['key']
+        joined = showdown_move_id(key) if kind == 'move' else key
         if kind not in keys:
             found.append(finding('W0-3c', 'missing_inventory', f'{kind}:{key}', f'Mechanics kind {kind} has no coverage rows.'))
             continue
-        present[kind].add(key)
+        present[kind].add(joined)
         lane = mechanics_lane(entry)
-        if key not in keys[kind]:
+        if joined not in keys[kind]:
             found.append(finding(lane, 'missing_inventory', f'{kind}:{key}', 'The mechanics entry has no coverage row.'))
         verdict = (entry.get('status') or {}).get('verdict')
         if entry.get('reachable') and verdict in OPEN_VERDICTS:
             name = entry.get('name') or key
             found.append(finding(lane, 'reachable_unimplemented', f'{kind}:{key}', f'Reachable {name} verdict is {verdict}.'))
-        proof = indexed.get((kind, key))
-        if entry.get('reachable') and proof is not None and proof['full_mechanics']['verification'] not in CLAIMED_VERIFICATION:
+        proof = indexed.get((kind, joined))
+        if entry.get('reachable') and proof is not None and not _behavioral_claim(proof, data, project):
             name = entry.get('name') or key
             verification = proof['full_mechanics']['verification']
             found.append(finding(
@@ -435,21 +581,30 @@ def matrix_release_findings(data, project):
     if digest is not None and data['snapshot']['source_sha256'] != digest:
         found.append(finding('W0-3c', 'stale_acceptance', 'snapshot', 'The matrix source fingerprint does not match this Source tree.'))
     found.extend(dependency_findings(rows))
+    stale_ids = set()
     for evidence_id, proof in data['evidence'].items():
         if 'historical_source_commit' in proof:
             continue
-        path = project / proof['path']
-        if (not path.is_file()) or hashlib.sha256(path.read_bytes()).hexdigest() != proof['sha256']:
-            found.append(finding('W0-3c', 'stale_acceptance', evidence_id, 'Acceptance evidence is missing or its bytes no longer match the recorded hash.'))
+        if not evidence_bytes_match(project, proof):
+            stale_ids.add(evidence_id)
+    accepted_rows = set(data.get('accepted_milestone_rows') or [])
     for row in rows:
         lane = row_lane(row)
         for facet_name in FACETS:
             facet = row[facet_name]
+            cited_stale = [evidence_id for evidence_id in facet['evidence'] if evidence_id in stale_ids]
+            if cited_stale:
+                found.append(finding(
+                    lane, 'stale_acceptance', f"{row['id']} {facet_name}",
+                    'Evidence ' + ', '.join(cited_stale) + ' is missing or its bytes no longer match the recorded hash.',
+                ))
             notes = (facet.get('notes') or '').strip()
             if facet['implementation'] == 'not_applicable' and not notes:
                 found.append(finding(lane, 'unexplained_exclusion', f"{row['id']} {facet_name}", 'not_applicable has no exclusion note.'))
             needs = facet['implementation'] == 'integrated' or facet['verification'] in CLAIMED_VERIFICATION
             if not needs:
+                continue
+            if facet_accepted(data, project, row, facet_name):
                 continue
             if facet['verification'] != 'accepted_milestone':
                 found.append(finding(
@@ -457,12 +612,26 @@ def matrix_release_findings(data, project):
                     f"{facet_name} verification is {facet['verification']} on {facet['implementation']} implementation.",
                 ))
                 continue
-            if row['id'] not in set(data.get('accepted_milestone_rows') or []):
+            if row['id'] not in accepted_rows:
                 found.append(finding(lane, 'stale_acceptance', f"{row['id']} {facet_name}", 'accepted_milestone is not listed in accepted_milestone_rows.'))
-            for evidence_id in facet['evidence']:
-                proof = data['evidence'][evidence_id]
-                if proof['kind'] in DISQUALIFIED_EVIDENCE:
+            elif not cited_stale:
+                proofs = [data['evidence'].get(evidence_id) for evidence_id in facet['evidence']]
+                disqualified = next((
+                    (evidence_id, proof) for evidence_id, proof in zip(facet['evidence'], proofs)
+                    if isinstance(proof, dict) and proof.get('kind') in DISQUALIFIED_EVIDENCE
+                ), None)
+                if disqualified:
+                    evidence_id, proof = disqualified
                     found.append(finding(lane, 'stale_acceptance', f"{row['id']} {facet_name}", f'Evidence {evidence_id} kind {proof["kind"]} cannot qualify a release milestone.'))
+                else:
+                    found.append(finding(
+                        lane, 'stale_acceptance', f"{row['id']} {facet_name}",
+                        'Acceptance evidence does not name this row, behavior, implementation, and inventory ids.',
+                    ))
+            found.append(finding(
+                lane, 'missing_acceptance', f"{row['id']} {facet_name}",
+                f"{facet_name} verification is {facet['verification']} on {facet['implementation']} implementation.",
+            ))
         if row['kind'] != 'map_slot':
             continue
         name = row['source']['constant']
@@ -484,11 +653,11 @@ def collect_release(data, project, world, mechanics, register_text):
     if world is None:
         found.append(finding('W0-3c', 'missing_inventory', 'inventory-world', 'World inventory file is missing.'))
     else:
-        found.extend(world_findings(world, maps, data['rows'], data.get('accepted_milestone_rows') or []))
+        found.extend(world_findings(world, maps, data['rows'], data, project))
     if mechanics is None:
         found.append(finding('W0-3c', 'missing_inventory', 'inventory-mechanics', 'Mechanics inventory file is missing.'))
     else:
-        found.extend(mechanics_findings(mechanics['entries'], keys, data['rows']))
+        found.extend(mechanics_findings(mechanics['entries'], keys, data['rows'], data, project))
     found.extend(defect_findings(register_text))
     order = {lane: index for index, lane in enumerate(LANE_ORDER)}
     found.sort(key=lambda item: (order.get(item['lane'], len(order)), item['code'], item['subject']))
@@ -576,6 +745,9 @@ def main(argv=None):
     if args.write:
         publish_crosswalk(args.matrix, crosswalk_from_register(register_text or ''))
     data = json.loads(args.matrix.read_text())
+    fragment = load_species_fragment(args.project)
+    if fragment is not None:
+        data = apply_species_fragment(data, fragment, args.project)
     if not args.release:
         print(json.dumps(validate(data, args.project)))
         return 0
