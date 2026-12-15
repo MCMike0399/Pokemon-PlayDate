@@ -12918,7 +12918,7 @@
           "ids": []
         },
         "gifts": {
-          "count": 22,
+          "count": 21,
           "ids": [
             "PICKUP:pokered:CERULEAN_CAVE_1F:objects:3",
             "PICKUP:pokered:POKEMON_TOWER_5F:objects:6",
@@ -12936,7 +12936,6 @@
             "pokered:ROCKET_HIDEOUT_B3F:hidden_events:1",
             "pokered:ROUTE_24:script:115:NUGGET",
             "pokered:SAFARI_ZONE_CENTER:objects:1",
-            "pokered:SAFARI_ZONE_GATE:hidden:1",
             "pokered:SAFARI_ZONE_GATE:hidden_events:1",
             "pokered:SEAFOAM_ISLANDS_B2F:hidden:1",
             "pokered:SEAFOAM_ISLANDS_B2F:hidden_events:1",

@@ -58,6 +58,8 @@ def validate(data,project,check_current=True):
  pickup_items=set(re.findall(r'^ItemData\.definitions\.(\w+)\s*=\s*\{',(project/'Source/data/pickupData.lua').read_text(),re.M))
  assert not set(items)&pickup_items,'duplicate Pickup item'
  assert {r['source']['canonical_key']for r in rows if r['kind']=='item'}==set(items)|pickup_items,'item inventory differs'
+ for key in ('protect', 'solarBeam', 'skullBash', 'bide'):
+  assert by['move:' + key]['full_mechanics']['implementation'] == 'integrated', 'stale false-missing handler claim'
  assert data['snapshot']['source_sha256']!=data['staged_source_snapshots'][0]['source_sha256'],'current/historical snapshots conflated'
  return {'ok':True,'rows':len(rows),'map_slots':len(inventory['maps']),'audio_sources':len(inventory['audio_files']),'moves':len(moves)+len(runtime_moves),'generated_moves':len(moves),'runtime_moves':len(runtime_moves),'items':len(items)+len(pickup_items),'pickup_items':len(pickup_items)}
 

@@ -497,7 +497,7 @@ def _pokered_channels(symbols, move_names):
     gifts = []
     for entry in entries:
         key = symbols.get(entry.get("item"))
-        if key:
+        if key and not entry.get("inaccessible"):
             gifts.append({"item": key, "id": entry["id"]})
     return gifts, _engine_selected(root, move_names)
 

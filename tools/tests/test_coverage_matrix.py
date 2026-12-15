@@ -33,9 +33,10 @@ class CurrentMatrixTests(unittest.TestCase):
   row['full_mechanics']['verification']='host'
   validate(d,ROOT,check_current=False)
  def test_old_false_missing_private_conflation_and_stale_source_rejected(self):
-  for change in('private','snapshot'):
+  for change in('protect','private','snapshot'):
    d=copy.deepcopy(self.data)
-   if change=='private':d['staged_source_snapshots'][0]['source_sha256']=d['snapshot']['source_sha256']
+   if change=='protect':next(r for r in d['rows']if r['id']=='move:protect')['full_mechanics']['implementation']='indexed'
+   elif change=='private':d['staged_source_snapshots'][0]['source_sha256']=d['snapshot']['source_sha256']
    else:d['snapshot']['source_sha256']='0'*64
    with self.assertRaises(AssertionError):validate(d,ROOT)
 if __name__=='__main__':unittest.main()

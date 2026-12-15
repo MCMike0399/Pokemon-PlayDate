@@ -55,6 +55,9 @@ class InventoryBuildTests(unittest.TestCase):
         self.assertIn("engine", struggle["channels"])
         self.assertEqual(struggle["exposure"]["indirect"]["count"], 0)
         self.assertTrue(any(row.endswith(":2717") for row in struggle["exposure"]["engine"]["ids"]))
+        nugget = by_id[("item", "nugget")]
+        self.assertNotIn("pokered:SAFARI_ZONE_GATE:hidden:1", nugget["exposure"]["gifts"]["ids"])
+        self.assertTrue(nugget["reachable"])
 
 
 if __name__ == "__main__":
