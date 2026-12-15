@@ -27,6 +27,11 @@ class CurrentMatrixTests(unittest.TestCase):
     removed={'move':'move:mirrorMove','runtime_move':'move:fly','pickup_item':'item:heartScale'}[change]
     d['rows']=[r for r in d['rows']if r['id']!=removed]
    with self.assertRaises(AssertionError):validate(d,ROOT)
+ def test_handler_evidence_can_leave_sdk_scoped(self):
+  d=copy.deepcopy(self.data)
+  row=next(r for r in d['rows']if r['id']=='move:protect')
+  row['full_mechanics']['verification']='host'
+  validate(d,ROOT,check_current=False)
  def test_old_false_missing_private_conflation_and_stale_source_rejected(self):
   for change in('protect','private','snapshot'):
    d=copy.deepcopy(self.data)

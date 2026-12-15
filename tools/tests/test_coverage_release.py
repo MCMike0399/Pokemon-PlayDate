@@ -1,4 +1,4 @@
-"""Release CLI fails when a reachable mechanics entry is unimplemented."""
+"""Release findings appear and disappear with the proof that closes them."""
 import json
 import subprocess
 import sys
@@ -34,6 +34,112 @@ class ReleaseCoverageTests(unittest.TestCase):
             for line in failed.stdout.splitlines()
         ))
         self.assertFalse(any("injectedUnimplemented" in line for line in baseline.stdout.splitlines()))
+
+    def test_world_id_match_removes_the_finding(self):
+        entry_id = "pokered:PALLET_TOWN:objects:9"
+        world = {
+            "entries": [{
+                "id": entry_id,
+                "category": "trainer",
+                "kind": "map_trainer",
+                "map": "PALLET_TOWN",
+            }],
+            "unmatched_bindings": [],
+        }
+        opened = self.run_release_files(world=world, matrix_rows=[])
+        closed = self.run_release_files(world=world, matrix_rows=[self.row(entry_id, "system")])
+        self.assertNotEqual(opened.returncode, 0)
+        self.assertTrue(any(entry_id in line and "missing_inventory" in line for line in opened.stdout.splitlines()))
+        self.assertFalse(any(entry_id in line for line in closed.stdout.splitlines()))
+
+    def test_reachable_mechanic_without_behavioral_evidence_is_a_finding(self):
+        mechanics = {"entries": [{
+            "key": "absorb",
+            "kind": "move",
+            "name": "Absorb",
+            "reachable": True,
+            "channels": ["pokered_learnset"],
+            "status": {"verdict": "aligned"},
+        }]}
+        opened = self.run_release_files(
+            mechanics=mechanics,
+            matrix_rows=[self.move_row("absorb", "unreviewed")],
+        )
+        closed = self.run_release_files(
+            mechanics=mechanics,
+            matrix_rows=[self.move_row("absorb", "host")],
+        )
+        self.assertTrue(any("no behavioral evidence" in line and "absorb" in line for line in opened.stdout.splitlines()))
+        self.assertFalse(any("no behavioral evidence" in line for line in closed.stdout.splitlines()))
+
+    def test_closing_an_open_defect_removes_the_finding(self):
+        opened_register = self.register("sample-defect", "M1-ITEM", "The sample check fails.")
+        closed_register = self.register(None, None, None)
+        opened = self.run_release_files(register=opened_register)
+        closed = self.run_release_files(register=closed_register)
+        self.assertTrue(any("open_defect" in line and "sample-defect" in line for line in opened.stdout.splitlines()))
+        self.assertFalse(any("sample-defect" in line for line in closed.stdout.splitlines()))
+
+    def row(self, row_id, kind, verification="unreviewed"):
+        facet = {
+            "implementation": "indexed",
+            "verification": verification,
+            "evidence": ["production-moves"],
+            "notes": "indexed",
+        }
+        return {
+            "id": row_id,
+            "kind": kind,
+            "source": {},
+            "dependencies": [],
+            "campaign_path": facet,
+            "regional_fidelity": facet,
+            "full_mechanics": facet,
+        }
+
+    def move_row(self, key, verification):
+        row = self.row("move:" + key, "move", verification)
+        row["source"] = {"canonical_key": key}
+        return row
+
+    def register(self, defect_id, owner, check):
+        lines = [
+            "# Defect register",
+            "",
+            "## Open defects",
+            "",
+            "| Id | Owner | Failing check | Fixing commit | Independent acceptance | Evidence |",
+            "| --- | --- | --- | --- | --- | --- |",
+        ]
+        if defect_id:
+            lines.append(f"| {defect_id} | {owner} | {check} | none | not accepted | `Source/data/items.lua` |")
+        lines.extend(["", "## Counts by owner", ""])
+        return "\n".join(lines) + "\n"
+
+    def run_release_files(self, world=None, mechanics=None, matrix_rows=None, register=None):
+        payload = {
+            "schema_version": 1,
+            "rows": matrix_rows or [],
+            "snapshot": {"source_sha256": "0" * 64},
+            "evidence": {},
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            matrix = root / "matrix.json"
+            matrix.write_text(json.dumps(payload))
+            command = [sys.executable, str(CHECKER), "--project", str(ROOT), "--matrix", str(matrix), "--release"]
+            if world is not None:
+                path = root / "world.json"
+                path.write_text(json.dumps(world))
+                command.extend(["--world", str(path)])
+            if mechanics is not None:
+                path = root / "mechanics.json"
+                path.write_text(json.dumps(mechanics))
+                command.extend(["--mechanics", str(path)])
+            register_path = root / "defects.md"
+            register_path.write_text(register if register is not None else self.register(None, None, None))
+            command.extend(["--defect-register", str(register_path)])
+            return subprocess.run(command, cwd=ROOT, text=True, capture_output=True, check=False)
 
     def run_release(self, mechanics):
         return subprocess.run(
