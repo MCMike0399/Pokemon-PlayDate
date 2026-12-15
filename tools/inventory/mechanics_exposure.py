@@ -131,6 +131,8 @@ def _items(root):
                 fields[name] = json.loads(raw)
             else:
                 fields[name] = int(raw)
+        if fields.get("id") != key:
+            continue
         definitions[key] = fields
     table = read_table(root / "Source/data/items.lua", "ItemData")
     marts = {key: list(value) for key, value in table["marts"].items()}
@@ -409,6 +411,97 @@ def _held_hooks(root):
     return {key: sorted(set(paths)) for key, paths in found.items()}
 
 
+def _symbol_index(root):
+    symbols = {}
+    for relative in ("Source/data/items.lua", "Source/data/pickupData.lua", "Source/data/lightBall.lua"):
+        text = (root / relative).read_text()
+        for symbol, key in re.findall(r'\["([A-Z0-9_]+)"\]\s*=\s*"(\w+)"', text):
+            symbols[symbol] = key
+        for symbol, key in re.findall(r'ItemData\.bySymbol\.(\w+)\s*=\s*"(\w+)"', text):
+            symbols[symbol] = key
+    return symbols
+
+
+def _code(line):
+    return line.split(";", 1)[0].strip()
+
+
+def _next_code(lines, start):
+    for index in range(start, len(lines)):
+        clean = _code(lines[index])
+        if clean and not clean.endswith(":"):
+            return index, clean
+    return None
+
+
+def _local_label(lines, index, name):
+    start = 0
+    for prior in range(index, -1, -1):
+        if re.fullmatch(r"[A-Za-z_][\w]*:", _code(lines[prior])):
+            start = prior
+            break
+    end = len(lines)
+    for later in range(index + 1, len(lines)):
+        if re.fullmatch(r"[A-Za-z_][\w]*:", _code(lines[later])):
+            end = later
+            break
+    for at in range(start, end):
+        clean = _code(lines[at])
+        if clean == name or clean == name + ":":
+            return at
+    return None
+
+
+def _engine_selected(pokered, move_names):
+    const_to_key = {str(name).upper().replace(" ", "_"): key for key, name in move_names.items()}
+    attacks = set()
+    for line in (Path(pokered) / "constants/move_constants.asm").read_text().splitlines():
+        clean = _code(line)
+        if clean.startswith("DEF NUM_ATTACKS"):
+            break
+        match = re.match(r"const\s+([A-Z0-9_]+)", clean)
+        if match:
+            attacks.add(match.group(1))
+    store = re.compile(r"ld \[(wPlayerSelectedMove|wEnemySelectedMove)\], a")
+    found = {}
+    for path in sorted((Path(pokered) / "engine/battle").rglob("*.asm")):
+        lines = path.read_text().splitlines()
+        relative = path.relative_to(pokered).as_posix()
+        for index, line in enumerate(lines):
+            match = re.match(r"ld a, ([A-Z0-9_]+)$", _code(line))
+            if not match or match.group(1) not in attacks:
+                continue
+            key = const_to_key.get(match.group(1))
+            if key is None:
+                continue
+            nxt = _next_code(lines, index + 1)
+            if nxt is None:
+                continue
+            selected = store.match(nxt[1]) is not None
+            if not selected:
+                jump = re.match(r"jr(?: nz,| z,)? (\.\w+)$", nxt[1])
+                if jump:
+                    origin = _local_label(lines, nxt[0], jump.group(1))
+                    dest = _next_code(lines, origin + 1) if origin is not None else None
+                    selected = dest is not None and store.match(dest[1]) is not None
+            if selected:
+                found.setdefault(key, []).append(f"{relative}:{index + 1}")
+    return {key: sorted(set(ids)) for key, ids in found.items()}
+
+
+def _pokered_channels(symbols, move_names):
+    import tools.inventory.world_inventory as world_inventory
+    import world_extract
+    root = world_inventory.pokered_root(None)
+    entries, _meta = world_extract.build_entries(root)
+    gifts = []
+    for entry in entries:
+        key = symbols.get(entry.get("item"))
+        if key:
+            gifts.append({"item": key, "id": entry["id"]})
+    return gifts, _engine_selected(root, move_names)
+
+
 def load_campaign(root):
     root = Path(root)
     bundle = _learn_bundle(root)
@@ -470,6 +563,11 @@ def load_campaign(root):
             rewards["pickups"].append({"item": item, "id": relative})
         for item in re.findall(r'op\s*=\s*"add"\s*,\s*id\s*=\s*"(\w+)"', text):
             rewards["pickups"].append({"item": item, "id": relative})
+    pokered_gifts, engine_moves = _pokered_channels(
+        _symbol_index(root),
+        {key: row.get("name") or "" for key, row in moves.items()},
+    )
+    rewards["pickups"].extend(pokered_gifts)
 
     story = (root / "Source/game/story.lua").read_text()
     starter_level = int(re.search(r"STARTER_LEVEL <const> = (\d+)", story).group(1))
@@ -523,4 +621,5 @@ def load_campaign(root):
         "held_hooks": _held_hooks(root),
         "stones": _named_set(root / "Source/domain/evolution.lua", "stones"),
         "balls": _named_set(root / "Source/domain/capture.lua", "balls"),
+        "engine_moves": engine_moves,
     }

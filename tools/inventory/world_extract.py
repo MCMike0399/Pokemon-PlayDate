@@ -100,7 +100,7 @@ def map_index(root):
                 item["alias_of"] = header["constant"]
         if item["constant"].startswith("UNUSED") or item["width"] == 0:
             item["role"] = "unused"
-        elif "COPY" in item["constant"]:
+        elif item["constant"].endswith("_COPY"):
             item["role"] = "copy"
         elif not own_objects:
             item["role"] = "alias"

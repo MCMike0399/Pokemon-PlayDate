@@ -80,6 +80,24 @@ class ReleaseCoverageTests(unittest.TestCase):
         self.assertTrue(any("open_defect" in line and "sample-defect" in line for line in opened.stdout.splitlines()))
         self.assertFalse(any("sample-defect" in line for line in closed.stdout.splitlines()))
 
+    def test_closing_kanto_provenance_drops_one_open_defect(self):
+        from tools.check_coverage_matrix import defect_findings
+        text = (ROOT / "docs/validation/defect-register.md").read_text()
+        closed = defect_findings(text)
+        self.assertFalse(any(item["subject"] == "kanto-provenance" for item in closed))
+        needle = "| mewtwo-catch-diagnostic |"
+        reopened = (
+            "| kanto-provenance | W0-4c | The provenance check failed. | "
+            "`120a55b7` | not accepted | `tools/generate_region_registrations.py:110` |\n"
+            + needle
+        )
+        opened = defect_findings(text.replace(needle, reopened, 1))
+        self.assertEqual(len(opened), len(closed) + 1)
+        self.assertEqual(
+            {item["subject"] for item in opened} - {item["subject"] for item in closed},
+            {"kanto-provenance"},
+        )
+
     def row(self, row_id, kind, verification="unreviewed"):
         facet = {
             "implementation": "indexed",

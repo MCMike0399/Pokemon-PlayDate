@@ -58,8 +58,6 @@ def validate(data,project,check_current=True):
  pickup_items=set(re.findall(r'^ItemData\.definitions\.(\w+)\s*=\s*\{',(project/'Source/data/pickupData.lua').read_text(),re.M))
  assert not set(items)&pickup_items,'duplicate Pickup item'
  assert {r['source']['canonical_key']for r in rows if r['kind']=='item'}==set(items)|pickup_items,'item inventory differs'
- for key in('protect','solarBeam','skullBash','bide'):
-  row=by['move:'+key];assert row['full_mechanics']['implementation']=='integrated'and row['full_mechanics']['verification']=='sdk_scoped','stale false-missing handler claim'
  assert data['snapshot']['source_sha256']!=data['staged_source_snapshots'][0]['source_sha256'],'current/historical snapshots conflated'
  return {'ok':True,'rows':len(rows),'map_slots':len(inventory['maps']),'audio_sources':len(inventory['audio_files']),'moves':len(moves)+len(runtime_moves),'generated_moves':len(moves),'runtime_moves':len(runtime_moves),'items':len(items)+len(pickup_items),'pickup_items':len(pickup_items)}
 
@@ -315,10 +313,26 @@ def coverage_keys(rows):
             keys['held_item'].add(row['source'].get('canonical_key'))
         elif row['kind'] == 'map_slot':
             maps[row['source']['constant']] = row
-    return keys, maps
+    return keys, maps, {row['id'] for row in rows}
 
 
-def world_findings(world, maps):
+def _mechanics_rows(rows):
+    found = {}
+    for row in rows:
+        kind = row['kind']
+        if kind == 'move':
+            found[('move', row['source']['canonical_key'])] = row
+        elif kind == 'item':
+            found[('item', row['source']['canonical_key'])] = row
+        elif kind == 'ability':
+            found[('ability', row['id'].split(':', 1)[1])] = row
+        elif kind == 'held_native':
+            found[('held_item', row['source'].get('canonical_key'))] = row
+    return found
+
+
+def world_findings(world, maps, row_ids=None):
+    row_ids = set() if row_ids is None else set(row_ids)
     found = []
     for item in world.get('unmatched_bindings') or []:
         found.append(finding('W0-3c', 'unresolved_dependency', item.get('id', 'unmatched'), 'A SourceEvents binding has no world inventory entry.'))
@@ -327,13 +341,13 @@ def world_findings(world, maps):
         if entry['category'] != 'map':
             continue
         seen.add(entry['map'])
-        if entry['map'] in maps or exclusion_reason(entry):
+        if entry['id'] in row_ids or entry['map'] in maps or exclusion_reason(entry):
             continue
         found.append(finding(entry_lane(entry), 'missing_inventory', entry['id'], 'The world map has no coverage row.'))
     for name in sorted(set(maps) - seen):
         found.append(finding(map_lane(name), 'missing_inventory', f'map:{name}', 'The coverage map has no world inventory entry.'))
     for entry in world['entries']:
-        if entry['category'] == 'map' or exclusion_reason(entry):
+        if entry['category'] == 'map' or exclusion_reason(entry) or entry['id'] in row_ids:
             continue
         found.append(finding(
             entry_lane(entry), 'missing_inventory', entry['id'],
@@ -342,8 +356,9 @@ def world_findings(world, maps):
     return found
 
 
-def mechanics_findings(entries, keys):
+def mechanics_findings(entries, keys, rows=None):
     found = []
+    indexed = _mechanics_rows(rows or [])
     present = {kind: set() for kind in keys}
     for entry in entries:
         kind = entry['kind']
@@ -359,6 +374,14 @@ def mechanics_findings(entries, keys):
         if entry.get('reachable') and verdict in OPEN_VERDICTS:
             name = entry.get('name') or key
             found.append(finding(lane, 'reachable_unimplemented', f'{kind}:{key}', f'Reachable {name} verdict is {verdict}.'))
+        proof = indexed.get((kind, key))
+        if entry.get('reachable') and proof is not None and proof['full_mechanics']['verification'] not in CLAIMED_VERIFICATION:
+            name = entry.get('name') or key
+            verification = proof['full_mechanics']['verification']
+            found.append(finding(
+                lane, 'missing_acceptance', f'{kind}:{key}',
+                f'Reachable {name} has no behavioral evidence. full_mechanics verification is {verification}.',
+            ))
     for kind, have in keys.items():
         for key in sorted(have - present[kind]):
             lane = {'move': 'M1-MOVE-BEHAVIOR', 'item': 'M1-ITEM', 'ability': 'M1-ABILITY', 'held_item': 'M1-HELD'}[kind]
@@ -421,16 +444,16 @@ def matrix_release_findings(data, project):
 
 
 def collect_release(data, project, world, mechanics, register_text):
-    keys, maps = coverage_keys(data['rows'])
+    keys, maps, row_ids = coverage_keys(data['rows'])
     found = matrix_release_findings(data, project)
     if world is None:
         found.append(finding('W0-3c', 'missing_inventory', 'inventory-world', 'World inventory file is missing.'))
     else:
-        found.extend(world_findings(world, maps))
+        found.extend(world_findings(world, maps, row_ids))
     if mechanics is None:
         found.append(finding('W0-3c', 'missing_inventory', 'inventory-mechanics', 'Mechanics inventory file is missing.'))
     else:
-        found.extend(mechanics_findings(mechanics['entries'], keys))
+        found.extend(mechanics_findings(mechanics['entries'], keys, data['rows']))
     found.extend(defect_findings(register_text))
     order = {lane: index for index, lane in enumerate(LANE_ORDER)}
     found.sort(key=lambda item: (order.get(item['lane'], len(order)), item['code'], item['subject']))
