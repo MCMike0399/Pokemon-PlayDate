@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1649,
+    "pure-host": 1650,
     "sdk-compile": 12,
     "simulator": 16,
     "device": 0
@@ -1178,6 +1178,7 @@
     "tools.tests.test_pi_archive.QueueTests.test_one_phase_per_tick_requires_copy_then_rehearsal_before_release": "pure-host",
     "tools.tests.test_pi_archive.QueueTests.test_unknown_partial_for_other_id_is_never_deleted": "pure-host",
     "tools.tests.test_pickup_data.PickupDataTests.test_changed_native_probability_rejected": "pure-host",
+    "tools.tests.test_pickup_data.PickupDataTests.test_each_native_held_item_drives_an_observable_result": "pure-host",
     "tools.tests.test_pickup_data.PickupDataTests.test_exact_approved_110_native_cells": "pure-host",
     "tools.tests.test_pickup_data.PickupDataTests.test_generated_data_current": "pure-host",
     "tools.tests.test_pickup_data.PickupDataTests.test_native_eligibility_and_draw_order_remain_pinned": "pure-host",
