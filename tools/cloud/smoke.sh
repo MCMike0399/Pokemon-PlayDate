@@ -7,6 +7,20 @@ fail() {
   exit 1
 }
 
+# Same path smoke deletes before each build-only. --parcel-dir prints it
+# so a test can overlap two runs without the rest of smoke.
+smoke_parcel_dir() {
+  local parcel="${HOME}/Developer/Pokemon-PlayDate-env/parcel-bundle"
+  rm -rf "${parcel}"
+  mkdir -p "${parcel}"
+  printf '%s\n' "${parcel}"
+}
+
+if [[ "${1:-}" == "--parcel-dir" ]]; then
+  smoke_parcel_dir
+  exit 0
+fi
+
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=tools/cloud/env.sh
 . "${REPO}/tools/cloud/env.sh"
