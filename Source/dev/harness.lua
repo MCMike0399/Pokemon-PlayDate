@@ -4,6 +4,20 @@ import "domain/decimalInteger"
 Harness = { beforeFrame = function() end, afterFrame = function() end, isQuiescent = false }
 if not playdate.isSimulator or not HarnessBuild.enabled then return end
 
+-- The SDK file table stays full when a closed handle is still waiting on
+-- collection. One more open then fails with "Too many open files".
+local rawFileOpen <const> = playdate.file.open
+playdate.file.open = function(path, mode)
+    local file, err = rawFileOpen(path, mode)
+    if file then return file end
+    local message = tostring(err):lower()
+    if message:find("open file", 1, true) or message:find("too many", 1, true) then
+        collectgarbage("collect")
+        return rawFileOpen(path, mode)
+    end
+    return nil, err
+end
+
 local config = HarnessBuild
 local tick, request, commands, index, started, complete, failure = 0, nil, nil, 1, 0, false, nil
 local contractResultPublished = false
@@ -15,19 +29,28 @@ local transitions = {}
 -- The protocol still wants one result per command, so each result is spilled
 -- as soon as it is scored and only the latest stays live for the final snapshot.
 local RESULT_LOG <const> = "command-results.jsonl"
+local resultLog
 local function resetResultLog()
+    if resultLog then
+        pcall(function() resultLog:close() end)
+        resultLog = nil
+    end
     if playdate.file.exists(RESULT_LOG) then playdate.file.delete(RESULT_LOG) end
 end
 local function spillEntry(entry)
     local encoded = json.encode(entry)
-    local mode = playdate.file.exists(RESULT_LOG) and playdate.file.kFileAppend or playdate.file.kFileWrite
-    local file = assert(playdate.file.open(RESULT_LOG, mode), "command result log")
-    file:write(tostring(#encoded) .. "\n" .. encoded)
-    file:close()
+    if not resultLog then
+        resultLog = assert(playdate.file.open(RESULT_LOG, playdate.file.kFileAppend), "command result log")
+    end
+    resultLog:write(tostring(#encoded) .. "\n" .. encoded)
     entries = { entry }
     return entry
 end
 local function loadSpilledEntries()
+    if resultLog then
+        pcall(function() resultLog:close() end)
+        resultLog = nil
+    end
     local file = playdate.file.open(RESULT_LOG, playdate.file.kFileRead)
     if not file then return entries end
     local loaded = {}
@@ -72,11 +95,107 @@ local function envelope(value)
     value.time_ms = playdate.getCurrentTimeMilliseconds()
     return value
 end
+local SHA256_K <const> = {
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2,
+}
+local function sha256Rotr(x, n)
+    return ((x >> n) | (x << (32 - n))) & 0xffffffff
+end
+local function sha256New()
+    return {
+        h = {0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19},
+        block = {},
+        bytes = 0,
+    }
+end
+local function sha256Compress(state, block)
+    local w = {}
+    for i = 1, 16 do
+        local offset = (i - 1) * 4
+        w[i] = ((block[offset + 1] << 24) | (block[offset + 2] << 16) | (block[offset + 3] << 8) | block[offset + 4]) & 0xffffffff
+    end
+    for i = 17, 64 do
+        local earlier = w[i - 15]
+        local s0 = sha256Rotr(earlier, 7) ~ sha256Rotr(earlier, 18) ~ (earlier >> 3)
+        earlier = w[i - 2]
+        local s1 = sha256Rotr(earlier, 17) ~ sha256Rotr(earlier, 19) ~ (earlier >> 10)
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) & 0xffffffff
+    end
+    local a, b, c, d, e, f, g, h = table.unpack(state.h)
+    for i = 1, 64 do
+        local s1 = sha256Rotr(e, 6) ~ sha256Rotr(e, 11) ~ sha256Rotr(e, 25)
+        local ch = (e & f) ~ ((~e) & g)
+        local temp1 = (h + s1 + ch + SHA256_K[i] + w[i]) & 0xffffffff
+        local s0 = sha256Rotr(a, 2) ~ sha256Rotr(a, 13) ~ sha256Rotr(a, 22)
+        local maj = (a & b) ~ (a & c) ~ (b & c)
+        local temp2 = (s0 + maj) & 0xffffffff
+        h, g, f, e, d, c, b, a = g, f, e, (d + temp1) & 0xffffffff, c, b, a, (temp1 + temp2) & 0xffffffff
+    end
+    local hash = state.h
+    hash[1] = (hash[1] + a) & 0xffffffff
+    hash[2] = (hash[2] + b) & 0xffffffff
+    hash[3] = (hash[3] + c) & 0xffffffff
+    hash[4] = (hash[4] + d) & 0xffffffff
+    hash[5] = (hash[5] + e) & 0xffffffff
+    hash[6] = (hash[6] + f) & 0xffffffff
+    hash[7] = (hash[7] + g) & 0xffffffff
+    hash[8] = (hash[8] + h) & 0xffffffff
+end
+local function sha256Update(state, data)
+    local block = state.block
+    for i = 1, #data do
+        block[#block + 1] = data:byte(i)
+        if #block == 64 then
+            sha256Compress(state, block)
+            state.block = {}
+            block = state.block
+        end
+    end
+    state.bytes = state.bytes + #data
+end
+local function sha256Finish(state)
+    local bits = state.bytes * 8
+    sha256Update(state, string.char(0x80))
+    while (#state.block % 64) ~= 56 do sha256Update(state, "\0") end
+    local length = {}
+    for i = 8, 1, -1 do
+        length[i] = string.char(bits & 0xff)
+        bits = bits >> 8
+    end
+    sha256Update(state, table.concat(length))
+    local out = {}
+    for _, word in ipairs(state.h) do out[#out + 1] = string.format("%08x", word) end
+    return table.concat(out)
+end
+local function hashFile(path)
+    local file = assert(playdate.file.open(path, playdate.file.kFileRead), "reply hash")
+    local state = sha256New()
+    while true do
+        local chunk = file:read(256)
+        if type(chunk) ~= "string" or #chunk == 0 then break end
+        sha256Update(state, chunk)
+    end
+    file:close()
+    return sha256Finish(state)
+end
 local function publish(path, value)
     local temporary = path .. ".tmp"
     local file = assert(playdate.file.open(temporary, playdate.file.kFileWrite))
     json.encodeToFile(file, false, envelope(value))
     file:close()
+    local digestTemporary = path .. ".sha256.tmp"
+    local digestFile = assert(playdate.file.open(digestTemporary, playdate.file.kFileWrite))
+    digestFile:write(hashFile(temporary) .. "\n")
+    digestFile:close()
+    -- Digest first. A reader that sees the new body also sees its checksum.
+    assert(playdate.file.rename(digestTemporary, path .. ".sha256"))
     assert(playdate.file.rename(temporary, path))
 end
 -- Protocol-v1 value extension; never changes the process-global JSON codec.
@@ -433,6 +552,10 @@ local function finish(game, status, message)
         end
     end
     local results = loadSpilledEntries()
+    if status == "ok" and commands and #results ~= #commands then
+        status = "error"
+        message = "truncated command results"
+    end
     publish("result.json", { id = request.id, status = status, error = message,
         history_paused = safeHistory,
         results = results, snapshot = finalSnapshot,
