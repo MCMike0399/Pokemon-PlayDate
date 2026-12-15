@@ -3,6 +3,7 @@
 -- Does not own a bag, party, money, battle turn or session.
 Items = {}
 local statuses = {burn=true,poison=true,badPoison=true,paralyze=true,sleep=true,freeze=true}
+local effortStats = {"hp","atk","def","spa","spd","spe"}
 local function integer(value, low, high)
     local n = type(value) == "number" and math.tointeger(value) or nil
     return n and n >= low and n <= high and n or nil
@@ -12,6 +13,18 @@ local function instance(value, class)
 end
 local function definition(id)
     return type(id) == "string" and ItemData.definitions[id] or nil
+end
+local function effort(mon)
+    if type(mon.evs) ~= "table" then return nil end
+    local out, total = {}, 0
+    for _, key in ipairs(effortStats) do
+        local n = integer(mon.evs[key], 0, 255)
+        if not n then return nil end
+        out[key] = n
+        total = total + n
+    end
+    if total > 510 then return nil end
+    return out, total
 end
 local function target(mon)
     if not instance(mon,"Pokemon") or not integer(mon.maxHP,1,9999) or not integer(mon.hp,0,mon.maxHP)
@@ -32,7 +45,9 @@ end
 function Items.planUse(id, mon, moveSlot)
     local item = definition(id)
     if not item then return nil,"unknown-item" end
-    if item.effect == "unsupported" then return nil,"unsupported-item-use" end
+    if item.effect == "unsupported" or item.effect == "passive" then return nil,"unsupported-item-use" end
+    if item.effect == "repel" or item.effect == "escape" then return nil,"field-item" end
+    if item.effect == "doll" then return nil,"battle-only" end
     if not target(mon) then return nil,"invalid-pokemon" end
     local plan = {itemId=id,kind="medicine",hpBefore=mon.hp,hpAfter=mon.hp,hpRestored=0,
         ppRestored=0,ppChanges={},clearStatus=false,clearConfusion=false,revived=false}
@@ -73,10 +88,26 @@ function Items.planUse(id, mon, moveSlot)
                 plan.ppRestored = plan.ppRestored+after-before
             end
         end
+    elseif item.effect == "vitamin" then
+        local evs, total = effort(mon)
+        if not evs or evs[item.stat] == nil or not integer(item.amount,1,10) or not integer(item.cap,1,100) then
+            return nil,"invalid-pokemon"
+        end
+        -- Blue refuses a vitamin once that stat's experience MSB is already 100.
+        -- The add is 10, clamped only by the 255 stat cap and the 510 EV total.
+        if evs[item.stat] >= item.cap then return nil,"no-effect" end
+        local gain = math.min(item.amount, 255-evs[item.stat], 510-total)
+        if gain <= 0 then return nil,"no-effect" end
+        plan.kind,plan.stat,plan.evBefore,plan.evAfter,plan.evGained = "vitamin",item.stat,evs[item.stat],evs[item.stat]+gain,gain
+    elseif item.effect == "level" then
+        if not integer(mon.level,1,100) then return nil,"invalid-pokemon" end
+        if mon.level >= 100 then return nil,"no-effect" end
+        plan.kind,plan.levelBefore,plan.levelAfter = "level",mon.level,mon.level+1
     elseif item.effect == "statStage" then return nil,"battle-only"
     else return nil,"unsupported-item-use" end
     plan.hpRestored = plan.hpAfter-plan.hpBefore
     if plan.clearStatus then plan.statusCured=mon.status end
+    if plan.kind == "vitamin" or plan.kind == "level" then return plan end
     if plan.hpRestored == 0 and plan.ppRestored == 0 and not plan.clearStatus and not plan.clearConfusion then return nil,"no-effect" end
     return plan
 end
@@ -87,6 +118,20 @@ function Items.use(inventory, id, mon, moveSlot)
     if not plan then return false,problem end
     local ok,why = Inventory.consume(inventory,id,1)
     if not ok then return false,why end
+    if plan.kind == "vitamin" then
+        mon.evs[plan.stat] = plan.evAfter
+        mon:recalcStats()
+        plan.maxHP,plan.hpAfter = mon.maxHP,mon.hp
+        return true,plan
+    end
+    if plan.kind == "level" then
+        local need = mon:xpForLevel(plan.levelAfter)-mon.xp
+        local rose,detail = mon:gainXP(need,true)
+        plan.rose,plan.levelAfter,plan.xp = rose==true,mon.level,mon.xp
+        plan.maxHP,plan.hpAfter = mon.maxHP,mon.hp
+        plan.moveChoices = detail and detail.moveChoices or {}
+        return true,plan
+    end
     -- The remaining writes use only already-validated primitive fields, with
     -- no callbacks/yields/further fallible operations after consumption.
     mon.hp = plan.hpAfter
@@ -94,6 +139,39 @@ function Items.use(inventory, id, mon, moveSlot)
     if plan.clearConfusion then mon.confusion=nil end
     for _, change in ipairs(plan.ppChanges) do mon.pp[change.move]=change.after end
     return true,plan
+end
+function Items.useField(inventory, id, field)
+    if not instance(inventory,"Inventory") then return false,"invalid-inventory" end
+    if type(field) ~= "table" or getmetatable(field) ~= nil then return false,"invalid-field" end
+    local item = definition(id)
+    if not item then return false,"unknown-item" end
+    if item.effect == "repel" then
+        local steps = integer(item.steps,1,999)
+        if not steps then return false,"unsupported-item-use" end
+        local before = field.steps
+        if before ~= nil and not integer(before,0,999) then return false,"invalid-field" end
+        local ok,why = Inventory.consume(inventory,id,1)
+        if not ok then return false,why end
+        field.steps = steps
+        return true,{kind="repel",itemId=id,steps=steps,replaced=before or 0}
+    end
+    if item.effect == "escape" then
+        if field.allowEscape ~= true then return false,"not-usable-here" end
+        local ok,why = Inventory.consume(inventory,id,1)
+        if not ok then return false,why end
+        return true,{kind="escape",itemId=id}
+    end
+    return false,"field-item"
+end
+function Items.useBattle(inventory, id, battleKind)
+    if not instance(inventory,"Inventory") then return false,"invalid-inventory" end
+    local item = definition(id)
+    if not item then return false,"unknown-item" end
+    if item.effect ~= "doll" then return false,"unsupported-item-use" end
+    if battleKind ~= "wild" then return false,"not-usable-here" end
+    local ok,why = Inventory.consume(inventory,id,1)
+    if not ok then return false,why end
+    return true,{kind="flee",itemId=id}
 end
 function Items.buy(inventory, martId, id, quantity)
     if not instance(inventory,"Inventory") then return false,"invalid-inventory" end

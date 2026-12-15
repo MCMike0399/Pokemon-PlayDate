@@ -134,6 +134,13 @@ local function take(self, id, quantity, keyHandoff)
 end
 function Inventory:consume(id, quantity) return take(self, id, quantity, false) end
 function Inventory:handoffKey(id) return take(self, id, 1, true) end
+-- Blue's toss refuses a key item (and therefore an HM) and leaves the stack.
+function Inventory:toss(id, quantity)
+    local definition = states[self].definitions[id]
+    if not definition then return false, "unknown-item" end
+    if definition.keyItem then return false, "important-item" end
+    return take(self, id, quantity, false)
+end
 function Inventory:credit(amount)
     if not integer(amount, 0, Inventory.MONEY_LIMIT) then return false, "invalid-money" end
     local state = states[self]
