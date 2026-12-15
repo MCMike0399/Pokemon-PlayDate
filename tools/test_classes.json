@@ -7,9 +7,9 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1638,
+    "pure-host": 1639,
     "sdk-compile": 12,
-    "simulator": 16,
+    "simulator": 17,
     "device": 0
   },
   "tests": {
@@ -1009,6 +1009,8 @@
     "tools.tests.test_linux_malloc_history.LinuxMallocHistoryTests.test_refresh_point_is_left_of_the_clear_icon": "pure-host",
     "tools.tests.test_lorelei_warp_arrival.LoreleiWarpArrivalTests.test_return_stands_on_the_solid_exit_and_a_sealed_exit_fails": "pure-host",
     "tools.tests.test_low_kick_payday_taunt_weather.LowKickPayDayTauntWeatherTests.test_weight_coins_taunt_and_weather": "pure-host",
+    "tools.tests.test_m1_residency_plateau.ResidencyPlateauTest.test_fifty_maps_plateau_on_the_second_lap": "simulator",
+    "tools.tests.test_m1_residency_plateau.ResidencyPlateauTest.test_fly_drops_the_same_departed_resources_as_a_door": "pure-host",
     "tools.tests.test_map_generator.GeneratorTests.test_all_source_png_filters_preserve_four_shades": "pure-host",
     "tools.tests.test_map_generator.GeneratorTests.test_bad_png_crc_and_alpha_are_rejected": "pure-host",
     "tools.tests.test_map_generator.GeneratorTests.test_blue_selection_is_explicit_and_unknown_condition_fails": "pure-host",
