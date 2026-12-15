@@ -1,33 +1,32 @@
 # Coverage release punch list
 
-Release fails. Findings: 3234.
+Release fails. Findings: 3416.
 
 ## Totals by check
 
 | Check | Findings |
 | --- | ---: |
-| missing_inventory | 2356 |
+| missing_inventory | 2256 |
 | unresolved_dependency | 0 |
-| reachable_unimplemented | 266 |
+| reachable_unimplemented | 248 |
 | unexplained_exclusion | 4 |
-| missing_acceptance | 595 |
+| missing_acceptance | 893 |
 | stale_acceptance | 0 |
 | structural_assert | 0 |
 | unassigned_deficiency | 0 |
-| open_defect | 13 |
+| open_defect | 15 |
 
 ## Totals by lane
 
 | Lane | Findings |
 | --- | ---: |
-| W0-4c | 1 |
 | M1-SAVE-A | 4 |
 | M1-SAVE-B | 3 |
 | M1-BATRULE | 6 |
-| M1-ITEM | 52 |
-| M1-HELD | 112 |
-| M1-MOVE-BEHAVIOR | 81 |
-| M1-ABILITY | 118 |
+| M1-ITEM | 161 |
+| M1-HELD | 8 |
+| M1-MOVE-BEHAVIOR | 232 |
+| M1-ABILITY | 145 |
 | M1-BATUI | 1 |
 | M1-PARTY-A | 3 |
 | M1-PC-DEX | 306 |
@@ -50,10 +49,6 @@ Release fails. Findings: 3234.
 | M4-FREEZE | 3 |
 | M4-NAT | 3 |
 | M4-REG | 3 |
-
-## W0-4c
-
-- `open_defect` `kanto-provenance`. `kanto_declarations` raises `Kanto transform dependency changed` when a dependency hash differs from `tools/integration/kanto-first-entry/qualified/provenance.json`. Five hashes differ on this base: `game/kantoScenes.lua`, `game/ceruleanRoutes.lua`, `game/sourceEvents.lua`, `data/ceruleanContent.lua`, `world/sourceMaps.lua`. Evidence is `tools/generate_region_registrations.py:110`.
 
 ## M1-SAVE-A
 
@@ -81,35 +76,143 @@ Release fails. Findings: 3234.
 
 - `missing_acceptance` `item:antidote full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `item:awakening full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:bicycle`. Reachable BICYCLE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:bikeVoucher`. Reachable BIKE VOUCHER has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `item:burnHeal full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:calcium`. Reachable CALCIUM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:carbos`. Reachable CARBOS has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:cardKey`. Reachable CARD KEY has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:coinCase`. Reachable COIN CASE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:direHit`. Reachable DIRE HIT has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:domeFossil`. Reachable DOME FOSSIL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:elixir`. Reachable ELIXER has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `item:escapeRope full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:ether`. Reachable ETHER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:expAll`. Reachable EXP.ALL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:fireStone`. Reachable FIRE STONE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:freshWater`. Reachable FRESH WATER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:fullHeal`. Reachable FULL HEAL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:fullRestore`. Reachable FULL RESTORE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:goldTeeth`. Reachable GOLD TEETH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:goodRod`. Reachable GOOD ROD has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:greatBall`. Reachable GREAT BALL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:guardSpec`. Reachable GUARD SPEC. has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:heartScale`. Reachable HEART SCALE has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `item:helixFossil`. Reachable HELIX FOSSIL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:hm01`. Reachable HM01 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:hm02`. Reachable HM02 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:hm03`. Reachable HM03 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:hm04`. Reachable HM04 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:hm05`. Reachable HM05 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:hpUp`. Reachable HP UP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:hyperPotion`. Reachable HYPER POTION has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:iceHeal`. Reachable ICE HEAL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:iron`. Reachable IRON has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:ironBall`. Reachable IRON BALL has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `item:itemfinder`. Reachable ITEMFINDER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:kingsRock`. Reachable KING'S ROCK has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `item:leafStone`. Reachable LEAF STONE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:leftovers`. Reachable LEFTOVERS has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `item:lemonade`. Reachable LEMONADE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:liftKey`. Reachable LIFT KEY has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `item:lightBall full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:linkCable`. Reachable LINK CABLE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:masterBall`. Reachable MASTER BALL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:maxElixir`. Reachable MAX ELIXER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:maxEther`. Reachable MAX ETHER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:maxPotion`. Reachable MAX POTION has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:maxRepel`. Reachable MAX REPEL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:maxRevive`. Reachable MAX REVIVE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:moonStone`. Reachable MOON STONE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:nugget`. Reachable NUGGET has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `item:oaksParcel full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:oldAmber`. Reachable OLD AMBER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:oldRod`. Reachable OLD ROD has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `item:parlyzHeal full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `item:pokeBall full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:pokeDoll`. Reachable POKE DOLL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:pokeFlute`. Reachable POKE FLUTE has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `item:potion full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:ppUp`. Reachable PP UP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:prismScale`. Reachable PRISM SCALE has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `item:protein`. Reachable PROTEIN has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:rareCandy`. Reachable RARE CANDY has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:repel`. Reachable REPEL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:revive`. Reachable REVIVE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:secretKey`. Reachable SECRET KEY has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:silphScope`. Reachable SILPH SCOPE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:sodaPop`. Reachable SODA POP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:ssTicket`. Reachable S.S.TICKET has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:sunStone`. Reachable SUN STONE has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `item:superPotion`. Reachable SUPER POTION has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:superRepel`. Reachable SUPER REPEL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:superRod`. Reachable SUPER ROD has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:thunderStone`. Reachable THUNDERSTONE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm01`. Reachable TM01 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm02`. Reachable TM02 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm03`. Reachable TM03 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm04`. Reachable TM04 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm05`. Reachable TM05 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm06`. Reachable TM06 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm07`. Reachable TM07 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm08`. Reachable TM08 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm09`. Reachable TM09 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm10`. Reachable TM10 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm11`. Reachable TM11 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm12`. Reachable TM12 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm13`. Reachable TM13 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm14`. Reachable TM14 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm15`. Reachable TM15 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm16`. Reachable TM16 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm17`. Reachable TM17 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm18`. Reachable TM18 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm19`. Reachable TM19 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm20`. Reachable TM20 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm21`. Reachable TM21 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm22`. Reachable TM22 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm23`. Reachable TM23 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm24`. Reachable TM24 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm25`. Reachable TM25 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm26`. Reachable TM26 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm27`. Reachable TM27 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm28`. Reachable TM28 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm29`. Reachable TM29 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm30`. Reachable TM30 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm31`. Reachable TM31 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm32`. Reachable TM32 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm33`. Reachable TM33 has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `item:tm34 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `item:tm35`. Reachable TM35 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm36`. Reachable TM36 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm37`. Reachable TM37 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm38`. Reachable TM38 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm39`. Reachable TM39 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm40`. Reachable TM40 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm41`. Reachable TM41 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm42`. Reachable TM42 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm43`. Reachable TM43 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm44`. Reachable TM44 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm45`. Reachable TM45 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm46`. Reachable TM46 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm47`. Reachable TM47 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm48`. Reachable TM48 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm49`. Reachable TM49 has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:tm50`. Reachable TM50 has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `item:townMap full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
-- `missing_inventory` `item:celadonMart2FClerk1Text`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:celadonMart2FClerk2Text`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:celadonMart4FClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:celadonMart5FClerk1Text`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:celadonMart5FClerk2Text`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:ceruleanMartClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:cinnabarMartClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:fuchsiaMartClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:indigoPlateauLobbyClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:lavenderMartClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:pewterMartClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:saffronMartClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:vermilionMartClerkText`. The mechanics entry has no coverage row.
-- `missing_inventory` `item:viridianMartClerkText`. The mechanics entry has no coverage row.
+- `missing_acceptance` `item:ultraBall`. Reachable ULTRA BALL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:waterStone`. Reachable WATER STONE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:xAccuracy`. Reachable X ACCURACY has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:xAttack`. Reachable X ATTACK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:xDefend`. Reachable X DEFEND has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:xSpecial`. Reachable X SPECIAL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `item:xSpeed`. Reachable X SPEED has no behavioral evidence. full_mechanics verification is unreviewed.
 - `open_defect` `guard-spec-dire-hit`. `Battle:useItem` leaves Guard Spec. and Dire Hit unsupported. Celadon Mart 5F sells both. Evidence is `Source/battle/battle.lua:2250`, `Source/data/items.lua:47`, `Source/data/items.lua:142`.
 - `open_defect` `item-effects-unsupported`. 94 of 125 item definitions in `Source/data/items.lua` set `effect` to `unsupported`. Counted on this base. Evidence is `Source/data/items.lua`.
 - `reachable_unimplemented` `item:calcium`. Reachable CALCIUM verdict is unimplemented.
 - `reachable_unimplemented` `item:carbos`. Reachable CARBOS verdict is unimplemented.
 - `reachable_unimplemented` `item:direHit`. Reachable DIRE HIT verdict is unimplemented.
 - `reachable_unimplemented` `item:escapeRope`. Reachable ESCAPE ROPE verdict is unimplemented.
+- `reachable_unimplemented` `item:expAll`. Reachable EXP.ALL verdict is unimplemented.
 - `reachable_unimplemented` `item:greatBall`. Reachable GREAT BALL verdict is partial.
 - `reachable_unimplemented` `item:guardSpec`. Reachable GUARD SPEC. verdict is unimplemented.
 - `reachable_unimplemented` `item:heartScale`. Reachable HEART SCALE verdict is unimplemented.
@@ -119,6 +222,7 @@ Release fails. Findings: 3234.
 - `reachable_unimplemented` `item:kingsRock`. Reachable KING'S ROCK verdict is unimplemented.
 - `reachable_unimplemented` `item:leftovers`. Reachable LEFTOVERS verdict is unimplemented.
 - `reachable_unimplemented` `item:lightBall`. Reachable LIGHT BALL verdict is partial.
+- `reachable_unimplemented` `item:masterBall`. Reachable MASTER BALL verdict is partial.
 - `reachable_unimplemented` `item:maxRepel`. Reachable MAX REPEL verdict is unimplemented.
 - `reachable_unimplemented` `item:nugget`. Reachable NUGGET verdict is unimplemented.
 - `reachable_unimplemented` `item:pokeBall`. Reachable POKE BALL verdict is partial.
@@ -135,162 +239,207 @@ Release fails. Findings: 3234.
 ## M1-HELD
 
 - `missing_acceptance` `held-native:236 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
-- `missing_inventory` `held_item:antidote`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:aspearBerry`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:awakening`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:balmMushroom`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:bigMushroom`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:bigPearl`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:blackSludge`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:burnHeal`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:calcium`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:carbos`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:cometShard`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:direHit`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:dragonScale`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:elixir`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:escapeRope`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:ether`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:everstone`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:fireStone`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:freshWater`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:fullHeal`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:fullRestore`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:greatBall`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:guardSpec`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:heartScale`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:hpUp`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:hyperPotion`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:iceHeal`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:iron`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:ironBall`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:laggingTail`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:leafStone`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:lemonade`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:leppaBerry`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:luckyEgg`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:luckyPunch`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:lumBerry`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:masterBall`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:maxElixir`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:maxEther`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:maxPotion`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:maxRepel`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:maxRevive`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:metalCoat`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:metalPowder`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:nugget`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:parlyzHeal`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:payapaBerry`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:pearl`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:poisonBarb`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:pokeBall`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:pokeDoll`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:potion`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:ppUp`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:prismScale`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:protein`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:quickClaw`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:quickPowder`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:rareCandy`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:rawstBerry`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:repel`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:revive`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:sharpBeak`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:shedShell`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:shucaBerry`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:silverPowder`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:smokeBall`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:sodaPop`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:softSand`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:starPiece`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:stardust`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:stick`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:sunStone`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:superPotion`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:superRepel`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:thickClub`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:thunderStone`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:tinyMushroom`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:toxicOrb`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:twistedSpoon`. The coverage row has no mechanics inventory entry.
-- `missing_inventory` `held_item:ultraBall`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:waterStone`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:xAccuracy`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:xAttack`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:xDefend`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:xSpecial`. The mechanics entry has no coverage row.
-- `missing_inventory` `held_item:xSpeed`. The mechanics entry has no coverage row.
-- `reachable_unimplemented` `held_item:calcium`. Reachable CALCIUM verdict is unimplemented.
-- `reachable_unimplemented` `held_item:carbos`. Reachable CARBOS verdict is unimplemented.
-- `reachable_unimplemented` `held_item:direHit`. Reachable DIRE HIT verdict is unimplemented.
-- `reachable_unimplemented` `held_item:escapeRope`. Reachable ESCAPE ROPE verdict is unimplemented.
-- `reachable_unimplemented` `held_item:greatBall`. Reachable GREAT BALL verdict is partial.
-- `reachable_unimplemented` `held_item:guardSpec`. Reachable GUARD SPEC. verdict is unimplemented.
-- `reachable_unimplemented` `held_item:heartScale`. Reachable HEART SCALE verdict is unimplemented.
-- `reachable_unimplemented` `held_item:hpUp`. Reachable HP UP verdict is unimplemented.
-- `reachable_unimplemented` `held_item:iron`. Reachable IRON verdict is unimplemented.
-- `reachable_unimplemented` `held_item:ironBall`. Reachable IRON BALL verdict is unimplemented.
+- `missing_acceptance` `held_item:kingsRock`. Reachable KING'S ROCK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `held_item:leftovers`. Reachable LEFTOVERS has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `held_item:moonStone`. Reachable MOON STONE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `open_defect` `light-ball`. Light Ball held effect is partial. Evidence is `Source/battle/effects.lua:503`.
 - `reachable_unimplemented` `held_item:kingsRock`. Reachable KING'S ROCK verdict is unimplemented.
 - `reachable_unimplemented` `held_item:leftovers`. Reachable LEFTOVERS verdict is unimplemented.
 - `reachable_unimplemented` `held_item:lightBall`. Reachable LIGHT BALL verdict is partial.
-- `reachable_unimplemented` `held_item:maxRepel`. Reachable MAX REPEL verdict is unimplemented.
-- `reachable_unimplemented` `held_item:nugget`. Reachable NUGGET verdict is unimplemented.
-- `reachable_unimplemented` `held_item:pokeBall`. Reachable POKE BALL verdict is partial.
-- `reachable_unimplemented` `held_item:pokeDoll`. Reachable POKE DOLL verdict is unimplemented.
-- `reachable_unimplemented` `held_item:ppUp`. Reachable PP UP verdict is unimplemented.
-- `reachable_unimplemented` `held_item:prismScale`. Reachable PRISM SCALE verdict is unimplemented.
-- `reachable_unimplemented` `held_item:protein`. Reachable PROTEIN verdict is unimplemented.
-- `reachable_unimplemented` `held_item:rareCandy`. Reachable RARE CANDY verdict is unimplemented.
-- `reachable_unimplemented` `held_item:repel`. Reachable REPEL verdict is unimplemented.
-- `reachable_unimplemented` `held_item:sunStone`. Reachable SUN STONE verdict is unimplemented.
-- `reachable_unimplemented` `held_item:superRepel`. Reachable SUPER REPEL verdict is unimplemented.
-- `reachable_unimplemented` `held_item:ultraBall`. Reachable ULTRA BALL verdict is partial.
 
 ## M1-MOVE-BEHAVIOR
 
+- `missing_acceptance` `move:absorb`. Reachable ABSORB has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:acid`. Reachable ACID has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:acidArmor`. Reachable ACID ARMOR has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:agility`. Reachable AGILITY has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:airCutter full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:amnesia`. Reachable AMNESIA has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:assurance full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:auroraBeam`. Reachable AURORA BEAM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:barrage`. Reachable BARRAGE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:barrier`. Reachable BARRIER has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:bide full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:bind`. Reachable BIND has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:bite`. Reachable BITE has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:blazeKick full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:blizzard`. Reachable BLIZZARD has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:bodySlam`. Reachable BODY SLAM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:boneClub`. Reachable BONE CLUB has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:bonemerang`. Reachable BONEMERANG has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:bubble`. Reachable BUBBLE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:bubbleBeam`. Reachable BUBBLE BEAM has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:captivate full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
 - `missing_acceptance` `move:chipAway full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:clamp`. Reachable CLAMP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:cometPunch`. Reachable COMET PUNCH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:confuseRay`. Reachable CONFUSE RAY has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:confusion`. Reachable CONFUSION has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:constrict`. Reachable CONSTRICT has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:conversion`. Reachable CONVERSION has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:counter`. Reachable COUNTER has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:crabhammer full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `move:crossChop full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `move:crossPoison full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:cut`. Reachable CUT has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `move:defenseCurl`. Reachable DEFENSE CURL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:dig`. Reachable DIG has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `move:disable`. Reachable DISABLE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:dizzyPunch`. Reachable DIZZY PUNCH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:doubleEdge`. Reachable DOUBLE EDGE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:doubleKick`. Reachable DOUBLE KICK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:doubleSlap`. Reachable DOUBLE SLAP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:doubleTeam`. Reachable DOUBLE TEAM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:dragonRage`. Reachable DRAGON RAGE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:dreamEater`. Reachable DREAM EATER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:drillPeck`. Reachable DRILL PECK has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:drillRun full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:earthquake`. Reachable EARTHQUAKE has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `move:eggBomb`. Reachable EGG BOMB has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:electroBall full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:ember`. Reachable EMBER has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:endeavor full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:explosion`. Reachable EXPLOSION has no behavioral evidence. full_mechanics verification is source_only.
 - `missing_acceptance` `move:feint full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:fireBlast`. Reachable FIRE BLAST has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:firePunch`. Reachable FIRE PUNCH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:fireSpin`. Reachable FIRE SPIN has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:fissure`. Reachable FISSURE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:flamethrower`. Reachable FLAMETHROWER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:flash`. Reachable FLASH has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `move:fly`. Reachable FLY has no behavioral evidence. full_mechanics verification is source_only.
 - `missing_acceptance` `move:focusEnergy full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:furyAttack`. Reachable FURY ATTACK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:furySwipes`. Reachable FURY SWIPES has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:glare`. Reachable GLARE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:growl`. Reachable GROWL has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:growth`. Reachable GROWTH has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `move:guillotine`. Reachable GUILLOTINE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:gust`. Reachable GUST has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `move:harden`. Reachable HARDEN has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:haze`. Reachable HAZE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:headbutt`. Reachable HEADBUTT has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:highJumpKick`. Reachable HIGH JUMP KICK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:hornAttack`. Reachable HORN ATTACK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:hornDrill`. Reachable HORN DRILL has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:hurricane full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:hydroPump`. Reachable HYDRO PUMP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:hyperBeam`. Reachable HYPER BEAM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:hyperFang`. Reachable HYPER FANG has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:hypnosis`. Reachable HYPNOSIS has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:iceBeam`. Reachable ICE BEAM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:icePunch`. Reachable ICE PUNCH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:jumpKick`. Reachable JUMP KICK has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:karateChop full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:kinesis`. Reachable KINESIS has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:leafBlade full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:leechLife`. Reachable LEECH LIFE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:leechSeed`. Reachable LEECH SEED has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:leer`. Reachable LEER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:lick`. Reachable LICK has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:lightScreen full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:lovelyKiss`. Reachable LOVELY KISS has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:lowKick`. Reachable LOW KICK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:meditate`. Reachable MEDITATE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:megaDrain`. Reachable MEGA DRAIN has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:megaKick`. Reachable MEGA KICK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:megaPunch`. Reachable MEGA PUNCH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:metronome`. Reachable METRONOME has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:mimic`. Reachable MIMIC has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:minimize`. Reachable MINIMIZE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:mirrorMove`. Reachable MIRROR MOVE has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `move:mist`. Reachable MIST has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:nightShade`. Reachable NIGHT SHADE has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:nightSlash full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:payDay`. Reachable PAY DAY has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:peck`. Reachable PECK has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:petalDance full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:pinMissile`. Reachable PIN MISSILE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:poisonGas`. Reachable POISON GAS has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:poisonPowder`. Reachable POISON POWDER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:poisonSting`. Reachable POISON STING has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:pound`. Reachable POUND has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:protect full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:psybeam`. Reachable PSYBEAM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:psychic`. Reachable PSYCHIC has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:psychoCut full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:psywave`. Reachable PSYWAVE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:quickAttack`. Reachable QUICK ATTACK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:rage`. Reachable RAGE has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:ragePowder full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
 - `missing_acceptance` `move:rainDance full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
 - `missing_acceptance` `move:razorLeaf full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
 - `missing_acceptance` `move:razorWind full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:recover`. Reachable RECOVER has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:reflect full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:rest`. Reachable REST has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:roar full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:rockSlide`. Reachable ROCK SLIDE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:rockThrow`. Reachable ROCK THROW has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:rollingKick`. Reachable ROLLING KICK has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:safeguard full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:sandAttack`. Reachable SAND ATTACK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:scratch`. Reachable SCRATCH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:screech`. Reachable SCREECH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:seismicToss`. Reachable SEISMIC TOSS has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:selfDestruct`. Reachable SELF DESTRUCT has no behavioral evidence. full_mechanics verification is source_only.
 - `missing_acceptance` `move:shadowClaw full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:sharpen`. Reachable SHARPEN has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:sing`. Reachable SING has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:skullBash full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
 - `missing_acceptance` `move:skyAttack full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `move:slam`. Reachable SLAM has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:slash full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:sleepPowder`. Reachable SLEEP POWDER has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:sludge`. Reachable SLUDGE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:smog`. Reachable SMOG has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:smokescreen`. Reachable SMOKESCREEN has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:softBoiled`. Reachable SOFT BOILED has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:solarBeam full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:sonicBoom`. Reachable SONIC BOOM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:spikeCannon`. Reachable SPIKE CANNON has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:splash`. Reachable SPLASH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:spore`. Reachable SPORE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:stomp`. Reachable STOMP has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:stoneEdge full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:strength`. Reachable STRENGTH has no behavioral evidence. full_mechanics verification is source_only.
+- `missing_acceptance` `move:stringShot`. Reachable STRING SHOT has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:struggle`. Reachable STRUGGLE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:stunSpore`. Reachable STUN SPORE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:submission`. Reachable SUBMISSION has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:substitute full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
 - `missing_acceptance` `move:suckerPunch full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:superFang`. Reachable SUPER FANG has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:supersonic`. Reachable SUPERSONIC has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:surf`. Reachable SURF has no behavioral evidence. full_mechanics verification is source_only.
 - `missing_acceptance` `move:sweetScent full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:swift`. Reachable SWIFT has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:swordsDance`. Reachable SWORDS DANCE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:tackle`. Reachable TACKLE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:tailWhip`. Reachable TAIL WHIP has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:tailwind full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:takeDown`. Reachable TAKE DOWN has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:teleport`. Reachable TELEPORT has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:thrash`. Reachable THRASH has no behavioral evidence. full_mechanics verification is source_only.
 - `missing_acceptance` `move:thunder full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:thunderPunch`. Reachable THUNDER PUNCH has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:thunderShock`. Reachable THUNDER SHOCK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:thunderWave`. Reachable THUNDER WAVE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:thunderbolt`. Reachable THUNDERBOLT has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:toxic`. Reachable TOXIC has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:transform`. Reachable TRANSFORM has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:triAttack`. Reachable TRI ATTACK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:twineedle`. Reachable TWINEEDLE has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:viceGrip`. Reachable VICE GRIP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:vineWhip`. Reachable VINE WHIP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:waterGun`. Reachable WATER GUN has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:waterfall`. Reachable WATERFALL has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:whirlwind full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:wingAttack`. Reachable WING ATTACK has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `move:withdraw`. Reachable WITHDRAW has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `move:worrySeed full_mechanics`. full_mechanics verification is sdk_scoped on integrated implementation.
+- `missing_acceptance` `move:wrap`. Reachable WRAP has no behavioral evidence. full_mechanics verification is unreviewed.
+- `open_defect` `sky-attack`. Sky Attack charge exists and the mechanics inventory still records verdict `unimplemented`. Evidence is `Source/battle/battle.lua:1516`, `Source/battle/conditions.lua:660`.
 - `reachable_unimplemented` `move:bide`. Reachable BIDE verdict is partial.
 - `reachable_unimplemented` `move:bind`. Reachable BIND verdict is partial.
 - `reachable_unimplemented` `move:blizzard`. Reachable BLIZZARD verdict is unimplemented.
@@ -311,6 +460,7 @@ Release fails. Findings: 3234.
 - `reachable_unimplemented` `move:leechSeed`. Reachable LEECH SEED verdict is partial.
 - `reachable_unimplemented` `move:lowKick`. Reachable LOW KICK verdict is partial.
 - `reachable_unimplemented` `move:metronome`. Reachable METRONOME verdict is partial.
+- `reachable_unimplemented` `move:mimic`. Reachable MIMIC verdict is partial.
 - `reachable_unimplemented` `move:minimize`. Reachable MINIMIZE verdict is partial.
 - `reachable_unimplemented` `move:mirrorMove`. Reachable MIRROR MOVE verdict is partial.
 - `reachable_unimplemented` `move:petalDance`. Reachable PETAL DANCE verdict is partial.
@@ -322,6 +472,7 @@ Release fails. Findings: 3234.
 - `reachable_unimplemented` `move:skyAttack`. Reachable SKY ATTACK verdict is unimplemented.
 - `reachable_unimplemented` `move:solarBeam`. Reachable SOLAR BEAM verdict is partial.
 - `reachable_unimplemented` `move:splash`. Reachable SPLASH verdict is unimplemented.
+- `reachable_unimplemented` `move:struggle`. Reachable STRUGGLE verdict is unimplemented.
 - `reachable_unimplemented` `move:substitute`. Reachable SUBSTITUTE verdict is partial.
 - `reachable_unimplemented` `move:superFang`. Reachable SUPER FANG verdict is unimplemented.
 - `reachable_unimplemented` `move:teleport`. Reachable TELEPORT verdict is unimplemented.
@@ -334,10 +485,18 @@ Release fails. Findings: 3234.
 ## M1-ABILITY
 
 - `missing_acceptance` `ability:1 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:10`. Reachable Volt Absorb has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:101 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:102`. Reachable Leaf Guard has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:104`. Reachable Mold Breaker has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:108 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:11 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:110`. Reachable Tinted Lens has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:111`. Reachable Filter has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:113`. Reachable Scrappy has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:12 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:120`. Reachable Reckless has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:13`. Reachable Cloud Nine has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:14 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:15 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:17 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
@@ -350,16 +509,29 @@ Release fails. Findings: 3234.
 - `missing_acceptance` `ability:28 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:29 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:30 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:31`. Reachable Lightning Rod has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:32`. Reachable Serene Grace has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:33 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:34`. Reachable Chlorophyll has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:35 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:36`. Reachable Trace has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:38 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:39 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:41 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:42`. Reachable Magnet Pull has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:43 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:46`. Reachable Pressure has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:47`. Reachable Thick Fat has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:48`. Reachable Early Bird has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:49`. Reachable Flame Body has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:5 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:50 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:51 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:52`. Reachable Hyper Cutter has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:53`. Reachable Pickup has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:56 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:6`. Reachable Damp has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:60`. Reachable Sticky Hold has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:61 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:62 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:64 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
@@ -368,6 +540,7 @@ Release fails. Findings: 3234.
 - `missing_acceptance` `ability:67 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:68 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:69 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:7`. Reachable Limber has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:71 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:72 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:75 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
@@ -376,11 +549,16 @@ Release fails. Findings: 3234.
 - `missing_acceptance` `ability:8 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:83 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:87 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:88`. Reachable Download has no behavioral evidence. full_mechanics verification is unreviewed.
+- `missing_acceptance` `ability:89`. Reachable Iron Fist has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:9 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:91`. Reachable Adaptability has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:92 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `missing_acceptance` `ability:93`. Reachable Hydration has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `ability:97 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:98 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:99 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
+- `open_defect` `overgrow`. Ability 65 Overgrow is reachable and unimplemented. Evidence is `Source/data/specimenData.lua:235`.
 - `reachable_unimplemented` `ability:1`. Reachable Stench verdict is unimplemented.
 - `reachable_unimplemented` `ability:10`. Reachable Volt Absorb verdict is unimplemented.
 - `reachable_unimplemented` `ability:101`. Reachable Technician verdict is partial.
