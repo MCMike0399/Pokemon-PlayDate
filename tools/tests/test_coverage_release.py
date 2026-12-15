@@ -1,4 +1,5 @@
 """Release findings appear and disappear with the proof that closes them."""
+import hashlib
 import json
 import subprocess
 import sys
@@ -103,6 +104,119 @@ class ReleaseCoverageTests(unittest.TestCase):
         self.assertTrue(any("open_defect" in line and "sample-defect" in line for line in opened.stdout.splitlines()))
         self.assertFalse(any("sample-defect" in line for line in closed.stdout.splitlines()))
 
+    def test_split_lanes_receive_the_parent_findings(self):
+        report = self.run_release(MECHANICS)
+        self.assertNotEqual(report.returncode, 0)
+        totals = self.lane_totals(report.stdout)
+        self.assertEqual(totals['M1-DEX'], 302)
+        self.assertEqual(totals['M1-PC-DEX'], 4)
+        self.assertNotIn('M2-A', totals)
+        self.assertNotIn('M2-B', totals)
+        self.assertNotIn('M2-F2', totals)
+        self.assertEqual(
+            totals['M2-A0'] + totals['M2-A1'] + totals['M2-A2'] + totals['M2-A3'] + totals['M2-A4'],
+            1670,
+        )
+        self.assertEqual(totals['M2-B-SILPH'] + totals['M2-B-SAFFRON'], 336)
+        self.assertEqual(totals['M2-F2-CORNER'] + totals['M2-F2-SERVICES'], 211)
+        sections = self.lane_sections(report.stdout)
+        self.assertEqual(sum(1 for line in sections['M1-DEX'] if 'species:' in line), 302)
+        self.assertFalse(any('species:' in line for line in sections['M1-PC-DEX']))
+        self.assertTrue(any('oak-pc' in line for line in sections['M1-PC-DEX']))
+        self.assertTrue(any('system:pokedex-availability' in line for line in sections['M1-PC-DEX']))
+        self.assertTrue(any('PALLET_TOWN' in line for line in sections['M2-A1']))
+        self.assertTrue(any('CERULEAN_CITY' in line for line in sections['M2-A2']))
+        self.assertTrue(any('ROCKET_HIDEOUT' in line for line in sections['M2-A3']))
+        self.assertTrue(any('SAFARI_ZONE' in line for line in sections['M2-A4']))
+        self.assertTrue(any('system:original-progression' in line for line in sections['M2-A0']))
+        self.assertTrue(any('SILPH_CO' in line for line in sections['M2-B-SILPH']))
+        self.assertTrue(any('ROUTE_16_FLY_HOUSE' in line or 'SAFFRON_CITY' in line for line in sections['M2-B-SAFFRON']))
+        self.assertTrue(any('GAME_CORNER' in line for line in sections['M2-F2-CORNER']))
+        self.assertFalse(any('GAME_CORNER' in line for line in sections['M2-F2-SERVICES']))
+        self.assertTrue(any('CELADON_MART' in line or 'CELADON_DINER' in line for line in sections['M2-F2-SERVICES']))
+        self.assertFalse(any('SILPH_CO' in line for line in sections['M2-B-SAFFRON']))
+        self.assertFalse(any('ROUTE_16_FLY_HOUSE' in line for line in sections['M2-A4']))
+
+    def test_invalid_profile_hash_reopens_every_citing_facet(self):
+        document = json.loads(MATRIX.read_text())
+        document['evidence']['profile']['sha256'] = '0' * 64
+        report = self.run_release_matrix(document)
+        stale = set(self.finding_subjects(report.stdout, 'stale_acceptance'))
+        self.assertNotIn('profile', stale)
+        self.assertEqual(stale, {
+            'system:device campaign_path',
+            'system:device full_mechanics',
+            'system:device regional_fidelity',
+            'system:resource campaign_path',
+            'system:resource full_mechanics',
+            'system:resource regional_fidelity',
+        })
+
+    def test_scoped_evidence_closes_absorb_and_pallet_until_proof_is_removed(self):
+        from tools.check_coverage_matrix import validate
+        document = json.loads(MATRIX.read_text())
+        pallet = next(row for row in document['rows'] if row['id'] == 'map:PALLET_TOWN')
+        watched = ['map:PALLET_TOWN full_mechanics', 'move:absorb', *pallet['inventory_ids']]
+        proof = ROOT / 'docs/validation/coverage-evidence/w1-gate-b-scoped-proof.json'
+        body = json.dumps({'rows': ['move:absorb', 'map:PALLET_TOWN']}, sort_keys=True).encode()
+        try:
+            proof.write_bytes(body)
+            document['evidence']['scoped-proof'] = {
+                'path': 'docs/validation/coverage-evidence/w1-gate-b-scoped-proof.json',
+                'sha256': hashlib.sha256(body).hexdigest(),
+                'kind': 'measurement',
+                'covers': [
+                    {
+                        'row': 'move:absorb',
+                        'behavior': 'full_mechanics',
+                        'implementation': 'indexed',
+                        'inventory_ids': [],
+                    },
+                    {
+                        'row': 'map:PALLET_TOWN',
+                        'behavior': 'full_mechanics',
+                        'implementation': 'partial',
+                        'inventory_ids': list(pallet['inventory_ids']),
+                    },
+                ],
+            }
+            self.promote(document, 'scoped-proof')
+            self.assertTrue(validate(document, ROOT)['ok'])
+            closed = self.run_release_matrix(document)
+            for subject in watched:
+                self.assertNotIn(subject, self.finding_subjects(closed.stdout, 'missing_acceptance'))
+            unrelated = json.loads(MATRIX.read_text())
+            self.promote(unrelated, 'profile')
+            with self.assertRaises(AssertionError):
+                validate(unrelated, ROOT)
+            substituted = self.run_release_matrix(unrelated)
+            for subject in watched:
+                self.assertIn(subject, self.finding_subjects(substituted.stdout, 'missing_acceptance'))
+            self.assertIn(
+                'map:PALLET_TOWN full_mechanics',
+                self.finding_subjects(substituted.stdout, 'stale_acceptance'),
+            )
+            self.assertIn('move:absorb full_mechanics', self.finding_subjects(substituted.stdout, 'stale_acceptance'))
+            proof.unlink()
+            deleted = self.run_release_matrix(document)
+            for subject in watched:
+                self.assertIn(subject, self.finding_subjects(deleted.stdout, 'missing_acceptance'))
+            self.assertNotIn('scoped-proof', self.finding_subjects(deleted.stdout, 'stale_acceptance'))
+            self.assertIn('move:absorb full_mechanics', self.finding_subjects(deleted.stdout, 'stale_acceptance'))
+            self.assertIn('map:PALLET_TOWN full_mechanics', self.finding_subjects(deleted.stdout, 'stale_acceptance'))
+            proof.write_bytes(body)
+            document['evidence']['scoped-proof']['sha256'] = '0' * 64
+            invalidated = self.run_release_matrix(document)
+            for subject in watched:
+                self.assertIn(subject, self.finding_subjects(invalidated.stdout, 'missing_acceptance'))
+            stale = self.finding_subjects(invalidated.stdout, 'stale_acceptance')
+            self.assertNotIn('scoped-proof', stale)
+            self.assertEqual(stale.count('move:absorb full_mechanics'), 1)
+            self.assertEqual(stale.count('map:PALLET_TOWN full_mechanics'), 1)
+        finally:
+            if proof.exists():
+                proof.unlink()
+
     def test_closing_kanto_provenance_drops_one_open_defect(self):
         from tools.check_coverage_matrix import defect_findings
         text = (ROOT / "docs/validation/defect-register.md").read_text()
@@ -181,6 +295,60 @@ class ReleaseCoverageTests(unittest.TestCase):
             register_path.write_text(register if register is not None else self.register(None, None, None))
             command.extend(["--defect-register", str(register_path)])
             return subprocess.run(command, cwd=ROOT, text=True, capture_output=True, check=False)
+
+    def promote(self, document, evidence_id):
+        document['accepted_milestone_rows'] = ['map:PALLET_TOWN', 'move:absorb']
+        for row_id in document['accepted_milestone_rows']:
+            row = next(item for item in document['rows'] if item['id'] == row_id)
+            row['full_mechanics']['verification'] = 'accepted_milestone'
+            row['full_mechanics']['evidence'] = [evidence_id]
+
+    def finding_subjects(self, text, code):
+        prefix = f'- `{code}` `'
+        found = []
+        for line in text.splitlines():
+            if not line.startswith(prefix):
+                continue
+            found.append(line[len(prefix):].split('`', 1)[0])
+        return found
+
+    def lane_totals(self, text):
+        totals = {}
+        in_table = False
+        for line in text.splitlines():
+            if line.startswith('## Totals by lane'):
+                in_table = True
+                continue
+            if in_table and line.startswith('## '):
+                break
+            if not in_table or not line.startswith('| ') or line.startswith('| Lane') or line.startswith('| ---'):
+                continue
+            lane, count = [cell.strip() for cell in line.strip().strip('|').split('|')]
+            totals[lane] = int(count)
+        return totals
+
+    def lane_sections(self, text):
+        sections = {}
+        current = None
+        for line in text.splitlines():
+            if line.startswith('## ') and not line.startswith('## Totals'):
+                current = line[3:]
+                sections[current] = []
+            elif current and line.startswith('- '):
+                sections[current].append(line)
+        return sections
+
+    def run_release_matrix(self, document):
+        with tempfile.TemporaryDirectory() as folder:
+            matrix = Path(folder) / 'matrix.json'
+            matrix.write_text(json.dumps(document))
+            return subprocess.run(
+                [sys.executable, str(CHECKER), '--project', str(ROOT), '--matrix', str(matrix), '--release'],
+                cwd=ROOT,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
 
     def run_release(self, mechanics):
         return subprocess.run(
