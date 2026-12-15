@@ -46,12 +46,14 @@ class ReleaseCoverageTests(unittest.TestCase):
             }],
             "unmatched_bindings": [],
         }
-        row = self.row("map:PALLET_TOWN", "map_slot")
-        row["source"] = {"constant": "PALLET_TOWN"}
-        row["inventory_ids"] = [entry_id]
-        opened = self.run_release_files(world=world, matrix_rows=[])
-        closed = self.run_release_files(world=world, matrix_rows=[row])
-        reopened = self.run_release_files(world=world, matrix_rows=[])
+        def slot(ids):
+            row = self.row("map:PALLET_TOWN", "map_slot")
+            row["source"] = {"constant": "PALLET_TOWN"}
+            row["inventory_ids"] = ids
+            return row
+        opened = self.run_release_files(world=world, matrix_rows=[slot([])])
+        closed = self.run_release_files(world=world, matrix_rows=[slot([entry_id])])
+        reopened = self.run_release_files(world=world, matrix_rows=[slot([])])
         self.assertTrue(any(entry_id in line and "missing_inventory" in line for line in opened.stdout.splitlines()))
         self.assertFalse(any(entry_id in line and "missing_inventory" in line for line in closed.stdout.splitlines()))
         self.assertTrue(any(entry_id in line and "missing_acceptance" in line for line in closed.stdout.splitlines()))
