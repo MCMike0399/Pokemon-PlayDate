@@ -1,0 +1,21 @@
+{
+  "id": "W0-0",
+  "wave": 0,
+  "summary": "Cloud environment bootstrap",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [],
+  "acceptance": [
+    "bash tools/cloud/smoke.sh"
+  ],
+  "writable": [
+    ".cursor/environment.json",
+    "tools/cloud/bootstrap.sh",
+    "tools/cloud/smoke.sh",
+    "tools/cloud/env.sh",
+    "docs/dev/CLOUD_ENV.md",
+    "tools/tests/test_smoke_concurrency.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/W0-0",
+  "findings": 0
+}

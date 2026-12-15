@@ -1,0 +1,24 @@
+{
+  "id": "M1-ITEM",
+  "wave": 1,
+  "summary": "Items and transactions",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-6",
+    "M1-BATRULE"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_item_generator"
+  ],
+  "writable": [
+    "tools/generate_items.py",
+    "Source/data/items.lua",
+    "Source/domain/items.lua",
+    "Source/domain/inventory.lua",
+    "Source/domain/itemStorage.lua",
+    "tools/tests/test_item*.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-ITEM",
+  "findings": 161
+}

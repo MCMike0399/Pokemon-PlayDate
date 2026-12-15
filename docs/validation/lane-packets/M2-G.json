@@ -1,0 +1,18 @@
+{
+  "id": "M2-G",
+  "wave": 2,
+  "summary": "Player-facing systems QA. Validator only. Fixes go to the M1 owners.",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-6",
+    "W0-5"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_pokedex_generator"
+  ],
+  "writable": [
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M2-G",
+  "findings": 0
+}

@@ -1,0 +1,28 @@
+{
+  "id": "M1-HARNESS",
+  "wave": 1,
+  "summary": "SDK harness reliability. Owns catalog.lua, contracts.lua, harness.lua, and the harness SDK contract modules.",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-6"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_lane_e_harness_trace"
+  ],
+  "writable": [
+    "Source/dev/harness.lua",
+    "tools/harness/protocol.py",
+    "tools/harness/run.py",
+    "tools/harness/dev_imports.lua",
+    "Source/dev/catalog.lua",
+    "Source/dev/contracts.lua",
+    "Source/dev/ceruleanAmbientDialogueContracts.lua",
+    "Source/dev/ceruleanCatalogContracts.lua",
+    "Source/dev/comprehensiveCatalogContracts.lua",
+    "tools/tests/test_catalog_qualification.py",
+    "tools/tests/test_comprehensive_catalog.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-HARNESS",
+  "findings": 4
+}

@@ -1,0 +1,20 @@
+{
+  "id": "M2-D2",
+  "wave": 2,
+  "summary": "League through playable return acceptance",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-6",
+    "W0-5",
+    "M2-D1",
+    "M1-HALL"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_lane_e_hall_of_fame_fidelity"
+  ],
+  "writable": [
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M2-D2",
+  "findings": 0
+}

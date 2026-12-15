@@ -1,0 +1,22 @@
+{
+  "id": "M1-LEAGUE",
+  "wave": 1,
+  "summary": "League progression. Owns eventState.lua until M1-HALL.",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-6"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_endgame_story"
+  ],
+  "writable": [
+    "Source/game/endgameStory.lua",
+    "Source/game/eventState.lua",
+    "Source/game/postgameStory.lua",
+    "Source/data/endgame/*",
+    "tools/tests/test_endgame_story.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-LEAGUE",
+  "findings": 58
+}

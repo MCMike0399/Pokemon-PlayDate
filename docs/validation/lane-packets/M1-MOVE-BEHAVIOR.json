@@ -1,0 +1,35 @@
+{
+  "id": "M1-MOVE-BEHAVIOR",
+  "wave": 1,
+  "summary": "Move behavior. effects.lua is handed to M1-ABILITY. moveSupport.lua stays with M1-MOVE-DATA. Owns the runtime-move coverage registry and its tests.",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-6",
+    "M1-BATRULE",
+    "M1-MOVE-DATA"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_lane_e_metronome tools.tests.test_move_failure_phazing"
+  ],
+  "writable": [
+    "Source/battle/effects.lua",
+    "Source/battle/conditions.lua",
+    "Source/battle/dsl.lua",
+    "tools/tests/test_move_failure_phazing.py",
+    "tools/tests/test_lane_e_conversion.py",
+    "tools/tests/test_lane_e_counter_multihit.py",
+    "tools/tests/test_lane_e_dream_eater.py",
+    "tools/tests/test_lane_e_metronome.py",
+    "tools/tests/test_lane_e_mimic.py",
+    "tools/tests/test_lane_e_minimize.py",
+    "tools/tests/test_lane_e_mist.py",
+    "tools/tests/test_lane_e_razor_wind.py",
+    "tools/tests/test_lane_e_sky_attack.py",
+    "tools/verify_moves/runtime_coverage.py",
+    "tools/tests/test_runtime_move_coverage.py",
+    "tools/references/runtime-move-coverage.json",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-MOVE-BEHAVIOR",
+  "findings": 232
+}

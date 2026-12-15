@@ -1,0 +1,20 @@
+{
+  "id": "M2-F2",
+  "wave": 2,
+  "summary": "Economy checkpoint. Paths are split across M2-F2-CORNER and M2-F2-SERVICES.",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-6",
+    "W0-5",
+    "M2-F2-CORNER",
+    "M2-F2-SERVICES"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_celadon_services_sources"
+  ],
+  "writable": [
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M2-F2",
+  "findings": 211
+}

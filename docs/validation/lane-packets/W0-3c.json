@@ -1,0 +1,23 @@
+{
+  "id": "W0-3c",
+  "wave": 0,
+  "summary": "Coverage strict release validator. Generated coverage outputs belong to ROOT.",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-3a",
+    "W0-3b"
+  ],
+  "acceptance": [
+    "python3 tools/check_coverage_matrix.py --project . --matrix docs/validation/coverage-current.json --release"
+  ],
+  "writable": [
+    "tools/check_coverage_matrix.py",
+    "tools/coverage_inventory_ids.py",
+    "tools/backfill_coverage_inventory_ids.py",
+    "tools/tests/test_coverage_matrix.py",
+    "tools/tests/test_coverage_release.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/W0-3c",
+  "findings": 0
+}

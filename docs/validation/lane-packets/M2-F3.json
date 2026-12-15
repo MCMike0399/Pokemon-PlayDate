@@ -1,0 +1,22 @@
+{
+  "id": "M2-F3",
+  "wave": 2,
+  "summary": "Gifts and evolution transactions. Single owner of sourceEventHandlers.lua.",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-6",
+    "W0-5"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_evolution_generator"
+  ],
+  "writable": [
+    "Source/domain/evolution.lua",
+    "Source/domain/teaching.lua",
+    "Source/domain/capture.lua",
+    "Source/game/sourceEventHandlers.lua",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M2-F3",
+  "findings": 44
+}

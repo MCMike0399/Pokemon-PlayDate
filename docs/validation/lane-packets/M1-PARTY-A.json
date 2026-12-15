@@ -1,0 +1,21 @@
+{
+  "id": "M1-PARTY-A",
+  "wave": 1,
+  "summary": "Party, status, and learning",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-6"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_lane_e_party_status_type"
+  ],
+  "writable": [
+    "Source/game/partyState.lua",
+    "Source/game/statusScreen.lua",
+    "Source/game/learningState.lua",
+    "tools/tests/test_lane_e_party_status_type.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-PARTY-A",
+  "findings": 3
+}

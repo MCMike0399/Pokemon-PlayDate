@@ -1,0 +1,28 @@
+{
+  "id": "M2-A1",
+  "wave": 2,
+  "summary": "Pallet, Viridian, Pewter, Mt. Moon, and Routes 1-4. Owns pewterInstallContracts.lua.",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-6",
+    "W0-5",
+    "M2-A0"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_viridian_generator"
+  ],
+  "writable": [
+    "Source/data/viridianSlice.lua",
+    "Source/data/viridianSlice/**",
+    "Source/data/pewterSlice.lua",
+    "Source/data/pewterSlice/**",
+    "Source/game/pewterEvents.lua",
+    "Source/game/pewterWorld.lua",
+    "Source/data/sourceSlice/MtMoon*.json",
+    "Source/data/zRemainder/PalletTown.json",
+    "Source/dev/pewterInstallContracts.lua",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M2-A1",
+  "findings": 0
+}

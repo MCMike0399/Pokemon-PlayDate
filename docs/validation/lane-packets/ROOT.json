@@ -1,0 +1,28 @@
+{
+  "id": "ROOT",
+  "wave": 0,
+  "summary": "BlueBot integration owner. Regenerates coverage outputs, the class map, SDK export directories, and journey projections from each candidate before testing.",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-1",
+    "W0-3c",
+    "W0-4c"
+  ],
+  "acceptance": [
+    "python3 tools/lane_manifest.py",
+    "python3 tools/generate_cerulean_journey.py --check",
+    "python3 tools/generate_vermilion_journey.py --check"
+  ],
+  "writable": [
+    "docs/validation/coverage-current.json",
+    "docs/validation/coverage-current.md",
+    "tools/integration/kanto-first-entry/**",
+    "tools/references/content-transforms-149/**",
+    "tools/references/content-transforms-108/**",
+    "Source/dev/ceruleanJourney.json",
+    "Source/dev/vermilionJourney.json",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/ROOT",
+  "findings": 0
+}

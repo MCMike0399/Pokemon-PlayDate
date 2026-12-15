@@ -1,0 +1,23 @@
+{
+  "id": "M2-F2-CORNER",
+  "wave": 2,
+  "summary": "Game Corner and the prize room, including the coin wallet.",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-6",
+    "W0-5"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_celadon_services_sources"
+  ],
+  "writable": [
+    "Source/game/celadonSlots.lua",
+    "Source/domain/coinWallet.lua",
+    "Source/data/coinWallet.json",
+    "Source/data/midgameEast/GameCorner.json",
+    "Source/data/midgameEast/GameCornerPrizeRoom.json",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M2-F2-CORNER",
+  "findings": 0
+}

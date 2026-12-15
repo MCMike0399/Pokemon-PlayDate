@@ -1,0 +1,19 @@
+{
+  "id": "W0-3a",
+  "wave": 0,
+  "summary": "World inventory",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-1"
+  ],
+  "acceptance": [
+    "python3 tools/inventory/world_inventory.py --check"
+  ],
+  "writable": [
+    "tools/inventory/world_*.py",
+    "docs/validation/inventory-world.json",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/W0-3a",
+  "findings": 0
+}

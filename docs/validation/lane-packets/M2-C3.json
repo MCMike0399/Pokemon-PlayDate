@@ -1,0 +1,22 @@
+{
+  "id": "M2-C3",
+  "wave": 2,
+  "summary": "Power Plant and Zapdos. postgameStory.lua waits for M1-LEAGUE.",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-6",
+    "W0-5",
+    "M1-LEAGUE"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_lane_e_postgame_statics_harness"
+  ],
+  "writable": [
+    "Source/game/postgameStory.lua",
+    "Source/data/postgame/**",
+    "Source/data/zRemainder/PowerPlant.json",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M2-C3",
+  "findings": 21
+}

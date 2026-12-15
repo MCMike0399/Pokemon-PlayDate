@@ -1,0 +1,42 @@
+{
+  "id": "W0-1",
+  "wave": 0,
+  "summary": "Baseline, gate tooling, lane manifest, and runtime-owning tests",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-0"
+  ],
+  "acceptance": [
+    "python3 tools/run_tests.py --check-classes",
+    "python3 tools/gate_compare.py --self-test",
+    "python3 tools/lane_manifest.py --self-test",
+    "python3 tools/harness/shard_gates.py --self-test"
+  ],
+  "writable": [
+    "tools/run_tests.py",
+    "tools/gate_compare.py",
+    "tools/harness/shard_gates.py",
+    "tools/lane_manifest.py",
+    "docs/plans/lane-manifest.json",
+    "docs/validation/baseline-b456876f.md",
+    "docs/validation/baseline-b456876f.json",
+    "docs/validation/compare-f5ce3dfd.md",
+    "docs/validation/compare-f5ce3dfd.json",
+    "tools/tests/test_production_door_budget.py",
+    "tools/tests/test_lane_e_party_import.py",
+    "tools/tests/test_lane_e_revisit_leak.py",
+    "tools/tests/test_lane_e_battle_intro_slide.py",
+    "tools/tests/test_lane_e_cave_encounter_memory.py",
+    "tools/tests/test_lane_e_city_to_city_switch_memory.py",
+    "tools/tests/test_lane_e_departed_tile_heap.py",
+    "tools/tests/test_lane_e_fly_contract.py",
+    "tools/tests/test_lane_e_fly_memory.py",
+    "tools/tests/test_lane_e_harness_trace.py",
+    "tools/tests/test_lane_e_hof_continue_releases_hall.py",
+    "tools/tests/test_lane_e_viridian_sleepy_retrigger_heap.py",
+    "tools/tests/test_link_cable_celadon.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/W0-1",
+  "findings": 0
+}

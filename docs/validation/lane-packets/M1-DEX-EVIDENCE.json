@@ -1,0 +1,21 @@
+{
+  "id": "M1-DEX-EVIDENCE",
+  "wave": 1,
+  "summary": "Pokedex species evidence for the 151. UI states stay with M1-PC-DEX-UI.",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-6",
+    "M1-PC-DEX-UI"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_pokedex_evidence"
+  ],
+  "writable": [
+    "tools/tests/test_pokedex_evidence.py",
+    "tools/tests/test_pokedex_evidence_sources.py",
+    "docs/validation/pokedex-evidence/**",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-DEX-EVIDENCE",
+  "findings": 0
+}

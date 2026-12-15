@@ -1,0 +1,25 @@
+{
+  "id": "M1-FRONT",
+  "wave": 1,
+  "summary": "Front end and naming",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-6"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_lane_k_learn_name"
+  ],
+  "writable": [
+    "Source/game/namingState.lua",
+    "Source/game/titleState.lua",
+    "Source/game/optionsState.lua",
+    "Source/game/introMovie.lua",
+    "Source/game/gbFont.lua",
+    "Source/game/saveScreen.lua",
+    "tools/tests/test_lane_k_learn_name.py",
+    "tools/tests/test_name_rater_bounds.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-FRONT",
+  "findings": 1
+}

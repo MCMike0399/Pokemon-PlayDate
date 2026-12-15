@@ -1,0 +1,23 @@
+{
+  "id": "M2-D1",
+  "wave": 2,
+  "summary": "Victory Road, Routes 22 and 23, Viridian Gym, and Moltres. Owns lateKantoStory.lua and lateKanto scenes.",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-6",
+    "W0-5",
+    "M1-LEAGUE"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_endgame_story"
+  ],
+  "writable": [
+    "Source/data/endgame/**",
+    "Source/data/zEndgame/**",
+    "Source/data/lateKanto/**",
+    "Source/game/lateKantoStory.lua",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M2-D1",
+  "findings": 105
+}

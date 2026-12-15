@@ -1,0 +1,22 @@
+{
+  "id": "W0-6",
+  "wave": 0,
+  "summary": "Integrate PR 13 and PR 11",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "W0-4a",
+    "W0-4b",
+    "W0-4c",
+    "W0-5"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_lane_e_battle_review"
+  ],
+  "writable": [
+    "Source/game/story.lua",
+    "tools/tests/test_lane_e_battle_review.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/W0-6",
+  "findings": 0
+}

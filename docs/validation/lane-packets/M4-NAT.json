@@ -1,0 +1,17 @@
+{
+  "id": "M4-NAT",
+  "wave": 4,
+  "summary": "Three-starter natural acceptance",
+  "base": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "depends_on": [
+    "M4-FREEZE"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_journey_paths"
+  ],
+  "writable": [
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M4-NAT",
+  "findings": 3
+}
