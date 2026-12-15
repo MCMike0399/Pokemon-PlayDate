@@ -764,8 +764,15 @@ end
 function OverworldState:update()
     updateOverworldAnimations()
     if self:isTop() then
+        -- step(1) leaves a closed overlay's garbage tenured. Collect once
+        -- on the return to the field, before the next settled sample.
+        if not self.wasTop then
+            collectgarbage("collect")
+        end
+        self.wasTop = true
         self.sub:update()
     else
+        self.wasTop = false
         self.game.camera:apply()
         gfx.sprite.update()
         self:_presentedWorld()
