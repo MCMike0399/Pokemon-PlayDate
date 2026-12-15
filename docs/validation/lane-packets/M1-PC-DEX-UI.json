@@ -1,10 +1,11 @@
 {
   "id": "M1-PC-DEX-UI",
   "wave": 1,
-  "summary": "PC and Pokedex UI. Owns pcState, itemPCState, pokedexState, and pcContracts.lua.",
-  "base": "24bf7b344f03e3547d92f18d218cd8b76317244b",
+  "summary": "PC and Pokedex UI. Owns pcState, itemPCState, pokedexState, and pcContracts.lua after M1-HARNESS.",
+  "base": "8fc788193df4e2a543e8cebf47d808a80e1bdc20",
   "depends_on": [
-    "W0-6"
+    "W0-6",
+    "M1-HARNESS"
   ],
   "acceptance": [
     "python3 -m unittest tools.tests.test_pokedex_generator"
