@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1623,
+    "pure-host": 1624,
     "sdk-compile": 12,
     "simulator": 16,
     "device": 0
@@ -1251,6 +1251,7 @@
     "tools.tests.test_rain_move_generation.RainProducerTests.test_only_exact_three_rows_migrate_then_regenerate_identically": "pure-host",
     "tools.tests.test_rain_move_generation.RainProducerTests.test_original424_hash_and_current_exact_metadata_and_payload_inverse": "pure-host",
     "tools.tests.test_recharge_rampage_freeze.RechargeRampageFreezeTests.test_recharge_rampage_and_freeze_thaw": "pure-host",
+    "tools.tests.test_refresh_coverage_fingerprint.RefreshCoverageFingerprintTests.test_check_fails_until_refresh_and_statuses_stay": "pure-host",
     "tools.tests.test_refresh_move_proofs.RefreshMoveProofTests.test_cited_suites_follow_acceptance_prefixes": "pure-host",
     "tools.tests.test_refresh_move_proofs.RefreshMoveProofTests.test_partial_sdk_result_is_refused": "pure-host",
     "tools.tests.test_refresh_move_proofs.RefreshMoveProofTests.test_verified_rows_take_current_hashes_and_gaps_stay": "pure-host",
