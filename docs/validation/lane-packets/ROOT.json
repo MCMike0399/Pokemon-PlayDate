@@ -2,7 +2,7 @@
   "id": "ROOT",
   "wave": 0,
   "summary": "BlueBot integration owner. Regenerates coverage outputs, the class map, SDK export directories, and journey projections from each candidate before testing.",
-  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "base": "24bf7b344f03e3547d92f18d218cd8b76317244b",
   "depends_on": [
     "W0-1",
     "W0-3c",

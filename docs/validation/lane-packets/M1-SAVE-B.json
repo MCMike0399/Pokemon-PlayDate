@@ -2,7 +2,7 @@
   "id": "M1-SAVE-B",
   "wave": 1,
   "summary": "Recovery qualification. Owns the dedicated save-recovery scenarios. Final proof waits for M1-SAVE-A.",
-  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "base": "24bf7b344f03e3547d92f18d218cd8b76317244b",
   "depends_on": [
     "W0-6",
     "M1-SAVE-A"
@@ -17,6 +17,7 @@
     "tools/harness/cases/save-recovery.json",
     "tools/harness/scenarios/restart-save-continue.json",
     "tools/harness/scenarios/save-restart-viridian.json",
+    "tools/tests/save_recovery_scenarios/**",
     "tools/test_classes.json"
   ],
   "evidence": "lane-evidence/M1-SAVE-B",

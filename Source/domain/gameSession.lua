@@ -148,6 +148,7 @@ local function dependencies(deps)
     assert(type(deps)=="table" and type(deps.validateWorld)=="function" and type(deps.resolveLocation)=="function","pure world/location dependencies required")
     assert(deps.validateActors==nil or type(deps.validateActors)=="function","pure actor validator required")
     assert(deps.hiddenActors==nil or type(deps.hiddenActors)=="function","pure actor visibility proof required")
+    assert(deps.legacyActors==nil or type(deps.legacyActors)=="function","pure legacy actor proof required")
     assert(deps.resolvePlayerLocation == nil or type(deps.resolvePlayerLocation) == "function",
         "pure player location validator required")
     local definitions = projectItems(assert(deps.itemDefinitions, "item definitions required"))
@@ -158,6 +159,7 @@ local function dependencies(deps)
         resolveLocation = deps.resolveLocation,
         validateActors = deps.validateActors,
         hiddenActors = deps.hiddenActors,
+        legacyActors = deps.legacyActors,
         resolvePlayerLocation = deps.resolvePlayerLocation or deps.resolveLocation
     }
 end
@@ -604,7 +606,11 @@ function GameSession._validateActors(deps,payload,candidateWorld,position,candid
         local dropped={}
         for id,record in pairs(kept) do
             assert(saved[id],"actor validator added an unknown actor: "..id)
-            assert(sameValue(saved[id],record),"actor validator changed a surviving actor: "..id)
+            if not sameValue(saved[id],record) then
+                assert(type(deps.legacyActors)=="function","actor validator changed a surviving actor: "..id)
+                assert(deps.legacyActors(id,copy(saved[id]),copy(record),copy(candidateWorld),copy(position),copy(candidateFlags))==true,
+                    "actor validator changed a surviving actor: "..id)
+            end
         end
         for id in pairs(saved) do
             if not kept[id] then dropped[#dropped+1]=id end
