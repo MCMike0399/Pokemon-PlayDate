@@ -144,14 +144,15 @@ function PickupHeld.residual(effects, event)
     end
 end
 
--- Light Ball uses the current forme, matching the live attackStat hook.
--- Thick Club uses the party species, matching Showdown baseSpecies.
+-- Light Ball and Thick Club use the party species, matching Showdown
+-- baseSpecies. Transform does not rewrite it. The live attackStat hook
+-- still reads the current forme until it calls this function.
 function PickupHeld.attack(effects, attacker, move, value)
     if not move or (move.category ~= "physical" and move.category ~= "special") then
         return value
     end
     if PickupHeld.has(effects, attacker, "lightBall")
-        and effects.battle.conditions:speciesOf(attacker) == "pikachu" then
+        and attacker.species == "pikachu" then
         return value * 2
     end
     if move.category == "physical" and PickupHeld.has(effects, attacker, "thickClub")

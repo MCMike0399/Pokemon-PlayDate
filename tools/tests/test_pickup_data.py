@@ -121,6 +121,11 @@ class PickupDataTests(unittest.TestCase):
                 self.assertIn('chainModify(2)', base['lightball'])
                 self.assertIn("baseSpecies.baseSpecies === 'Pikachu'", base['lightball'])
                 self.assertIn('attack-2x', row['detail'])
+                self.assertIn('party-species', row['detail'])
+            if row['reachable']:
+                self.assertNotIn('no-campaign-channel', row['detail'])
+            else:
+                self.assertIn('no-campaign-channel', row['detail'])
             if row['id'] == 'quickPowder':
                 self.assertIn('speed-2x', row['detail'])
             if row['id'] == 'moonStone':
@@ -233,6 +238,15 @@ end
 local function run(battle, fn)
     battle:runScript(fn)
     drain(battle)
+end
+local function transformUser(battle, user, target)
+    battle.attacker = user
+    battle.defender = target
+    local ok = false
+    run(battle, function()
+        ok = battle.conditions:transform()
+    end)
+    assert(ok, "transform")
 end
 local function speedOf(species, item)
     local battle, player = open(species, item)
@@ -444,7 +458,18 @@ local observations = {
             eq(PickupHeld.attack(battle.effects, holder, moveData.tackle, 40), 80, "helper")
             eq(foe.effects:attackStat(foe.player, moveData.tackle, 40), 40, "raichu")
             eq(holder.atk, Pokemon("pikachu", 50).atk, "base atk")
-            return "attack-2x"
+            local formed, pikachu, rattata = open("pikachu", "lightBall", "rattata")
+            transformUser(formed, pikachu, rattata)
+            eq(pikachu.species, "pikachu", "party species")
+            eq(formed.conditions:speciesOf(pikachu), "rattata", "current forme")
+            eq(PickupHeld.attack(formed.effects, pikachu, moveData.tackle, 40), 80, "transformed pikachu")
+            eq(PickupHeld.attack(formed.effects, pikachu, moveData.thunderShock, 40), 80, "transformed pikachu special")
+            local copied, ditto, face = open("ditto", "lightBall", "pikachu")
+            transformUser(copied, ditto, face)
+            eq(ditto.species, "ditto", "ditto party")
+            eq(copied.conditions:speciesOf(ditto), "pikachu", "ditto forme")
+            eq(PickupHeld.attack(copied.effects, ditto, moveData.tackle, 40), 40, "copied pikachu")
+            return "attack-2x party-species"
         end
         local battle, holder = open("cubone", "thickClub")
         eq(PickupHeld.attack(battle.effects, holder, moveData.tackle, 40), 80, "club")
@@ -492,6 +517,9 @@ persistLightBall()
 assert(#PickupHeld.native == 38, "native count")
 for _, row in ipairs(PickupHeld.native) do
     local detail = observations[row.family](row)
+    if not row.reachable then
+        detail = detail .. " no-campaign-channel"
+    end
     io.write(string.format("HELD\t%s\t%s\t%s\t%s\t%s\n",
         row.id, row.family, row.showdown, tostring(row.reachable), detail))
 end
