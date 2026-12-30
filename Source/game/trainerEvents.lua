@@ -7,8 +7,15 @@ local tokens=setmetatable({},{__mode="k"})
 local BROCK <const> = "pokered:PEWTER_GYM:objects:1"
 local JR <const> = "pokered:PEWTER_GYM:objects:2"
 local LAB <const> = "authored:oaks_lab:npc:2"
+-- Imported Oak's Lab Blue. Payout, defeat, and class stay on LAB, and only
+-- while rival_fight is the stage in pokered:OAKS_LAB.
+local LIVE_LAB <const> = "pokered:OAKS_LAB:objects:1"
 local vectors={up={0,-1},down={0,1},left={-1,0},right={1,0}}
 local function copy(v) return GameSession._copy(v) end
+local definition
+local function labIntroActive(owner)
+    return owner.game.session:getIntro().stage=="rival_fight" and currentZone and currentZone.stableID=="pokered:OAKS_LAB"
+end
 local function info(self,token)
     local owner=assert(owners[self]);local value=tokens[token]
     if not value or value.owner~=self or owner.active~=token or value.session~=owner.game.session then return nil,"stale-trainer-encounter" end
@@ -26,19 +33,26 @@ local function sightProfile(self, id)
         owner.sightProfiles = cache
     end
     if type(id) ~= "string" then return nil end
+    -- A miss cached before the fight must not hide the intro, and the intro
+    -- profile must not remain after rival_fight ends.
+    if id == LAB or id == LIVE_LAB then
+        local record = definition(self, id)
+        if record and record.initial_lab then
+            cache[id] = nil
+            return {
+                id = record.id, map_id = record.map_id,
+                sight_range_cells = record.sight_range_cells or 0,
+                talk_only = true, initial_lab = true,
+            }
+        end
+        if type(cache[id]) == "table" and cache[id].initial_lab then cache[id] = nil end
+        if id == LAB then
+            cache[id] = nil
+            return nil
+        end
+    end
     local cached = cache[id]
     if cached ~= nil then return cached or nil end
-    if id == LAB then
-        local record = definition(self, id)
-        if not record then return nil end
-        local profile = {
-            id = record.id, map_id = record.map_id,
-            sight_range_cells = record.sight_range_cells or 0,
-            talk_only = true, initial_lab = true,
-        }
-        cache[id] = profile
-        return profile
-    end
     local record = owner.lookup(id)
     local profile = false
     if record then
@@ -52,10 +66,10 @@ local function sightProfile(self, id)
     cache[id] = profile
     return profile or nil
 end
-local function definition(self,id)
+definition=function(self,id)
     local owner=owners[self]
-    if id==LAB then
-        if owner.game.session:getIntro().stage~="rival_fight" or not currentZone or currentZone.stableID~="pokered:OAKS_LAB" then return nil end
+    if id==LAB or (id==LIVE_LAB and labIntroActive(owner)) then
+        if not labIntroActive(owner) then return nil end
         return {id=LAB,payout=175,initial_lab=true,talk_only=true,party={{species=assert(owner.game.session:getIntro().rivalStarter),level=5}},name="BLUE"}
     end
     local d = owner.lookup(id)
@@ -247,8 +261,9 @@ function TrainerEvents:adoptIntroBattle(npc,battle)
     local owner=owners[self];local d=definition(self,idOf(npc))
     if not d or not d.initial_lab then return nil end
     if owner.active and info(self,owner.active) then return nil,"trainer-already-active" end
+    local expectedName = Story.rivalName(owner.game)
     if owner.game.session:trainerDefeated(LAB) or battle.party~=owner.game.session:party() or battle.enemyParty
-        or battle.enemy.species~=d.party[1].species or battle.enemy.level~=5 or battle.trainerName~="BLUE" then return nil,"invalid-intro-trainer-battle" end
+        or battle.enemy.species~=d.party[1].species or battle.enemy.level~=5 or battle.trainerName~=expectedName then return nil,"invalid-intro-trainer-battle" end
     local party=Party();assert(party:add(battle.enemy))
     local token={};tokens[token]={owner=self,session=owner.game.session,definition=d,npc=npc,zone=currentZone,player=owner.game.player,
         phase="battle",party=party,battle=battle,mode="intro"};owner.active=token;return token

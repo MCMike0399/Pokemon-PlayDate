@@ -1014,5 +1014,702 @@ class FollowupBattleTests(unittest.TestCase):
         self.assertIn("followup-scrappy", self.output)
 
 
+# The first rival is the imported Oak's Lab actor, not an authored NPC id.
+# offerPartyLearning is left uncalled: the prize dialog is not this contract.
+RIVAL_HOST = r"""
+local ROOT = assert(arg[1], "repo path required")
+local SOURCE = ROOT .. "/Source/"
+local LAB = "authored:oaks_lab:npc:2"
+local LIVE = "pokered:OAKS_LAB:objects:1"
+local COUNTER = {bulbasaur = "charmander", charmander = "squirtle", squirtle = "bulbasaur"}
+local SUPER = {charmander = "waterGun", squirtle = "vineWhip", bulbasaur = "ember"}
+local GATE = {root = "overworld", overworld = "explore", settled = true}
+local failures = {}
+
+local function readAll(path)
+    local handle = assert(io.open(path, "rb"))
+    local text = assert(handle:read("a"))
+    handle:close()
+    return text
+end
+
+local function decodeJson(text)
+    local i, n = 1, #text
+    local function peek() return text:sub(i, i) end
+    local function skip()
+        while i <= n and text:sub(i, i):match("%s") do i = i + 1 end
+    end
+    local parse
+    local function parseString()
+        i = i + 1
+        local out = {}
+        while i <= n do
+            local c = text:sub(i, i)
+            if c == '"' then i = i + 1; return table.concat(out) end
+            if c == "\\" then
+                local esc = text:sub(i + 1, i + 1)
+                local simple = {['"'] = '"', ["\\"] = "\\", ["/"] = "/", b = "\b", f = "\f", n = "\n", r = "\r", t = "\t"}
+                if esc == "u" then
+                    out[#out + 1] = utf8.char(assert(tonumber(text:sub(i + 2, i + 5), 16)))
+                    i = i + 6
+                else
+                    out[#out + 1] = assert(simple[esc], "bad escape")
+                    i = i + 2
+                end
+            else
+                out[#out + 1] = c
+                i = i + 1
+            end
+        end
+        error("unterminated string")
+    end
+    local function parseNumber()
+        local start = i
+        if peek() == "-" then i = i + 1 end
+        while text:sub(i, i):match("%d") do i = i + 1 end
+        if peek() == "." then
+            i = i + 1
+            while text:sub(i, i):match("%d") do i = i + 1 end
+        end
+        if text:sub(i, i):match("[eE]") then
+            i = i + 1
+            if text:sub(i, i):match("[+-]") then i = i + 1 end
+            while text:sub(i, i):match("%d") do i = i + 1 end
+        end
+        local value = assert(tonumber(text:sub(start, i - 1)))
+        return math.tointeger(value) or value
+    end
+    function parse()
+        skip()
+        local c = peek()
+        if c == '"' then return parseString() end
+        if c == "-" or c:match("%d") then return parseNumber() end
+        if text:sub(i, i + 3) == "true" then i = i + 4; return true end
+        if text:sub(i, i + 4) == "false" then i = i + 5; return false end
+        if text:sub(i, i + 3) == "null" then i = i + 4; return nil end
+        if c == "[" then
+            i = i + 1
+            local array = {}
+            skip()
+            if peek() == "]" then i = i + 1; return array end
+            while true do
+                array[#array + 1] = parse()
+                skip()
+                local mark = peek()
+                if mark == "]" then i = i + 1; return array end
+                assert(mark == ",", "expected comma")
+                i = i + 1
+            end
+        end
+        if c == "{" then
+            i = i + 1
+            local object = {}
+            skip()
+            if peek() == "}" then i = i + 1; return object end
+            while true do
+                skip()
+                assert(peek() == '"', "expected object key")
+                local key = parseString()
+                skip()
+                assert(peek() == ":", "expected colon")
+                i = i + 1
+                local value = parse()
+                if value ~= nil then object[key] = value end
+                skip()
+                local mark = peek()
+                if mark == "}" then i = i + 1; return object end
+                assert(mark == ",", "expected comma")
+                i = i + 1
+            end
+        end
+        error("unexpected json at " .. tostring(i))
+    end
+    local value = parse()
+    skip()
+    assert(i > n, "trailing json")
+    return value
+end
+
+local function slurp(pathOrFile)
+    if type(pathOrFile) == "string" then
+        local full = pathOrFile
+        if full:sub(1, 1) ~= "/" then full = SOURCE .. full end
+        return readAll(full)
+    end
+    local parts = {}
+    while true do
+        local chunk = pathOrFile:read(65536)
+        if not chunk or chunk == "" then break end
+        parts[#parts + 1] = chunk
+    end
+    return table.concat(parts)
+end
+
+json = {}
+function json.decode(text) return decodeJson(text) end
+function json.decodeFile(pathOrFile) return decodeJson(slurp(pathOrFile)) end
+
+local function encode(value)
+    local kind = type(value)
+    if value == nil then return "null" end
+    if kind == "boolean" then return value and "true" or "false" end
+    if kind == "number" then
+        local integer = math.tointeger(value)
+        if integer then return string.format("%d", integer) end
+        return string.format("%.17g", value)
+    end
+    if kind == "string" then
+        return '"' .. value:gsub('[%z\1-\31\\"]', function(char)
+            local simple = {['"'] = '\\"', ["\\"] = "\\\\", ["\n"] = "\\n", ["\r"] = "\\r", ["\t"] = "\\t"}
+            return simple[char] or string.format("\\u%04x", string.byte(char))
+        end) .. '"'
+    end
+    assert(kind == "table", "unsupported json value")
+    local count, array = 0, true
+    for key in pairs(value) do
+        count = count + 1
+        if type(key) ~= "number" or key < 1 or key ~= math.floor(key) then array = false end
+    end
+    if array and count > 0 and count == #value then
+        local parts = {}
+        for index = 1, count do parts[index] = encode(value[index]) end
+        return "[" .. table.concat(parts, ",") .. "]"
+    end
+    local parts = {}
+    for key, item in pairs(value) do
+        assert(type(key) == "string", "json object keys must be strings")
+        parts[#parts + 1] = encode(key) .. ":" .. encode(item)
+    end
+    table.sort(parts)
+    return "{" .. table.concat(parts, ",") .. "}"
+end
+
+playdate = {
+    kButtonA = 1,
+    buttonJustPressed = function() return false end,
+    buttonIsPressed = function() return false end,
+    getCrankChange = function() return 0 end,
+    isCrankDocked = function() return true end,
+    graphics = {sprite = {removeAll = function() end}},
+    display = {setOffset = function() end},
+    datastore = {read = function() return nil end, write = function() return true end},
+    file = {kFileRead = 3},
+}
+function playdate.file.open(path)
+    local full = path
+    if path:sub(1, 1) ~= "/" then full = SOURCE .. path end
+    local handle = io.open(full, "rb")
+    if not handle then return nil end
+    return {
+        read = function(_, count) return handle:read(count) end,
+        close = function() handle:close() end,
+    }
+end
+function playdate.file.exists(path)
+    local full = path
+    if path:sub(1, 1) ~= "/" then full = SOURCE .. path end
+    local handle = io.open(full, "rb")
+    if not handle then return false end
+    handle:close()
+    return true
+end
+
+local loaded = {}
+local function loadPlaydate(path)
+    local source = readAll(path)
+    source = source:gsub("([%w_%.]+)%s*([%+%-])=%s*", "%1 = %1 %2 ")
+    return assert(load(source, "@" .. path))
+end
+function import(name)
+    if loaded[name] then return end
+    loaded[name] = true
+    local ok, problem = pcall(loadPlaydate, SOURCE .. name .. ".lua")
+    if not ok then loaded[name] = nil; error(problem) end
+    ok, problem = pcall(problem)
+    if not ok then loaded[name] = nil; error(problem) end
+end
+
+local function flatten(err)
+    return tostring(err):gsub("%s+", " ")
+end
+local function fail(line)
+    failures[#failures + 1] = line
+    print("FAIL " .. line)
+end
+local function ok(line)
+    print("OK " .. line)
+end
+local function shown(value)
+    if value == nil then return "nil" end
+    return tostring(value)
+end
+
+import "lib/oop"
+import "lib/rng"
+import "lib/statemachine"
+import "data/individualData"
+import "domain/individualStats"
+import "data/pokemon"
+import "domain/party"
+import "domain/storage"
+import "data/items"
+import "domain/inventory"
+import "domain/itemStorage"
+import "domain/worldMotion"
+import "domain/coinWallet"
+import "domain/safariGame"
+import "domain/fieldTravel"
+import "domain/decimalInteger"
+import "game/daycare"
+import "domain/gameSession"
+import "domain/specimen"
+import "domain/npcTrades"
+import "domain/pokemonCodec"
+import "domain/sessionCodec"
+import "domain/pickup"
+import "data/typechart"
+import "battle/dsl"
+import "battle/moves"
+import "domain/items"
+import "battle/battle"
+import "game/sourceEvents"
+import "game/trainerEvents"
+import "game/story"
+import "game/fieldBattle"
+import "game/battleState"
+
+Class("BattleScene")
+function BattleScene:init(battle)
+    self.battle = battle
+    self.presentationAttached = true
+end
+function BattleScene:exit() end
+
+local function accept(value) return value end
+
+local function newSession(starter, rivalName, stage, outcome)
+    local session = GameSession.newSession({
+        validateWorld = accept,
+        resolveLocation = accept,
+        itemDefinitions = ItemData.definitions,
+    }, {
+        world = {schema = 1, zones = {}, zone_count = 0},
+        location = {zone_id = "pokered:OAKS_LAB", x = 5, y = 7, facing = "up"},
+        seed = 1,
+    })
+    assert(session:activateRNG())
+    if rivalName then
+        local named, why = session:setRivalName(rivalName)
+        assert(named, why)
+    end
+    local intro = {stage = stage or "rival_fight"}
+    if intro.stage ~= "pre_oak" and intro.stage ~= "lab_greet" and intro.stage ~= "choose" then
+        intro.starter = starter
+        intro.rivalStarter = COUNTER[starter]
+        if outcome ~= nil then intro.rivalOutcome = outcome end
+        if intro.stage == "rival_fight" or intro.stage == "pre_rival" then intro.rivalOutcome = nil end
+    end
+    local ready, problem = session:setIntro(intro)
+    assert(ready, problem)
+    if starter and intro.stage ~= "choose" then
+        local player, why = Specimen.createForSession(session, starter, 5, "starter")
+        assert(player, why)
+        local recruited, reason = session:recruit(player)
+        assert(recruited, reason)
+        assert(session:inventory():credit(3000))
+    end
+    return session
+end
+
+local function makeGame(session)
+    local npc = {
+        name = "BLUE",
+        trainerID = LIVE,
+        gridX = 5, gridY = 6, facing = "down",
+        def = {source_event_id = LIVE, source_sprite = "SPRITE_BLUE"},
+        markInteracted = function(self)
+            session:setTrainerDefeated(self.trainerID, true)
+        end,
+    }
+    local game = {
+        session = session,
+        player = {gridX = 5, gridY = 7, isMoving = false},
+        camera = {x = 0, y = 0, reset = function() end},
+        npcManager = {npcs = {npc}},
+        machine = {
+            change = function() end,
+            getCurrent = function() return "overworld" end,
+            push = function() end,
+            get = function() return nil end,
+            depth = function() return 1 end,
+        },
+        getPlayerPokemon = function() return session:party():active() end,
+        offerPartyLearning = function() end,
+    }
+    game.trainers = TrainerEvents(game)
+    currentZone = {stableID = "pokered:OAKS_LAB", width = 20, height = 20}
+    return game, npc
+end
+
+local function identity(mon)
+    local iv = mon:individuals().ivs
+    return mon.species, mon.level, table.concat(mon.moves, ","),
+        string.format("%d,%d,%d,%d,%d,%d", iv.hp, iv.atk, iv.def, iv.spa, iv.spd, iv.spe)
+end
+
+local function aiLabel(battle, starter)
+    battle.aiTurns = 0
+    local super = SUPER[starter]
+    local best = battle:trainerMoveChoices({
+        {key = super, move = moveData[super]},
+        {key = "tackle", move = moveData.tackle},
+    })
+    local keys = {}
+    for _, choice in ipairs(best) do keys[#keys + 1] = choice.key end
+    table.sort(keys)
+    local both = {super, "tackle"}
+    table.sort(both)
+    local joined = table.concat(keys, "+")
+    if joined == table.concat(both, "+") then return "rival1" end
+    return joined
+end
+
+local function reload(session)
+    local record, reason = SessionCodec.encode(session, GATE)
+    if not record then return nil, reason end
+    local decoded = decodeJson(encode(record))
+    local deps = GameSession._state(session).deps
+    return SessionCodec.decode(decoded, {
+        validateWorld = deps.validateWorld,
+        resolveLocation = deps.resolveLocation,
+        resolvePlayerLocation = deps.resolvePlayerLocation,
+        validateActors = deps.validateActors,
+        hiddenActors = deps.hiddenActors,
+        itemDefinitions = ItemData.definitions,
+    })
+end
+
+local function fight(starter, rivalName, kind)
+    local session = newSession(starter, rivalName, "rival_fight")
+    local enemy, why = Specimen.createForSession(session, COUNTER[starter], 5, "trainer",
+        Specimen.blueTrainerPolicy(LAB))
+    if not enemy then return {error = "enemy " .. tostring(why)} end
+    local beforeSpecies, beforeLevel, beforeMoves, beforeIvs = identity(enemy)
+    local game, npc = makeGame(session)
+    local state = BattleState(game)
+    state.machine = {change = function() end}
+    local entered, problem = pcall(function()
+        state:enter(session:party():active(), enemy, npc)
+    end)
+    local result = {
+        session = session, game = game, state = state, enemy = enemy,
+        species = beforeSpecies, level = beforeLevel, moves = beforeMoves, ivs = beforeIvs,
+        same = true, money = session:inventory():money(),
+        saved = session:trainerDefeated(LAB), live = session:trainerDefeated(LIVE),
+        stage = session:getIntro().stage,
+    }
+    if not entered then
+        result.enterError = flatten(problem)
+        return result
+    end
+    local battle = state.battle
+    local scored, ai = pcall(aiLabel, battle, starter)
+    result.class = battle.trainerClass
+    result.sceneClass = state.scene and state.scene.trainerClass or nil
+    result.trainerName = battle.trainerName
+    result.ai = scored and ai or ("error " .. flatten(ai))
+    if kind == "victory" then
+        battle.enemy.hp = 0
+    else
+        for _, mon in ipairs(battle.party:members()) do mon.hp = 0 end
+    end
+    battle.outcome = kind
+    battle.machine:change("ended", kind)
+    local ended, endProblem = pcall(function() battle:emitEnd() end)
+    local species, level, moves, ivs = identity(enemy)
+    result.species, result.level, result.moves, result.ivs = species, level, moves, ivs
+    result.same = species == beforeSpecies and level == beforeLevel and moves == beforeMoves and ivs == beforeIvs
+    result.money = session:inventory():money()
+    result.saved = session:trainerDefeated(LAB)
+    result.live = session:trainerDefeated(LIVE)
+    result.stage = session:getIntro().stage
+    result.outcome = game.lastBattleOutcome
+    local lead = session:party():active()
+    result.playerHp = lead and lead.hp or 0
+    result.playerMax = lead and lead.maxHP or 0
+    if not ended then result.endError = flatten(endProblem) end
+    return result
+end
+
+local function reportWin(starter, rivalName)
+    local name = rivalName or "BLUE"
+    local result = fight(starter, rivalName, "victory")
+    if result.error then
+        fail(string.format("WIN starter=%s name=%s %s", starter, name, result.error))
+        return nil
+    end
+    if result.enterError then
+        fail(string.format("WIN starter=%s name=%s enter=%s", starter, name, result.enterError))
+        return nil
+    end
+    local outcome = result.outcome or {}
+    local line = string.format(
+        "WIN starter=%s rival=%s name=%s money=%d delta=%d payout=%s trainer=%s class=%s scene=%s ai=%s saved=%s live=%s stage=%s same=%s species=%s level=%s ivs=%s moves=%s",
+        starter, COUNTER[starter], shown(result.trainerName), result.money, result.money - 3000,
+        shown(outcome.payout), shown(outcome.trainer_id), shown(result.class), shown(result.sceneClass),
+        shown(result.ai), tostring(result.saved), tostring(result.live), shown(result.stage),
+        result.same and "yes" or "no", shown(result.species), shown(result.level), result.ivs, result.moves)
+    if result.endError then line = line .. " end=" .. result.endError end
+    local good = not result.endError and result.money == 3175 and outcome.payout == 175
+        and outcome.trainer_id == LAB and result.class == "OPP_RIVAL1" and result.sceneClass == "OPP_RIVAL1"
+        and result.ai == "rival1" and result.saved == true and result.live == false
+        and result.stage == "goodbye" and result.same and result.trainerName == name
+        and result.species == COUNTER[starter] and result.level == 5
+        and result.ivs == "16,18,16,16,16,16"
+    if good then ok(line) else fail(line) end
+    return result
+end
+
+local function main()
+    local anne = BattleState.trainerClassFor("pokered:SS_ANNE_2F:objects:2", {name = "BLUE"})
+    local misty = BattleState.trainerClassFor(nil, {name = "MISTY"})
+    local sourced = BattleState.trainerClassFor("pokered:CERULEAN_GYM:objects:1",
+        {class_source = "OPP_BUG_CATCHER", name = "MISTY"})
+    local pin = string.format("PIN anne=%s misty=%s source=%s", shown(anne), shown(misty), shown(sourced))
+    if anne == "OPP_RIVAL2" and misty == nil and sourced == "OPP_BUG_CATCHER" then ok(pin) else fail(pin) end
+    local direct = BattleState.trainerClassFor(LIVE, {id = LAB, name = "BLUE", initial_lab = true})
+    local classLine = "CLASS live-with-intro=" .. shown(direct)
+    if direct == "OPP_RIVAL1" then ok(classLine) else fail(classLine) end
+
+    local charmander = reportWin("charmander")
+    reportWin("squirtle")
+    reportWin("bulbasaur")
+    reportWin("charmander", "GARY")
+
+    if charmander and charmander.session and charmander.stage == "goodbye" then
+        local intro = charmander.session:getIntro()
+        local advanced = charmander.session:setIntro({
+            stage = "done", starter = intro.starter, rivalStarter = intro.rivalStarter,
+            rivalOutcome = intro.rivalOutcome,
+        })
+        local loaded, reason = nil, "not-advanced"
+        if advanced then loaded, reason = reload(charmander.session) end
+        if loaded then
+            local line = string.format("SAVE money=%d saved=%s live=%s",
+                loaded:inventory():money(), tostring(loaded:trainerDefeated(LAB)),
+                tostring(loaded:trainerDefeated(LIVE)))
+            if loaded:inventory():money() == 3175 and loaded:trainerDefeated(LAB)
+                and not loaded:trainerDefeated(LIVE) then ok(line) else fail(line) end
+        else
+            fail("SAVE " .. flatten(reason))
+        end
+    else
+        fail("SAVE no-goodbye-session")
+    end
+
+    local lost = fight("squirtle", nil, "defeat")
+    if lost.error or lost.enterError or lost.endError or not lost.outcome then
+        fail("LOSS " .. shown(lost.error or lost.enterError or lost.endError or "no-outcome"))
+    else
+        local healed = lost.playerHp == lost.playerMax and lost.playerHp > 0
+        local line = string.format(
+            "LOSS money=%d delta=%d healed=%s saved=%s won=%s trainer=%s payout=%s live=%s",
+            lost.money, lost.money - 3000, healed and "yes" or "no", tostring(lost.saved),
+            tostring(lost.outcome.won), shown(lost.outcome.trainer_id), shown(lost.outcome.payout),
+            tostring(lost.live))
+        local good = lost.money == 3000 and healed and lost.saved == false and lost.live == false
+            and lost.outcome.won == false and lost.outcome.payout == 0
+            and lost.outcome.trainer_id == LAB
+        if good then ok(line) else fail(line) end
+    end
+
+    local sight = newSession("squirtle", nil, "pre_rival")
+    local sightGame = makeGame(sight)
+    local before = sightGame.trainers:sightProfile(LIVE)
+    assert(sight:setIntro({stage = "rival_fight", starter = "squirtle", rivalStarter = "bulbasaur"}))
+    local duringLive = sightGame.trainers:sightProfile(LIVE)
+    local duringLab, duringErr
+    local duringOk, duringProblem = pcall(function()
+        duringLab = sightGame.trainers:sightProfile(LAB)
+    end)
+    if not duringOk then duringErr = flatten(duringProblem) end
+    local again = sightGame.trainers:sightProfile(LIVE)
+    assert(sight:setIntro({
+        stage = "goodbye", starter = "squirtle", rivalStarter = "bulbasaur", rivalOutcome = true,
+    }))
+    local afterLive = sightGame.trainers:sightProfile(LIVE)
+    local afterLab, afterErr
+    local afterOk, afterProblem = pcall(function()
+        afterLab = sightGame.trainers:sightProfile(LAB)
+    end)
+    if not afterOk then afterErr = flatten(afterProblem) end
+    local function kind(profile)
+        if profile == nil then return "none" end
+        if profile.initial_lab and profile.id == LAB then return "intro" end
+        return "other"
+    end
+    local sightLine = string.format(
+        "SIGHT before=%s during-live=%s during-lab=%s again=%s after-live=%s after-lab=%s crash-during=%s crash-after=%s",
+        kind(before), kind(duringLive), kind(duringLab), kind(again), kind(afterLive), kind(afterLab),
+        duringErr and "yes" or "no", afterErr and "yes" or "no")
+    if duringErr then sightLine = sightLine .. " during-error=" .. duringErr end
+    if afterErr then sightLine = sightLine .. " after-error=" .. afterErr end
+    local sightGood = kind(before) == "none" and kind(duringLive) == "intro" and kind(duringLab) == "intro"
+        and kind(again) == "intro" and kind(afterLive) == "none" and kind(afterLab) == "none"
+        and not duringErr and not afterErr
+    if sightGood then ok(sightLine) else fail(sightLine) end
+
+    local function defId(session, stage, zone, outcome)
+        if stage ~= "choose" then
+            session = newSession("squirtle", nil, stage, outcome)
+        else
+            session = newSession(nil, nil, "choose")
+        end
+        local game = makeGame(session)
+        currentZone = {stableID = zone, width = 20, height = 20}
+        local record = game.trainers:definition(LIVE)
+        return record and record.id or "nil"
+    end
+    local outside = string.format("OUTSIDE choose=%s done=%s other-zone=%s during=%s",
+        defId(nil, "choose", "pokered:OAKS_LAB"),
+        defId(nil, "done", "pokered:OAKS_LAB", true),
+        defId(nil, "rival_fight", "pokered:ROUTE_1"),
+        defId(nil, "rival_fight", "pokered:OAKS_LAB"))
+    if outside == "OUTSIDE choose=nil done=nil other-zone=nil during=" .. LAB then ok(outside) else fail(outside) end
+
+    local function oldFight(liveFlag)
+        local session = newSession("squirtle", nil, "done", true)
+        if liveFlag then assert(session:setTrainerDefeated(LIVE, true)) end
+        local loaded, reason = reload(session)
+        if not loaded then
+            fail(string.format("OLD live=%s reload=%s", tostring(liveFlag), flatten(reason)))
+            return
+        end
+        local active, why = loaded:activateRNG()
+        if not active then
+            fail(string.format("OLD live=%s rng=%s", tostring(liveFlag), tostring(why)))
+            return
+        end
+        local enemy, enemyWhy = Specimen.createForSession(loaded, "bulbasaur", 5, "trainer",
+            Specimen.blueTrainerPolicy(LAB))
+        if not enemy then
+            fail(string.format("OLD live=%s enemy=%s", tostring(liveFlag), tostring(enemyWhy)))
+            return
+        end
+        local game, npc = makeGame(loaded)
+        local state = BattleState(game)
+        state.machine = {change = function() end}
+        local entered, problem = pcall(function()
+            state:enter(loaded:party():active(), enemy, npc)
+        end)
+        if not entered then
+            fail(string.format("OLD live=%s enter=%s", tostring(liveFlag), flatten(problem)))
+            return
+        end
+        state.battle.enemy.hp = 0
+        state.battle.outcome = "victory"
+        state.battle.machine:change("ended", "victory")
+        local ended, endProblem = pcall(function() state.battle:emitEnd() end)
+        local money = loaded:inventory():money()
+        local line = string.format("OLD live=%s money=%d paid=%s saved=%s",
+            tostring(liveFlag), money, money == 3000 and "no" or "yes",
+            tostring(loaded:trainerDefeated(LAB)))
+        if not ended then line = line .. " end=" .. flatten(endProblem) end
+        if ended and money == 3000 and not loaded:trainerDefeated(LAB) then ok(line) else fail(line) end
+    end
+    oldFight(true)
+    oldFight(false)
+
+    local goodbye = newSession("squirtle", nil, "goodbye", true)
+    local record, reason = SessionCodec.encode(goodbye, GATE)
+    local refused = record == nil and type(reason) == "string"
+        and reason:find("transient intro stage cannot be saved", 1, true) ~= nil
+    local continued = goodbye:setIntro({
+        stage = "done", starter = "squirtle", rivalStarter = "bulbasaur", rivalOutcome = true,
+    })
+    local goodbyeLine = string.format("GOODBYE save=%s money=%d continued=%s",
+        refused and "refused" or shown(reason), goodbye:inventory():money(), tostring(continued))
+    if refused and continued and goodbye:inventory():money() == 3000
+        and not goodbye:trainerDefeated(LAB) then ok(goodbyeLine) else fail(goodbyeLine) end
+end
+
+local ran, problem = xpcall(main, function(err) return debug.traceback(tostring(err), 2) end)
+if not ran then fail("host " .. flatten(problem)) end
+if #failures > 0 then os.exit(1) end
+print("rival-payout-host ok")
+"""
+
+
+class RivalPayoutTests(unittest.TestCase):
+    """First Oak's Lab rival win pays 175 once under the authored identity."""
+
+    @classmethod
+    def setUpClass(cls):
+        directory = tempfile.TemporaryDirectory()
+        path = Path(directory.name) / "rival_payout.lua"
+        path.write_text(RIVAL_HOST)
+        completed = subprocess.run(
+            [lua_binary(), str(path), str(ROOT)],
+            check=False, capture_output=True, text=True)
+        directory.cleanup()
+        cls.completed = completed
+        cls.output = (completed.stdout or "") + "\n" + (completed.stderr or "")
+
+    def test_host_completes(self):
+        self.assertEqual(self.completed.returncode, 0, self.output)
+        self.assertIn("rival-payout-host ok", self.output)
+
+    def test_each_starter_win_pays_175_once(self):
+        for line in (
+            "OK WIN starter=charmander rival=squirtle name=BLUE money=3175",
+            "OK WIN starter=squirtle rival=bulbasaur name=BLUE money=3175",
+            "OK WIN starter=bulbasaur rival=charmander name=BLUE money=3175",
+        ):
+            self.assertIn(line, self.output)
+        self.assertNotIn("money=3500", self.output)
+
+    def test_loss_keeps_intro_rules_and_records_saved_identity(self):
+        self.assertIn(
+            "OK LOSS money=3000 delta=0 healed=yes saved=false won=false trainer=authored:oaks_lab:npc:2 payout=0 live=false",
+            self.output)
+
+    def test_default_and_custom_rival_names(self):
+        self.assertIn("OK WIN starter=charmander rival=squirtle name=BLUE money=3175", self.output)
+        self.assertIn("OK WIN starter=charmander rival=squirtle name=GARY money=3175", self.output)
+        self.assertNotIn("invalid-intro-trainer-battle", self.output)
+
+    def test_save_and_reload_does_not_pay_again(self):
+        self.assertIn("OK SAVE money=3175 saved=true live=false", self.output)
+
+    def test_old_unpaid_win_is_not_paid_on_load(self):
+        self.assertIn("OK OLD live=true money=3000 paid=no saved=false", self.output)
+        self.assertIn("OK OLD live=false money=3000 paid=no saved=false", self.output)
+        self.assertIn("OK GOODBYE save=refused money=3000 continued=true", self.output)
+
+    def test_sight_profile_is_only_live_during_the_fight(self):
+        self.assertIn(
+            "OK SIGHT before=none during-live=intro during-lab=intro again=intro after-live=none after-lab=none crash-during=no crash-after=no",
+            self.output)
+
+    def test_live_id_outside_the_intro_stays_unresolved(self):
+        self.assertIn(
+            "OK OUTSIDE choose=nil done=nil other-zone=nil during=authored:oaks_lab:npc:2",
+            self.output)
+
+    def test_trainer_class_is_opp_rival1_for_scene_and_ai(self):
+        self.assertIn("OK CLASS live-with-intro=OPP_RIVAL1", self.output)
+        self.assertIn("class=OPP_RIVAL1 scene=OPP_RIVAL1 ai=rival1", self.output)
+
+    def test_blue_species_level_moves_and_ivs_stay(self):
+        self.assertNotIn("same=no", self.output)
+        self.assertIn("ivs=16,18,16,16,16,16", self.output)
+        self.assertIn("species=squirtle level=5", self.output)
+        self.assertIn("species=bulbasaur level=5", self.output)
+        self.assertIn("species=charmander level=5", self.output)
+
+    def test_other_trainer_class_pins_hold(self):
+        self.assertIn("OK PIN anne=OPP_RIVAL2 misty=nil source=OPP_BUG_CATCHER", self.output)
+
+
 if __name__ == '__main__':
     unittest.main()

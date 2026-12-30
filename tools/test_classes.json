@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1748,
+    "pure-host": 1759,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -159,6 +159,17 @@
     "tools.tests.test_battle_path.JumpKickCrashTests.test_miss_costs_half_max_hp_for_both_kicks": "pure-host",
     "tools.tests.test_battle_path.JumpKickCrashTests.test_protect_and_ghost_immunity_crash": "pure-host",
     "tools.tests.test_battle_path.JumpKickCrashTests.test_underground_miss_crashes": "pure-host",
+    "tools.tests.test_battle_path.RivalPayoutTests.test_blue_species_level_moves_and_ivs_stay": "pure-host",
+    "tools.tests.test_battle_path.RivalPayoutTests.test_default_and_custom_rival_names": "pure-host",
+    "tools.tests.test_battle_path.RivalPayoutTests.test_each_starter_win_pays_175_once": "pure-host",
+    "tools.tests.test_battle_path.RivalPayoutTests.test_host_completes": "pure-host",
+    "tools.tests.test_battle_path.RivalPayoutTests.test_live_id_outside_the_intro_stays_unresolved": "pure-host",
+    "tools.tests.test_battle_path.RivalPayoutTests.test_loss_keeps_intro_rules_and_records_saved_identity": "pure-host",
+    "tools.tests.test_battle_path.RivalPayoutTests.test_old_unpaid_win_is_not_paid_on_load": "pure-host",
+    "tools.tests.test_battle_path.RivalPayoutTests.test_other_trainer_class_pins_hold": "pure-host",
+    "tools.tests.test_battle_path.RivalPayoutTests.test_save_and_reload_does_not_pay_again": "pure-host",
+    "tools.tests.test_battle_path.RivalPayoutTests.test_sight_profile_is_only_live_during_the_fight": "pure-host",
+    "tools.tests.test_battle_path.RivalPayoutTests.test_trainer_class_is_opp_rival1_for_scene_and_ai": "pure-host",
     "tools.tests.test_bide_move_generation.BideProducerTests.test_added_row_scalar_target_contact_rule_or_payload_changes_are_rejected": "pure-host",
     "tools.tests.test_bide_move_generation.BideProducerTests.test_full_roster_verifier_rejects_missing_bide_or_unknown_extra_without_hash_waiver": "pure-host",
     "tools.tests.test_bide_move_generation.BideProducerTests.test_immutable_metadata_projection_retains424_and_explicit_bide_extension": "pure-host",
