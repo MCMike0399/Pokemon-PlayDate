@@ -352,7 +352,13 @@ class BrockJourney(ParcelJourney):
         if root=='dialog':
             self.dialog()
         elif root=='naming':
-            self.dismiss_nickname()
+            # A catch decline pops back onto the ended battle. The gift helper
+            # waits for a received dialog, which this path does not open.
+            self.send('press b')
+            if self.state.get('root')=='dialog':
+                self.dialog()
+            elif self.state.get('root') not in ('battle','overworld'):
+                self.dismiss_nickname()
         elif root=='pokedex':
             self.send('press a')
         else:

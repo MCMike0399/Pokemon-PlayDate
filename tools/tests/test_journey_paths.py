@@ -530,6 +530,25 @@ class JourneySnapshotPaths(unittest.TestCase):
         journey.state["root"] = "naming"
         self.assertTrue(journey.finish_catch_pages())
         self.assertEqual(seen[-1], "naming")
+        # The stub above leaves the nickname screen up, so the gift helper runs.
+        # A catch decline returns to the ended battle and must not wait for a dialog.
+        caught = object.__new__(BrockJourney)
+        caught.state = {
+            "root": "naming",
+            "battle": {"phase": "ended", "outcome": "caught"},
+            "last_battle_outcome": {"kind": "run"},
+        }
+        caught_seen = []
+
+        def decline(*commands):
+            caught_seen.append(commands)
+            caught.state = {**caught.state, "root": "battle"}
+
+        caught.send = decline
+        caught.dialog = lambda: caught_seen.append("dialog")
+        caught.dismiss_nickname = lambda: caught_seen.append("naming")
+        self.assertTrue(caught.finish_catch_pages())
+        self.assertEqual(caught_seen, [("press b",)])
         journey.state["last_battle_outcome"] = {"kind": "caught"}
         self.assertFalse(journey.finish_catch_pages())
         journey.state["root"] = "overworld"
