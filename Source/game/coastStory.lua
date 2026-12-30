@@ -418,14 +418,10 @@ function CoastStory.articunoPlan(observation)
     return { status = "ready", scene = "coast-articuno", scene_script = "battle", steps = {} }
 end
 
-local articunoText
 function CoastStory.articunoText(label)
-    if not articunoText then
-        local data <const> = assert(json.decodeFile("data/zCoast/dialogue.json"))
-        assert(data.schema == 1 and data.source_revision == REVISION, "unverified coast dialogue")
-        articunoText = data.texts
-    end
-    return articunoText[label]
+    -- The production bundle excludes data/zCoast/dialogue.json. The same
+    -- recipes ship in the content cache and are shared with every other package.
+    return CeruleanContent.text(label)
 end
 
 function CoastStory.secretKey()

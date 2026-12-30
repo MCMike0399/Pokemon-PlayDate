@@ -22,7 +22,11 @@
     "data/vermilionPreparation/dialogue.json": "615d8cbaf52396596e949672a76dc37f2aaad3179d149aeb4b49359966e0042a",
     "data/vermilionPreparation/events.json": "9cf06d2468f2ee7e79a1a2b9f175f4101074a636581b249598c51e6518cdd635",
     "data/vermilionPreparation/sprites.json": "8fb05aa0a5cf25adf5ea3434b3b1ed6d79e57d02f2594169f949462554e03c27",
-    "data/vermilionPreparation/trainers.json": "6ac1c6a49a3cf913f795660d95b2be9c8bce943e55984e36d38b107bc3fd6da3"
+    "data/vermilionPreparation/trainers.json": "6ac1c6a49a3cf913f795660d95b2be9c8bce943e55984e36d38b107bc3fd6da3",
+    "data/zCoast/dialogue.json": "dc003f5f3c60e4e87437b9399635c938037af8b870c49fa1a3ccaaf9564775c9",
+    "data/zCoast/events.json": "edd0d6ba63ce9dca32575c0a67a9b0503a46fc1ec53e7b0a21d132853cef0c24",
+    "data/zCoast/sprites.json": "7d0703c90ae224d84a33908af03890c50ab69ebbebd4ef00d8191cdc5cf72042",
+    "data/zCoast/trainers.json": "0141c47b6f96e8ae61184ce488b8c81d57221c5639de31de20f5702b1df7dadd"
   },
   "package_exclusions": {},
   "packages": [
@@ -30,7 +34,8 @@
     "data/vermilionPreparation/",
     "data/midgameEast/",
     "data/midgameSouth/",
-    "data/midgameSaffron/"
+    "data/midgameSaffron/",
+    "data/zCoast/"
   ],
   "schema": 1,
   "source_revision": "af519899719f0754965776faac0e836a3b906e6d"

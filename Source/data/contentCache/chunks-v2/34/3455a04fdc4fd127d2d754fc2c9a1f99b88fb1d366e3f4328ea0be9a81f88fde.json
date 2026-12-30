@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":2,"text":"We study #MON"},{"op":"line","source_line":3,"text":"extensively here."},{"op":"para","source_line":5,"text":"People often bring"},{"op":"line","source_line":6,"text":"us rare #MON"},{"op":"cont","source_line":7,"text":"for examination."},{"op":"control","source":"done","source_line":8}],"source":"text/CinnabarLab.asm"}

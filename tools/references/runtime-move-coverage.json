@@ -3,11 +3,11 @@
   "scope": "reviewed-source-and-executed-SDK-subsets",
   "accepted_summary": {
     "path": "docs/validation/coverage-evidence/move-proofs-rerun-summary.json",
-    "sha256": "55041c79d64da1ea71dcdfd03ecbf21be96955aabe6e92290ca4972a2838e019",
-    "source_sha256": "0db748bf72b8fa1039bc834ba7fa26c81d8c994af5c39db2771df67e5e39d449",
+    "sha256": "8e374a2b25d3d95bfbb8f3822c216bbd92acec7045cc764183413165d567b78a",
+    "source_sha256": "4a89c57aa4964d1b25e9d7f1ab2bac5cac2078b96696850d09f8a3f8e353f172",
     "sdk_passed": 54
   },
-  "sdk_result_sha256": "90b1711b018ef055f4566845e2e34eb5c129b6bd08fb74c3bee944ceff181de3",
+  "sdk_result_sha256": "35d764e5ce8c7314818772b58b7b30f51c1f9af49cb165f0a5de4d92354e27f9",
   "qualification": "Current sourcebody hashes +exact executed assertions, never generated metadata alone; metadata hash is drift guard only. Fullruntime semantics remains false.",
   "moves": {
     "assurance": {
@@ -84,7 +84,7 @@
           "start": "function BattleEffects:canAttempt(",
           "function_body": true,
           "one_line": false,
-          "sha256": "14234726ffad94c40d4de3a7b36f9da9632411fec3260a2f1479ce1f3adb8035"
+          "sha256": "3e5682fd02154a617da181ac4feca18f3414dc398864b6f78f27534edefbef7e"
         },
         {
           "path": "Source/battle/effects.lua",
@@ -564,7 +564,7 @@
           "start": "function BattleEffects:canAttempt(",
           "function_body": true,
           "one_line": false,
-          "sha256": "14234726ffad94c40d4de3a7b36f9da9632411fec3260a2f1479ce1f3adb8035"
+          "sha256": "3e5682fd02154a617da181ac4feca18f3414dc398864b6f78f27534edefbef7e"
         },
         {
           "path": "Source/battle/moves.lua",
@@ -881,13 +881,13 @@
       "tests": [
         {
           "path": "Source/dev/brockMechanicsContracts.lua",
-          "start": "test(\"Rattata level7 natural initializer exposes real FocusEnergy producer\"",
+          "start": "test(\"Rattata level23 natural initializer exposes real FocusEnergy producer\"",
           "end": "test(\"FocusEnergy repeat fails without stacking, spends attempt PP and consumes no RNG\"",
-          "sha256": "8bd1df4733f27f88e62146f6a9139ecfc525a2233c1fd453f1f1397544b3444e",
-          "name": "Rattata level7 natural initializer exposes real FocusEnergy producer",
-          "accepted_name": "brock-mechanics: Rattata level7 natural initializer exposes real FocusEnergy producer",
+          "sha256": "ee98edd0a808791ad91f85cd75094e9e8cab6e0ff1741304cc28b84d2eea2d32",
+          "name": "Rattata level23 natural initializer exposes real FocusEnergy producer",
+          "accepted_name": "brock-mechanics: Rattata level23 natural initializer exposes real FocusEnergy producer",
           "executed": {
-            "name": "brock-mechanics: Rattata level7 natural initializer exposes real FocusEnergy producer",
+            "name": "brock-mechanics: Rattata level23 natural initializer exposes real FocusEnergy producer",
             "ok": true
           }
         }
@@ -1502,7 +1502,7 @@
           "start": "function BattleConditions:setSideCondition(",
           "function_body": true,
           "one_line": false,
-          "sha256": "89c7c18c3c8fe311ecb97f3c091a2cd46619fda6ae6a6176c292ff5c5eb79a24"
+          "sha256": "c16394e4ff8cd82cb427d6538e8a15928be99f5192c39412efc90beec992e67d"
         },
         {
           "path": "Source/battle/conditions.lua",
@@ -2244,7 +2244,7 @@
           "start": "function BattleConditions:endRound(",
           "function_body": true,
           "one_line": false,
-          "sha256": "472fca8dc86ab312e698a179988bb50ea9c451275034b41051a3400ef13c71fd"
+          "sha256": "62614eed38d738383fb6bdfde0b7f021a49a549a0e4add4825d904f89f647bbf"
         },
         {
           "path": "Source/battle/dsl.lua",
@@ -2257,7 +2257,7 @@
           "path": "Source/battle/battle.lua",
           "start": "    -- GenV TryHit protection follows",
           "end": "    -- Move-specific failure",
-          "sha256": "92bb9760f3ed97d7791a64b385f1760e005717c218d8c064080f61b61554816e"
+          "sha256": "a44fff1f5296afdcecd746a30ccc63e30b84f509000efa7f45e77bb2eae529ab"
         },
         {
           "path": "Source/battle/moves.lua",
@@ -2335,7 +2335,7 @@
           "start": "function BattleEffects:canAttempt(",
           "function_body": true,
           "one_line": false,
-          "sha256": "14234726ffad94c40d4de3a7b36f9da9632411fec3260a2f1479ce1f3adb8035"
+          "sha256": "3e5682fd02154a617da181ac4feca18f3414dc398864b6f78f27534edefbef7e"
         },
         {
           "path": "Source/battle/effects.lua",
@@ -2845,7 +2845,7 @@
           "start": "function BattleConditions:setSideCondition(",
           "function_body": true,
           "one_line": false,
-          "sha256": "89c7c18c3c8fe311ecb97f3c091a2cd46619fda6ae6a6176c292ff5c5eb79a24"
+          "sha256": "c16394e4ff8cd82cb427d6538e8a15928be99f5192c39412efc90beec992e67d"
         },
         {
           "path": "Source/battle/conditions.lua",
@@ -3510,7 +3510,7 @@
           "path": "Source/battle/battle.lua",
           "start": "    -- Charging is a TryMove",
           "end": "    -- BeforeMove gates",
-          "sha256": "0a8f63858b4d88f51d5bb4228991903e71b866ce4a1dbe50d32fb75a35dae960"
+          "sha256": "e4935031bc58b65e47deefb9d3ab2ca3c17f891c7396020d0e59d720261be3a5"
         },
         {
           "path": "Source/battle/moves.lua",
@@ -4165,7 +4165,7 @@
           "path": "Source/battle/battle.lua",
           "start": "    -- Charging is a TryMove",
           "end": "    -- BeforeMove gates",
-          "sha256": "0a8f63858b4d88f51d5bb4228991903e71b866ce4a1dbe50d32fb75a35dae960"
+          "sha256": "e4935031bc58b65e47deefb9d3ab2ca3c17f891c7396020d0e59d720261be3a5"
         },
         {
           "path": "Source/battle/moves.lua",
@@ -4629,7 +4629,7 @@
           "start": "function BattleEffects:canAttempt(",
           "function_body": true,
           "one_line": false,
-          "sha256": "14234726ffad94c40d4de3a7b36f9da9632411fec3260a2f1479ce1f3adb8035"
+          "sha256": "3e5682fd02154a617da181ac4feca18f3414dc398864b6f78f27534edefbef7e"
         },
         {
           "path": "Source/battle/effects.lua",
@@ -4684,7 +4684,7 @@
           "start": "function ModifyStat:apply(",
           "function_body": true,
           "one_line": false,
-          "sha256": "9141615988aec940329404e7716379dfe55fe571929a481a59d1288da7803a0c"
+          "sha256": "821e79d5bd080e1da1c0028e318cd6d8e4528313517e62e551b4e04cce7e1ca3"
         },
         {
           "path": "Source/battle/moves.lua",
@@ -4732,7 +4732,7 @@
           "start": "function BattleConditions:setSideCondition(",
           "function_body": true,
           "one_line": false,
-          "sha256": "89c7c18c3c8fe311ecb97f3c091a2cd46619fda6ae6a6176c292ff5c5eb79a24"
+          "sha256": "c16394e4ff8cd82cb427d6538e8a15928be99f5192c39412efc90beec992e67d"
         },
         {
           "path": "Source/battle/conditions.lua",
@@ -9410,7 +9410,7 @@
           "start": "function BattleEffects:hit(",
           "function_body": true,
           "one_line": false,
-          "sha256": "cfed52a5b34dcfa7664cab9646ebe4ae88831b3f7269727db69197f121dae15d"
+          "sha256": "afbaeb6aa7f9bb088d8c632fdec57342fe38c12c7a05a45400b7a3ebc9b2dea2"
         },
         {
           "path": "Source/battle/moves.lua",
@@ -9516,25 +9516,25 @@
           "path": "Source/battle/battle.lua",
           "start": "function Battle:forceSwitch(",
           "function_body": true,
-          "sha256": "677da88c958ed1af1fbcc115f03ea37fca75fd92fa15a952cf31b10dc88fbf77"
+          "sha256": "c441584dc37c7c7d944021be7437a8893f529873a59b02c41bbe97c5ca6b78f6"
         },
         {
           "path": "Source/battle/battle.lua",
           "start": "function Battle:eligibleForcedReplacements(",
           "function_body": true,
-          "sha256": "950b17be7c378e440078b385ccef522cf64a483258146d432602661c49ea6b91"
+          "sha256": "07bd8506b41e520abfb31b4029eb45899189a5f8ef2834eca29712d00eba270a"
         },
         {
           "path": "Source/battle/battle.lua",
           "start": "function Battle:resolveTurn(",
           "function_body": true,
-          "sha256": "0f936876b7fbef817cc40f6efeef0685d7ee6024d039e724372e5a83fd89f6e5"
+          "sha256": "6361c9a33c14602b76d8af0f4eabde1422b4447cd4f0bc8d01710bbada031440"
         },
         {
           "path": "Source/battle/battle.lua",
           "start": "function Battle:performMove(",
           "function_body": true,
-          "sha256": "95744388cf66c1d48c9ad6bbd08cc1c83d52c726f5615b9cad779e1e6555284f"
+          "sha256": "d06cde8df7996286e42d8c17a40a3d3a60f777656ff0e93e1762b2f757cbd552"
         },
         {
           "path": "Source/battle/battle.lua",
@@ -9552,17 +9552,17 @@
           "path": "Source/battle/effects.lua",
           "start": "function BattleEffects:canAttempt(",
           "function_body": true,
-          "sha256": "14234726ffad94c40d4de3a7b36f9da9632411fec3260a2f1479ce1f3adb8035"
+          "sha256": "3e5682fd02154a617da181ac4feca18f3414dc398864b6f78f27534edefbef7e"
         },
         {
           "path": "Source/battle/moveSupport.lua",
           "whole_file": true,
-          "sha256": "5d6c812acd97c32a670d4b03050efe36313a76a13e3af4da66d504d7252a2260"
+          "sha256": "e4323a29d42b8f4bb4cc010f52bcec21be82524ba46bbff6d4fa781e8bdcc9fe"
         },
         {
           "path": "Source/dev/whirlwindContracts.lua",
           "whole_file": true,
-          "sha256": "2fe030ff1a5122bcb15e672a45e2060af4e421de4de26bf65ee9dc7adb5bf0f9"
+          "sha256": "cd22a48bc5dd099ae6de89308011d820a884bfe124efbbc59533b7b2825ded71"
         }
       ],
       "tests": [
@@ -9824,7 +9824,7 @@
           "end": "test(\"Entry hazard faint uses actual incoming identity before XP/learning and normal replacement\"",
           "name": "Repeated phaze reentry preserves per-opponent participants and actual once-only reward/learning",
           "accepted_name": "whirlwind: Repeated phaze reentry preserves per-opponent participants and actual once-only reward/learning",
-          "sha256": "08ebdb6cb96dab7e6deb381e256a9aac9d1ace210444c2423478283945566060",
+          "sha256": "69bbff76d460175117a5bfbf38908582bf37d237e787fefd949fac7586e72a59",
           "executed": {
             "name": "whirlwind: Repeated phaze reentry preserves per-opponent participants and actual once-only reward/learning",
             "ok": true
@@ -9836,7 +9836,7 @@
           "end": "test(\"Faint replacement after earlier phaze uses ordinary trainer announcement and retains reward markers\"",
           "name": "Entry hazard faint uses actual incoming identity before XP/learning and normal replacement",
           "accepted_name": "whirlwind: Entry hazard faint uses actual incoming identity before XP/learning and normal replacement",
-          "sha256": "8171d97619ab2ac67215f52eead44ccf37f272575fb566851d7b9bab00082dd8",
+          "sha256": "9aa3ef1470f360257df49d30a76f25ea0300d4a78c7595f0c071ccad684c091c",
           "executed": {
             "name": "whirlwind: Entry hazard faint uses actual incoming identity before XP/learning and normal replacement",
             "ok": true
@@ -9848,7 +9848,7 @@
           "end": "test(\"Forced exit invalidates stale phaze/queued callbacks and clears all member/side/weather owners\"",
           "name": "Faint replacement after earlier phaze uses ordinary trainer announcement and retains reward markers",
           "accepted_name": "whirlwind: Faint replacement after earlier phaze uses ordinary trainer announcement and retains reward markers",
-          "sha256": "8e51b13bfcbd7e4962a3544763e742f50ff4c0043508d520bd5e16f6ce204e6d",
+          "sha256": "53cdbc1690e5886a2f5bad08c6e0ffdfd9a7a9db002871c103420094a72c6655",
           "executed": {
             "name": "whirlwind: Faint replacement after earlier phaze uses ordinary trainer announcement and retains reward markers",
             "ok": true
@@ -9905,25 +9905,25 @@
           "path": "Source/battle/battle.lua",
           "start": "function Battle:forceSwitch(",
           "function_body": true,
-          "sha256": "677da88c958ed1af1fbcc115f03ea37fca75fd92fa15a952cf31b10dc88fbf77"
+          "sha256": "c441584dc37c7c7d944021be7437a8893f529873a59b02c41bbe97c5ca6b78f6"
         },
         {
           "path": "Source/battle/battle.lua",
           "start": "function Battle:eligibleForcedReplacements(",
           "function_body": true,
-          "sha256": "950b17be7c378e440078b385ccef522cf64a483258146d432602661c49ea6b91"
+          "sha256": "07bd8506b41e520abfb31b4029eb45899189a5f8ef2834eca29712d00eba270a"
         },
         {
           "path": "Source/battle/battle.lua",
           "start": "function Battle:resolveTurn(",
           "function_body": true,
-          "sha256": "0f936876b7fbef817cc40f6efeef0685d7ee6024d039e724372e5a83fd89f6e5"
+          "sha256": "6361c9a33c14602b76d8af0f4eabde1422b4447cd4f0bc8d01710bbada031440"
         },
         {
           "path": "Source/battle/battle.lua",
           "start": "function Battle:performMove(",
           "function_body": true,
-          "sha256": "95744388cf66c1d48c9ad6bbd08cc1c83d52c726f5615b9cad779e1e6555284f"
+          "sha256": "d06cde8df7996286e42d8c17a40a3d3a60f777656ff0e93e1762b2f757cbd552"
         },
         {
           "path": "Source/battle/battle.lua",
@@ -9941,17 +9941,17 @@
           "path": "Source/battle/effects.lua",
           "start": "function BattleEffects:canAttempt(",
           "function_body": true,
-          "sha256": "14234726ffad94c40d4de3a7b36f9da9632411fec3260a2f1479ce1f3adb8035"
+          "sha256": "3e5682fd02154a617da181ac4feca18f3414dc398864b6f78f27534edefbef7e"
         },
         {
           "path": "Source/battle/moveSupport.lua",
           "whole_file": true,
-          "sha256": "5d6c812acd97c32a670d4b03050efe36313a76a13e3af4da66d504d7252a2260"
+          "sha256": "e4323a29d42b8f4bb4cc010f52bcec21be82524ba46bbff6d4fa781e8bdcc9fe"
         },
         {
           "path": "Source/dev/moveFailureContracts.lua",
           "whole_file": true,
-          "sha256": "90271ae2f21bee9135666166de095de580b6f842529b9a9470323de297938acb"
+          "sha256": "00ae13e6c8175c6367c9612cf5a8ac7ec23ed815c5533ee8c046f630f2f938b2"
         }
       ],
       "tests": [
@@ -9997,9 +9997,9 @@
   },
   "sdk_result": {
     "path": "docs/validation/coverage-evidence/move-proofs-rerun.json",
-    "sha256": "90b1711b018ef055f4566845e2e34eb5c129b6bd08fb74c3bee944ceff181de3",
-    "source_sha256": "0db748bf72b8fa1039bc834ba7fa26c81d8c994af5c39db2771df67e5e39d449",
-    "build_id": "387bf5e0a024e4bd988dd35b92f75d2714450d88:0db748bf72b8fa1039bc834ba7fa26c81d8c994af5c39db2771df67e5e39d449",
+    "sha256": "35d764e5ce8c7314818772b58b7b30f51c1f9af49cb165f0a5de4d92354e27f9",
+    "source_sha256": "4a89c57aa4964d1b25e9d7f1ab2bac5cac2078b96696850d09f8a3f8e353f172",
+    "build_id": "710f4aef1f7ad3ebf91c19f982933957368cb501:4a89c57aa4964d1b25e9d7f1ab2bac5cac2078b96696850d09f8a3f8e353f172",
     "passed": 54,
     "failed": 0,
     "suite_count": 11,
