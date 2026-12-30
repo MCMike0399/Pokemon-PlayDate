@@ -433,6 +433,7 @@ local described = false
 local ARTICUNO <const> = "pokered:SEAFOAM_ISLANDS_B4F:objects:3"
 local articunoInstalled = false
 local gymInstalled = false
+local coastPackageInstalled = false
 
 function CoastStoryWorld.advanceArticuno(state)
     if not state.plan or state.plan.scene ~= "coast-articuno" then
@@ -526,6 +527,34 @@ function CoastStoryWorld.install()
         SourceEvents.registerTextSource("coastGym", CoastStory.articunoText)
         SourceEvents.registerTrainerSource("coastGym", CoastStory.gymTrainers)
         gymInstalled = true
+    end
+    if not coastPackageInstalled then
+        -- The nurse and the two Mansion medicines stay on coastGym. events.json
+        -- still has those rows because the coast script check reads them, and
+        -- the cache generator can only drop whole maps. Skip the three ids here.
+        local register <const> = SourceEvents._registerContent
+        function SourceEvents._registerContent(name, index, fields, trainers, contentOverride, overrides)
+            if name == "zCoast" then
+                local events = {}
+                for id, digest in pairs(index.records.events.events) do
+                    if id ~= "pokered:CINNABAR_POKECENTER:objects:1"
+                        and id ~= "pokered:POKEMON_MANSION_3F:objects:3"
+                        and id ~= "pokered:POKEMON_MANSION_B1F:objects:4" then
+                        events[id] = digest
+                    end
+                end
+                index = {
+                    records = { events = { events = events, signs = index.records.events.signs } },
+                    contents = index.contents,
+                    items = index.items,
+                    trainer_flags = index.trainer_flags,
+                }
+            end
+            return register(name, index, fields, trainers, contentOverride, overrides)
+        end
+        CeruleanContent.registerPackage("zCoast", "data/zCoast/")
+        SourceEvents._registerContent = register
+        coastPackageInstalled = true
     end
     if not described then
         local describe = SourceActors.describe

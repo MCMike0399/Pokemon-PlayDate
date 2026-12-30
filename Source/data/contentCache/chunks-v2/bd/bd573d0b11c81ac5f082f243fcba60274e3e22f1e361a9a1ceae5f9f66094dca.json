@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":2,"text":"Tch-tch-tch!"},{"op":"line","source_line":3,"text":"I made a cool TM!"},{"op":"para","source_line":5,"text":"It can cause all"},{"op":"line","source_line":6,"text":"kinds of fun!"},{"op":"control","source":"prompt","source_line":7}],"source":"text/CinnabarLabMetronomeRoom.asm"}
