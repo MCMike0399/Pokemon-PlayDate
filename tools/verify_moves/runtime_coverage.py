@@ -20,7 +20,10 @@ def definition_hash(row):
 def region(project,proof):
     path=Path(proof['path'])
     if path.is_absolute()or'..'in path.parts:raise SourceError('unsafe runtime evidence path')
-    raw=(project/path).read_text()
+    file=project/path
+    # A sandbox that omits the proof file has no body. The claim goes stale.
+    if not file.is_file():return None
+    raw=file.read_text()
     if proof.get('function_body') is True:
         lines=raw.splitlines(keepends=True);indices=[i for i,line in enumerate(lines)if line.startswith(proof['start'])]
         if len(indices)!=1:return None
