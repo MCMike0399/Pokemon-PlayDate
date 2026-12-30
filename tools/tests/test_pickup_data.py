@@ -521,12 +521,21 @@ local observations = {
             return "attack-2x party-species"
         end
         local battle, holder = open("cubone", "thickClub")
-        eq(PickupHeld.attack(battle.effects, holder, moveData.tackle, 40), 80, "club")
+        local club = PickupHeld.attack(battle.effects, holder, moveData.tackle, 40)
+        local live = battle.effects:attackStat(holder, moveData.tackle, 40)
+        eq(club, 80, "club")
+        eq(live, 80, "cubone live")
+        eq(live, club, "boost once")
         eq(PickupHeld.attack(battle.effects, holder, moveData.confusion, 40), 40, "special")
-        eq(battle.effects:attackStat(holder, moveData.tackle, 40), 40, "seam")
+        eq(battle.effects:attackStat(holder, moveData.confusion, 40), 40, "special live")
+        local clubBattle, marowak = open("marowak", "thickClub")
+        local marowakLive = clubBattle.effects:attackStat(marowak, moveData.tackle, 40)
+        eq(marowakLive, 80, "marowak")
+        eq(marowakLive, PickupHeld.attack(clubBattle.effects, marowak, moveData.tackle, 40), "marowak once")
         local wrong = open("rattata", "thickClub")
         eq(PickupHeld.attack(wrong.effects, wrong.player, moveData.tackle, 40), 40, "other")
-        return "attack-2x seam-open"
+        eq(wrong.effects:attackStat(wrong.player, moveData.tackle, 40), 40, "other live")
+        return "attack-2x live-once"
     end,
     defense = function()
         local battle, holder = open("ditto", "metalPowder")
