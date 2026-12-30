@@ -6,7 +6,8 @@ import tempfile
 import unittest
 
 from tools.harness.parcel_journey import (
-    LAB_ENTRY, LAB_EXIT, PALLET_LAB_DOOR, PALLET_OUTSIDE_LAB, Geometry, ParcelJourney, NAMES,
+    LAB_ENTRY, LAB_EXIT, LAB_ZONE_ID, PALLET_LAB_DOOR, PALLET_OUTSIDE_LAB, PALLET_ZONE_ID,
+    Geometry, ParcelJourney, NAMES,
     ProtocolError, load_geometry, offline_plan, project_connection,
 )
 
@@ -39,6 +40,21 @@ class ParcelPlannerTests(unittest.TestCase):
                 journey.state = {"session": {"flags": {"quest": flags}}}
                 with self.subTest(flags=flags), self.assertRaises(ProtocolError):
                     journey.flag("EVENT_GOT_POKEDEX")
+
+    def test_parcel_commands_wait_through_a_slow_map_reload(self):
+        # A Viridian door reload returned in 57.6s, inside the 60s client budget.
+        # The next step was cancelled. Parcel commands wait longer. Other journeys stay at 60.
+        forwarded = []
+
+        class Client:
+            def send(self, commands, timeout=60, max_frames=1800):
+                forwarded.append(timeout)
+                return {"snapshot": {}}
+
+        with tempfile.TemporaryDirectory(dir="/var/tmp") as directory:
+            journey = ParcelJourney(Client(), directory, {"name": "parcel-natural"})
+            journey.send("press a")
+        self.assertGreater(forwarded[0], 60)
 
     def test_pause_item_and_save_follow_actual_option_names_after_dex_unlock(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -139,6 +155,29 @@ class ParcelPlannerTests(unittest.TestCase):
             journey.select("battle.menu.selected",4)
             self.assertEqual(client.inputs,["right","down"])
 
+    def test_live_lab_zone_uses_the_padded_oaks_lab_geometry(self):
+        # The story warp stores pokered:OAKS_LAB. Leaving still uses the padded lab.
+        journey = object.__new__(ParcelJourney)
+        sentinel = object()
+        journey.models = {"oaks_lab": sentinel}
+        journey.state = {"zone_id": LAB_ZONE_ID}
+        self.assertEqual(LAB_ZONE_ID, "pokered:OAKS_LAB")
+        self.assertIs(journey.model(), sentinel)
+        seen = []
+        journey.navigate = lambda goals: seen.append(("navigate", goals))
+        journey.cross = lambda *args: seen.append(("cross", args))
+        journey.leave_lab()
+        self.assertEqual(seen, [("navigate", LAB_EXIT), ("cross", ("down", "pallet_town", PALLET_OUTSIDE_LAB))])
+
+    def test_live_pallet_zone_uses_the_padded_pallet_geometry(self):
+        # The lab exit stores pokered:PALLET_TOWN. Walking still uses padded Pallet.
+        journey = object.__new__(ParcelJourney)
+        sentinel = object()
+        journey.models = {"pallet_town": sentinel}
+        journey.state = {"zone_id": PALLET_ZONE_ID}
+        self.assertEqual(PALLET_ZONE_ID, "pokered:PALLET_TOWN")
+        self.assertIs(journey.model(), sentinel)
+
     def test_natural_rejects_outcome_fixture_and_failure_writes_normal_summary(self):
         from tools.harness.parcel_journey import run
         with tempfile.TemporaryDirectory() as directory:
@@ -158,6 +197,234 @@ class PinnedParcelPlannerTests(unittest.TestCase):
         cls.evidence = Path(os.environ["PARCEL_BUNDLE_SOURCE"])
         cls.models = load_geometry(cls.evidence)
 
+    def test_lab_exit_lands_on_the_imported_pallet_id(self):
+        # The door label stays pallet_town. The story map id after the step is imported.
+        journey = object.__new__(ParcelJourney)
+        journey.models = self.models
+        journey.summary = {"navigation": []}
+        journey.state = {
+            "root": "overworld",
+            "zone_id": LAB_ZONE_ID,
+            "player": {"x": LAB_EXIT[0], "y": LAB_EXIT[1], "settled": True},
+        }
+
+        def send(*_commands):
+            journey.state = {
+                "root": "overworld",
+                "zone_id": PALLET_ZONE_ID,
+                "player": {"x": PALLET_OUTSIDE_LAB[0], "y": PALLET_OUTSIDE_LAB[1], "settled": True},
+            }
+
+        journey.send = send
+        journey.drain = lambda: None
+        journey.cross("down", "pallet_town", PALLET_OUTSIDE_LAB)
+        self.assertEqual(journey.state["zone_id"], PALLET_ZONE_ID)
+        self.assertIs(journey.model(), self.models["pallet_town"])
+
+    def test_route_return_lands_on_the_story_pallet(self):
+        # KantoSlice sends Route 1 (10, 35) to story pallet_town (9, 0).
+        journey = object.__new__(ParcelJourney)
+        journey.models = self.models
+        journey.summary = {"navigation": []}
+        journey.state = {
+            "root": "overworld",
+            "zone_id": NAMES["Route1"],
+            "player": {"x": 10, "y": 35, "settled": True},
+        }
+
+        def send(*_commands):
+            journey.state = {
+                "root": "overworld",
+                "zone_id": "pallet_town",
+                "player": {"x": 9, "y": 0, "settled": True},
+            }
+
+        journey.send = send
+        journey.drain = lambda: None
+        journey.cross("down", "pallet_town", (9, 0))
+        self.assertEqual(journey.state["zone_id"], "pallet_town")
+        self.assertIs(journey.model(), self.models["pallet_town"].story)
+
+    def test_story_return_enters_oaks_lab_not_the_imported_id(self):
+        # maps.lua story door (12, 11) publishes oaks_lab (6, 10), not pokered:OAKS_LAB.
+        journey = object.__new__(ParcelJourney)
+        journey.models = self.models
+        journey.summary = {"navigation": []}
+        journey.config = {}
+        journey.state = {
+            "root": "overworld",
+            "overworld": "explore",
+            "zone_id": "pallet_town",
+            "player": {"x": 12, "y": 12, "settled": True},
+            "npcs": [],
+            "session": {"flags": {"quest": {}}, "inventory": {"slots": []}},
+        }
+        seen = {"navigations": 0}
+        real_navigate = ParcelJourney.navigate.__get__(journey, ParcelJourney)
+
+        def navigate(goals, transition=None):
+            seen["navigations"] += 1
+            if seen["navigations"] < 3:
+                return None
+            return real_navigate(goals, transition)
+
+        def send(*_commands):
+            journey.state = {
+                "root": "overworld",
+                "overworld": "explore",
+                "zone_id": "oaks_lab",
+                "player": {"x": 6, "y": 10, "settled": True},
+                "npcs": [],
+                "session": journey.state["session"],
+            }
+
+        journey.navigate = navigate
+        journey.cross = lambda *_args, **_kwargs: None
+        journey.send = send
+        journey.drain = lambda: None
+        journey.interact = lambda **_kwargs: None
+        journey.checkpoint = lambda _label: None
+        journey.flag = lambda name: name in {"EVENT_OAK_GOT_PARCEL", "EVENT_GOT_POKEDEX"}
+        journey.quantity = lambda _item: 0
+        journey.return_to_oak()
+        self.assertEqual(journey.state["zone_id"], "oaks_lab")
+        self.assertIs(journey.model(), self.models["oaks_lab"])
+
+    def test_story_lab_exit_returns_to_story_pallet(self):
+        journey = object.__new__(ParcelJourney)
+        journey.models = self.models
+        journey.summary = {"navigation": []}
+        journey.config = {}
+        journey.state = {
+            "root": "overworld",
+            "overworld": "explore",
+            "zone_id": "oaks_lab",
+            "player": {"x": LAB_EXIT[0], "y": LAB_EXIT[1], "settled": True},
+            "npcs": [],
+        }
+
+        def send(*_commands):
+            journey.state = {
+                "root": "overworld",
+                "overworld": "explore",
+                "zone_id": "pallet_town",
+                "player": {"x": PALLET_OUTSIDE_LAB[0], "y": PALLET_OUTSIDE_LAB[1], "settled": True},
+                "npcs": [],
+            }
+
+        journey.send = send
+        journey.drain = lambda: None
+        journey.leave_lab()
+        self.assertEqual(journey.state["zone_id"], "pallet_town")
+        self.assertIs(journey.model(), self.models["pallet_town"].story)
+
+    def test_imported_lab_exit_still_publishes_the_pokered_pallet(self):
+        journey = object.__new__(ParcelJourney)
+        journey.models = self.models
+        journey.summary = {"navigation": []}
+        journey.config = {}
+        journey.state = {
+            "root": "overworld",
+            "overworld": "explore",
+            "zone_id": LAB_ZONE_ID,
+            "player": {"x": LAB_EXIT[0], "y": LAB_EXIT[1], "settled": True},
+            "npcs": [],
+        }
+
+        def send(*_commands):
+            journey.state = {
+                "root": "overworld",
+                "overworld": "explore",
+                "zone_id": PALLET_ZONE_ID,
+                "player": {"x": PALLET_OUTSIDE_LAB[0], "y": PALLET_OUTSIDE_LAB[1], "settled": True},
+                "npcs": [],
+            }
+
+        journey.send = send
+        journey.drain = lambda: None
+        journey.leave_lab()
+        self.assertEqual(journey.state["zone_id"], PALLET_ZONE_ID)
+        self.assertIs(journey.model(), self.models["pallet_town"])
+
+    def test_story_pallet_north_uses_the_authored_gap(self):
+        # Story (9, 0) goes to Route 1 (10, 35). Imported (10, 0) stays on the source header.
+        journey = object.__new__(ParcelJourney)
+        journey.models = self.models
+        journey.summary = {"navigation": []}
+        journey.config = {}
+        journey.state = {
+            "root": "overworld",
+            "overworld": "explore",
+            "zone_id": "pallet_town",
+            "player": {"x": 9, "y": 0, "settled": True},
+            "npcs": [],
+        }
+        seams = {"done": False}
+        real_navigate = ParcelJourney.navigate.__get__(journey, ParcelJourney)
+        real_cross = ParcelJourney.cross.__get__(journey, ParcelJourney)
+
+        def navigate(goals, transition=None):
+            if seams["done"]:
+                return None
+            return real_navigate(goals, transition)
+
+        def cross(direction, zone, destination):
+            if seams["done"]:
+                return None
+            real_cross(direction, zone, destination)
+            seams["done"] = True
+
+        def send(*commands):
+            text = " ".join(str(command) for command in commands)
+            direction = next((word for word in text.split() if word in {"up", "down", "left", "right"}), None)
+            if direction is None:
+                return
+            x, y = journey.position()
+            if journey.state["zone_id"] == "pallet_town" and direction == "up" and y == 0 and x in (9, 10):
+                journey.state["zone_id"] = NAMES["Route1"]
+                journey.state["player"] = {"x": x + 1, "y": 35, "settled": True}
+                return
+            delta = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}[direction]
+            journey.state["player"] = {"x": x + delta[0], "y": y + delta[1], "settled": True}
+
+        journey.navigate = navigate
+        journey.cross = cross
+        journey.send = send
+        journey.drain = lambda: None
+        journey.north_to_city()
+        self.assertEqual(journey.state["zone_id"], NAMES["Route1"])
+        self.assertEqual(journey.position(), (10, 35))
+
+    def test_brock_north_uses_the_shared_pallet_gap(self):
+        # Brock walks the parcel sequence. The imported town and the story
+        # town do not share a north cell, and Brock must not keep a second copy.
+        from tools.harness.brock_journey import BrockJourney
+
+        def walk(zone_id, expected):
+            journey = object.__new__(BrockJourney)
+            journey.state = {
+                "zone_id": zone_id,
+                "player": {"x": 12, "y": 12, "settled": True},
+            }
+            goals = []
+
+            def navigate(goal, transition=None):
+                goals.append(goal)
+                journey.state["player"] = {"x": goal[0], "y": goal[1], "settled": True}
+
+            def cross(direction, zone, destination):
+                journey.state["zone_id"] = zone
+                journey.state["player"] = {"x": destination[0], "y": destination[1], "settled": True}
+
+            journey.navigate = navigate
+            journey.cross = cross
+            journey.flag = lambda name: True
+            journey.north_to_city()
+            self.assertEqual(goals[0], expected)
+
+        walk(PALLET_ZONE_ID, (10, 0))
+        walk("pallet_town", (9, 0))
+
     def test_all_required_source_routes_exist_and_south_route_uses_real_ledges(self):
         plan = offline_plan(self.evidence)
         self.assertFalse(plan["ok"])
@@ -175,11 +442,20 @@ class PinnedParcelPlannerTests(unittest.TestCase):
 
     def test_source_header_offsets_custom_pallet_seam_and_invalid_exits(self):
         route, city = NAMES["Route1"], NAMES["ViridianCity"]
-        for x in (9, 10):
-            target, point = project_connection(self.models, "pallet_town", (x, 0), "up")
-            self.assertEqual((target, point), (route, (x + 1, 35)))
-            self.assertEqual(project_connection(self.models, target, point, "down"), ("pallet_town", (x, 0)))
+        for x in (10, 11):
+            target, point = project_connection(self.models, PALLET_ZONE_ID, (x, 0), "up")
+            self.assertEqual((target, point), (route, (x, 35)))
+            # Route 1 south is the authored seam, one cell west of the header.
+            self.assertEqual(project_connection(self.models, target, point, "down"), ("pallet_town", (x - 1, 0)))
+        self.assertEqual(project_connection(self.models, "pallet_town", (9, 0), "up"), (route, (10, 35)))
+        self.assertEqual(project_connection(self.models, "pallet_town", (10, 0), "up"), (route, (11, 35)))
         self.assertEqual(project_connection(self.models, route, (10, 0), "up"), (city, (20, 35)))
+        self.assertEqual(
+            project_connection(self.models, LAB_ZONE_ID, LAB_EXIT, "down"),
+            ("pallet_town", PALLET_OUTSIDE_LAB),
+        )
+        with self.assertRaises(ProtocolError):
+            project_connection(self.models, PALLET_ZONE_ID, (9, 0), "up")
         self.assertEqual(project_connection(self.models, city, (20, 35), "down"), (route, (10, 0)))
         with self.assertRaises(ProtocolError):
             project_connection(self.models, city, (19, 0), "up")
@@ -215,7 +491,10 @@ class PinnedParcelPlannerTests(unittest.TestCase):
         self.assertEqual(lab.collision[LAB_EXIT[1]][LAB_EXIT[0]], 0)
         self.assertEqual((PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"]), (12, 11))
         self.assertEqual(pallet.collision[PALLET_LAB_DOOR["y"]][PALLET_LAB_DOOR["x"]], 0)
-        self.assertEqual(pallet.collision[0][9], 0)
+        self.assertEqual(pallet.collision[0][9], 1)
+        self.assertNotIn("pallet_story", self.models)
+        self.assertEqual(pallet.story.collision[0][9], 0)
+        self.assertEqual(pallet.collision[0][10], 0)
         plan = offline_plan(self.evidence)
         origins = [(segment["zone_id"], segment["origin"]) for segment in plan["segments"]]
         self.assertIn(("oaks_lab", LAB_EXIT), origins)

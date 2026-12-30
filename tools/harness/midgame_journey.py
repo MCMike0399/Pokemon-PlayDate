@@ -12,6 +12,7 @@ from pathlib import Path
 from tools.harness import cerulean_journey as cj
 from tools.harness import vermilion_journey as vj
 from tools.harness.brock_journey import BrockJourney, NaturalBlackout, choose_battle_medicine
+from tools.harness.journey_client import JourneyClient
 from tools.harness.journeys import DIRECTIONS, lookup
 from tools.harness.parcel_journey import sequence
 from tools.harness.protocol import ProtocolError, atomic_json
@@ -689,7 +690,7 @@ class MidgameJourney(vj.VermilionJourney):
         history = getattr(self.client, 'history', None)
         if history:
             from tools.harness.restarting import validate_journey_pause
-            validate_journey_pause(history.pause, self.client.read('result.json'))
+            validate_journey_pause(history.pause, JourneyClient(self.client).read('result.json'))
             history.clear(time.monotonic() + 18)
         return super().heal_here(name)
 
@@ -702,7 +703,7 @@ class MidgameJourney(vj.VermilionJourney):
             from tools.harness.restarting import validate_journey_pause
             # This is the existing, unacknowledged settled-overworld barrier.
             # Clear before deep Save work, without allowing a Clear inside UI/IO.
-            validate_journey_pause(history.pause, self.client.read('result.json'))
+            validate_journey_pause(history.pause, JourneyClient(self.client).read('result.json'))
             history.clear(time.monotonic() + 18)
         super().save()
         files = []

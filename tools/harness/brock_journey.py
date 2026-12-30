@@ -9,7 +9,7 @@ import heapq
 import json
 import math
 from pathlib import Path
-from tools.harness.parcel_journey import ParcelJourney, Geometry, Step, sequence, load_geometry, project_connection, NAMES as PARCEL_NAMES, REVISION
+from tools.harness.parcel_journey import ParcelJourney, Geometry, Step, sequence, load_geometry, project_connection, pallet_north_gap, ROUTE1_SOUTH, NAMES as PARCEL_NAMES, REVISION
 from tools.harness.journeys import lookup, DIRECTIONS
 from tools.harness.protocol import ProtocolError, atomic_json
 
@@ -947,7 +947,7 @@ class BrockJourney(ParcelJourney):
         raise ProtocolError('source trainer recovery attempt bound exhausted')
 
     def north_to_city(self):
-        self.navigate((9,0));self.cross('up',PARCEL_NAMES['Route1'],(10,35))
+        self.navigate(pallet_north_gap(self.state.get('zone_id')));self.cross('up',PARCEL_NAMES['Route1'],ROUTE1_SOUTH)
         if not self.flag('EVENT_GOT_POTION_SAMPLE'):
             before=self.quantity('potion')
             self.interact(source_id='pokered:ROUTE_1:objects:1')
