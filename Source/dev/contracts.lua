@@ -144,28 +144,67 @@ function Contracts.releaseUnselected(name)
     collectgarbage("collect")
 end
 
--- Cerulean withScene keeps the built map in the two-slot runtime cache. The
--- next contract then allocates another city on a boot floor already near
--- 13073 KiB. Drop those tables before the scene is built and again after
--- the contract returns, so the suite does not accumulate them.
+-- Cerulean withScene is owned outside this lane, so the release wraps the call.
+-- A kanto-scenes trace (Ubuntu 24.04, SDK 3.1.2, pool 16645684) dies after
+-- map.art.end and before map.zone.begin, with the Lua heap near 8 MiB. That
+-- gap is SourceBindings.specs. Warp cells read data/sourceMapCache/tiles.json
+-- (~199 KiB) there. createZone has already discarded that text, and the art
+-- just installed fills the hole it left, so the reread fails even though the
+-- counter is far under the pool. Load the text once the floor is down and
+-- keep releaseTileCatalogue from dropping it until the scene returns.
+-- Departed atlas imagetables are C allocations outside that counter. Drop
+-- them with the floor so the text read has one contiguous block.
 local streamedScenes = {}
+local holdTileText = false
 
 function Contracts.streamSceneTables()
-    local function release()
-        if SourceMaps and SourceMaps.releaseRetainedExcept then SourceMaps.releaseRetainedExcept(nil) end
+    if SourceMaps and type(SourceMaps.releaseTileCatalogue) == "function" and not streamedScenes.releaseTileCatalogue then
+        local discard = SourceMaps.releaseTileCatalogue
+        SourceMaps.releaseTileCatalogue = function()
+            if holdTileText then return end
+            return discard()
+        end
+        streamedScenes.releaseTileCatalogue = true
+    end
+    local function releaseFloor(keep)
+        if SourceMaps and SourceMaps.releaseRetainedExcept then SourceMaps.releaseRetainedExcept(keep) end
+        if SourceMaps and SourceMaps.releaseTileCatalogue then SourceMaps.releaseTileCatalogue() end
         if SourceMaps and SourceMaps._releaseTileGrids then SourceMaps._releaseTileGrids() end
         if SourceMaps and SourceMaps._releaseSharedCompact then SourceMaps._releaseSharedCompact() end
         if WorldTiles and WorldTiles.releaseRenderedImages then WorldTiles:releaseRenderedImages() end
+        if WorldDeltas and WorldDeltas.releaseInactiveZones then WorldDeltas.releaseInactiveZones() end
+        if KantoSynth and KantoSynth.unloadAll then KantoSynth.unloadAll() end
         collectgarbage("collect")
         collectgarbage("collect")
+    end
+    local function release()
+        releaseFloor(nil)
+        if CeruleanContent and CeruleanContent.releaseDepartedStrips then CeruleanContent.releaseDepartedStrips() end
+        if SliceSprites and SliceSprites.releaseDepartedStrips then SliceSprites.releaseDepartedStrips() end
+        if SourceActors and SourceActors.releaseDepartedProfiles then SourceActors.releaseDepartedProfiles() end
+        if WorldTiles and WorldTiles.releaseDepartedImports then WorldTiles:releaseDepartedImports() end
+        collectgarbage("collect")
+        collectgarbage("collect")
+    end
+    local function keepTileText()
+        -- BillsHouse (0,0) is in the manifest. The read retains tiles.json
+        -- for the warp-cell lookup inside the following createZone.
+        if SourceMaps and SourceMaps.cell then SourceMaps.cell("BillsHouse", 0, 0) end
     end
     local function wrap(owner, method)
         if type(owner) ~= "table" then return end
         local inner = owner[method]
         if type(inner) ~= "function" or streamedScenes[inner] then return end
-        local function outer(...)
+        local function outer(name, options, fn)
             release()
-            local ok, problem = pcall(inner, ...)
+            keepTileText()
+            holdTileText = true
+            local function body(g)
+                if type(name) == "string" then releaseFloor(name) else releaseFloor(nil) end
+                return fn(g)
+            end
+            local ok, problem = pcall(inner, name, options, body)
+            holdTileText = false
             release()
             if not ok then error(problem, 0) end
         end

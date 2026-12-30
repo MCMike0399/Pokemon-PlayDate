@@ -180,10 +180,23 @@ def simulator_command(simulator, bundle):
 
 
 def fingerprint(project, exclude_generated=True):
+    """Hash Source. Generated files are omitted so the hash matches the project.
+
+    prepare copies every Source/dev script into Source/data/harness-suite-source
+    before this runs. Those copies are a reload cache, not project bytes. A
+    later fingerprint of the staged tree, including the capture-policy
+    reconstruction, has to ignore them or the recorded hash drifts from the
+    pre-stage project hash. The compiled hash passes exclude_generated=False
+    and still covers the copies.
+    """
     digest = hashlib.sha256()
     for path in sorted((project / 'Source').rglob('*')):
         if path.is_file():
-            if exclude_generated and path.relative_to(project).as_posix() == 'Source/dev/harness_build.lua':
+            relative = path.relative_to(project).as_posix()
+            if exclude_generated and (
+                relative == 'Source/dev/harness_build.lua'
+                or relative.startswith('Source/data/harness-suite-source/')
+            ):
                 continue
             digest.update(str(path.relative_to(project)).encode())
             digest.update(b'\0')
@@ -297,7 +310,10 @@ def prepare(project, sdk, output, session, recent_interval=1, journey=False, his
                 'original_main_file': 'original-main.lua',
                 'capture_policy': {'recent_interval': recent_interval, 'recent_limit': 8,
                                    'final_completed_sample': recent_interval > 1},
-                'source_hash_excludes': ['Source/dev/harness_build.lua'],
+                'source_hash_excludes': [
+                    'Source/dev/harness_build.lua',
+                    'Source/data/harness-suite-source/',
+                ],
                 'generated_overlays': ['Source/main.lua', 'Source/dev/harness_build.lua', 'Source/pdxinfo']}
     (output / 'frames').mkdir()
     # JSON strings are Lua-compatible quoted strings for these machine-generated values.
@@ -355,6 +371,13 @@ def prepare(project, sdk, output, session, recent_interval=1, journey=False, his
                 removed.append(path.relative_to(source).as_posix())
                 path.unlink()
         metadata['excluded_development_files'] = removed
+        # Those removed dev scripts are what the suite copies import. pdc
+        # compiles every .lua file, so the copies fail the journey build
+        # (catalog.lua imports dev/catalogRuntime). Journey does not reload
+        # a contract suite. Drop the cache after the source hash, which
+        # already ignores it.
+        if staged_suites.is_dir():
+            shutil.rmtree(staged_suites)
     else:
         overlay_imports(source)
     pdxinfo = source / 'pdxinfo'
