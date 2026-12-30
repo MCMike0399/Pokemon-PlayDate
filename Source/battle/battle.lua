@@ -2396,13 +2396,17 @@ function Battle:useItem(id,partyIndex,moveSlot)
         return true,{kind="statStage",stat=stat,before=current,after=current+1}
     end
     local legal={heal=true,fullRestore=true,cure=true,revive=true,pp=true}
+    -- Medicine and X items never reach a seam. A declined item may. The
+    -- one-line return is the rejection Lane E pins; it stays one line.
     if not item or not legal[item.effect] then
         local handled, ok, result = runItemSeams(self, id, partyIndex, moveSlot)
-        if not handled then return false, "unsupported-item-use" end
-        if not ok then return false, result end
-        finishItemCommand(self, id)
-        return true, result
+        if handled then
+            if not ok then return false, result end
+            finishItemCommand(self, id)
+            return true, result
+        end
     end
+    if not item or not legal[item.effect] then return false,"unsupported-item-use" end
     partyIndex=type(partyIndex)=="number" and math.tointeger(partyIndex) or nil
     if not partyIndex then return false,"invalid-index" end
     local target,problem=self.party:get(partyIndex)
