@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":13,"text":"MOM: <PLAYER>!"},{"op":"line","source_line":14,"text":"You should take a"},{"op":"cont","source_line":15,"text":"quick rest."},{"op":"control","source":"prompt","source_line":16}],"source":"text/RedsHouse1F.asm"}

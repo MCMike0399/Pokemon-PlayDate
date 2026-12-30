@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":19,"text":"MOM: Oh good!"},{"op":"line","source_line":20,"text":"You and your"},{"op":"cont","source_line":21,"text":"#MON are"},{"op":"cont","source_line":22,"text":"looking great!"},{"op":"cont","source_line":23,"text":"Take care now!"},{"op":"control","source":"done","source_line":24}],"source":"text/RedsHouse1F.asm"}
