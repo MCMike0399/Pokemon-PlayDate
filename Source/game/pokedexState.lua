@@ -12,7 +12,7 @@ end
 function PokedexState:enter(options)
     self.crank:reset()
     self.sourceDisplay = nil
-    self.selected, self.phase = 1, "list"
+    self.selected, self.phase, self.sideIndex = 1, "list", 1
     if options then
         assert(type(options) == "table" and type(options.onComplete) == "function",
             "guarded source encyclopedia display required")
@@ -42,6 +42,51 @@ function PokedexState:move(delta)
     if delta~=1 and delta~=-1 and delta~=8 and delta~=-8 then return false,"invalid-step" end
     return self:select(math.max(1,math.min(151,self.selected+delta)))
 end
+PokedexState.SIDE_MENU={"DATA","CRY","AREA","QUIT"}
+PokedexState.LIST_WINDOW=7
+function PokedexState:listCount()
+    local dex=self.game.session:pokedex()
+    local maxSeen=0
+    for index,entry in ipairs(PokedexData) do
+        if dex.seen[entry.species] then maxSeen=index end
+    end
+    return maxSeen
+end
+function PokedexState:page(delta)
+    if self.phase~="list" then return false,"not-list" end
+    local count=self:listCount()
+    if count<1 then return false,"empty" end
+    local nextIndex=self.selected
+    if nextIndex>count then nextIndex=count end
+    nextIndex=nextIndex+delta
+    if nextIndex<1 then nextIndex=1 end
+    if nextIndex>count then nextIndex=count end
+    self.selected=nextIndex
+    return true
+end
+function PokedexState:visibleRange()
+    local count=self:listCount()
+    local window=PokedexState.LIST_WINDOW
+    if count<1 then return 0,0 end
+    local top=self.selected-3
+    if top<1 then top=1 end
+    if top>count-window+1 then top=math.max(1,count-window+1) end
+    return top,math.min(count,top+window-1)
+end
+function PokedexState:openSide()
+    if self.phase~="list" then return false,"not-list" end
+    if not self:entryView().seen then return false,"unseen" end
+    self.phase,self.sideIndex="side",1
+    return true
+end
+function PokedexState:chooseSide()
+    local choice=PokedexState.SIDE_MENU[self.sideIndex]
+    if choice=="DATA" then return self:openEntry()
+    elseif choice=="CRY" then self:cryForShown();return true
+    elseif choice=="AREA" then self.phase="area";return true
+    elseif choice=="QUIT" then self.phase="list";return self:back() end
+    return false
+end
 function PokedexState:entryView()
     local entry=PokedexData[self.selected]
     if self.sourceDisplay then
@@ -55,16 +100,19 @@ function PokedexState:entryView()
         name=seen and entry.name or "----------",details=owned and entry or nil}
 end
 function PokedexState:openEntry()
-    if self.phase~="list" then return false,"not-list" end
+    if self.phase~="list" and self.phase~="side" then return false,"not-list" end
     if not self:entryView().seen then return false,"unseen" end
     self.phase="entry"
-    self:playShownCry()
+    self:cryForShown()
     return true
+end
+function PokedexState:cryForShown()
+    self:playShownCry()
 end
 function PokedexState:playShownCry()
     -- engine/menus/pokedex.asm ShowPokedexDataInternal calls PlayCry after the
     -- front sprite is on screen.
-    if self.phase ~= "entry" then return end
+    if self.phase~="entry" and self.phase~="side" then return end
     local view = self:entryView()
     if view.seen and view.species and KantoAudio and KantoAudio.playCry then
         KantoAudio.playCry(view.species)
@@ -77,7 +125,7 @@ function PokedexState:back()
         complete()
         return true
     end
-    if self.phase=="entry" then
+    if self.phase=="entry" or self.phase=="area" or self.phase=="side" then
         self.crank:reset()
         self.phase = "list"
         return true
@@ -85,25 +133,58 @@ function PokedexState:back()
     if self.phase=="list" then self.machine:pop();return true end
     return false,"closed"
 end
-function PokedexState:handleInput()
+function PokedexState:handleButton(button)
     if self.phase=="closed" then return end
-    if self.sourceDisplay and playdate.buttonJustPressed(playdate.kButtonA) then
-        self:back()
+    if self.sourceDisplay and button=="a" then self:back();return end
+    if self.phase=="area" then
+        if button=="a" or button=="b" then self.phase="list" end
         return
     end
-    if playdate.buttonJustPressed(playdate.kButtonB) then self:back()
-    elseif playdate.buttonJustPressed(playdate.kButtonA) then self:openEntry()
-    elseif playdate.buttonJustPressed(playdate.kButtonUp) then self:move(-1)
-    elseif playdate.buttonJustPressed(playdate.kButtonDown) then self:move(1)
-    elseif playdate.buttonJustPressed(playdate.kButtonLeft) then self:move(-8)
-    elseif playdate.buttonJustPressed(playdate.kButtonRight) then self:move(8)
-    elseif self.phase == "list" then
-        self:select(self.crank:move(self.selected, 151))
+    if self.phase=="side" then
+        local count=#PokedexState.SIDE_MENU
+        if button=="up" then self.sideIndex=(self.sideIndex-2)%count+1
+        elseif button=="down" then self.sideIndex=self.sideIndex%count+1
+        elseif button=="a" then self:chooseSide()
+        elseif button=="b" then self.phase="list" end
+        return
+    end
+    if self.phase=="entry" then
+        if button=="a" or button=="b" then self:back() end
+        return
+    end
+    if button=="b" then self:back()
+    elseif button=="a" then self:openSide()
+    elseif button=="up" then self:page(-1)
+    elseif button=="down" then self:page(1)
+    elseif button=="left" then self:page(-7)
+    elseif button=="right" then self:page(7) end
+end
+function PokedexState:handleInput()
+    if self.phase=="closed" then return end
+    local keys={b=playdate.kButtonB,a=playdate.kButtonA,up=playdate.kButtonUp,down=playdate.kButtonDown,left=playdate.kButtonLeft,right=playdate.kButtonRight}
+    for _,button in ipairs({"b","a","up","down","left","right"}) do
+        if playdate.buttonJustPressed(keys[button]) then
+            self.crank:reset()
+            self:handleButton(button)
+            return
+        end
+    end
+    if self.phase=="list" then
+        local count=self:listCount()
+        if count>=5 then self.selected=self.crank:move(math.min(self.selected,count),count) end
+    elseif self.phase=="side" and self.sideIndex then
+        self.sideIndex=self.crank:move(self.sideIndex,#PokedexState.SIDE_MENU)
     end
 end
 function PokedexState:getSnapshot()
     local view=self:entryView()
-    return {phase=self.phase,selected=self.selected,species=view.species,seen=view.seen,owned=view.owned}
+    local top,bottom=self:visibleRange()
+    local menu={}
+    for index,label in ipairs(PokedexState.SIDE_MENU) do menu[index]=label end
+    return {phase=self.phase,selected=self.selected,species=view.species,seen=view.seen,owned=view.owned,
+        listCount=self:listCount(),visibleTop=top,visibleBottom=bottom,side=self.sideIndex or 1,
+        sideMenu=menu,area=self.phase=="area" and view.name.."'s NEST" or nil,
+        areaBody=self.phase=="area" and "AREA UNKNOWN" or nil}
 end
 function PokedexState:drawFront(species,cx,cy)
     local image=self.fronts[species]
@@ -117,25 +198,35 @@ function PokedexState:draw()
     local x,y=gfx.getDrawOffset();local previousFont=gfx.getFont()
     gfx.setDrawOffset(0,0);gfx.setFont(font);gfx.clear(gfx.kColorWhite);gfx.setColor(gfx.kColorBlack)
     local view=self:entryView()
-    if self.phase=="list" then
+    if self.phase=="area" then
+        gfx.drawText(view.name.."'s NEST",12,12)
+        gfx.drawText("AREA UNKNOWN",12,48)
+        gfx.drawText("A/B: Back",12,214)
+    elseif self.phase=="list" or self.phase=="side" then
         local dex=self.game.session:pokedex();local seen,owned=0,0
         for _,entry in ipairs(PokedexData) do if dex.seen[entry.species] then seen=seen+1 end;if dex.owned[entry.species] then owned=owned+1 end end
-        gfx.drawText("POKEDEX",12,6);gfx.drawText("SEEN "..seen.."  OWN "..owned,196,6)
-        gfx.drawLine(216,31,216,211)
-        local top=math.max(1,math.min(144,self.selected-3))
-        for i=top,math.min(151,top+7) do
-            local e=PokedexData[i];local row=34+(i-top)*22
-            gfx.drawText(i==self.selected and ">" or " ",8,row)
-            gfx.drawText(string.format("%03d",i),24,row)
-            gfx.drawText(dex.seen[e.species] and e.name or "----------",65,row)
-            if dex.owned[e.species] then gfx.fillCircleAtPoint(204,row+8,3) end
+        gfx.drawText("CONTENTS",12,6)
+        gfx.drawLine(228,28,228,200)
+        local top,bottom=self:visibleRange()
+        if top>0 then
+            for i=top,bottom do
+                local e=PokedexData[i];local row=34+(i-top)*22
+                gfx.drawText(i==self.selected and ">" or " ",8,row)
+                gfx.drawText(string.format("%03d",i),24,row)
+                gfx.drawText(dex.seen[e.species] and e.name or "----------",72,row)
+                if dex.owned[e.species] then gfx.fillCircleAtPoint(210,row+8,3) end
+            end
         end
-        gfx.drawText(string.format("No.%03d",view.dex),244,39)
-        gfx.drawText(view.name,232,62)
-        if view.seen then self:drawFront(view.species,306,143) else gfx.drawText("?",300,133) end
-        gfx.drawText("A: Data",250,202)
-        gfx.drawText("UP/DOWN: Scroll  LEFT/RIGHT: Page",12,219)
-        gfx.drawText("B: Back",315,219)
+        gfx.drawText("SEEN",244,34)
+        gfx.drawText(string.format("%3d",seen),300,34)
+        gfx.drawText("OWN",244,58)
+        gfx.drawText(string.format("%3d",owned),300,58)
+        gfx.drawLine(240,84,384,84)
+        for index,label in ipairs(PokedexState.SIDE_MENU) do
+            local mark=self.phase=="side" and index==self.sideIndex and ">" or " "
+            gfx.drawText(mark.." "..label,244,96+(index-1)*22)
+        end
+        gfx.drawText("A: Choose   B: Back",12,214)
     else
         gfx.drawText(string.format("No.%03d  %s",view.dex,view.name),12,6)
         self:drawFront(view.species,330,80)
