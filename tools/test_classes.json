@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1798,
+    "pure-host": 1802,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1505,8 +1505,11 @@
     "tools.tests.test_silph_story.SilphSourceTests.test_projections_match_verified_source_inputs": "pure-host",
     "tools.tests.test_silph_story.SilphSourceTests.test_source_toggles_are_object_ids_not_suffix_guesses": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_a_compiler_container_does_not_block": "pure-host",
+    "tools.tests.test_sim_container.SimContainerTests.test_a_parent_command_is_not_a_second_simulator": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_a_running_container_is_reported_and_not_removed": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_a_running_process_is_reported_and_not_signaled": "pure-host",
+    "tools.tests.test_sim_container.SimContainerTests.test_an_ancestor_holding_the_lock_is_refused": "pure-host",
+    "tools.tests.test_sim_container.SimContainerTests.test_an_outside_bundle_mounts_its_output_directory": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_cli_rejects_memory_lock_and_remove_options": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_create_failure_does_not_remove_anything": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_create_pins_twelve_gigabytes_without_auto_remove": "pure-host",
@@ -1521,6 +1524,7 @@
     "tools.tests.test_sim_container.SimContainerTests.test_start_failure_removes_only_the_created_container": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_timeout_removes_only_our_container": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_wrong_live_limit_stops_before_the_payload": "pure-host",
+    "tools.tests.test_sim_shutdown.ShutdownTests.test_shutdown_waits_for_the_container_to_be_removed": "pure-host",
     "tools.tests.test_simulator_platform.SimulatorPlatformTests.test_darwin_settings_path_stays_the_library_preferences_file": "pure-host",
     "tools.tests.test_simulator_platform.SimulatorPlatformTests.test_executable_prefers_an_existing_macos_bundle_then_the_linux_binary": "pure-host",
     "tools.tests.test_simulator_platform.SimulatorPlatformTests.test_linux_serial_scan_ignores_other_acm_devices": "pure-host",

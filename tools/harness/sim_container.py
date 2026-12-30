@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Run one container with a fixed 12 GiB memory cap.
 
-The SDK bin wrapper on this host is a docker run with --rm and no memory
-cap. This launcher is the shared replacement. It does not take a memory
-flag, a swap flag, or a lock path.
+The host SDK wrapper execs this launcher. It does not take a memory flag,
+a swap flag, or a lock path.
 
     python3 tools/harness/sim_container.py [--timeout SEC] -- command arg...
     python3 tools/harness/sim_container.py [--timeout SEC] [extra payload args]
@@ -18,13 +17,16 @@ read back. The payload is released only when both are exactly 12 GiB
 exits before the payload runs.
 
 A running simulator container or process, or MemAvailable below 14 GiB, is
-printed and left alone. This process stops and removes only the container
-it created, including on failure, timeout, SIGTERM, SIGINT, and SIGHUP.
-OOMKilled, or an exit of 137 that this process did not request, is
-SIMULATOR_OOM rather than a payload result.
+printed and left alone. Ancestors are not treated as another simulator.
+This process stops and removes only the container it created, including on
+failure, timeout, SIGTERM, SIGINT, and SIGHUP. OOMKilled, or an exit of 137
+that this process did not request, is SIMULATOR_OOM rather than a payload
+result.
 
-Callers must not already hold /var/tmp/pokemon-heavy.lock. This process
-holds it only while it runs, and releases it on every exit.
+This process holds /var/tmp/pokemon-heavy.lock only while it runs, and
+releases it on every exit. An ancestor that already holds the lock is
+refused. Waiting would deadlock, because that ancestor is waiting for
+this process.
 """
 import argparse
 import fcntl
@@ -52,8 +54,17 @@ WAITER = 'while [ ! -f /tmp/sim-container-go ]; do sleep 0.05; done; exec "$@"'
 EXIT_BUSY = 3
 EXIT_MEMORY = 4
 EXIT_LIMIT = 5
+EXIT_NESTED = 6
 EXIT_OOM = 137
 EXIT_TIMEOUT = 124
+BROAD_MOUNTS = {
+    "/", "/var", "/var/tmp", "/tmp", "/home", "/usr", "/bin", "/sbin",
+    "/lib", "/lib64", "/proc", "/sys", "/dev", "/etc", "/run", "/boot", "/opt",
+}
+SYSTEM_PREFIXES = (
+    "/usr/", "/bin/", "/sbin/", "/lib/", "/lib64/", "/proc/", "/sys/",
+    "/dev/", "/etc/", "/run/", "/boot/",
+)
 
 SIMULATOR_IMAGES = {"m1-playdate-sim", "playdate-sim"}
 CATCHABLE = (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)
@@ -140,16 +151,40 @@ def is_simulator_container(image, command):
     return "PlaydateSimulator" in (command or "")
 
 
+def ancestor_pids(proc_root, pid):
+    found = []
+    seen = set()
+    current = pid
+    root = Path(proc_root)
+    while current and current > 0 and current not in seen:
+        seen.add(current)
+        try:
+            text = (root / str(current) / "status").read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            break
+        parent = None
+        for line in text.splitlines():
+            if line.startswith("PPid:"):
+                parent = int(line.split()[1])
+                break
+        if parent is None or parent <= 0 or parent == current:
+            break
+        found.append(parent)
+        current = parent
+    return found
+
+
 def simulator_processes(proc_root, own_pid):
     found = []
     root = Path(proc_root)
     if not root.is_dir():
         return found
+    ancestors = set(ancestor_pids(proc_root, own_pid))
     for entry in sorted(root.iterdir(), key=lambda item: item.name):
         if not entry.name.isdigit():
             continue
         pid = int(entry.name)
-        if pid == own_pid:
+        if pid == own_pid or pid in ancestors:
             continue
         try:
             raw = (entry / "cmdline").read_bytes()
@@ -194,7 +229,63 @@ def add_mount(args, src, dst, read_only=False):
     args.extend(["-v", spec])
 
 
-def mount_args(env, cwd, fake_home):
+def mounted_sources(args):
+    sources = []
+    for index, item in enumerate(args):
+        if item != "-v" or index + 1 >= len(args):
+            continue
+        source = args[index + 1].split(":", 1)[0]
+        if source:
+            sources.append(os.path.realpath(source))
+    return sources
+
+
+def too_broad(path):
+    real = os.path.realpath(path)
+    if real in BROAD_MOUNTS:
+        return True
+    home = os.path.realpath(os.path.expanduser("~"))
+    if real == home:
+        return True
+    return any(real == prefix.rstrip("/") or real.startswith(prefix) for prefix in SYSTEM_PREFIXES)
+
+
+def covered(path, roots):
+    real = os.path.realpath(path)
+    for root in roots:
+        if real == root or real.startswith(root + os.sep):
+            return True
+    return False
+
+
+def output_mounts(command, cwd, mounted):
+    """Mount an outside-checkout bundle's output directory and nothing wider."""
+    found = []
+    seen = set(mounted)
+    cwd_real = os.path.realpath(cwd)
+    for arg in command or ():
+        if not arg or not os.path.isabs(arg) or not os.path.exists(arg):
+            continue
+        if not os.path.isdir(arg):
+            continue
+        candidate = arg
+        if os.path.basename(arg.rstrip(os.sep)).endswith(".pdx"):
+            parent = os.path.dirname(os.path.abspath(arg.rstrip(os.sep)))
+            if parent:
+                candidate = parent
+        if not os.path.isdir(candidate):
+            continue
+        real = os.path.realpath(candidate)
+        if real == cwd_real or real.startswith(cwd_real + os.sep):
+            continue
+        if real in seen or covered(real, seen) or too_broad(real):
+            continue
+        seen.add(real)
+        found.append(real)
+    return found
+
+
+def mount_args(env, cwd, fake_home, command=()):
     args = []
     add_mount(args, "/tmp/.X11-unix", "/tmp/.X11-unix")
     overlay = env.get("PLAYDATE_SDK_PATH")
@@ -212,6 +303,8 @@ def mount_args(env, cwd, fake_home):
         outside = tmp_real != cwd_real and not tmp_real.startswith(cwd_real + os.sep)
         if outside:
             add_mount(args, tmpdir, tmpdir)
+    for extra in output_mounts(command, cwd, mounted_sources(args)):
+        add_mount(args, extra, extra)
     return args
 
 
@@ -226,7 +319,7 @@ def create_args(name, command, env, cwd, fake_home):
         "-e", "SDL_AUDIODRIVER=dummy",
         "-e", "HOME=" + fake_home,
     ]
-    args.extend(mount_args(env, cwd, fake_home))
+    args.extend(mount_args(env, cwd, fake_home, command))
     args.extend(["-w", cwd, image, "/bin/sh", "-c", WAITER, "_", *command])
     return args
 
@@ -465,7 +558,39 @@ def restore_handlers(previous):
         signal.signal(signum, handler)
 
 
-def acquire_lock(lock_path, launch, stderr):
+def flock_holders(locks_text, device, inode):
+    major = os.major(device)
+    minor = os.minor(device)
+    holders = []
+    for line in locks_text.splitlines():
+        parts = line.split()
+        if len(parts) < 6 or parts[1] != "FLOCK":
+            continue
+        try:
+            pid = int(parts[4])
+            dev_major, dev_minor, dev_inode = parts[5].split(":")
+            if (int(dev_major, 16), int(dev_minor, 16), int(dev_inode)) != (major, minor, inode):
+                continue
+        except (ValueError, IndexError):
+            continue
+        holders.append(pid)
+    return holders
+
+
+def ancestor_lock_holder(lock_path, proc_root, locks_path):
+    try:
+        st = os.stat(lock_path)
+        text = Path(locks_path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    ancestors = set(ancestor_pids(proc_root, os.getpid()))
+    for pid in flock_holders(text, st.st_dev, st.st_ino):
+        if pid in ancestors:
+            return pid
+    return None
+
+
+def acquire_lock(lock_path, launch, stderr, proc_root="/proc", locks_path="/proc/locks"):
     fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o644)
     announced = False
     while True:
@@ -475,6 +600,13 @@ def acquire_lock(lock_path, launch, stderr):
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             return fd, True
         except BlockingIOError:
+            holder = ancestor_lock_holder(lock_path, proc_root, locks_path)
+            if holder is not None:
+                say(stderr,
+                    "SIMULATOR_LOCK ancestor pid=%d already holds %s; refusing to wait. "
+                    "Do not start this launcher under flock." % (holder, lock_path))
+                launch.reason = "nested"
+                return fd, False
             if not announced:
                 say(stderr, "waiting for %s" % lock_path)
                 announced = True
@@ -489,7 +621,7 @@ def release_lock(fd):
 
 
 def run(argv, docker=None, lock_path=LOCK_PATH, meminfo_path="/proc/meminfo",
-        proc_root="/proc", environ=None, cwd=None, stderr=None):
+        proc_root="/proc", environ=None, cwd=None, stderr=None, locks_path="/proc/locks"):
     timeout, command = parse_args(argv)
     stderr = stderr or sys.stderr
     env = dict(os.environ if environ is None else environ)
@@ -509,8 +641,10 @@ def run(argv, docker=None, lock_path=LOCK_PATH, meminfo_path="/proc/meminfo",
     fd = None
     held = False
     try:
-        fd, held = acquire_lock(lock_path, launch, stderr)
+        fd, held = acquire_lock(lock_path, launch, stderr, proc_root, locks_path)
         if not held:
+            if launch.reason == "nested":
+                return EXIT_NESTED
             return signal_exit(launch, stderr)
         return execute(
             launch, docker, command, env, cwd, fake_home, timeout,

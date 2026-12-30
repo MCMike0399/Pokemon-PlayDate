@@ -179,6 +179,12 @@ def simulator_command(simulator, bundle):
     return command
 
 
+# The capped launcher handles SIGTERM with docker stop -t 2, then docker rm.
+# Each of those docker calls allows 20s, and the signal handler stops once
+# before the final removal. SIGKILL before that leaves the container behind.
+SIMULATOR_SHUTDOWN_SECONDS = 70
+
+
 def fingerprint(project, exclude_generated=True):
     """Hash Source. Generated files are omitted so the hash matches the project.
 
@@ -620,10 +626,10 @@ def _run(args):
             if process.poll() is None:
                 process.terminate()
                 try:
-                    process.wait(timeout=3)
+                    process.wait(timeout=SIMULATOR_SHUTDOWN_SECONDS)
                 except subprocess.TimeoutExpired:
                     process.kill()
-                    process.wait(timeout=3)
+                    process.wait(timeout=5)
         owner.__exit__()
         # Archive mailbox diagnostics before removing ONLY our UUID bundle Data.
         if data.is_dir():

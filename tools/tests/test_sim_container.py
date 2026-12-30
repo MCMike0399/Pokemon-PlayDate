@@ -9,6 +9,8 @@ import io
 import json
 import os
 import signal
+import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -261,8 +263,13 @@ class SimContainerTests(unittest.TestCase):
 
     def write_proc(self, pid, args):
         slot = Path(self.proc) / str(pid)
-        slot.mkdir()
+        slot.mkdir(exist_ok=True)
         (slot / "cmdline").write_bytes(b"\0".join(arg.encode() for arg in args) + b"\0")
+
+    def write_status(self, pid, ppid):
+        slot = Path(self.proc) / str(pid)
+        slot.mkdir(exist_ok=True)
+        (slot / "status").write_text("Name: test\nPPid: %d\n" % ppid, encoding="utf-8")
 
     def test_docker_ps_failure_starts_nothing(self):
         docker = FakeDocker(fail_ps=True)
@@ -384,4 +391,73 @@ class SimContainerTests(unittest.TestCase):
         code, err = self.launch(docker)
         self.assertEqual(code, 0, err)
         self.assertNotIn("SIMULATOR_BUSY", err)
+        self.assert_only_our_container_was_stopped(docker)
+
+    def test_a_parent_command_is_not_a_second_simulator(self):
+        parent = 4242
+        me = os.getpid()
+        binary = sim_container.SIMULATOR_BIN_NAME
+        self.write_proc(me, ["python3", "tools/harness/sim_container.py"])
+        self.write_status(me, parent)
+        self.write_proc(parent, ["/usr/bin/stdbuf", "-o0", "-e0", "/opt/sdk/bin/" + binary, "/outside/Harness.pdx"])
+        self.write_status(parent, 1)
+        self.write_proc(5151, ["/usr/bin/" + binary, "--other"])
+        docker = FakeDocker()
+        code, err = self.launch(docker)
+        self.assertEqual(code, sim_container.EXIT_BUSY)
+        self.assertIn("pid=5151", err)
+        self.assertNotIn("pid=%d" % parent, err)
+        self.assertNotIn("pid=%d" % me, err)
+        self.assertEqual([call[0] for call in docker.calls], ["ps"])
+        self.assertTrue(self.lock_is_free())
+
+    def test_an_ancestor_holding_the_lock_is_refused(self):
+        fd = os.open(self.lock_path, os.O_CREAT | os.O_RDWR, 0o644)
+        self.addCleanup(os.close, fd)
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        project = str(Path(__file__).resolve().parents[2])
+        script = (
+            "import sys\n"
+            "sys.path.insert(0, %r)\n"
+            "from tools.harness import sim_container\n"
+            "class Boom:\n"
+            "    def __call__(self, args, stream=False):\n"
+            "        raise SystemExit(9)\n"
+            "err = __import__('io').StringIO()\n"
+            "code = sim_container.run(\n"
+            "    ['--', '/bin/true'], docker=Boom(), lock_path=%r,\n"
+            "    meminfo_path=%r, proc_root='/proc', environ=%r, cwd=%r, stderr=err)\n"
+            "sys.stderr.write(err.getvalue())\n"
+            "raise SystemExit(code)\n"
+        ) % (project, self.lock_path, self.meminfo, self.env, self.cwd)
+        result = subprocess.run(
+            [sys.executable, "-c", script], capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, sim_container.EXIT_NESTED, result.stderr)
+        self.assertIn("SIMULATOR_LOCK", result.stderr)
+        self.assertIn("refusing to wait", result.stderr)
+        self.assertIn("pid=%d" % os.getpid(), result.stderr)
+        self.assertNotIn("simulator container", result.stderr)
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        self.assertTrue(self.lock_is_free())
+
+    def test_an_outside_bundle_mounts_its_output_directory(self):
+        output = Path(self.tmp.name) / "phase2-out"
+        bundle = output / "Harness.pdx"
+        bundle.mkdir(parents=True)
+        (bundle / "pdxinfo").write_text("name=Harness\n", encoding="utf-8")
+        (output / "frames").mkdir()
+        inside = Path(self.cwd) / "Inside.pdx"
+        inside.mkdir()
+        binary = str(Path(self.sdk) / "bin" / sim_container.SIMULATOR_BIN_NAME)
+        docker = FakeDocker()
+        code, err = self.launch(docker, ["--", "/usr/bin/stdbuf", "-o0", "-e0", binary, str(bundle), str(inside)])
+        self.assertEqual(code, 0, err)
+        create = next(call for call in docker.calls if call[0] == "create")
+        mounts = [create[index + 1] for index, item in enumerate(create) if item == "-v"]
+        output_real = os.path.realpath(output)
+        self.assertIn(output_real + ":" + output_real, mounts)
+        self.assertNotIn(os.path.realpath(bundle) + ":" + os.path.realpath(bundle), mounts)
+        self.assertFalse(any(item.startswith("/usr/") or item.startswith("/bin/") for item in mounts))
+        self.assertTrue(any(item.split(":", 1)[0] == os.path.realpath(self.cwd) for item in mounts))
+        self.assertNotIn(os.path.realpath(inside) + ":" + os.path.realpath(inside), mounts)
         self.assert_only_our_container_was_stopped(docker)
