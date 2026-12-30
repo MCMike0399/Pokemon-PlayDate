@@ -243,7 +243,7 @@ class PinnedParcelPlannerTests(unittest.TestCase):
         journey.drain = lambda: None
         journey.cross("down", "pallet_town", (9, 0))
         self.assertEqual(journey.state["zone_id"], "pallet_town")
-        self.assertIs(journey.model(), self.models["pallet_story"])
+        self.assertIs(journey.model(), self.models["pallet_town"].story)
 
     def test_story_return_enters_oaks_lab_not_the_imported_id(self):
         # maps.lua story door (12, 11) publishes oaks_lab (6, 10), not pokered:OAKS_LAB.
@@ -316,7 +316,7 @@ class PinnedParcelPlannerTests(unittest.TestCase):
         journey.drain = lambda: None
         journey.leave_lab()
         self.assertEqual(journey.state["zone_id"], "pallet_town")
-        self.assertIs(journey.model(), self.models["pallet_story"])
+        self.assertIs(journey.model(), self.models["pallet_town"].story)
 
     def test_imported_lab_exit_still_publishes_the_pokered_pallet(self):
         journey = object.__new__(ParcelJourney)
@@ -492,7 +492,8 @@ class PinnedParcelPlannerTests(unittest.TestCase):
         self.assertEqual((PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"]), (12, 11))
         self.assertEqual(pallet.collision[PALLET_LAB_DOOR["y"]][PALLET_LAB_DOOR["x"]], 0)
         self.assertEqual(pallet.collision[0][9], 1)
-        self.assertEqual(self.models["pallet_story"].collision[0][9], 0)
+        self.assertNotIn("pallet_story", self.models)
+        self.assertEqual(pallet.story.collision[0][9], 0)
         self.assertEqual(pallet.collision[0][10], 0)
         plan = offline_plan(self.evidence)
         origins = [(segment["zone_id"], segment["origin"]) for segment in plan["segments"]]

@@ -367,11 +367,14 @@ def _imported_pallet_startup(evidence, manifest):
     models = {}
     for spec in _STARTUP_SPECS:
         data = json.loads(_staged_map_bytes(evidence, manifest, spec["relative"]).decode())
-        models[spec["key"]] = _startup_geometry(spec, data)
+        model = _startup_geometry(spec, data)
+        models[spec["key"]] = model
         if spec["key"] == "pallet_town":
             # maps.lua opens (9, 0) only on the story zone. The imported grid stays shut.
+            # This is the same PalletTown JSON, so it is not another source-map key.
+            # load_models' length is the pinned source-map count.
             story = dict(spec, key="pallet_story", open=((9, 0),))
-            models["pallet_story"] = _startup_geometry(story, data)
+            model.story = _startup_geometry(story, data)
     return models
 
 
@@ -407,6 +410,20 @@ def geometry_key(zone_id):
     return zone_id
 
 
+def geometry_model(models, key):
+    """Resolve a navigation grid.
+
+    Story Pallet is the opened copy hung on pallet_town, not a dict key.
+    """
+    if key == "pallet_story":
+        pallet = models.get("pallet_town")
+        story = getattr(pallet, "story", None)
+        if story is None:
+            raise KeyError(key)
+        return story
+    return models[key]
+
+
 def connection_zone_id(label):
     """The Pallet door label is the geometry key. The lab warp publishes the pokered id."""
     if label == "pallet_town":
@@ -430,13 +447,13 @@ def project_connection(models, zone, point, direction):
     KantoSlice.connection sends Route 1 (10, 35) and (11, 35) down to
     story pallet_town one cell west, and the reverse step one cell east.
     """
-    model = models[geometry_key(zone)]
+    model = geometry_model(models, geometry_key(zone))
     if not model.inside(point) or model.collision[point[1]][point[0]]:
         raise ProtocolError("connection origin is not passable source geometry")
     route_id = NAMES["Route1"]
     if zone == route_id and direction == "down" and point[1] == 35 and point[0] in (10, 11):
         destination = (point[0] - 1, 0)
-        story = models["pallet_story"]
+        story = geometry_model(models, "pallet_story")
         if not story.inside(destination) or story.collision[destination[1]][destination[0]]:
             raise ProtocolError("source header connection arrives outside/passability mismatch")
         return "pallet_town", destination
@@ -563,9 +580,10 @@ class ParcelJourney(Journey):
     def model(self):
         zone_id = self.state.get("zone_id")
         key = geometry_key(zone_id)
-        if key not in self.models:
+        try:
+            return geometry_model(self.models, key)
+        except KeyError:
             raise ProtocolError("parcel navigation reached unsupported zone: " + str(zone_id))
-        return self.models[key]
 
     def position(self):
         return self.state["player"]["x"], self.state["player"]["y"]
@@ -1051,7 +1069,7 @@ def offline_plan(evidence):
     ]
     result = []
     for name, start, goal in segments:
-        model = models[name]
+        model = geometry_model(models, name)
         occupied = {(e["x"], e["y"]) for e in model.events["objects"]
                     if not (name == NAMES["ViridianCity"] and e["source_index"] == 7)}
         route = model.path(start, {goal}, occupied, {goal})
