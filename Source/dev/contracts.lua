@@ -152,6 +152,13 @@ end
 -- just installed fills the hole it left, so the reread fails even though the
 -- counter is far under the pool. Load the text once the floor is down and
 -- keep releaseTileCatalogue from dropping it until the scene returns.
+-- On head 2b8786ad five fresh processes were 3/5. The failures never reach
+-- map.BillsHouse.definition.begin: after the battle rows there is no
+-- contiguous hole for the 199 KiB read. Pin the text when the suite starts,
+-- before those rows, and leave releaseTileCatalogue suppressed for the rest
+-- of the process. Ninety-six source-event chunks and two field maps from a
+-- map already left are released with the floor. Do not decode extra palettes
+-- before the art; that warm ran out of memory before createZone.
 -- Departed atlas imagetables are C allocations outside that counter. Drop
 -- them with the floor so the text read has one contiguous block.
 local streamedScenes = {}
@@ -183,6 +190,12 @@ function Contracts.streamSceneTables()
         if SliceSprites and SliceSprites.releaseDepartedStrips then SliceSprites.releaseDepartedStrips() end
         if SourceActors and SourceActors.releaseDepartedProfiles then SourceActors.releaseDepartedProfiles() end
         if WorldTiles and WorldTiles.releaseDepartedImports then WorldTiles:releaseDepartedImports() end
+        -- Boot and the earlier contract rows can leave 96 content chunks and
+        -- two field maps live. Those are the working set of a map already
+        -- left. Drop them before this scene decodes its own definition.
+        if SourceEvents and SourceEvents.releaseRecentContent then SourceEvents.releaseRecentContent() end
+        if FieldMoves and FieldMoves.releaseDepartedMaps then FieldMoves.releaseDepartedMaps() end
+        if FieldEncounters and FieldEncounters.releaseDepartedZone then FieldEncounters.releaseDepartedZone() end
         collectgarbage("collect")
         collectgarbage("collect")
     end
@@ -197,14 +210,18 @@ function Contracts.streamSceneTables()
         if type(inner) ~= "function" or streamedScenes[inner] then return end
         local function outer(name, options, fn)
             release()
-            keepTileText()
-            holdTileText = true
+            -- The catalogue text stays for every later scene. Releasing it
+            -- here makes the next withScene allocate 199 KiB again, and that
+            -- is the allocation that fails when the battle rows have run.
+            if not holdTileText then
+                keepTileText()
+                holdTileText = true
+            end
             local function body(g)
                 if type(name) == "string" then releaseFloor(name) else releaseFloor(nil) end
                 return fn(g)
             end
             local ok, problem = pcall(inner, name, options, body)
-            holdTileText = false
             release()
             if not ok then error(problem, 0) end
         end
@@ -214,6 +231,11 @@ function Contracts.streamSceneTables()
     end
     wrap(CeruleanSceneContracts, "withScene")
     wrap(CeruleanRoutesContracts, "withScene")
+    -- Before the battle rows fragment the pool. Later scenes keep this text.
+    if not holdTileText then
+        keepTileText()
+        holdTileText = true
+    end
 end
 
 function Contracts.run(only)
