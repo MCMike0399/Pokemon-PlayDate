@@ -1,0 +1,61 @@
+{
+  "const": "VULPIX",
+  "defect": null,
+  "dex": 37,
+  "game": [
+    "wild:grass:POKEMON_MANSION_1F:34",
+    "wild:grass:POKEMON_MANSION_2F:32",
+    "wild:grass:POKEMON_MANSION_3F:33",
+    "wild:grass:POKEMON_MANSION_B1F:35",
+    "wild:grass:ROUTE_7:18",
+    "wild:grass:ROUTE_7:20",
+    "wild:grass:ROUTE_8:15",
+    "wild:grass:ROUTE_8:16",
+    "wild:grass:ROUTE_8:17",
+    "wild:grass:ROUTE_8:18"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "wild:grass:POKEMON_MANSION_1F:34": "Source/data/zCoast/PokemonMansion1F.json",
+    "wild:grass:POKEMON_MANSION_2F:32": "Source/data/zCoast/PokemonMansion2F.json",
+    "wild:grass:POKEMON_MANSION_3F:33": "Source/data/zCoast/PokemonMansion3F.json",
+    "wild:grass:POKEMON_MANSION_B1F:35": "Source/data/zCoast/PokemonMansionB1F.json",
+    "wild:grass:ROUTE_7:18": "Source/data/midgameEast/Route7.json",
+    "wild:grass:ROUTE_7:20": "Source/data/midgameEast/Route7.json",
+    "wild:grass:ROUTE_8:15": "Source/data/midgameEast/Route8.json",
+    "wild:grass:ROUTE_8:16": "Source/data/midgameEast/Route8.json",
+    "wild:grass:ROUTE_8:17": "Source/data/midgameEast/Route8.json",
+    "wild:grass:ROUTE_8:18": "Source/data/midgameEast/Route8.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "wild:grass:POKEMON_MANSION_1F:34",
+    "wild:grass:POKEMON_MANSION_2F:32",
+    "wild:grass:POKEMON_MANSION_3F:33",
+    "wild:grass:POKEMON_MANSION_B1F:35",
+    "wild:grass:ROUTE_7:18",
+    "wild:grass:ROUTE_7:20",
+    "wild:grass:ROUTE_8:15",
+    "wild:grass:ROUTE_8:16",
+    "wild:grass:ROUTE_8:17",
+    "wild:grass:ROUTE_8:18"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "wild:grass:POKEMON_MANSION_1F:34": "data/wild/maps/PokemonMansion1F.asm:PokemonMansion1FWildMons",
+    "wild:grass:POKEMON_MANSION_2F:32": "data/wild/maps/PokemonMansion2F.asm:PokemonMansion2FWildMons",
+    "wild:grass:POKEMON_MANSION_3F:33": "data/wild/maps/PokemonMansion3F.asm:PokemonMansion3FWildMons",
+    "wild:grass:POKEMON_MANSION_B1F:35": "data/wild/maps/PokemonMansionB1F.asm:PokemonMansionB1FWildMons",
+    "wild:grass:ROUTE_7:18": "data/wild/maps/Route7.asm:Route7WildMons",
+    "wild:grass:ROUTE_7:20": "data/wild/maps/Route7.asm:Route7WildMons",
+    "wild:grass:ROUTE_8:15": "data/wild/maps/Route8.asm:Route8WildMons",
+    "wild:grass:ROUTE_8:16": "data/wild/maps/Route8.asm:Route8WildMons",
+    "wild:grass:ROUTE_8:17": "data/wild/maps/Route8.asm:Route8WildMons",
+    "wild:grass:ROUTE_8:18": "data/wild/maps/Route8.asm:Route8WildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "vulpix"
+}

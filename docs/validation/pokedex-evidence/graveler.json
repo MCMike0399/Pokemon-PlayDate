@@ -1,0 +1,37 @@
+{
+  "const": "GRAVELER",
+  "defect": null,
+  "dex": 75,
+  "game": [
+    "evolution:level:geodude:25",
+    "wild:grass:VICTORY_ROAD_1F:41",
+    "wild:grass:VICTORY_ROAD_2F:43",
+    "wild:grass:VICTORY_ROAD_3F:43"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:geodude:25": "Source/data/evolutionData.lua",
+    "wild:grass:VICTORY_ROAD_1F:41": "Source/data/zEndgame/VictoryRoad1F.json",
+    "wild:grass:VICTORY_ROAD_2F:43": "Source/data/zEndgame/VictoryRoad2F.json",
+    "wild:grass:VICTORY_ROAD_3F:43": "Source/data/zEndgame/VictoryRoad3F.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:geodude:25",
+    "wild:grass:VICTORY_ROAD_1F:41",
+    "wild:grass:VICTORY_ROAD_2F:43",
+    "wild:grass:VICTORY_ROAD_3F:43"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:geodude:25": "data/pokemon/evos_moves.asm",
+    "wild:grass:VICTORY_ROAD_1F:41": "data/wild/maps/VictoryRoad1F.asm:VictoryRoad1FWildMons",
+    "wild:grass:VICTORY_ROAD_2F:43": "data/wild/maps/VictoryRoad2F.asm:VictoryRoad2FWildMons",
+    "wild:grass:VICTORY_ROAD_3F:43": "data/wild/maps/VictoryRoad3F.asm:VictoryRoad3FWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "graveler"
+}

@@ -1,0 +1,33 @@
+{
+  "const": "RHYDON",
+  "defect": null,
+  "dex": 112,
+  "game": [
+    "evolution:level:rhyhorn:42",
+    "wild:grass:CERULEAN_CAVE_2F:52",
+    "wild:grass:CERULEAN_CAVE_B1F:55"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:rhyhorn:42": "Source/data/evolutionData.lua",
+    "wild:grass:CERULEAN_CAVE_2F:52": "Source/data/zRemainder/CeruleanCave2F.json",
+    "wild:grass:CERULEAN_CAVE_B1F:55": "Source/data/zRemainder/CeruleanCaveB1F.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:rhyhorn:42",
+    "wild:grass:CERULEAN_CAVE_2F:52",
+    "wild:grass:CERULEAN_CAVE_B1F:55"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:rhyhorn:42": "data/pokemon/evos_moves.asm",
+    "wild:grass:CERULEAN_CAVE_2F:52": "data/wild/maps/CeruleanCave2F.asm:CeruleanCave2FWildMons",
+    "wild:grass:CERULEAN_CAVE_B1F:55": "data/wild/maps/CeruleanCaveB1F.asm:CeruleanCaveB1FWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "rhydon"
+}

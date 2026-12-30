@@ -1,0 +1,29 @@
+{
+  "const": "WEEDLE",
+  "defect": null,
+  "dex": 13,
+  "game": [
+    "wild:grass:ROUTE_25:8",
+    "wild:grass:VIRIDIAN_FOREST:3"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "wild:grass:ROUTE_25:8": "Source/data/sourceSlice/Route25.json",
+    "wild:grass:VIRIDIAN_FOREST:3": "Source/data/pewterSlice/ViridianForest.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "wild:grass:ROUTE_25:8",
+    "wild:grass:VIRIDIAN_FOREST:3"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "wild:grass:ROUTE_25:8": "data/wild/maps/Route25.asm:Route25WildMons",
+    "wild:grass:VIRIDIAN_FOREST:3": "data/wild/maps/ViridianForest.asm:ViridianForestWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "weedle"
+}

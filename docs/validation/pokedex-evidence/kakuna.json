@@ -1,0 +1,33 @@
+{
+  "const": "KAKUNA",
+  "defect": null,
+  "dex": 14,
+  "game": [
+    "evolution:level:weedle:7",
+    "wild:grass:ROUTE_25:7",
+    "wild:grass:VIRIDIAN_FOREST:4"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:weedle:7": "Source/data/evolutionData.lua",
+    "wild:grass:ROUTE_25:7": "Source/data/sourceSlice/Route25.json",
+    "wild:grass:VIRIDIAN_FOREST:4": "Source/data/pewterSlice/ViridianForest.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:weedle:7",
+    "wild:grass:ROUTE_25:7",
+    "wild:grass:VIRIDIAN_FOREST:4"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:weedle:7": "data/pokemon/evos_moves.asm",
+    "wild:grass:ROUTE_25:7": "data/wild/maps/Route25.asm:Route25WildMons",
+    "wild:grass:VIRIDIAN_FOREST:4": "data/wild/maps/ViridianForest.asm:ViridianForestWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "kakuna"
+}
