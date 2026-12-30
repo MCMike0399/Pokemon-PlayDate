@@ -664,6 +664,78 @@ local function spritesAll()
     print("SPRITES count=" .. matched)
 end
 
+local function overlapAll()
+    local excludedMaps = {
+        POWER_PLANT = true,
+        CERULEAN_CAVE_1F = true,
+        CERULEAN_CAVE_2F = true,
+        CERULEAN_CAVE_B1F = true,
+    }
+    local function mapOf(id)
+        return id:match("^pokered:([^:]+):")
+    end
+    local excluded = {}
+    local events = json.decode(readAll(PROJECT .. "/Source/data/zRemainder/events.json"))
+    for _, bucket in ipairs({"events", "signs"}) do
+        for id in pairs(events[bucket] or {}) do
+            if excludedMaps[mapOf(id)] then excluded[#excluded + 1] = id end
+        end
+    end
+    local trainers = json.decode(readAll(PROJECT .. "/Source/data/zRemainder/trainers.json")).trainers
+    for id in pairs(trainers) do
+        if excludedMaps[mapOf(id)] then excluded[#excluded + 1] = id end
+    end
+    local plant = json.decode(readAll(PROJECT .. "/Source/data/endgame/powerPlant.json"))
+    local plantIds = {}
+    for _, row in ipairs(plant.statics) do plantIds[#plantIds + 1] = row.id end
+    for _, row in ipairs(plant.items) do plantIds[#plantIds + 1] = row.id end
+    local houses = {}
+    for _, house in ipairs(HOUSES) do
+        for _, index in ipairs(house.objects) do
+            houses[#houses + 1] = "pokered:" .. house.map .. ":objects:" .. index
+        end
+    end
+    if not step("ENDGAME", function()
+        import "game/endgameStory"
+        EndgameStory.install()
+    end) then
+        os.exit(1)
+    end
+    local overlap = 0
+    local excludedRegistered = 0
+    for _, id in ipairs(houses) do
+        local remainder = SourceEvents.has(id, "zRemainder")
+        local ownedByPlant = SourceEvents.has(id, "endgame")
+        if remainder and ownedByPlant then overlap = overlap + 1 end
+        if not remainder or ownedByPlant then fail("house owner " .. id) end
+        print("HOUSE " .. id .. " content=zRemainder")
+    end
+    for _, id in ipairs(plantIds) do
+        local remainder = SourceEvents.has(id, "zRemainder")
+        local ownedByPlant = SourceEvents.has(id, "endgame")
+        if remainder then overlap = overlap + 1 end
+        if not ownedByPlant or remainder then fail("plant owner " .. id) end
+        print("PLANT " .. id .. " content=endgame")
+    end
+    for _, id in ipairs(excluded) do
+        if SourceEvents.has(id, "zRemainder") then
+            excludedRegistered = excludedRegistered + 1
+            overlap = overlap + 1
+            fail("excluded registered " .. id)
+        end
+    end
+    print("OVERLAP count=" .. overlap)
+    print("EXCLUDED registered=" .. excludedRegistered)
+    print("PLANT count=" .. #plantIds)
+    print("HOUSE count=" .. #houses)
+end
+
+if COMMAND == "overlap" then
+    overlapAll()
+    print("FAILURES " .. failures)
+    os.exit(failures == 0 and 0 or 1)
+end
+
 if COMMAND == "play" then
     local ok, err = xpcall(talkAll, function(e) return debug.traceback(tostring(e), 2) end)
     if not ok then fail("talk " .. tostring(err):gsub("%s+", " ")) end
@@ -773,6 +845,45 @@ class EarlyHouseNpcTests(unittest.TestCase):
         for event_id in parked:
             self.assertIn("KEPT " + event_id + " registered=false", output)
         self.assertIn("KEPT pokered:CERULEAN_TRADE_HOUSE:objects:2 registered=false", output)
+        self.assertEqual(code, 0, output)
+
+    def test_power_plant_and_caves_stay_out_of_zremainder(self):
+        excluded_maps = {
+            "pokered:CERULEAN_CAVE_1F",
+            "pokered:CERULEAN_CAVE_2F",
+            "pokered:CERULEAN_CAVE_B1F",
+            "pokered:POWER_PLANT",
+        }
+        pins = json.loads((ROOT / "tools/references/content-cache.json").read_text())
+        pinned = pins["package_exclusions"]["data/zRemainder/"]["maps"]
+        for map_id in excluded_maps:
+            self.assertIn(map_id, pinned)
+        catalog = json.loads((ROOT / "Source/data/contentCache/catalog.json").read_text())
+        package = catalog["packages"]["data/zRemainder/"]
+        cache = ROOT / "Source/data/contentCache"
+        remainder_ids = set()
+        for field in ("events", "signs"):
+            records = json.loads((cache / f"{package}-events-{field}.json").read_text())["records"]
+            remainder_ids.update(records)
+            for event_id in records:
+                self.assertNotIn(":".join(event_id.split(":")[:2]), excluded_maps, event_id)
+        trainers = json.loads((cache / f"{package}-trainers-trainers.json").read_text())["records"]
+        for trainer_id in trainers:
+            self.assertNotIn(":".join(trainer_id.split(":")[:2]), excluded_maps, trainer_id)
+        plant = json.loads((ROOT / "Source/data/endgame/powerPlant.json").read_text())
+        plant_ids = [row["id"] for row in plant["statics"]] + [row["id"] for row in plant["items"]]
+        self.assertGreater(len(plant_ids), 0)
+        self.assertTrue(set(plant_ids).isdisjoint(remainder_ids))
+        code, output = _lua(ROOT, "overlap", ROOT)
+        self.assertIn("OVERLAP count=0", output, output)
+        self.assertIn("EXCLUDED registered=0", output, output)
+        self.assertIn("HOUSE count=12", output, output)
+        self.assertIn("PLANT count=" + str(len(plant_ids)), output, output)
+        for event_id, _fragment, _cry in TALKS:
+            self.assertIn("HOUSE " + event_id + " content=zRemainder", output, output)
+        for event_id in plant_ids:
+            self.assertIn("PLANT " + event_id + " content=endgame", output, output)
+            self.assertNotIn("excluded registered " + event_id, output)
         self.assertEqual(code, 0, output)
 
     def test_sprites_match_the_cache_every_other_copy_and_play(self):

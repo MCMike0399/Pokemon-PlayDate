@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1792,
+    "pure-host": 1793,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -527,6 +527,7 @@
     "tools.tests.test_early_combat_generator.EarlyCombatGeneratorTests.test_generated_projection_preserves_every_existing_scalar_and_unowned_effect": "pure-host",
     "tools.tests.test_early_house_npcs.EarlyHouseNpcTests.test_city_door_dispatch_shows_each_text_and_both_cries": "pure-host",
     "tools.tests.test_early_house_npcs.EarlyHouseNpcTests.test_pages_render_twelve_events_and_parked_ids_stay_out": "pure-host",
+    "tools.tests.test_early_house_npcs.EarlyHouseNpcTests.test_power_plant_and_caves_stay_out_of_zremainder": "pure-host",
     "tools.tests.test_early_house_npcs.EarlyHouseNpcTests.test_sprites_match_the_cache_every_other_copy_and_play": "pure-host",
     "tools.tests.test_early_house_npcs.EarlyHouseNpcTests.test_staged_production_omits_event_sidecars_and_resolves_text": "pure-host",
     "tools.tests.test_earned_b_move_generation.EarnedBProducerTests.test_current_inverse_and_genuine_epoch16_export_preserve_all_original424_hashes": "pure-host",
