@@ -831,5 +831,188 @@ class DamageAbilityTests(unittest.TestCase):
         self.assertIn("ability-scrappy", self.output)
 
 
+FOLLOWUP_HOST = r"""
+-- Scrappy trainer scoring ignores who acted last. A Jump Kick with no
+-- target does not crash.
+local ROOT = assert(arg[1], "repo path required")
+local SOURCE = ROOT .. "/Source/"
+
+local loaded = {}
+local function loadPlaydate(path)
+    local handle = assert(io.open(path, "r"))
+    local source = assert(handle:read("a"))
+    handle:close()
+    source = source:gsub("([%w_%.]+)%s*([%+%-])=%s*", "%1 = %1 %2 ")
+    return assert(load(source, "@" .. path))
+end
+function import(name)
+    if loaded[name] then return end
+    loaded[name] = true
+    local ok, problem = pcall(loadPlaydate, SOURCE .. name .. ".lua")
+    if not ok then loaded[name] = nil; error(problem) end
+    local chunk = problem
+    ok, problem = pcall(chunk)
+    if not ok then loaded[name] = nil; error(problem) end
+end
+
+playdate = {
+    kButtonA = 1,
+    buttonJustPressed = function() return false end,
+    buttonIsPressed = function() return false end,
+    datastore = { read = function() return nil end, write = function() return true end },
+}
+
+import "lib/oop"
+import "lib/rng"
+import "lib/statemachine"
+import "data/individualData"
+import "domain/individualStats"
+import "data/pokemon"
+import "domain/party"
+import "domain/storage"
+import "data/items"
+import "domain/inventory"
+import "domain/itemStorage"
+import "domain/worldMotion"
+import "domain/coinWallet"
+import "domain/safariGame"
+import "domain/fieldTravel"
+import "domain/decimalInteger"
+import "game/daycare"
+import "domain/gameSession"
+import "domain/npcTrades"
+import "domain/pokemonCodec"
+import "data/typechart"
+import "battle/dsl"
+import "battle/moves"
+import "domain/items"
+import "battle/battle"
+
+local function eq(actual, expected, label)
+    if actual ~= expected then
+        error(label .. " expected " .. tostring(expected) .. " got " .. tostring(actual))
+    end
+end
+
+local function drain(battle)
+    local lines = {}
+    local script = battle.machine:get("script")
+    local guard = 0
+    while battle:phase() == "script" do
+        guard = guard + 1
+        if guard > 80 then error("script did not finish: " .. tostring(battle.message)) end
+        lines[#lines + 1] = battle.message or ""
+        script.waiting = false
+        battle.presentationRequest = nil
+        script:advance()
+    end
+    return table.concat(lines, "\n")
+end
+
+local function own(mon, moves)
+    mon.moves = moves
+    mon.pp = {}
+    for _, key in ipairs(moves) do mon.pp[key] = moveData[key].maxPP end
+end
+
+local function attrs(slot)
+    return {natureId = 0, abilitySlot = slot or "first", heldItem = "none"}
+end
+
+local function battleOf(userSpecies, foeSpecies, userSlot, foeSlot, level)
+    local user = Pokemon(userSpecies, level or 50, attrs(userSlot))
+    local foe = Pokemon(foeSpecies, level or 50, attrs(foeSlot))
+    local battle = Battle(user, foe)
+    drain(battle)
+    user.spe, foe.spe = 400, 5
+    return battle, user, foe
+end
+
+local function choiceKeys(best)
+    local keys = {}
+    for _, choice in ipairs(best) do keys[#keys + 1] = choice.key end
+    table.sort(keys)
+    return table.concat(keys, ",")
+end
+
+local function bestKeys(battle, foe, side)
+    battle.aiTurns = 0
+    battle:setDirection(side)
+    return choiceKeys(battle:trainerMoveChoices(battle:availableMoves(foe)))
+end
+
+-- The foe is already fainted when the queued Jump Kick resolves. Showdown
+-- returns before MoveFail, so the user keeps every HP.
+do
+    local battle, user, foe = battleOf("hitmonlee", "chansey")
+    own(user, {"jumpKick"})
+    own(foe, {"splash"})
+    foe.hp = 0
+    local hp = user.hp
+    battle:runScript(function()
+        battle:resolveRound({{
+            side = "player", actor = user, move = moveData.jumpKick, key = "jumpKick",
+        }})
+    end)
+    local text = drain(battle)
+    eq(text:find("But there was no target!", 1, true) ~= nil, true, "no target line")
+    eq(text:find("kept going and crashed!", 1, true) ~= nil, false, "no crash line")
+    eq(user.hp, hp, "no target hp")
+    print("followup-no-target")
+end
+
+-- Scrappy Kangaskhan against Gastly. Tackle is the best choice whichever
+-- side acted last. Early Bird still prefers Acid in both directions.
+do
+    local battle, user, foe = battleOf("gastly", "kangaskhan", "first", "second")
+    eq(user:ability(), 26, "gastly")
+    eq(foe:ability(), 113, "scrappy foe")
+    own(foe, {"tackle", "acid"})
+    local afterPlayer = bestKeys(battle, foe, "player")
+    local afterEnemy = bestKeys(battle, foe, "enemy")
+    if afterPlayer ~= afterEnemy then
+        error("scrappy choices differ after player " .. afterPlayer .. " after enemy " .. afterEnemy)
+    end
+    eq(afterPlayer, "tackle", "scrappy best")
+    battle, user, foe = battleOf("gastly", "kangaskhan")
+    eq(foe:ability(), 48, "early bird foe")
+    own(foe, {"tackle", "acid"})
+    eq(bestKeys(battle, foe, "player"), "acid", "early bird after player")
+    eq(bestKeys(battle, foe, "enemy"), "acid", "early bird after enemy")
+    print("followup-scrappy")
+end
+
+print("followup-host ok")
+"""
+
+
+class FollowupBattleTests(unittest.TestCase):
+    """Scrappy scoring ignores the last actor, and a missing target does not crash."""
+
+    @classmethod
+    def setUpClass(cls):
+        directory = tempfile.TemporaryDirectory()
+        path = Path(directory.name) / "followup.lua"
+        path.write_text(FOLLOWUP_HOST)
+        completed = subprocess.run(
+            [lua_binary(), str(path), str(ROOT)],
+            check=False, capture_output=True, text=True)
+        directory.cleanup()
+        cls.completed = completed
+        cls.output = completed.stdout
+
+    def test_host_completes(self):
+        self.assertEqual(
+            self.completed.returncode, 0,
+            self.completed.stderr or self.completed.stdout)
+        self.assertIn("followup-host ok", self.output)
+
+    def test_missing_target_does_not_crash(self):
+        self.assertIn("followup-no-target", self.output)
+
+    def test_scrappy_foe_scores_gastly_the_same_either_way(self):
+        self.assertIn("followup-scrappy", self.output)
+
+
 if __name__ == '__main__':
     unittest.main()

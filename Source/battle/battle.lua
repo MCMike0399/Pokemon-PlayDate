@@ -46,8 +46,8 @@ local function typeHas(battle,pokemon,kind)
     if battle then return battle:hasType(pokemon,kind) end
     return pokemon.type==kind or pokemon.type2==kind
 end
-local function typeMatchup(battle,kind,pokemon)
-    if battle then return battle:typeMatchup(kind,pokemon) end
+local function typeMatchup(battle,kind,pokemon,user)
+    if battle then return battle:typeMatchup(kind,pokemon,user) end
     return TypeChart.getMatchup(kind,pokemon.type,pokemon.type2)
 end
 function calcDamage(attacker, defender, move, effectivePower, effects)
@@ -98,7 +98,7 @@ function calcDamage(attacker, defender, move, effectivePower, effects)
     local isSTAB = not move.typeless and typeHas(effects and effects.battle,attacker,move.type)
 
     -- Type effectiveness
-    local effectiveness = move.typeless and 1 or typeMatchup(effects and effects.battle,move.type,defender)
+    local effectiveness = move.typeless and 1 or typeMatchup(effects and effects.battle,move.type,defender,attacker)
 
     -- Base damage
     local level = attacker.level
@@ -1641,9 +1641,16 @@ end
 
 -- Showdown 9b136a8 onMoveFail deals floor(max HP / 2), minimum 1, when Jump
 -- Kick or High Jump Kick fails. Miss, Protect's NOT_FAIL, type immunity, and
--- an invulnerability miss all reach that event. Recoil provenance is what
--- lets Magic Guard block it, matching data/text/moves.ts. The sim passes the
--- move as the effect, and gen6-inherited Magic Guard does not cancel a Move.
+-- an invulnerability miss all reach that event. A missing target returns
+-- before MoveFail (battle-actions.ts:525-528 and :574-577) and does not crash.
+-- onMoveFail deals the damage through conditions.get('Jump Kick') or
+-- 'High Jump Kick' (moves.ts:9851-9852 and :8911-8912). That id has no
+-- condition block, so dex-conditions.ts:704-705 builds
+-- new Condition({ name: id, exists: false }), and the constructor at
+-- :650-652 sets effectType to 'Condition'. Magic Guard cancels an effect
+-- whose effectType is not 'Move' (abilities.ts:2468; gen6 abilities.ts:46).
+-- Text agrees (text/moves.ts:3116 and :3472). Recoil provenance is what lets
+-- ability 98 block the same damage here.
 local crashMoves <const> = {jumpKick = true, highJumpKick = true}
 function Battle:crashDamage()
     if not crashMoves[self.currentMoveKey] then return nil end
@@ -1695,7 +1702,7 @@ function Battle:performMoveTarget(move, handler, preparedSecondary)
     -- enables Thunder Wave's type immunity without changing generic status.
     if (move.category~="status" or move.typeImmunity) and not move.typeless
        and opponentTargets[move.targetId or 10]
-       and (self:typeMatchup(move.type,defender)==0
+       and (self:typeMatchup(move.type,defender,attacker)==0
             or self.effects:groundImmune(attacker, defender, move)) then
         -- Lightning Rod still draws Electric moves that Ground would ignore.
         if move.type=="electric" and self.effects:livingAbility(defender,31) then
@@ -1795,7 +1802,7 @@ function Battle:performMoveTarget(move, handler, preparedSecondary)
         return nil
     end
     if move.power > 0 or move.powerRule then
-        local effectiveness = move.typeless and 1 or self:typeMatchup(move.type,defender)
+        local effectiveness = move.typeless and 1 or self:typeMatchup(move.type,defender,attacker)
 
         -- Multi-hit: one accuracy roll, independent damage/crit per hit.
         -- Gen V 2-5 distribution: 35/35/15/15 percent.
@@ -2331,14 +2338,16 @@ function Battle:hasType(mon,kind)
     local first,second=self:effectiveTypes(mon)
     return first==kind or second==kind
 end
-function Battle:typeMatchup(kind,mon)
+function Battle:typeMatchup(kind,mon,user)
     local held = self.effects and PickupHeld.matchup(self.effects, kind, mon)
     if held ~= nil then return held end
     local first,second=self:effectiveTypes(mon)
     -- Identified targets, and Scrappy (113), drop only Ghost for Normal and
-    -- Fighting. Showdown 9b136a8 abilities.ts:4082-4087.
-    local scrappy = self.attacker and self.effects
-        and self.effects:effectiveAbility(self.attacker) == 113
+    -- Fighting. Showdown 9b136a8 abilities.ts:4082-4087. The move's user is
+    -- explicit because trainer scoring runs before this turn's setDirection.
+    user = user or self.attacker
+    local scrappy = user and self.effects
+        and self.effects:effectiveAbility(user) == 113
     if (self.conditions:identified(mon) or scrappy) and (kind == "normal" or kind == "fighting") then
         if first == "ghost" then first = nil end
         if second == "ghost" then second = nil end
@@ -2560,7 +2569,7 @@ function Battle:trainerMoveChoices(choices)
         if statusMoves[choice.key] and self.player.status then
             score = score + (enabled[1] and 5 or 2)
         end
-        if move.category ~= "status" and self:typeMatchup(move.type, self.player) == 0 then
+        if move.category ~= "status" and self:typeMatchup(move.type, self.player, self.enemy) == 0 then
             score = score + 5
         end
         if move.category == "status" and statusMoves[choice.key] then
@@ -2574,12 +2583,12 @@ function Battle:trainerMoveChoices(choices)
             score = score - 1
         end
         if enabled[3] then
-            local matchup = self:typeMatchup(move.type, self.player)
+            local matchup = self:typeMatchup(move.type, self.player, self.enemy)
             if move.category ~= "status" and matchup == 0 then
                 score = score + 5
             elseif move.category ~= "status" and matchup < 1 then
                 for _, other in ipairs(choices) do
-                    if other.move.category ~= "status" and self:typeMatchup(other.move.type, self.player) >= 1 then
+                    if other.move.category ~= "status" and self:typeMatchup(other.move.type, self.player, self.enemy) >= 1 then
                         score = score + 1
                         break
                     end
