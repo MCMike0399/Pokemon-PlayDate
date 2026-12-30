@@ -2,6 +2,7 @@
 
 No process or mailbox ownership here: the runner passes its already-owned Client.
 """
+import json
 from pathlib import Path
 from tools.harness.journey_client import JourneyClient
 from tools.harness.protocol import ProtocolError, atomic_json
@@ -10,6 +11,19 @@ DIRECTIONS = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
 COUNTERS = {"charmander": "squirtle", "squirtle": "bulbasaur", "bulbasaur": "charmander"}
 # trainerEvents.lua pays this when the lab rival token is the authored id.
 LAB_RIVAL_PAYOUT = 175
+
+
+def latest_simulator_memory(evidence):
+    """Container bytes from the resident log. Missing samples stay null."""
+    try:
+        from tools.harness.restarting import latest_simulator_memory as read_memory
+    except Exception:
+        return None
+    try:
+        return read_memory(evidence)
+    except Exception:
+        return None
+
 
 def lookup(state, path):
     """Use the runtime's one-based array paths in host assertions too."""
@@ -67,7 +81,11 @@ class Journey:
         if self.state.get("root") == "dialog":
             self.await_value("dialog.ready", True, frames=300)
         self.send("shot " + label)
-        self.checkpoints.append({"name": label, "snapshot": self.state})
+        memory_bytes = latest_simulator_memory(self.evidence)
+        self.checkpoints.append({"name": label, "snapshot": self.state, "memory_bytes": memory_bytes})
+        self.summary.setdefault("checkpoint_memory", []).append({"name": label, "memory_bytes": memory_bytes})
+        with (self.evidence / "checkpoint-memory.jsonl").open("a") as stream:
+            stream.write(json.dumps({"name": label, "memory_bytes": memory_bytes}) + "\n")
         atomic_json(self.evidence / "journey-progress.json", self.summary)
 
     def reset(self, **options):

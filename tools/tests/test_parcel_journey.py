@@ -756,5 +756,108 @@ class EarlyHouseVisitTests(unittest.TestCase):
             talk(quiet, source_id, "NIDORAN: Bowbow!", "nidoranM")
 
 
+class BrockSegmentTests(unittest.TestCase):
+    def test_sixteen_segment_groups_validate_and_seventeen_do_not(self):
+        from tools.harness.brock_journey import brock_segment_scenario
+        from tools.harness.restarting import validate
+        validate(brock_segment_scenario())
+        groups = [{'journey': {'name': 'brock-natural', 'segment': 'brock'}}]
+        groups += [{'restart': True, 'journey': {'name': 'brock-continue', 'segment': 'brock'}} for _ in range(16)]
+        with self.assertRaisesRegex(ProtocolError, '2..16'):
+            validate({'processes': groups})
+
+    def test_segment_is_refused_off_the_brock_route_and_the_old_pair_still_validates(self):
+        from tools.harness.restarting import validate
+        with self.assertRaisesRegex(ProtocolError, 'segment is only the Brock menu-save route'):
+            validate({'processes': [
+                {'journey': {'name': 'brock-natural', 'segment': 'parcel'}},
+                {'restart': True, 'journey': {'name': 'brock-continue', 'segment': 'brock'}},
+            ]})
+        with self.assertRaisesRegex(ProtocolError, 'segment is only the Brock menu-save route'):
+            validate({'processes': [
+                {'journey': {'name': 'npc-motion-save', 'segment': 'brock', 'location': 'viridian'}},
+                {'restart': True, 'journey': {'name': 'npc-motion-continue', 'segment': 'brock', 'location': 'viridian'}},
+            ]})
+        validate({'processes': [
+            {'journey': {'name': 'brock-natural'}},
+            {'restart': True, 'journey': {'name': 'brock-continue'}},
+        ]})
+
+    def test_identity_problems_names_the_saved_fields(self):
+        from tools.harness.brock_journey import identity_problems
+        state = {
+            'zone_id': 'pokered:VIRIDIAN_CITY',
+            'player': {'x': 1, 'y': 2, 'facing': 'down'},
+            'party': {'members': [{'species': 'squirtle', 'hp': 20}], 'active': 1},
+            'inventory': {'money': 2975, 'slots': [{'id': 'pokeBall', 'quantity': 1}]},
+            'flags': {'quest': {'EVENT_GOT_POKEDEX': True}, 'trainers': {'authored:oaks_lab:npc:2': True}},
+        }
+        self.assertEqual(identity_problems(state, json.loads(json.dumps(state))), [])
+        changed = json.loads(json.dumps(state))
+        changed['zone_id'] = 'pokered:ROUTE_1'
+        self.assertIn('map', identity_problems(state, changed))
+        changed = json.loads(json.dumps(state)); changed['player']['x'] = 4
+        self.assertIn('position', identity_problems(state, changed))
+        changed = json.loads(json.dumps(state)); changed['party']['members'][0]['species'] = 'pikachu'
+        self.assertIn('party', identity_problems(state, changed))
+        changed = json.loads(json.dumps(state)); changed['party']['members'][0]['hp'] = 7
+        problems = identity_problems(state, changed)
+        self.assertIn('party', problems)
+        self.assertIn('hp', problems)
+        changed = json.loads(json.dumps(state)); changed['inventory']['money'] = 10
+        problems = identity_problems(state, changed)
+        self.assertIn('money', problems)
+        self.assertNotIn('items', problems)
+        changed = json.loads(json.dumps(state)); changed['inventory']['slots'][0]['quantity'] = 2
+        self.assertIn('items', identity_problems(state, changed))
+        changed = json.loads(json.dumps(state)); changed['flags']['quest']['EVENT_GOT_POKEDEX'] = False
+        self.assertIn('story flags', identity_problems(state, changed))
+
+    def test_lab_witness_accepts_the_won_lab_and_rejects_each_miss(self):
+        from tools.harness.brock_journey import LAB_RIVAL_ID, lab_witness
+        trainers = {LAB_RIVAL_ID: True}
+        self.assertEqual(lab_witness(3000, 3175, trainers, 'done', False, messages=[]), [])
+        self.assertTrue(lab_witness(3000, 3000, trainers, 'done', False))
+        self.assertTrue(lab_witness(3000, 3175, {}, 'done', False))
+        self.assertTrue(lab_witness(3000, 3175, trainers, 'goodbye', False))
+        self.assertTrue(lab_witness(3000, 3175, trainers, 'done', True))
+
+    def test_slice_clock_holds_a_new_battle_before_the_six_minute_yield(self):
+        from tools.harness.brock_journey import should_yield
+        self.assertFalse(should_yield(60))
+        self.assertTrue(should_yield(360))
+        self.assertFalse(should_yield(299, battle=True))
+        self.assertTrue(should_yield(300, battle=True))
+
+    def test_interruptions_are_not_passes_or_game_failures(self):
+        from tools.harness.restarting import interruption_result, memory_budget_tripped
+        limit = 9 * 1024 ** 3
+        self.assertFalse(memory_budget_tripped(limit - 1))
+        self.assertTrue(memory_budget_tripped(limit))
+        self.assertFalse(memory_budget_tripped(None))
+        for kind in ('MEMORY_BUDGET', 'SEGMENT_BUDGET'):
+            row = interruption_result(kind, 'session')
+            self.assertIs(row['ok'], False)
+            self.assertIs(row['game_failure'], False)
+            self.assertEqual(row['error'], kind)
+            self.assertEqual(row['interruption'], kind)
+
+    def test_checkpoint_records_null_memory_when_no_simulator_sample_exists(self):
+        class Client:
+            def send(self, commands, timeout=60, max_frames=1800):
+                return {'snapshot': {'root': 'overworld'}}
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            frames = Path(directory) / 'frames'
+            frames.mkdir()
+            (frames / 'sample.png').write_bytes(b'png')
+            journey = ParcelJourney(Client(), directory, {'name': 'parcel-natural'})
+            journey.state = {'root': 'overworld'}
+            journey.checkpoint('sample')
+            self.assertEqual(journey.checkpoints[-1]['memory_bytes'], None)
+            text = (Path(directory) / 'checkpoint-memory.jsonl').read_text()
+            self.assertIn('"memory_bytes": null', text)
+
+
 if __name__ == "__main__":
     unittest.main()

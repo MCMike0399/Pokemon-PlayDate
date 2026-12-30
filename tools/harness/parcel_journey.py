@@ -750,6 +750,9 @@ class ParcelJourney(Journey):
         goals = set(goals)
         zone = self.state["zone_id"]
         for _ in range(self.config.get("max_steps", 1000)):
+            gate = getattr(self, "segment_gate", None)
+            if gate is not None:
+                gate()
             if self.state["zone_id"] != zone:
                 if self.state["zone_id"] != transition:
                     raise ProtocolError("unexpected parcel door transition")

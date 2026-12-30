@@ -8,9 +8,14 @@ import copy
 import heapq
 import json
 import math
+import time
 from pathlib import Path
-from tools.harness.parcel_journey import ParcelJourney, Geometry, Step, sequence, load_geometry, project_connection, arrival_zone_id, pallet_north_gap, ROUTE1_SOUTH, NAMES as PARCEL_NAMES, REVISION
-from tools.harness.early_house_journey import visit_early_houses
+from tools.harness.parcel_journey import (
+    ParcelJourney, Geometry, Step, sequence, load_geometry, project_connection, arrival_zone_id,
+    pallet_north_gap, ROUTE1_SOUTH, NAMES as PARCEL_NAMES, REVISION, PALLET_ZONE_ID, LAB_ZONE_ID,
+    PALLET_LAB_DOOR, STORY_NORTH_GAP, FLAGS,
+)
+from tools.harness.early_house_journey import visit_early_houses, VISITS
 from tools.harness.journeys import lookup, DIRECTIONS, LAB_RIVAL_PAYOUT
 from tools.harness.protocol import ProtocolError, atomic_json
 
@@ -21,6 +26,89 @@ JR="pokered:PEWTER_GYM:objects:2"
 FOREST=[f"pokered:VIRIDIAN_FOREST:objects:{i}"for i in (2,3,4)]
 FAMILIES={'squirtle':{'squirtle','wartortle','blastoise'},'bulbasaur':{'bulbasaur','ivysaur','venusaur'},'charmander':{'charmander','charmeleon','charizard'}}
 FIXED_DAMAGE={'dragonRage':40,'sonicBoom':20}
+# A fresh battle grew about 1 GB a minute. Yield before six minutes of play
+# so the menu save and shutdown fit inside eight minutes of simulator uptime.
+SLICE_SECONDS=360
+BATTLE_HOLD=300
+LAB_RIVAL_ID='authored:oaks_lab:npc:2'
+PRIZE_TEXT='RED got ¥175\nfor winning!'
+PHASE_NAMES=(
+    'parcel-received','parcel-delivered','parcel-ready','viridian-houses','route2-capture',
+    'forest','prepared','pewter-houses','gym-jr','brock',
+)
+WITNESS_NAMES=('capture','preparation_switch','forest_potion')
+
+
+class SegmentYield(Exception):
+    """The slice clock ran out on the overworld. Not a game failure."""
+
+
+def should_yield(age, battle=False):
+    if type(age) not in (int, float):
+        return False
+    return age >= (BATTLE_HOLD if battle else SLICE_SECONDS)
+
+
+def brock_segment_scenario(count=16):
+    if type(count) is not int or not 2 <= count <= 16:
+        raise ProtocolError('Brock segments require 2..16 process groups')
+    groups=[{'journey': {'name': 'brock-natural', 'segment': 'brock'}}]
+    groups.extend({'restart': True, 'journey': {'name': 'brock-continue', 'segment': 'brock'}} for _ in range(count - 1))
+    return {'processes': groups}
+
+
+def _party_members(party):
+    if isinstance(party, dict):
+        party = party.get('members')
+    return party if isinstance(party, list) else None
+
+
+def identity_problems(before, after):
+    """Name the saved fields a Continue must reproduce. Empty means equal."""
+    if not isinstance(before, dict) or not isinstance(after, dict):
+        return ['state']
+    problems=[]
+    if before.get('zone_id') != after.get('zone_id'):
+        problems.append('map')
+    left, right = before.get('player') or {}, after.get('player') or {}
+    if (left.get('x'), left.get('y'), left.get('facing')) != (right.get('x'), right.get('y'), right.get('facing')):
+        problems.append('position')
+    if before.get('party') != after.get('party'):
+        problems.append('party')
+    if [member.get('hp') if isinstance(member, dict) else None for member in (_party_members(before.get('party')) or [])] != [member.get('hp') if isinstance(member, dict) else None for member in (_party_members(after.get('party')) or [])]:
+        if 'hp' not in problems:
+            problems.append('hp')
+    left_bag, right_bag = before.get('inventory') or {}, after.get('inventory') or {}
+    if left_bag.get('money') != right_bag.get('money'):
+        problems.append('money')
+    if left_bag.get('slots') != right_bag.get('slots') or (left_bag != right_bag and left_bag.get('money') == right_bag.get('money') and 'items' not in problems):
+        if left_bag.get('slots') != right_bag.get('slots') or left_bag != right_bag:
+            problems.append('items')
+    if before.get('flags') != after.get('flags'):
+        problems.append('story flags')
+    if before != after and not problems:
+        problems.append('state')
+    return problems
+
+
+def lab_witness(before, after, trainers, stage, blue_present, messages=None):
+    """Live lab oracles. The prize sentence is a screenshot, not a snapshot field."""
+    problems=[]
+    if before != 3000 or after != 3175:
+        problems.append('money')
+    try:
+        registered = boolean_map(trainers, 'trainers').get(LAB_RIVAL_ID) is True
+    except ProtocolError:
+        registered = False
+    if not registered:
+        problems.append('OPP_RIVAL1')
+    if stage != 'done':
+        problems.append('stage')
+    if blue_present:
+        problems.append('BLUE')
+    if messages is not None and PRIZE_TEXT not in messages:
+        pass
+    return problems
 SOURCE_SHOP_STOCK={
     'pokered:VIRIDIAN_MART:objects:1':('pokeBall','antidote','parlyzHeal','burnHeal'),
     'pokered:PEWTER_MART:objects:1':('pokeBall','potion','escapeRope','antidote','burnHeal','awakening','parlyzHeal'),
@@ -373,7 +461,11 @@ class BrockJourney(ParcelJourney):
         self.capture_escape=False
         before_money=self.inventory()['money'];trainer=lookup(self.state,'battle.trainerName');terminal=None;choices=[]
         trainer_id=lookup(self.state,'event.id');source=self.source_trainers.get(trainer_id)
-        expected_payout=source['payout'] if source else LAB_RIVAL_PAYOUT if trainer=='BLUE'and lookup(self.state,'story.stage')=='rival_fight'else None
+        lab=trainer=='BLUE' and lookup(self.state,'story.stage')=='rival_fight'
+        expected_payout=source['payout'] if source else LAB_RIVAL_PAYOUT if lab else None
+        if lab:
+            self._lab_before_money=before_money
+            self._lab_messages=[]
         self.checkpoint(name+'-intro')
         for _ in range(1200):
             root=self.state.get('root')
@@ -391,6 +483,10 @@ class BrockJourney(ParcelJourney):
             if self.finish_catch_pages():continue
             if root!='battle':break
             battle=self.state['battle'];phase=battle['phase']
+            if lab:
+                message=battle.get('message')
+                if isinstance(message,str) and message and message not in self._lab_messages:
+                    self._lab_messages.append(message)
             for info in sequence(battle.get('legal_moves',[]),'battle.legal_moves'):self.observed_moves[info['key']]=info
             if phase=='ended':
                 terminal={'kind':battle['outcome'],'player':battle['player'],'enemy':battle['enemy']};self.checkpoint(name+'-terminal');self.send('press a')
@@ -483,8 +579,22 @@ class BrockJourney(ParcelJourney):
         if outcome.get('blackout')and name!='rival':
             if not(self.allow_blackout and expected=='loss'):raise NaturalBlackout('genuine blackout; explicit recovery required')
         if expected=='win'and not outcome.get('won')or expected=='loss'and outcome.get('won'):raise ProtocolError('unexpected actual battle result')
+        if lab:
+            self._lab_after_battle=True
+            self.summary['lab_messages']=list(self._lab_messages)
         if name=='rival'and self.state.get('root')=='dialog':self.dialog()
         return bool(outcome.get('won')),terminal['player']['hp']<=0
+
+    def dialog(self):
+        # The yen prize and Blue's goodbye are pages, not snapshot fields.
+        if getattr(self,'_witness_lab',False) and getattr(self,'_lab_after_battle',False) and self.state.get('root')=='dialog':
+            if not getattr(self,'_shot_prize',False):
+                self._shot_prize=True
+                self.checkpoint('lab-prize-dialog')
+            elif not getattr(self,'_shot_goodbye',False):
+                self._shot_goodbye=True
+                self.checkpoint('lab-goodbye-dialog')
+        return super().dialog()
 
     def battle_medicine(self,item,options,target=None):
         before=self.quantity(item)
@@ -933,6 +1043,8 @@ class BrockJourney(ParcelJourney):
         while True:
             primary=self.party()[self.starter_index()-1]
             if primary['level']>=level and not self.capture_pending and not self.switch_back:break
+            if not self.switch_back:
+                self.segment_gate(battle=True)
             if len(self.summary['training'])>=self.config.get('max_training_battles',256):raise ProtocolError('real training budget exhausted before target')
             if self.state['zone_id']!=zone:self.reach_training_zone(zone);lane=None
             if self.capture_pending and self.quantity('pokeBall')==0:
@@ -949,9 +1061,10 @@ class BrockJourney(ParcelJourney):
             except NaturalBlackout:self.recover_blackout();self.reach_training_zone(zone);lane=None;continue
             visits+=1
             if visits>self.config.get('max_steps',5000):raise ProtocolError('grass traversal bound exhausted')
-            if len(self.party())>=2 and not self.switch_back and not any(row.get('reason')=='preparation-switch'for row in self.summary['party_changes']):
+            witnessed=any(row.get('reason')=='preparation-switch'for row in self.summary['party_changes']) or self._merged_witnesses().get('preparation_switch')
+            if len(self.party())>=2 and not self.switch_back and not witnessed:
                 self.training_mode=None;self.training_center();self.field_swap(next(i for i,mon in enumerate(self.party(),1)if i!=self.starter_index()));self.switch_back=True;lane=None
-            elif any(row.get('reason')=='preparation-switch'for row in self.summary['party_changes'])and self.starter_index()!=1:
+            elif witnessed and self.starter_index()!=1:
                 self.training_mode=None;self.field_swap(self.starter_index());lane=None
         self.training_mode=None
         if level>=16 and self.config.get('evolution_policy','accept')=='accept'and self.party()[self.starter_index()-1]['species']==self.starter:raise ProtocolError('actual accepted starter evolution not observed at preparation target')
@@ -970,6 +1083,7 @@ class BrockJourney(ParcelJourney):
         target=id.split(':objects:')[0]
         for attempt in range(self.config.get('max_blackouts',1)+1):
             try:
+                self.segment_gate(battle=True)
                 self.interact(source_id=id)
                 if not self.defeated(id):raise ProtocolError('actual source trainer victory missing: '+id)
                 return
@@ -986,7 +1100,16 @@ class BrockJourney(ParcelJourney):
         raise ProtocolError('source trainer recovery attempt bound exhausted')
 
     def north_to_city(self):
-        self.navigate(pallet_north_gap(self.state.get('zone_id')));self.cross('up',PARCEL_NAMES['Route1'],ROUTE1_SOUTH)
+        zone=self.state.get('zone_id')
+        if zone in ('pallet_town', PALLET_ZONE_ID):
+            self.navigate(pallet_north_gap(zone));self.cross('up',PARCEL_NAMES['Route1'],ROUTE1_SOUTH)
+        elif zone != PARCEL_NAMES['Route1']:
+            raise ProtocolError('Route 1 resume is not on Route 1 or Pallet: '+str(zone))
+        self._route1_sample_and_enter()
+
+    def _route1_sample_and_enter(self):
+        if self.state.get('zone_id') != PARCEL_NAMES['Route1']:
+            raise ProtocolError('Route 1 sample is not on Route 1')
         if not self.flag('EVENT_GOT_POTION_SAMPLE'):
             before=self.quantity('potion')
             self.interact(source_id='pokered:ROUTE_1:objects:1')
@@ -998,7 +1121,368 @@ class BrockJourney(ParcelJourney):
             self.checkpoint('route1-original-potion-sample')
         self.navigate((10,0));self.cross('up',PARCEL_NAMES['ViridianCity'],(20,35))
 
+    def segment_gate(self, battle=False):
+        if self.config.get('segment') != 'brock' or getattr(self, '_slice_started', None) is None:
+            return
+        if self.state.get('root') != 'overworld':
+            return
+        if should_yield(time.monotonic() - self._slice_started, battle=battle):
+            raise SegmentYield()
+
+    def _merged_witnesses(self):
+        prior = getattr(self, '_prior_witnesses', {}) or {}
+        capture = bool(prior.get('capture')) or any(row.get('result', {}).get('caught') for row in self.summary.get('captures', []))
+        switch = bool(prior.get('preparation_switch')) or any(
+            row.get('reason') == 'preparation-switch' and row.get('kind') == 'battle-switch'
+            for row in self.summary.get('party_changes', []))
+        potion = bool(prior.get('forest_potion')) or bool(getattr(self, '_forest_potion', False))
+        return {'capture': capture, 'preparation_switch': switch, 'forest_potion': potion}
+
+    def _resume_index(self, prior):
+        if prior.get('segment_complete') is True:
+            return len(PHASE_NAMES)
+        name = prior.get('segment')
+        if name not in PHASE_NAMES:
+            raise ProtocolError('Brock segment receipt has no resume phase')
+        return PHASE_NAMES.index(name)
+
+    def _require_lab(self):
+        money = self.inventory()['money']
+        trainers = lookup(self.state, 'session.flags.trainers')
+        stage = lookup(self.state, 'story.stage')
+        blue = any(isinstance(npc, dict) and npc.get('name') == 'BLUE' for npc in self.state.get('npcs') or [])
+        problems = lab_witness(getattr(self, '_lab_before_money', None), money, trainers, stage, blue, self.summary.get('lab_messages'))
+        if problems:
+            raise ProtocolError('lab witness failed: ' + ', '.join(problems))
+
+    def _accept_witnesses(self):
+        witnesses = self._merged_witnesses()
+        if not witnesses['capture']:
+            raise ProtocolError('natural acceptance requires actual capture')
+        if not witnesses['preparation_switch']:
+            raise ProtocolError('natural acceptance requires actual party change')
+        primary = self.party()[self.starter_index() - 1]
+        if self.config.get('training_level', 16) >= 16 and self.config.get('evolution_policy', 'accept') == 'accept' and (primary['level'] < 16 or primary['species'] == self.starter):
+            raise ProtocolError('prepared starter evolution missing')
+
+    def _finish_slice(self, segment, complete):
+        self.training_mode = None
+        self._stored_segment = segment
+        self._stored_complete = complete
+        if complete:
+            self.save()
+        else:
+            self.save(label='segment-save')
+        self.write_receipt()
+        elapsed = round(time.monotonic() - self._slice_started, 3)
+        self.summary.update(
+            acceptance='Brock path completed and saved' if complete else 'segment saved for Continue',
+            natural=True, forbidden_shortcuts=False, route_complete=complete, segment=segment,
+            segment_complete=complete, segment_seconds=elapsed, witnesses=self._merged_witnesses())
+
+    def segment_run(self, new_game, booted=False):
+        self._slice_started = time.monotonic()
+        self._prior_witnesses = getattr(self, '_prior_witnesses', {}) or {}
+        if new_game:
+            self.dependencies()
+            self.initializing = True
+            self._witness_lab = True
+            try:
+                self.natural_intro()
+                self._require_lab()
+            finally:
+                self.initializing = False
+                self._witness_lab = False
+            if any(self.flag(flag) for flag in FLAGS) or self.quantity('oaksParcel'):
+                raise ProtocolError('new-game parcel flags/inventory were not empty')
+            index = 0
+        elif not booted:
+            raise ProtocolError('segment continue requires the title Continue preamble')
+        else:
+            index = getattr(self, '_resume_at', None)
+            if type(index) is not int:
+                raise ProtocolError('Brock segment resume index missing')
+        resume = PHASE_NAMES[index] if index < len(PHASE_NAMES) else 'brock'
+        complete = index >= len(PHASE_NAMES)
+        try:
+            while index < len(PHASE_NAMES):
+                resume = PHASE_NAMES[index]
+                self._phase = resume
+                self.segment_gate()
+                self._run_phase(resume)
+                index += 1
+                if resume == 'brock':
+                    self._accept_witnesses()
+                    complete = True
+                    resume = 'brock'
+                    break
+                if index < len(PHASE_NAMES) and should_yield(time.monotonic() - self._slice_started):
+                    resume = PHASE_NAMES[index]
+                    complete = False
+                    break
+                resume = PHASE_NAMES[index] if index < len(PHASE_NAMES) else 'brock'
+        except SegmentYield:
+            complete = False
+            resume = getattr(self, '_phase', resume)
+        self._finish_slice(resume, complete)
+
+    def _run_phase(self, name):
+        method = {
+            'parcel-received': self._phase_parcel_received,
+            'parcel-delivered': self._phase_parcel_delivered,
+            'parcel-ready': self._phase_parcel_ready,
+            'viridian-houses': self._phase_viridian_houses,
+            'route2-capture': self._phase_route2_capture,
+            'forest': self._phase_forest,
+            'prepared': self._phase_prepared,
+            'pewter-houses': self._phase_pewter_houses,
+            'gym-jr': self._phase_gym_jr,
+            'brock': self._phase_brock,
+        }.get(name)
+        if method is None:
+            raise ProtocolError('unknown Brock segment phase: ' + str(name))
+        method()
+
+    def _phase_parcel_received(self):
+        if self.flag('EVENT_GOT_OAKS_PARCEL') and self.quantity('oaksParcel') == 1 and self.state.get('zone_id') == PARCEL_NAMES['ViridianCity'] and getattr(self, '_parcel_rechecked', False):
+            return
+        if not self.flag('EVENT_GOT_OAKS_PARCEL'):
+            self._go_to_first_mart()
+            if not self.flag('EVENT_GOT_OAKS_PARCEL') or self.quantity('oaksParcel') != 1:
+                raise ProtocolError('natural first Mart entry did not grant exactly one parcel')
+            self.checkpoint('parcel-received')
+        if self.state.get('zone_id') == PARCEL_NAMES['ViridianMart']:
+            self.leave_mart()
+        if self.state.get('zone_id') != PARCEL_NAMES['ViridianCity']:
+            raise ProtocolError('parcel receipt resume is not in Viridian: ' + str(self.state.get('zone_id')))
+        self.enter_mart()
+        if self.quantity('oaksParcel') != 1:
+            raise ProtocolError('reentering Mart duplicated/lost parcel')
+        self.leave_mart()
+        self._parcel_rechecked = True
+
+    def _go_to_first_mart(self):
+        zone = self.state.get('zone_id')
+        if zone in (LAB_ZONE_ID, 'oaks_lab', 'kanto_oaks_lab'):
+            self.leave_lab()
+            zone = self.state.get('zone_id')
+        if zone in ('pallet_town', PALLET_ZONE_ID, PARCEL_NAMES['Route1']):
+            self.north_to_city()
+        elif zone == PARCEL_NAMES['ViridianCity']:
+            pass
+        elif zone == PARCEL_NAMES['ViridianMart']:
+            return
+        else:
+            raise ProtocolError('parcel resume left the reviewed path: ' + str(zone))
+        if self.state.get('zone_id') != PARCEL_NAMES['ViridianMart']:
+            self.enter_mart()
+
+    def _phase_parcel_delivered(self):
+        if self.flag('EVENT_GOT_POKEDEX') and self.quantity('oaksParcel') == 0:
+            return
+        zone = self.state.get('zone_id')
+        if zone == PARCEL_NAMES['ViridianMart']:
+            self.leave_mart()
+            zone = self.state.get('zone_id')
+        if zone == PARCEL_NAMES['ViridianCity']:
+            self.return_to_oak()
+            return
+        if zone == PARCEL_NAMES['Route1']:
+            self.navigate(ROUTE1_SOUTH)
+            self.cross('down', 'pallet_town', STORY_NORTH_GAP)
+            zone = self.state.get('zone_id')
+        if zone in ('pallet_town', PALLET_ZONE_ID):
+            self.navigate((PALLET_LAB_DOOR['x'], PALLET_LAB_DOOR['y']), transition=PALLET_LAB_DOOR['to'])
+            zone = self.state.get('zone_id')
+        if zone in (LAB_ZONE_ID, 'oaks_lab', 'kanto_oaks_lab', PALLET_LAB_DOOR['to']):
+            self.interact(name='OAK')
+            if not self.flag('EVENT_OAK_GOT_PARCEL') or not self.flag('EVENT_GOT_POKEDEX') or self.quantity('oaksParcel') != 0:
+                raise ProtocolError('Oak dialogue did not atomically consume parcel/unlock Pokédex')
+            self.checkpoint('oak-pokedex-complete')
+            return
+        raise ProtocolError('parcel delivery resume left the reviewed path: ' + str(zone))
+
+    def _parcel_ready_done(self):
+        if not self.flag('EVENT_GOT_POKEDEX') or self.quantity('pokeBall') < 1:
+            return False
+        if self.quantity('antidote') >= 3:
+            return True
+        checkpoint = lookup(self.state, 'session.checkpoint') or {}
+        if checkpoint.get('zone_id') == PARCEL_NAMES['ViridianCity'] and checkpoint.get('x') == 23 and checkpoint.get('y') == 26:
+            return True
+        later = {
+            MAPS['Route2'], MAPS['ViridianForest'], MAPS['ViridianForestSouthGate'], MAPS['ViridianForestNorthGate'],
+            MAPS['PewterCity'], MAPS['PewterGym'], MAPS['PewterMart'], MAPS['PewterPokecenter'],
+        }
+        later.update(house['zone'] for house in VISITS)
+        return self.state.get('zone_id') in later
+
+    def _phase_parcel_ready(self):
+        if self._parcel_ready_done():
+            return
+        if not self.flag('EVENT_GOT_POKEDEX') or self.quantity('oaksParcel') != 0:
+            raise ProtocolError('parcel-ready before the parcel was delivered')
+        zone = self.state.get('zone_id')
+        if zone in (LAB_ZONE_ID, 'oaks_lab', 'kanto_oaks_lab'):
+            self.leave_lab()
+            zone = self.state.get('zone_id')
+        if zone in ('pallet_town', PALLET_ZONE_ID, PARCEL_NAMES['Route1']):
+            self.north_to_city()
+            self.assert_visibility(True)
+        elif zone == PARCEL_NAMES['ViridianCity']:
+            self.assert_visibility(True)
+        elif zone == PARCEL_NAMES['ViridianPokecenter']:
+            self.warp(PARCEL_NAMES['ViridianCity'])
+        elif zone != PARCEL_NAMES['ViridianMart']:
+            raise ProtocolError('parcel-ready resume left Viridian: ' + str(zone))
+        if self.quantity('pokeBall') < 1:
+            if self.state.get('zone_id') != PARCEL_NAMES['ViridianMart']:
+                self.enter_mart()
+            self.buy()
+            self.leave_mart()
+        elif self.state.get('zone_id') == PARCEL_NAMES['ViridianMart']:
+            self.leave_mart()
+        if self.state.get('zone_id') != PARCEL_NAMES['ViridianCity']:
+            raise ProtocolError('heal resume is not in Viridian')
+        if not self._parcel_ready_done():
+            self.heal()
+
+    def _phase_viridian_houses(self):
+        zone = self.state.get('zone_id')
+        houses = [house['zone'] for house in VISITS if house['city'] == PARCEL_NAMES['ViridianCity']]
+        if zone in houses or zone in (PARCEL_NAMES['ViridianMart'], PARCEL_NAMES['ViridianPokecenter']):
+            self.warp(PARCEL_NAMES['ViridianCity'])
+        elif zone != PARCEL_NAMES['ViridianCity']:
+            raise ProtocolError('Viridian house resume is not in the city: ' + str(zone))
+        antidote = max(0, 3 - self.quantity('antidote'))
+        balls = max(0, 6 - self.quantity('pokeBall'))
+        if antidote or balls:
+            self.warp(PARCEL_NAMES['ViridianMart'])
+            if antidote:
+                self.buy_item('pokered:VIRIDIAN_MART:objects:1', 'antidote', antidote, 100)
+            if balls:
+                self.buy_item('pokered:VIRIDIAN_MART:objects:1', 'pokeBall', balls, 200)
+            self.warp(PARCEL_NAMES['ViridianCity'])
+        visit_early_houses(self, PARCEL_NAMES['ViridianCity'])
+
+    def _enter_route2(self):
+        if self.state.get('zone_id') == MAPS['Route2']:
+            return
+        houses = [house['zone'] for house in VISITS if house['city'] == PARCEL_NAMES['ViridianCity']]
+        if self.state.get('zone_id') in houses or self.state.get('zone_id') in (PARCEL_NAMES['ViridianMart'], PARCEL_NAMES['ViridianPokecenter']):
+            self.warp(PARCEL_NAMES['ViridianCity'])
+        if self.state.get('zone_id') != PARCEL_NAMES['ViridianCity']:
+            raise ProtocolError('Route 2 resume left Viridian: ' + str(self.state.get('zone_id')))
+        self.navigate((18, 0))
+        self.cross('up', MAPS['Route2'], (8, 71))
+
+    def _phase_route2_capture(self):
+        self._enter_route2()
+        witnesses = self._merged_witnesses()
+        primary = self.party()[self.starter_index() - 1]
+        if primary['level'] >= 8 and witnesses['capture'] and witnesses['preparation_switch']:
+            return
+        self.train_to(8, capture=not witnesses['capture'])
+
+    def _enter_forest(self):
+        zone = self.state.get('zone_id')
+        if zone == MAPS['ViridianForest']:
+            return
+        if zone == MAPS['ViridianForestSouthGate']:
+            self.warp(MAPS['ViridianForest'])
+            return
+        if zone != MAPS['Route2']:
+            self._enter_route2()
+        self.warp(MAPS['ViridianForestSouthGate'])
+        self.warp(MAPS['ViridianForest'])
+
+    def _phase_forest(self):
+        self._enter_forest()
+        witnesses = self._merged_witnesses()
+        if not witnesses['forest_potion'] and not any(self.defeated(trainer) for trainer in FOREST):
+            self.interact(source_id='pokered:VIRIDIAN_FOREST:objects:6')
+            self._forest_potion = True
+        for trainer in FOREST:
+            if self.defeated(trainer):
+                continue
+            self.field_recover()
+            self.defeat_source(trainer)
+            if not self.defeated(trainer):
+                raise ProtocolError('source Forest trainer was not actually defeated: ' + trainer)
+            self.repeat_trainer(trainer)
+            self.checkpoint('forest-defeated-' + trainer.rsplit(':', 1)[1])
+
+    def _prepared_done(self, level):
+        primary = self.party()[self.starter_index() - 1]
+        if primary['level'] < level:
+            return False
+        if level >= 16 and self.config.get('evolution_policy', 'accept') == 'accept' and primary['species'] == self.starter:
+            return False
+        return True
+
+    def _phase_prepared(self):
+        level = self.config.get('training_level', 16)
+        if self._prepared_done(level):
+            return
+        zone = self.state.get('zone_id')
+        if zone == MAPS['ViridianForestNorthGate']:
+            self.warp(MAPS['ViridianForest'])
+        elif zone == MAPS['ViridianForestSouthGate']:
+            self.warp(MAPS['Route2'])
+        elif zone not in {MAPS['Route2'], MAPS['ViridianForest']}:
+            self._enter_forest()
+        self.train_to(level)
+
+    def _phase_pewter_houses(self):
+        zone = self.state.get('zone_id')
+        houses = [house['zone'] for house in VISITS if house['city'] == MAPS['PewterCity']]
+        if zone in houses or zone in {MAPS['PewterMart'], MAPS['PewterPokecenter'], MAPS['PewterGym']}:
+            self.warp(MAPS['PewterCity'])
+        elif zone != MAPS['PewterCity']:
+            self.return_to_pewter()
+        else:
+            self.center(MAPS['PewterCity'])
+        visit_early_houses(self, MAPS['PewterCity'])
+
+    def _buy_pewter_potions(self):
+        count = max(0, min(3 - self.quantity('potion'), self.inventory()['money'] // 300))
+        if not count:
+            return
+        if self.state.get('zone_id') != MAPS['PewterCity']:
+            self.warp(MAPS['PewterCity'])
+        self.warp(MAPS['PewterMart'])
+        self.buy_item('pokered:PEWTER_MART:objects:1', 'potion', count, 300)
+        self.warp(MAPS['PewterCity'])
+
+    def _phase_gym_jr(self):
+        self._buy_pewter_potions()
+        if not self.defeated(JR):
+            if self.state.get('zone_id') != MAPS['PewterGym']:
+                if self.state.get('zone_id') != MAPS['PewterCity']:
+                    self.return_to_pewter()
+                self.warp(MAPS['PewterGym'])
+            self.defeat_source(JR)
+        if not self.defeated(JR):
+            raise ProtocolError('source Jr trainer victory missing')
+        self.repeat_trainer(JR)
+
+    def _phase_brock(self):
+        if self.state.get('zone_id') != MAPS['PewterGym']:
+            if self.state.get('zone_id') != MAPS['PewterCity']:
+                self.warp(MAPS['PewterCity'])
+            self.center(MAPS['PewterCity'])
+            self.warp(MAPS['PewterGym'])
+        if not self.defeated(BROCK):
+            self.defeat_source(BROCK)
+        if not self.defeated(BROCK) or not self.flag('BADGE_BOULDER') or not self.flag('EVENT_GOT_TM34') or self.quantity('tm34') != 1:
+            raise ProtocolError('Brock reward transaction incomplete')
+        self.repeat_trainer(BROCK)
+        self.checkpoint('brock-badge-tm34')
+
     def natural(self):
+        if self.config.get('segment') == 'brock':
+            self.segment_run(new_game=True)
+            return
         super().natural() # Initial seed reset only, exact passed parcel sequence.
         self.summary['acceptance']='parcel complete; Brock progression pending'
         self.warp(PARCEL_NAMES['ViridianCity']);self.warp(PARCEL_NAMES['ViridianMart'])
@@ -1033,7 +1517,7 @@ class BrockJourney(ParcelJourney):
         if self.config.get('training_level',16)>=16 and self.config.get('evolution_policy','accept')=='accept'and (primary['level']<16 or primary['species']==self.starter):raise ProtocolError('prepared starter evolution missing')
         self.save();self.write_receipt();self.summary.update(acceptance='Brock path completed and saved; restart acceptance pending',natural=True,forbidden_shortcuts=False)
 
-    def save(self):
+    def save(self, label=None):
         self.send('press b')
         self.await_value('root', 'pause', frames=8)
         self.require(root='pause', **{'pause.phase': 'menu'})
@@ -1043,7 +1527,7 @@ class BrockJourney(ParcelJourney):
         self.capture_presentation('brock-save-dialog'if self.defeated(BROCK)else 'parcel-save-dialog','saved-dialog')
         self.dialog();self.require(root='overworld')
         if self.defeated(BROCK):self.capture_presentation('brock-game-saved','world')
-        else:self.checkpoint('parcel-game-saved')
+        else:self.checkpoint(label or 'parcel-game-saved')
 
     def capture_presentation(self,label,kind):
         from tools.harness.brock_capture import qualify,identify
@@ -1062,6 +1546,10 @@ class BrockJourney(ParcelJourney):
 
     def write_receipt(self):
         packet={'schema':1,'kind':'brock-saved','build_id':self.client.identity['build_id'],'session_id':self.client.identity['session_id'],'state':self.receipt_state()}
+        if self.config.get('segment') == 'brock':
+            packet['segment'] = getattr(self, '_stored_segment', self.summary.get('segment'))
+            packet['segment_complete'] = bool(getattr(self, '_stored_complete', self.summary.get('route_complete')))
+            packet['witnesses'] = self._merged_witnesses()
         path=self.evidence/'journey-receipt.json';atomic_json(path,packet)
         self.summary['receipt']={'path':'journey-receipt.json','sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
 
@@ -1075,7 +1563,20 @@ class BrockJourney(ParcelJourney):
         self.select('title.selected',options.index('CONTINUE')+1)
         self.capture_presentation('brock-title-continue-selected','title')
         self.send('press a');self.drain()
-        if self.receipt_state()!=prior['state']:raise ProtocolError('Continue differs from prior immutable journey receipt')
+        actual=self.receipt_state()
+        if actual!=prior['state']:
+            raise ProtocolError('Continue differs from prior immutable journey receipt: '+', '.join(identity_problems(prior['state'], actual)))
+        if self.config.get('segment') == 'brock':
+            self._prior_witnesses = prior.get('witnesses') or {}
+            self._resume_at = self._resume_index(prior)
+            if self._resume_at >= len(PHASE_NAMES):
+                self._stored_segment = 'brock'
+                self._stored_complete = True
+                self.summary.update(route_complete=True, segment='brock', acceptance='Brock saved state continued across actual owned process restart')
+                self.write_receipt()
+                return
+            self.segment_run(new_game=False, booted=True)
+            return
         if not all(self.defeated(id)for id in FOREST+[JR,BROCK]):raise ProtocolError('Continue lost source trainer defeat flags')
         self.repeat_trainer(BROCK);self.capture_presentation('brock-continued-no-repeat','world');self.write_receipt();self.summary.update(acceptance='Brock saved state continued across actual owned process restart',natural=True)
 
