@@ -35,8 +35,8 @@ class Journey:
         self.summary = {"schema": 1, "journey": config, "checkpoints": self.checkpoints,
                         "recordings": self.recordings, "fixtures": self.fixtures}
 
-    def send(self, *commands):
-        result = JourneyClient(self.client).send(list(commands), timeout=60, max_frames=1800)
+    def send(self, *commands, timeout=60):
+        result = JourneyClient(self.client).send(list(commands), timeout=timeout, max_frames=1800)
         self.state = result["snapshot"]
         for command in commands:
             if isinstance(command, str):

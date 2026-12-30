@@ -464,7 +464,9 @@ class ParcelJourney(Journey):
                     raise ProtocolError("natural parcel initialization accepts only a seed")
             elif op not in {"press", "hold", "release", "wait", "shot", "record", "snapshot", "await", "assert"}:
                 raise ProtocolError("non-input parcel action forbidden: " + str(op))
-        return super().send(*commands)
+        # A city reload on this host returned in 57.6s. The 60s budget then
+        # cancelled the next step before the runtime answered.
+        return super().send(*commands, timeout=180)
 
     def reset(self, **options):
         if not self.initializing or self.initialized:

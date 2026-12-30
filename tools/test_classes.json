@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1737,
+    "pure-host": 1738,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1215,6 +1215,7 @@
     "tools.tests.test_parcel_journey.ParcelPlannerTests.test_natural_guard_rejects_teleport_later_fixture_and_inventory_injection": "pure-host",
     "tools.tests.test_parcel_journey.ParcelPlannerTests.test_natural_rejects_outcome_fixture_and_failure_writes_normal_summary": "pure-host",
     "tools.tests.test_parcel_journey.ParcelPlannerTests.test_other_doors_cannot_be_shortcuts_and_grass_stays_available": "pure-host",
+    "tools.tests.test_parcel_journey.ParcelPlannerTests.test_parcel_commands_wait_through_a_slow_map_reload": "pure-host",
     "tools.tests.test_parcel_journey.ParcelPlannerTests.test_pause_item_and_save_follow_actual_option_names_after_dex_unlock": "pure-host",
     "tools.tests.test_parcel_journey.ParcelPlannerTests.test_real_collision_detour_and_no_path": "pure-host",
     "tools.tests.test_parcel_journey.ParcelPlannerTests.test_wild_ready_intro_waits_for_inactive_command_menu_before_run": "pure-host",

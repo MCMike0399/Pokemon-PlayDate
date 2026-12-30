@@ -41,6 +41,21 @@ class ParcelPlannerTests(unittest.TestCase):
                 with self.subTest(flags=flags), self.assertRaises(ProtocolError):
                     journey.flag("EVENT_GOT_POKEDEX")
 
+    def test_parcel_commands_wait_through_a_slow_map_reload(self):
+        # A Viridian door reload returned in 57.6s, inside the 60s client budget.
+        # The next step was cancelled. Parcel commands wait longer. Other journeys stay at 60.
+        forwarded = []
+
+        class Client:
+            def send(self, commands, timeout=60, max_frames=1800):
+                forwarded.append(timeout)
+                return {"snapshot": {}}
+
+        with tempfile.TemporaryDirectory(dir="/var/tmp") as directory:
+            journey = ParcelJourney(Client(), directory, {"name": "parcel-natural"})
+            journey.send("press a")
+        self.assertGreater(forwarded[0], 60)
+
     def test_pause_item_and_save_follow_actual_option_names_after_dex_unlock(self):
         with tempfile.TemporaryDirectory() as directory:
             journey = ParcelJourney(FakeClient(), directory, {"name": "parcel-natural"})
