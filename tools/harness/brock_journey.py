@@ -9,7 +9,7 @@ import heapq
 import json
 import math
 from pathlib import Path
-from tools.harness.parcel_journey import ParcelJourney, Geometry, Step, sequence, load_geometry, project_connection, pallet_north_gap, ROUTE1_SOUTH, NAMES as PARCEL_NAMES, REVISION
+from tools.harness.parcel_journey import ParcelJourney, Geometry, Step, sequence, load_geometry, project_connection, arrival_zone_id, pallet_north_gap, ROUTE1_SOUTH, NAMES as PARCEL_NAMES, REVISION
 from tools.harness.journeys import lookup, DIRECTIONS, LAB_RIVAL_PAYOUT
 from tools.harness.protocol import ProtocolError, atomic_json
 
@@ -559,8 +559,12 @@ class BrockJourney(ParcelJourney):
         return project_connection(self.models,self.state['zone_id'],point,direction)
 
     def cross(self,direction,zone,destination):
+        # The door label stays pallet_town. Story doors publish that id.
+        # The imported lab door publishes pokered:PALLET_TOWN.
         if self.project(direction)!=(zone,destination):raise ProtocolError('requested crossing differs from source header')
-        self.send('press '+direction,'wait 12');self.drain();self.require(zone_id=zone,**{'player.x':destination[0],'player.y':destination[1]})
+        before=self.state['zone_id']
+        self.send('press '+direction,'wait 12');self.drain()
+        self.require(zone_id=arrival_zone_id(zone,destination,origin=before),**{'player.x':destination[0],'player.y':destination[1]})
 
     def warp_projection(self,event):
         destination=event['destination'];constant=destination.get('map')

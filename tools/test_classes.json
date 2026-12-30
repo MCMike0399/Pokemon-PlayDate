@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1782,
+    "pure-host": 1783,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1254,6 +1254,7 @@
     "tools.tests.test_parcel_journey.ParcelPlannerTests.test_real_collision_detour_and_no_path": "pure-host",
     "tools.tests.test_parcel_journey.ParcelPlannerTests.test_wild_ready_intro_waits_for_inactive_command_menu_before_run": "pure-host",
     "tools.tests.test_parcel_journey.PinnedParcelPlannerTests.test_all_required_source_routes_exist_and_south_route_uses_real_ledges": "pure-host",
+    "tools.tests.test_parcel_journey.PinnedParcelPlannerTests.test_brock_lab_exit_publishes_the_imported_pallet_id": "pure-host",
     "tools.tests.test_parcel_journey.PinnedParcelPlannerTests.test_brock_north_uses_the_shared_pallet_gap": "pure-host",
     "tools.tests.test_parcel_journey.PinnedParcelPlannerTests.test_imported_lab_exit_still_publishes_the_pokered_pallet": "pure-host",
     "tools.tests.test_parcel_journey.PinnedParcelPlannerTests.test_lab_exit_lands_on_the_imported_pallet_id": "pure-host",

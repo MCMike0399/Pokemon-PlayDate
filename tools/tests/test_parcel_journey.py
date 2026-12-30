@@ -395,6 +395,30 @@ class PinnedParcelPlannerTests(unittest.TestCase):
         self.assertEqual(journey.state["zone_id"], NAMES["Route1"])
         self.assertEqual(journey.position(), (10, 35))
 
+    def test_brock_lab_exit_publishes_the_imported_pallet_id(self):
+        # Brock shares the parcel lab door. The live id is pokered:PALLET_TOWN.
+        from tools.harness.brock_journey import BrockJourney
+        journey = object.__new__(BrockJourney)
+        journey.models = self.models
+        journey.state = {
+            "root": "overworld",
+            "zone_id": LAB_ZONE_ID,
+            "player": {"x": LAB_EXIT[0], "y": LAB_EXIT[1], "settled": True},
+        }
+
+        def send(*_commands):
+            journey.state = {
+                "root": "overworld",
+                "zone_id": PALLET_ZONE_ID,
+                "player": {"x": PALLET_OUTSIDE_LAB[0], "y": PALLET_OUTSIDE_LAB[1], "settled": True},
+            }
+
+        journey.send = send
+        journey.drain = lambda: None
+        journey.cross("down", "pallet_town", PALLET_OUTSIDE_LAB)
+        self.assertEqual(journey.state["zone_id"], PALLET_ZONE_ID)
+        self.assertEqual(journey.position(), PALLET_OUTSIDE_LAB)
+
     def test_brock_north_uses_the_shared_pallet_gap(self):
         # Brock walks the parcel sequence. The imported town and the story
         # town do not share a north cell, and Brock must not keep a second copy.
