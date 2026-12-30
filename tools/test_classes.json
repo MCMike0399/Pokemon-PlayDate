@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1709,
+    "pure-host": 1717,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -496,7 +496,15 @@
     "tools.tests.test_earned_b_move_generation.EarnedBProducerTests.test_current_payload_deletion_rollback_and_undeclared_intermediates_reject": "pure-host",
     "tools.tests.test_earned_b_move_generation.EarnedBProducerTests.test_current_rule_deletion_wrong_type_wrong_identity_and_scalar_mutants_reject": "pure-host",
     "tools.tests.test_earned_b_move_generation.EarnedBProducerTests.test_exact_epoch16_to17_five_rows_and_idempotent_regeneration": "pure-host",
+    "tools.tests.test_endgame_abilities.EndgameAbilityTests.test_download_raises_the_weaker_defense_side_on_entry": "pure-host",
+    "tools.tests.test_endgame_abilities.EndgameAbilityTests.test_flame_body_burns_contact_attackers_except_fire": "pure-host",
+    "tools.tests.test_endgame_abilities.EndgameAbilityTests.test_hyper_cutter_blocks_opponent_attack_drops": "pure-host",
+    "tools.tests.test_endgame_abilities.EndgameAbilityTests.test_leaf_guard_blocks_status_and_yawn_in_sun": "pure-host",
+    "tools.tests.test_endgame_abilities.EndgameAbilityTests.test_light_ball_follows_party_species_through_transform": "pure-host",
+    "tools.tests.test_endgame_abilities.EndgameAbilityTests.test_magnet_pull_traps_steel_switch_and_flee": "pure-host",
     "tools.tests.test_endgame_abilities.EndgameAbilityTests.test_roster_abilities_do_their_gen5_effect_or_fail_out_loud": "pure-host",
+    "tools.tests.test_endgame_abilities.EndgameAbilityTests.test_thick_club_doubles_cubone_and_marowak_physical_attack": "pure-host",
+    "tools.tests.test_endgame_abilities.EndgameAbilityTests.test_volt_absorb_heals_and_stops_electric_moves": "pure-host",
     "tools.tests.test_endgame_story.EndgameStoryTests.test_decisions_follow_the_story": "pure-host",
     "tools.tests.test_endgame_story.EndgameStoryTests.test_generated_story_matches_the_pinned_sources": "pure-host",
     "tools.tests.test_entry_ability_witness_math.EntryAbilityWitnessMath.test_primary_critical_guard_and_gen5_formula": "pure-host",

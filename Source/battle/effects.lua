@@ -83,6 +83,9 @@ local commonHooks = {
     -- Thick Fat, Iron Fist, Reckless, Pressure, Hydration, and Lightning Rod.
     [7]="statusImmunity", [31]="absorbsMove", [34]="speed", [46]="pressure",
     [47]="basePower", [89]="basePower", [93]="residual", [120]="basePower",
+    -- Volt Absorb, Magnet Pull, Flame Body, Hyper Cutter, Download, Leaf Guard.
+    [10]="absorbsMove", [42]="withdrawBlocked", [49]="afterHit",
+    [52]="canDropStat", [88]="entry", [102]="statusImmunity",
 }
 -- Gen V Iron Fist (ps onBasePower 0x1333). Punch is the move, not the species.
 local ironFistMoves = {
@@ -399,6 +402,12 @@ function BattleEffects:statusImmunity(mon,status)
     if self:effectiveAbility(mon)==17 and (status=="poison" or status=="badPoison") then return "Immunity" end
     if self:effectiveAbility(mon)==20 and status=="confuse" then return "Own Tempo" end
     if self:livingAbility(mon,7) and status=="paralyze" then return "Limber" end
+    -- Gen V Leaf Guard blocks major status in harsh sunlight. Yawn asks for sleep.
+    if self:livingAbility(mon,102) and self:weatherId()=="sunnyday"
+        and (status=="burn" or status=="paralyze" or status=="poison" or status=="badPoison"
+            or status=="sleep" or status=="freeze") then
+        return "Leaf Guard"
+    end
 end
 -- Forewarn uses declared base power, never effective power, PP or damage.
 -- Gen5's fixed/variable-power attacks (including the reachable Low Kick) rank80.
@@ -468,7 +477,25 @@ function BattleEffects:entry(mon)
                 self.battle:say(mon.name .. "'s Intimidate cut " .. other.name .. "'s ATTACK!")
             end
             return true
-        elseif self:effectiveAbility(mon)==108 then return self:forewarn(mon,other) end
+        elseif self:effectiveAbility(mon)==108 then return self:forewarn(mon,other)
+        elseif self:effectiveAbility(mon)==88 then
+            -- Gen V compares the foe's current Defense and Special Defense.
+            -- Equal defenses raise Special Attack. The stage stops at +6.
+            local defense = applyStageMod(
+                self.battle.conditions:statOf(other, "def"), other.statStages.def or 0)
+            local special = applyStageMod(
+                self.battle.conditions:statOf(other, "spd"), other.statStages.spd or 0)
+            local stat = defense >= special and "spa" or "atk"
+            local label = stat == "spa" and "SP. ATK" or "ATTACK"
+            local stages = mon.statStages
+            if stages[stat] >= 6 then
+                self.battle:say(mon.name .. "'s " .. label .. " won't go any higher!")
+            else
+                stages[stat] = stages[stat] + 1
+                self.battle:say(mon.name .. "'s Download raised its " .. label .. "!")
+            end
+            return true
+        end
     end
     local immunity=self:statusImmunity(mon,mon.status)
     if mon.status=="burn" and immunity=="Water Veil" then
@@ -503,9 +530,8 @@ function BattleEffects:attackStat(attacker,move,value)
     local h=handlers[self:effectiveAbility(attacker)]
     value=h and h.attack and h.attack(self,attacker,move,value) or value
     value = self.ordinaryAbilities:attackStat(attacker, move, value)
-    -- B2W2 item attack modifier, after stat stages; never durable stats/power.
-    if self.battle.conditions:speciesOf(attacker)=="pikachu" and attacker.heldItem=="lightBall"
-        and (move.category=="physical" or move.category=="special") then return value*2 end
+    -- Party species, after ability modifiers. Transform does not rewrite it.
+    value = PickupHeld.attack(self, attacker, move, value)
     return value
 end
 function BattleEffects:defenseStat(defender,move,value)
@@ -528,6 +554,10 @@ function BattleEffects:canDropStat(source, target, stat, delta)
     if stat == "acc" and self:livingAbility(target, 51) then
         return false, "Keen Eye"
     end
+    -- Self-drops already returned above. Only an opponent's Attack drop is blocked.
+    if stat == "atk" and self:livingAbility(target, 52) then
+        return false, "Hyper Cutter"
+    end
     return true
 end
 function BattleEffects:allowsSecondary(source,target,kind,receipt)
@@ -549,7 +579,11 @@ function BattleEffects:grounded(mon)
 end
 function BattleEffects:withdrawBlocked(mon)
     local other=mon==self.battle.player and self.battle.enemy or self.battle.player
-    return alive(other) and self:effectiveAbility(other)==71 and self:grounded(mon)
+    if not alive(other) then return false end
+    -- Arena Trap needs a grounded foe. Magnet Pull traps a Steel-type foe.
+    if self:effectiveAbility(other)==71 and self:grounded(mon) then return true end
+    if self:effectiveAbility(other)==42 and has(self, mon, "steel") then return true end
+    return false
 end
 function BattleEffects:sureEscape(mon) return self:effectiveAbility(mon)==50 end
 function BattleEffects:limitDirectHit(source,target,move,amount)
@@ -684,14 +718,20 @@ function BattleEffects:afterHit(receipt)
     if receipt.before<=0 then return false,"target-was-fainted" end
     local b,source,target,move=self.battle,receipt.source,receipt.target,receipt.move
     local id=self:effectiveAbility(target)
-    if (id==9 or id==38) and receipt.contact and receipt.before>0 and RulesRNG.random(0,99)<30 then
-        -- Preserve native/Static chance-before-eligibility order, including KO.
-        local status=id==9 and "paralyze" or "poison"
-        local eligible=status~="poison" or (not has(self,source,"poison") and not has(self,source,"steel")
-            and not self:statusImmunity(source,status))
+    local contactStatus=id==9 and "paralyze" or (id==38 and "poison" or (id==49 and "burn" or nil))
+    if contactStatus and receipt.contact and receipt.before>0 and RulesRNG.random(0,99)<30 then
+        -- Chance before type and ability eligibility, including a holder KO.
+        local eligible=true
+        if contactStatus=="poison" then
+            eligible=not has(self,source,"poison") and not has(self,source,"steel")
+                and not self:statusImmunity(source,contactStatus)
+        elseif contactStatus=="burn" then
+            eligible=not has(self,source,"fire") and not self:statusImmunity(source,contactStatus)
+        end
         if alive(source) and not source.status and eligible then
-            b:say(target.name .. (id==9 and "'s Static!" or "'s Poison Point!"))
-            ApplyStatus({resolve=function() return source end},status,{source={resolve=function() return target end},cause="ability"}):apply(b)
+            local announcement=id==9 and "'s Static!" or (id==49 and "'s Flame Body!" or "'s Poison Point!")
+            b:say(target.name .. announcement)
+            ApplyStatus({resolve=function() return source end},contactStatus,{source={resolve=function() return target end},cause="ability"}):apply(b)
         end
     end
     ContactAbilities.damagingHit(self,receipt)
