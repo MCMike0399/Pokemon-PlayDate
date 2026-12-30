@@ -1,9 +1,11 @@
 import "battle/captureAnimation"
 import "game/drawnText"
+import "game/gbFont"
 
 local gfx <const> = playdate.graphics
-
-local battleFont <const> = gfx.font.new("/System/Fonts/Asheville-Sans-14-Bold")
+local ENEMY_PLATFORM_LIFT <const> = 6
+local SOURCE_HP_FILL <const> = 48
+local HUD_BAR_W <const> = SOURCE_HP_FILL * 2
 
 Class("BattleScene")
 
@@ -197,8 +199,13 @@ function BattleScene:completeSelection(cancelled)
     if not self.battle.isFlashing then self.flashHide=false end
     if self.battle.shakeTimer<=0 then self.shakeX,self.shakeY=0,0 end
     if cancelled and self.battle.shiftChoice then
-        self.shiftSeen = nil
-        self:updateShiftMenu()
+        if self.battle:declineShift() then
+            self.shiftMenu:hide()
+            self.shiftSeen, self.shiftShown, self.shiftArmed = nil, 0, false
+        else
+            self.shiftSeen = nil
+            self:updateShiftMenu()
+        end
     end
     return true
 end
@@ -339,12 +346,12 @@ function BattleScene:drawPlatforms()
     -- Enemy platform (top-right, like a cliff edge)
     if not self.trainerVisible then
     gfx.setColor(gfx.kColorBlack)
-    gfx.fillRect(275, 84, 115, 3)
-    gfx.drawLine(265, 87, 275, 84)
+    gfx.fillRect(275, 84 - ENEMY_PLATFORM_LIFT, 115, 3)
+    gfx.drawLine(265, 87 - ENEMY_PLATFORM_LIFT, 275, 84 - ENEMY_PLATFORM_LIFT)
     gfx.setPattern(PLATFORM_SHADE)
-    gfx.fillRect(268, 87, 122, 6)
+    gfx.fillRect(268, 87 - ENEMY_PLATFORM_LIFT, 122, 6)
     gfx.setColor(gfx.kColorBlack)
-    gfx.drawLine(268, 93, 390, 93)
+    gfx.drawLine(268, 93 - ENEMY_PLATFORM_LIFT, 390, 93 - ENEMY_PLATFORM_LIFT)
     end
 
     -- Player platform (bottom-left, wider ground mound)
@@ -551,8 +558,8 @@ end
 function BattleScene:drawBattleField()
     self:drawBackgroundBase()
 
-    -- Draw pokemon sprites (before platforms so platforms overlap sprite bottoms)
     local flashHide = self.flashHide
+    self:drawPlatforms()
 
     local sliding = self:silhouetteOffset() > 0
     -- The absorb hides the pic. That includes the opening slide and a faint
@@ -565,12 +572,11 @@ function BattleScene:drawBattleField()
         -- The name box is not on screen yet.
         self:drawPresentedPokemon(self.battle.enemy, "enemy", 300 + self:silhouetteOffset(), 20, false)
     end
-    if not sliding and self.enemyShown and not self:isFaintSlide("enemy")
-        and not enemyHidden
+    if not sliding and self.enemyShown and not enemyHidden
         and not (flashHide and self.battle.attackerSide == "player") then
         self:drawPresentedPokemon(self.enemyShown, "enemy", 300, 20, false)
     end
-    if not sliding and self.playerShown and not self:isFaintSlide("player")
+    if not sliding and self.playerShown
         and not (flashHide and self.battle.attackerSide == "enemy") then
         self:drawPresentedPokemon(self.playerShown, "player", 55, 70, true)
     elseif not self.playerIntroDone then
@@ -583,17 +589,6 @@ function BattleScene:drawBattleField()
         end
     end
 
-    -- Draw platforms on top of resting sprites. A faint slide is drawn after
-    -- them so the picture can travel down across the platform.
-    self:drawPlatforms()
-    if self.enemyShown and self:isFaintSlide("enemy") and not enemyHidden
-        and not (flashHide and self.battle.attackerSide == "player") then
-        self:drawPresentedPokemon(self.enemyShown, "enemy", 300, 20, false)
-    end
-    if self.playerShown and self:isFaintSlide("player")
-        and not (flashHide and self.battle.attackerSide == "enemy") then
-        self:drawPresentedPokemon(self.playerShown, "player", 55, 70, true)
-    end
     if self.captureAnimation then self.captureAnimation:draw() end
     self:drawPresentation()
 
@@ -602,90 +597,11 @@ function BattleScene:drawBattleField()
     -- core.asm:100 jumps to PrintBeginningBattleText only after the slide
     -- loop (core.asm:70). The name and HP box stay off until then.
     if not sliding and self.enemyShown == self.battle.enemy then
-        -- Enemy info box (top-left): name/level row, then HP bar row.
-        -- Heights are sized for the fonts (battleFont ~17px, system ~16px)
-        -- so nothing pokes through the frame.
-        local enemy = self.battle.enemy
-        local enemyLevel,enemyHP,enemyMaxHP=self:shownVitals(enemy)
-        local name = self.battle:opponentDisplayName()
-        local hud = self.enemyHud
-        if not hud or hud.name ~= name or hud.level ~= enemyLevel or hud.status ~= enemy.status then
-            local label = self:_text("enemy-name", name .. "  Lv" .. enemyLevel, battleFont)
-            local hpLabel = self:_text("enemy-hp", "HP", gfx.getSystemFont())
-            local statusText = enemy.status and (statusLabels[enemy.status] or "???") or nil
-            hud = {
-                name = name, level = enemyLevel, status = enemy.status,
-                label = label, hpLabel = hpLabel,
-                statusImage = statusText and self:_text("enemy-status", statusText, gfx.getSystemFont()) or nil,
-                boxW = math.max(140, label.width + 20),
-            }
-            self.enemyHud = hud
-        end
-        local eBoxW = hud.boxW
-        gfx.setColor(gfx.kColorWhite)
-        gfx.fillRect(4, 4, eBoxW, 40)
-        gfx.setColor(gfx.kColorBlack)
-        gfx.drawRect(4, 4, eBoxW, 40)
-        hud.label.image:draw(12, 7)
-        hud.hpLabel.image:draw(12, 23)
-        local eBarX, eBarW = 32, eBoxW - 44
-        if hud.statusImage then
-            eBarW = eBarW - 36
-            hud.statusImage.image:draw(eBarX + eBarW + 6, 23)
-        end
-        self:drawHPBar(eBarX, 26, eBarW, 8, enemyHP, enemyMaxHP)
+        self:drawSideHud("enemy", self.battle.enemy, self.battle:opponentDisplayName())
     end
 
     if not sliding and self.playerShown == self.battle.player then
-        -- Player info box (bottom-right): name/level, HP bar, HP numbers,
-        -- and a thin XP gauge along the bottom edge
-        local player = self.battle.player
-        local playerLevel,playerHP,playerMaxHP=self:shownVitals(player)
-        local hud = self.playerHud
-        if not hud or hud.name ~= player.name or hud.level ~= playerLevel or hud.status ~= player.status then
-            local label = self:_text("player-name", player.name .. "  Lv" .. playerLevel, battleFont)
-            local hpLabel = self:_text("player-hp", "HP", gfx.getSystemFont())
-            local statusText = player.status and (statusLabels[player.status] or "???") or nil
-            hud = {
-                name = player.name, level = playerLevel, status = player.status,
-                label = label, hpLabel = hpLabel,
-                statusImage = statusText and self:_text("player-status", statusText, gfx.getSystemFont()) or nil,
-                boxW = math.max(150, label.width + 20),
-            }
-            self.playerHud = hud
-        end
-        local numbers = self.playerHpText
-        if not numbers or numbers.hp ~= playerHP or numbers.max ~= playerMaxHP then
-            numbers = self:_text("player-hp-num", playerHP .. "/" .. playerMaxHP, gfx.getSystemFont())
-            numbers.hp, numbers.max = playerHP, playerMaxHP
-            self.playerHpText = numbers
-        end
-        local pBoxW = hud.boxW
-        local pBoxX = 396 - pBoxW
-        local pBoxY = 102
-        gfx.setColor(gfx.kColorWhite)
-        gfx.fillRect(pBoxX, pBoxY, pBoxW, 62)
-        gfx.setColor(gfx.kColorBlack)
-        gfx.drawRect(pBoxX, pBoxY, pBoxW, 62)
-        hud.label.image:draw(pBoxX + 8, pBoxY + 5)
-        hud.hpLabel.image:draw(pBoxX + 8, pBoxY + 22)
-        local pBarX, pBarW = pBoxX + 28, pBoxW - 40
-        if hud.statusImage then
-            pBarW = pBarW - 36
-            hud.statusImage.image:draw(pBarX + pBarW + 6, pBoxY + 22)
-        end
-        self:drawHPBar(pBarX, pBoxY + 25, pBarW, 8, playerHP, playerMaxHP)
-        numbers.image:draw(pBoxX + pBoxW - numbers.width - 8, pBoxY + 36)
-        -- XP gauge
-        local view = self:vitals(player)
-        local xpCurrent = view.xp - player:xpForLevel(view.xpLevel)
-        local xpNeeded = player:xpForLevel(math.min(100, view.xpLevel + 1)) - player:xpForLevel(view.xpLevel)
-        local xpRatio = xpNeeded > 0 and (xpCurrent / xpNeeded) or 1
-        gfx.drawRect(pBoxX + 6, pBoxY + 52, pBoxW - 12, 6)
-        local xpFill = math.floor(math.max(0, math.min(1, xpRatio)) * (pBoxW - 14))
-        if xpFill > 0 then
-            gfx.fillRect(pBoxX + 7, pBoxY + 53, xpFill, 4)
-        end
+        self:drawSideHud("player", self.battle.player, self.battle.player.name)
     end
 
     -- Hidden HUDs must still leave narration in its usual system font.
@@ -811,6 +727,36 @@ function BattleScene:drawMoveDetail(x, y)
         if line ~= "" then
             self:_text("move-detail-" .. index, line, font).image:draw(x, y + (index - 1) * 16)
         end
+    end
+end
+
+function BattleScene:drawSideHud(side, mon, name)
+    local level, hp, maxHP = self:shownVitals(mon)
+    local originX = side == "enemy" and 8 or 232
+    local originY = side == "enemy" and 8 or 96
+    local barX = side == "enemy" and 48 or 248
+    GbFont.drawTight(name, originX, originY)
+    local status = mon.status and (statusLabels[mon.status] or "???") or nil
+    local mark = status or ("L" .. level)
+    local nameTiles = utf8.len(name) or #name
+    GbFont.drawTight(mark, originX + 16 * nameTiles + 8, originY)
+    GbFont.drawTight("HP", originX, originY + 18)
+    gfx.setColor(gfx.kColorBlack)
+    gfx.fillRect(barX - 4, originY + 20, 4, 10)
+    self:drawHPBar(barX, originY + 20, HUD_BAR_W, 10, hp, maxHP)
+    gfx.setColor(gfx.kColorBlack)
+    gfx.fillRect(barX + HUD_BAR_W, originY + 20, 4, 10)
+    if side ~= "player" then return end
+    GbFont.drawTight(tostring(hp) .. "/" .. tostring(maxHP), originX, originY + 34)
+    local view = self:vitals(mon)
+    local span = mon:xpForLevel(math.min(100, view.xpLevel + 1)) - mon:xpForLevel(view.xpLevel)
+    local gained = view.xp - mon:xpForLevel(view.xpLevel)
+    local ratio = span > 0 and (gained / span) or 1
+    local gaugeW = 128
+    gfx.drawRect(originX, originY + 52, gaugeW, 6)
+    local fill = math.floor(math.max(0, math.min(1, ratio)) * (gaugeW - 2))
+    if fill > 0 then
+        gfx.fillRect(originX + 1, originY + 53, fill, 4)
     end
 end
 
@@ -1055,6 +1001,7 @@ function BattleScene:updateVisualEvent(request)
 end
 
 function BattleScene:drawPresentedPokemon(mon, side, x, y, isBack, maxY)
+    if side == "enemy" then y = y - ENEMY_PLATFORM_LIFT end
     local request = self.activePresentation
     local frame = self.presentationFrame or 0
     local size = 80
