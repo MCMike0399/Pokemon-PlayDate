@@ -524,8 +524,9 @@ class ParcelJourney(Journey):
             elif op not in {"press", "hold", "release", "wait", "shot", "record", "snapshot", "await", "assert"}:
                 raise ProtocolError("non-input parcel action forbidden: " + str(op))
         # A city reload on this host returned in 57.6s. The 60s budget then
-        # cancelled the next step before the runtime answered.
-        return super().send(*commands, timeout=180)
+        # cancelled the next step before the runtime answered. A Pewter step
+        # later returned in 172.8s, and the 180s budget cancelled the next one.
+        return super().send(*commands, timeout=420)
 
     def reset(self, **options):
         if not self.initializing or self.initialized:

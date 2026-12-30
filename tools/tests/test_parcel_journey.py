@@ -43,7 +43,9 @@ class ParcelPlannerTests(unittest.TestCase):
 
     def test_parcel_commands_wait_through_a_slow_map_reload(self):
         # A Viridian door reload returned in 57.6s, inside the 60s client budget.
-        # The next step was cancelled. Parcel commands wait longer. Other journeys stay at 60.
+        # The next step was cancelled. A Pewter step later returned in 172.8s
+        # and the 180s budget cancelled the following step. Parcel commands
+        # wait through that. Other journeys stay at 60.
         forwarded = []
 
         class Client:
@@ -54,7 +56,7 @@ class ParcelPlannerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir="/var/tmp") as directory:
             journey = ParcelJourney(Client(), directory, {"name": "parcel-natural"})
             journey.send("press a")
-        self.assertGreater(forwarded[0], 60)
+        self.assertGreaterEqual(forwarded[0], 420)
 
     def test_pause_item_and_save_follow_actual_option_names_after_dex_unlock(self):
         with tempfile.TemporaryDirectory() as directory:
