@@ -301,6 +301,10 @@ class JourneySnapshotPaths(unittest.TestCase):
         self.assertEqual(by_record["door-exterior"][4], ("pallet_town", 5, 6))
         self.assertEqual(by_record["grass-oak-stop"][5], "dialog")
         self.assertIn(("await", "zone", "kanto_oaks_lab"), recorded)
+        self.assertEqual(
+            [item for item in recorded if item[0] == "await" and item[1] == "root"],
+            [("await", "root", "dialog"), ("await", "root", "dialog")],
+        )
         self.assertIn(("face", "up"), recorded)
 
         root = Path(__file__).resolve().parents[2] / "Source/data/zRemainder"

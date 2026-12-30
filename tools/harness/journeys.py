@@ -247,7 +247,9 @@ class Journey:
         ball_x = {"charmander": 7, "squirtle": 8, "bulbasaur": 9}[starter]
         self.walk("right", ball_x - 6)
         self.face("up")
+        # The ball's A press settles on the following snapshot, not this one.
         self.send("press a")
+        self.await_value("root", "dialog")
         self.require(root="dialog", **{"story.stage": "pre_rival", "story.starter": starter,
                                         "story.rivalStarter": COUNTERS[starter], "pokemon.species": starter})
         self.checkpoint("starter-" + starter)
