@@ -991,6 +991,7 @@ class ReachableMoveBehaviorTests(unittest.TestCase):
     # fresh-proof-bide-end
 
     def test_ally_switch_priority_is_recorded_for_move_data(self):
+        # Ally Switch priority pinned at 2, Gen V target is +1.
         # Unreachable in Kanto. Gen V priority is +1. The generated row is 2.
         # MOVE-DATA owns moves.lua, so this lane records the row and does not edit it.
         row = self.moves['allySwitch']

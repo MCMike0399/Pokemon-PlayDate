@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1655,
+    "pure-host": 1661,
     "sdk-compile": 12,
     "simulator": 16,
     "device": 0
