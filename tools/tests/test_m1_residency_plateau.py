@@ -113,14 +113,17 @@ def _restore(saved):
 
 
 def _inject(root):
+    # Harness publishes switchzone. Splice it only into a tree that lacks it.
     edits = (
-        (root / "Source/dev/harness.lua", HARNESS_ANCHOR, HARNESS_INSERT),
-        (root / "Source/dev/autopilot.lua", AUTOPILOT_ANCHOR, AUTOPILOT_INSERT),
+        (root / "Source/dev/harness.lua", HARNESS_ANCHOR, HARNESS_INSERT, 'elseif op == "switchzone"'),
+        (root / "Source/dev/autopilot.lua", AUTOPILOT_ANCHOR, AUTOPILOT_INSERT, 'elseif name == "switchzone"'),
     )
     saved = {}
     try:
-        for path, old, new in edits:
+        for path, old, new, already in edits:
             text = path.read_text()
+            if already in text:
+                continue
             if text.count(old) != 1:
                 raise RuntimeError(f"switchzone anchor missing in {path}")
             saved[path] = text
