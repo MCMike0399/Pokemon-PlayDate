@@ -8,6 +8,8 @@ from tools.harness.protocol import ProtocolError, atomic_json
 
 DIRECTIONS = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
 COUNTERS = {"charmander": "squirtle", "squirtle": "bulbasaur", "bulbasaur": "charmander"}
+# trainerEvents.lua pays this when the lab rival token is the authored id.
+LAB_RIVAL_PAYOUT = 175
 
 def lookup(state, path):
     """Use the runtime's one-based array paths in host assertions too."""
@@ -250,6 +252,17 @@ class Journey:
                                  "selections": selections, "initial": initial})
         return won, lost
 
+    def require_lab_payout(self, before_money):
+        """A won Oak's Lab rival fight credits the pinned prize."""
+        outcome = lookup(self.state, "last_battle_outcome")
+        payout = outcome.get("payout") if isinstance(outcome, dict) else None
+        delta = outcome.get("money_delta") if isinstance(outcome, dict) else None
+        money = lookup(self.state, "session.inventory.money")
+        if (type(before_money) is not int or type(payout) is not int or type(delta) is not int
+                or type(money) is not int or payout != LAB_RIVAL_PAYOUT or delta != LAB_RIVAL_PAYOUT
+                or money - before_money != LAB_RIVAL_PAYOUT):
+            raise ProtocolError("lab rival payout differs from the pinned prize")
+
     def natural_intro(self):
         starter = self.config.get("starter", "squirtle")
         if starter not in COUNTERS:
@@ -310,8 +323,11 @@ class Journey:
             self.adjust_battle(player_hp=1)
         elif outcome is not None:
             raise ProtocolError("rival_fixture must be win or loss")
+        before_money = lookup(self.state, "session.inventory.money")
         won, lost = self.battle("rival", strategy="status" if outcome == "loss" else "attack",
                                 expected=outcome or self.config.get("expected_outcome"))
+        if won:
+            self.require_lab_payout(before_money)
         # A confirmed lab victory can present its payout before exploration
         # advances the goodbye gate. Finish that overlay before awaiting it.
         self.dialog()

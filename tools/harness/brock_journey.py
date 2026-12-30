@@ -10,7 +10,7 @@ import json
 import math
 from pathlib import Path
 from tools.harness.parcel_journey import ParcelJourney, Geometry, Step, sequence, load_geometry, project_connection, pallet_north_gap, ROUTE1_SOUTH, NAMES as PARCEL_NAMES, REVISION
-from tools.harness.journeys import lookup, DIRECTIONS
+from tools.harness.journeys import lookup, DIRECTIONS, LAB_RIVAL_PAYOUT
 from tools.harness.protocol import ProtocolError, atomic_json
 
 MAPS={"Route2":"pokered:ROUTE_2","ViridianForestSouthGate":"pokered:VIRIDIAN_FOREST_SOUTH_GATE","ViridianForest":"pokered:VIRIDIAN_FOREST","ViridianForestNorthGate":"pokered:VIRIDIAN_FOREST_NORTH_GATE","PewterCity":"pokered:PEWTER_CITY","PewterGym":"pokered:PEWTER_GYM","PewterMart":"pokered:PEWTER_MART","PewterPokecenter":"pokered:PEWTER_POKECENTER"}
@@ -347,7 +347,7 @@ class BrockJourney(ParcelJourney):
         self.capture_escape=False
         before_money=self.inventory()['money'];trainer=lookup(self.state,'battle.trainerName');terminal=None;choices=[]
         trainer_id=lookup(self.state,'event.id');source=self.source_trainers.get(trainer_id)
-        expected_payout=source['payout'] if source else 175 if trainer=='BLUE'and lookup(self.state,'story.stage')=='rival_fight'else None
+        expected_payout=source['payout'] if source else LAB_RIVAL_PAYOUT if trainer=='BLUE'and lookup(self.state,'story.stage')=='rival_fight'else None
         self.checkpoint(name+'-intro')
         for _ in range(1200):
             root=self.state.get('root')

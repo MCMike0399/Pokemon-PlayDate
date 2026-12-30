@@ -263,7 +263,7 @@ class JourneySnapshotPaths(unittest.TestCase):
             ("adapter", "result.json"), ("client", "result.json"),
         ])
 
-    def test_intro_uses_padded_house_and_imported_lab(self):
+    def _drive_intro(self, won, lost, payout, delta, money, before=3000):
         recorded = []
 
         class Recording(Journey):
@@ -292,9 +292,22 @@ class JourneySnapshotPaths(unittest.TestCase):
                 recorded.append(("send", commands))
 
             def battle(self, name, strategy="attack", expected=None):
-                return True, False
+                self.state["session"]["inventory"]["money"] = money
+                self.state["last_battle_outcome"] = {
+                    "won": won, "payout": payout, "money_delta": delta,
+                }
+                if lost:
+                    # natural_intro reads the healed HP only after a loss.
+                    self.state["pokemon"] = {"hp": 22, "maxHP": 22}
+                return won, lost
 
-        Recording(object(), Path("."), {"name": "intro", "starter": "squirtle"}).natural_intro()
+        driver = Recording(object(), Path("."), {"name": "intro", "starter": "squirtle"})
+        driver.state = {"session": {"inventory": {"money": before}}}
+        driver.natural_intro()
+        return recorded
+
+    def test_intro_uses_padded_house_and_imported_lab(self):
+        recorded = self._drive_intro(True, False, 175, 175, 3175)
         walks = [item for item in recorded if item[0] == "walk"]
         by_record = {item[3]: item for item in walks if item[3]}
         self.assertEqual(by_record["stairs-down"][4], ("reds_house", 9, 1))
@@ -459,6 +472,18 @@ class JourneySnapshotPaths(unittest.TestCase):
             if call == ("shot rival-moves-00",):
                 return prefix
         self.fail("move checkpoint was not recorded")
+
+    def test_won_lab_fight_requires_the_pinned_payout(self):
+        # The pinned lab prize is 175. A win that pays nothing, or whose wallet
+        # does not gain that prize, stops the journey. A loss does not.
+        with self.assertRaisesRegex(ProtocolError, "lab rival payout"):
+            self._drive_intro(True, False, 0, 0, 3000)
+        with self.assertRaisesRegex(ProtocolError, "lab rival payout"):
+            self._drive_intro(True, False, 175, 0, 3175)
+        with self.assertRaisesRegex(ProtocolError, "lab rival payout"):
+            self._drive_intro(True, False, 175, 175, 3000)
+        self._drive_intro(True, False, 175, 175, 3175)
+        self._drive_intro(False, True, 0, 0, 3000)
 
     def test_command_retries_a_until_move_select_opens(self):
         # A during the HP bar does not open FIGHT. The next A, after a short wait, does.
