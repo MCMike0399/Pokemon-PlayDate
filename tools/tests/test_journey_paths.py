@@ -390,6 +390,10 @@ class JourneySnapshotPaths(unittest.TestCase):
             "player": {"hp": 20},
             "enemy": {"hp": 12},
         }
+        if mode in {"end-retry", "end-stuck"}:
+            battle["phase"] = "ended"
+            battle["player"]["hp"] = 14
+            battle["enemy"]["hp"] = 0
         driver.state = {"root": "battle", "battle": battle}
         closed_presses = {"n": 0}
 
@@ -397,6 +401,12 @@ class JourneySnapshotPaths(unittest.TestCase):
             driver.calls.append(commands)
             if commands == ("press a",):
                 if battle["phase"] == "ended":
+                    if mode == "end-stuck":
+                        return driver.state
+                    if mode == "end-retry":
+                        closed_presses["end"] = closed_presses.get("end", 0) + 1
+                        if closed_presses["end"] < 2:
+                            return driver.state
                     driver.state = {"root": "overworld", "battle": battle}
                     return driver.state
                 if battle.get("inMoveSelect"):
@@ -464,3 +474,17 @@ class JourneySnapshotPaths(unittest.TestCase):
         self.assertEqual(driver.calls.count(("press a",)), 6)
         self.assertEqual(driver.calls.count(("wait 8",)), 6)
         self.assertNotIn(("shot rival-moves-00",), driver.calls)
+
+    def test_ended_battle_retries_a_until_the_root_leaves(self):
+        retry = self._command_battle("end-retry")
+        self.assertEqual(retry.battle("rival"), (True, False))
+        ended = retry.calls.index(("shot rival-ended",))
+        self.assertEqual(retry.calls[ended + 1:ended + 4], [("press a",), ("wait 8",), ("press a",)])
+        self.assertEqual(retry.state["root"], "overworld")
+
+        stuck = self._command_battle("end-stuck")
+        with self.assertRaisesRegex(ProtocolError, "battle end was not acknowledged"):
+            stuck.battle("rival")
+        self.assertEqual(stuck.calls.count(("press a",)), 8)
+        self.assertEqual(stuck.calls.count(("wait 8",)), 8)
+        self.assertEqual(stuck.state["root"], "battle")

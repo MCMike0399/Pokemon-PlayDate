@@ -175,6 +175,19 @@ class Journey:
         if not self._move_select_open():
             raise ProtocolError("move select did not open")
 
+    def _leave_ended_battle(self):
+        # The victory line ignores A while the HP bar is still moving.
+        # Read the root before every later press so a wait that leaves is final.
+        for _ in range(8):
+            if self.state.get("root") != "battle":
+                return
+            self.send("press a")
+            if self.state.get("root") != "battle":
+                return
+            self.send("wait 8")
+        if self.state.get("root") == "battle":
+            raise ProtocolError("battle end was not acknowledged")
+
     def battle(self, name, strategy="attack", expected=None):
         self.require(root="battle")
         self.await_value("battle.introPhase", "ready")
@@ -191,7 +204,7 @@ class Journey:
             if phase == "ended":
                 terminal = {"player_hp": battle["player"]["hp"], "enemy_hp": battle["enemy"]["hp"]}
                 self.checkpoint(name + "-ended")
-                self.send("press a")
+                self._leave_ended_battle()
                 continue
             if phase == "script":
                 if not battle.get("waiting"):
