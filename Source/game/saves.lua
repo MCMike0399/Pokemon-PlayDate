@@ -14,8 +14,23 @@ end
 GameSaves._ownerPublishers = ownerPublishers
 GameSaves._capture = capture
 
+local legacyInstalled = setmetatable({}, {__mode = "k"})
+function GameSaves._installLegacyActors(game)
+    if legacyInstalled[game] then return end
+    local original = game.getSessionDependencies
+    function game:getSessionDependencies()
+        local deps = original(self)
+        if deps.legacyActors == nil and SourceActors and type(SourceActors.legacyStay) == "function" then
+            deps.legacyActors = SourceActors.legacyStay
+        end
+        return deps
+    end
+    legacyInstalled[game] = true
+end
+
 function GameSaves:init(game, prefix)
     self.game = game
+    GameSaves._installLegacyActors(game)
     local store, captureExport, publishExport = SessionCodec.gameSaveStore(game, prefix or "adventure")
     self.store = store
     ownerCaptures[self] = captureExport
