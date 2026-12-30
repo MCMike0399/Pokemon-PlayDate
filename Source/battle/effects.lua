@@ -1,4 +1,8 @@
 -- Gen V ability hooks owned by one actual Battle. No persistent volatile state.
+-- M1-ABILITY owns this file after move behavior. The seams are effectiveAbility,
+-- the handlers table, entry, residual, weather, hit, afterHit, primaryHit, and
+-- the ability ratios inside movePower and basePower. Move proofs call those
+-- hooks. They do not own the ability formulas. M1-HELD submits through them.
 import "battle/contactAbilities"
 import "battle/ordinaryAbilities"
 import "battle/pickupHeld"

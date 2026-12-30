@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,6 +22,350 @@ class BattlePathTests(unittest.TestCase):
             check=False, capture_output=True, text=True)
         self.assertEqual(completed.returncode, 0, completed.stderr or completed.stdout)
         self.assertIn('battle-path-host ok', completed.stdout)
+
+
+RESOLUTION_HOST = r"""
+-- Observable battle resolution: send text, Gen V order, and dispatch seams.
+local ROOT = assert(arg[1], "repo path required")
+local SOURCE = ROOT .. "/Source/"
+
+local loaded = {}
+local function loadPlaydate(path)
+    local handle = assert(io.open(path, "r"))
+    local source = assert(handle:read("a"))
+    handle:close()
+    source = source:gsub("([%w_%.]+)%s*([%+%-])=%s*", "%1 = %1 %2 ")
+    return assert(load(source, "@" .. path))
+end
+function import(name)
+    if loaded[name] then return end
+    loaded[name] = true
+    local ok, problem = pcall(loadPlaydate, SOURCE .. name .. ".lua")
+    if not ok then loaded[name] = nil; error(problem) end
+    local chunk = problem
+    ok, problem = pcall(chunk)
+    if not ok then loaded[name] = nil; error(problem) end
+end
+
+playdate = {
+    kButtonA = 1,
+    buttonJustPressed = function() return false end,
+    buttonIsPressed = function() return false end,
+    datastore = { read = function() return nil end, write = function() return true end },
+}
+
+import "lib/oop"
+import "lib/rng"
+import "lib/statemachine"
+import "data/individualData"
+import "domain/individualStats"
+import "data/pokemon"
+import "domain/party"
+import "domain/storage"
+import "data/items"
+import "domain/inventory"
+import "domain/itemStorage"
+import "domain/worldMotion"
+import "domain/coinWallet"
+import "domain/safariGame"
+import "domain/fieldTravel"
+import "domain/decimalInteger"
+import "game/daycare"
+import "domain/gameSession"
+import "domain/npcTrades"
+import "domain/pokemonCodec"
+import "data/typechart"
+import "battle/dsl"
+import "battle/moves"
+import "domain/items"
+import "battle/battle"
+
+local function eq(actual, expected, label)
+    if actual ~= expected then
+        error(label .. " expected " .. tostring(expected) .. " got " .. tostring(actual))
+    end
+end
+
+local function drain(battle)
+    local lines = {}
+    local script = battle.machine:get("script")
+    local guard = 0
+    while battle:phase() == "script" do
+        guard = guard + 1
+        if guard > 80 then error("script did not finish: " .. tostring(battle.message)) end
+        lines[#lines + 1] = battle.message or ""
+        script.waiting = false
+        battle.presentationRequest = nil
+        script:advance()
+    end
+    return table.concat(lines, "\n")
+end
+
+local function own(mon, moves)
+    mon.moves = moves
+    mon.pp = {}
+    for _, key in ipairs(moves) do mon.pp[key] = moveData[key].maxPP end
+end
+
+local function open(species, other, trainer)
+    local player = Pokemon(species, 20)
+    local enemy = Pokemon(other, 20)
+    local battle = Battle(player, enemy, trainer)
+    drain(battle)
+    eq(battle:phase(), "command", "intro")
+    return battle, player, enemy
+end
+
+local function indexOf(text, needle)
+    local at = text:find(needle, 1, true)
+    if not at then error("missing " .. needle .. " in:\n" .. text) end
+    return at
+end
+
+local function before(text, first, second)
+    if indexOf(text, first) >= indexOf(text, second) then
+        error(first .. " did not precede " .. second .. " in:\n" .. text)
+    end
+end
+
+-- Wild and trainer send pages.
+do
+    local battle = Battle(Pokemon("rattata", 5), Pokemon("pidgey", 5))
+    local text = drain(battle)
+    eq(text:find("Wild PIDGEY\nappeared!", 1, true) ~= nil, true, "wild page")
+    eq(text:find("A wild PIDGEY appeared!", 1, true), nil, "old wild page")
+    print("wild-text")
+    print("Wild PIDGEY")
+    print("appeared!")
+end
+do
+    local battle = Battle(Pokemon("pidgey", 5), Pokemon("rattata", 5), "BLUE")
+    local text = drain(battle)
+    eq(text:find("RATTATA\nappeared!", 1, true) ~= nil, true, "trainer page")
+    eq(text:find("sent out", 1, true), nil, "old trainer page")
+    print("trainer-text")
+    print("RATTATA")
+    print("appeared!")
+end
+
+-- Integer priority beats speed. Fractional priority breaks speed ties
+-- inside one bracket and does not cross brackets.
+do
+    local battle, player, enemy = open("rattata", "pidgey")
+    player.spe, enemy.spe = 5, 400
+    own(player, {"quickAttack"})
+    own(enemy, {"tackle"})
+    assert(battle:selectMove(1))
+    local text = drain(battle)
+    before(text, "RATTATA used QUICK ATTACK!", "PIDGEY used TACKLE!")
+    print("priority-order")
+end
+do
+    local battle, player, enemy = open("rattata", "pidgey")
+    player.spe, enemy.spe = 5, 400
+    own(player, {"splash"})
+    own(enemy, {"splash"})
+    Battle.registerSeam("order", "fraction", function(_, turn)
+        if turn.side == "player" then return {fraction = 0.1} end
+    end)
+    assert(battle:selectMove(1))
+    local text = drain(battle)
+    Battle.clearSeam("order", "fraction")
+    before(text, "RATTATA used SPLASH!", "PIDGEY used SPLASH!")
+    print("fraction-order")
+end
+do
+    local battle, player, enemy = open("rattata", "pidgey")
+    player.spe, enemy.spe = 5, 400
+    own(player, {"quickAttack"})
+    own(enemy, {"tackle"})
+    Battle.registerSeam("order", "fraction", function(_, turn)
+        if turn.side == "enemy" then return {fraction = 0.5} end
+    end)
+    assert(battle:selectMove(1))
+    local text = drain(battle)
+    Battle.clearSeam("order", "fraction")
+    before(text, "RATTATA used QUICK ATTACK!", "PIDGEY used TACKLE!")
+    print("fraction-stays-in-bracket")
+end
+do
+    local battle, player, enemy = open("rattata", "pidgey")
+    player.spe, enemy.spe = 5, 400
+    own(player, {"splash"})
+    own(enemy, {"splash"})
+    local function playerTenth()
+        return function(_, turn)
+            if turn.side == "player" then return {fraction = 0.1} end
+        end
+    end
+    Battle.registerSeam("order", "tenth-a", playerTenth())
+    Battle.registerSeam("order", "tenth-b", playerTenth())
+    Battle.registerSeam("order", "tenth-c", playerTenth())
+    Battle.registerSeam("order", "tenth-d", function(_, turn)
+        if turn.side == "enemy" then return {fraction = 0.3} end
+    end)
+    assert(battle:selectMove(1))
+    local text = drain(battle)
+    Battle.clearSeam("order", "tenth-a")
+    Battle.clearSeam("order", "tenth-b")
+    Battle.clearSeam("order", "tenth-c")
+    Battle.clearSeam("order", "tenth-d")
+    before(text, "PIDGEY used SPLASH!", "RATTATA used SPLASH!")
+    print("fraction-tenths-tie")
+end
+
+-- Protect, Solar Beam, Skull Bash, and Bide stay on the engine path.
+do
+    local seen = {}
+    Battle.registerSeam("move", "probe", function(battleNow)
+        seen[battleNow.currentMoveKey or ""] = true
+        return false
+    end)
+    local function run(moves, needle)
+        local battle, player, enemy = open("rattata", "pidgey")
+        player.spe, enemy.spe = 400, 5
+        own(player, moves)
+        own(enemy, {"tackle"})
+        assert(battle:selectMove(1))
+        local text = drain(battle)
+        eq(text:find(needle, 1, true) ~= nil, true, needle)
+    end
+    run({"protect"}, "RATTATA protected itself!")
+    run({"bide"}, "RATTATA is storing energy!")
+    run({"solarBeam"}, "RATTATA took in sunlight!")
+    run({"skullBash"}, "RATTATA lowered its head!")
+    Battle.clearSeam("move", "probe")
+    eq(seen.protect, nil, "protect reached a seam")
+    eq(seen.bide, nil, "bide reached a seam")
+    eq(seen.solarBeam, nil, "solar beam reached a seam")
+    eq(seen.skullBash, nil, "skull bash reached a seam")
+    eq(seen.tackle, true, "ordinary move missed the seam")
+    print("engine-dispatch")
+end
+
+-- A registered move seam handles a move the engine would otherwise resolve.
+do
+    local battle, player, enemy = open("rattata", "pidgey")
+    own(player, {"splash"})
+    own(enemy, {"tackle"})
+    player.spe, enemy.spe = 400, 5
+    Battle.registerSeam("move", "splash", function(battleNow)
+        if battleNow.currentMoveKey ~= "splash" then return false end
+        battleNow:say("SEAM SPLASH")
+        return true
+    end)
+    assert(battle:selectMove(1))
+    local text = drain(battle)
+    Battle.clearSeam("move", "splash")
+    eq(text:find("SEAM SPLASH", 1, true) ~= nil, true, "seam splash")
+    eq(text:find("But nothing happened!", 1, true), nil, "engine splash")
+    print("move-seam")
+end
+
+-- Item seams run only after the built-in medicine path declines.
+do
+    local function accept(value) return value end
+    local session = GameSession.newSession({
+        validateWorld = accept,
+        resolveLocation = accept,
+        itemDefinitions = ItemData.definitions,
+    }, {
+        world = {schema = 1, zones = {}, zone_count = 0},
+        location = {zone_id = "pokered:PALLET_TOWN", x = 0, y = 0, facing = "down"},
+        seed = 1,
+    })
+    assert(session:activateRNG())
+    local player = Pokemon("rattata", 40)
+    local enemy = Pokemon("pidgey", 5)
+    assert(session:party():add(player))
+    local battle = Battle(player, enemy, nil, {party = session:party(), session = session})
+    drain(battle)
+    own(player, {"tackle"})
+    own(enemy, {"tackle"})
+    local seen = false
+    Battle.registerSeam("item", "probe", function()
+        seen = true
+        return true, false, "blocked"
+    end)
+    local ok = battle:useItem("potion", 1)
+    eq(ok, false, "potion accepted")
+    eq(seen, false, "medicine consulted an item seam")
+    Battle.clearSeam("item", "probe")
+    local ignored, reason = battle:useItem("repel", 1)
+    eq(ignored, false, "repel accepted")
+    eq(reason, "unsupported-item-use", "repel reason")
+    player.hp = player.maxHP - 5
+    local before = player.hp
+    Battle.registerSeam("item", "repel", function(battleNow, id)
+        if id ~= "repel" then return false end
+        battleNow.player.hp = math.min(battleNow.player.maxHP, battleNow.player.hp + 5)
+        return true, true, {kind = "repel"}
+    end)
+    local accepted = battle:useItem("repel", 1)
+    eq(accepted, true, "repel seam")
+    eq(player.hp, before + 5, "repel heal")
+    local text = drain(battle)
+    Battle.clearSeam("item", "repel")
+    eq(text:find("RED used REPEL!", 1, true) ~= nil, true, "repel line")
+    eq(text:find("PIDGEY used TACKLE!", 1, true) ~= nil, true, "enemy after item")
+    print("item-seam")
+end
+
+print("batrule-host ok")
+"""
+
+
+class BattleResolutionTests(unittest.TestCase):
+    """Send text, fractional priority, and the order, move, and item seams."""
+
+    @classmethod
+    def setUpClass(cls):
+        directory = tempfile.TemporaryDirectory()
+        path = Path(directory.name) / "resolution.lua"
+        path.write_text(RESOLUTION_HOST)
+        completed = subprocess.run(
+            [lua_binary(), str(path), str(ROOT)],
+            check=False, capture_output=True, text=True)
+        directory.cleanup()
+        cls.completed = completed
+        cls.output = completed.stdout
+
+    def test_host_completes(self):
+        self.assertEqual(
+            self.completed.returncode, 0,
+            self.completed.stderr or self.completed.stdout)
+        self.assertIn("batrule-host ok", self.output)
+
+    def test_wild_send_is_two_lines(self):
+        self.assertIn("wild-text\nWild PIDGEY\nappeared!", self.output)
+        self.assertNotIn("A wild PIDGEY appeared!", self.output)
+
+    def test_trainer_send_names_the_pokemon(self):
+        self.assertIn("trainer-text\nRATTATA\nappeared!", self.output)
+        self.assertNotIn("sent out", self.output)
+
+    def test_higher_priority_moves_before_a_faster_tackle(self):
+        self.assertIn("priority-order", self.output)
+
+    def test_fractional_priority_moves_the_slower_pokemon_first(self):
+        self.assertIn("fraction-order", self.output)
+
+    def test_fractional_priority_stays_inside_its_bracket(self):
+        self.assertIn("fraction-stays-in-bracket", self.output)
+
+    def test_three_tenths_tie_one_three_tenths_then_speed_wins(self):
+        self.assertIn("fraction-tenths-tie", self.output)
+
+    def test_protect_solar_beam_skull_bash_and_bide_stay_in_the_engine(self):
+        self.assertIn("engine-dispatch", self.output)
+
+    def test_move_seam_handles_a_move_without_the_engine_text(self):
+        self.assertIn("move-seam", self.output)
+
+    def test_item_seam_heals_then_the_enemy_moves(self):
+        self.assertIn("item-seam", self.output)
+
+
 
 
 if __name__ == '__main__':
