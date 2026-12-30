@@ -24,10 +24,9 @@ function ComprehensiveCatalogContracts.run()
     test("Full inventory declares original1635 and859 additions with all8 unvisited maps",function()
         local inventory=VisualCatalog.expectedInventory()
         local additions=CeruleanCatalogExporter.inventory()
-        local vermilion = VermilionCatalogExporter.inventory()
         eq(inventory.image_count, CatalogRuntime.declaredImageCount(inventory))
         assert(CatalogRuntime.same(inventory.exporters.cerulean,additions),"explicit Cerulean inventory differs")
-        assert(CatalogRuntime.same(inventory.exporters.vermilion, vermilion), "explicit Vermilion inventory differs")
+        additions=nil
         eq(#inventory.exporters.pewter.images,859)
         local paths={};for entry in VisualCatalog.iterImages(inventory) do assert(not paths[entry.path]);paths[entry.path]=true end
         for _,name in ipairs(PewterSlice.names()) do
@@ -37,6 +36,16 @@ function ComprehensiveCatalogContracts.run()
         local known={};for _,entry in ipairs(poses) do known[entry.name]=true
             for _,suffix in ipairs({"","__mask","__white","__black","__texture"}) do assert(paths[entry.name..suffix..".png"]) end
         end
+        -- The fresh Vermilion inventory reloads the compact catalogue. That
+        -- reload does not fit beside every other exporter's row tables.
+        inventory.image_chunks=nil
+        inventory.exporters.cerulean.images=nil
+        inventory.exporters.cerulean.shared_images=nil
+        inventory.exporters.midgame.images=nil
+        inventory.exporters.pewter.images=nil
+        collectgarbage("collect")
+        local vermilion = VermilionCatalogExporter.inventory()
+        assert(CatalogRuntime.same(inventory.exporters.vermilion, vermilion), "explicit Vermilion inventory differs")
     end)
     test("Named exporter protocol rejects invalid sparse unsafe and duplicate inventory",function()
         rejected(function()VisualCatalog.registerExporter("../bad",record("safe",function()end))end,"exporter name")
