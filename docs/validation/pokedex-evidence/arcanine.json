@@ -1,0 +1,32 @@
+{
+  "const": "ARCANINE",
+  "defect": {
+    "dex": 59,
+    "game_only": [],
+    "kind": "unprovided",
+    "pokered_only": [],
+    "reason": "no playthrough acquisition; link trade or an unreachable evolution is the only Blue method",
+    "species": "arcanine"
+  },
+  "dex": 59,
+  "game": [
+    "evolution:stone:growlithe:fireStone"
+  ],
+  "game_playthrough": false,
+  "game_sources": {
+    "evolution:stone:growlithe:fireStone": "Source/data/evolutionData.lua"
+  },
+  "kind": "species-availability",
+  "match": false,
+  "method_match": true,
+  "pokered": [
+    "evolution:stone:growlithe:fireStone"
+  ],
+  "pokered_playthrough": false,
+  "pokered_sources": {
+    "evolution:stone:growlithe:fireStone": "data/pokemon/evos_moves.asm"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "arcanine"
+}

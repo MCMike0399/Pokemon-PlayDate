@@ -1,0 +1,41 @@
+{
+  "const": "RAICHU",
+  "defect": null,
+  "dex": 26,
+  "game": [
+    "evolution:stone:pikachu:thunderStone",
+    "wild:grass:CERULEAN_CAVE_1F:53",
+    "wild:grass:CERULEAN_CAVE_B1F:64",
+    "wild:grass:POWER_PLANT:33",
+    "wild:grass:POWER_PLANT:36"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:stone:pikachu:thunderStone": "Source/data/evolutionData.lua",
+    "wild:grass:CERULEAN_CAVE_1F:53": "Source/data/zRemainder/CeruleanCave1F.json",
+    "wild:grass:CERULEAN_CAVE_B1F:64": "Source/data/zRemainder/CeruleanCaveB1F.json",
+    "wild:grass:POWER_PLANT:33": "Source/data/zRemainder/PowerPlant.json",
+    "wild:grass:POWER_PLANT:36": "Source/data/zRemainder/PowerPlant.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:stone:pikachu:thunderStone",
+    "wild:grass:CERULEAN_CAVE_1F:53",
+    "wild:grass:CERULEAN_CAVE_B1F:64",
+    "wild:grass:POWER_PLANT:33",
+    "wild:grass:POWER_PLANT:36"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:stone:pikachu:thunderStone": "data/pokemon/evos_moves.asm",
+    "wild:grass:CERULEAN_CAVE_1F:53": "data/wild/maps/CeruleanCave1F.asm:CeruleanCave1FWildMons",
+    "wild:grass:CERULEAN_CAVE_B1F:64": "data/wild/maps/CeruleanCaveB1F.asm:CeruleanCaveB1FWildMons",
+    "wild:grass:POWER_PLANT:33": "data/wild/maps/PowerPlant.asm:PowerPlantWildMons",
+    "wild:grass:POWER_PLANT:36": "data/wild/maps/PowerPlant.asm:PowerPlantWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "raichu"
+}

@@ -1,0 +1,25 @@
+{
+  "const": "BEEDRILL",
+  "defect": null,
+  "dex": 15,
+  "game": [
+    "evolution:level:kakuna:10"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:kakuna:10": "Source/data/evolutionData.lua"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:kakuna:10"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:kakuna:10": "data/pokemon/evos_moves.asm"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "beedrill"
+}

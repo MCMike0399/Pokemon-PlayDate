@@ -1,0 +1,29 @@
+{
+  "const": "RHYHORN",
+  "defect": null,
+  "dex": 111,
+  "game": [
+    "wild:grass:SAFARI_ZONE_CENTER:25",
+    "wild:grass:SAFARI_ZONE_NORTH:26"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "wild:grass:SAFARI_ZONE_CENTER:25": "Source/data/midgameSouth/SafariZoneCenter.json",
+    "wild:grass:SAFARI_ZONE_NORTH:26": "Source/data/midgameSouth/SafariZoneNorth.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "wild:grass:SAFARI_ZONE_CENTER:25",
+    "wild:grass:SAFARI_ZONE_NORTH:26"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "wild:grass:SAFARI_ZONE_CENTER:25": "data/wild/maps/SafariZoneCenter.asm:SafariZoneCenterWildMons",
+    "wild:grass:SAFARI_ZONE_NORTH:26": "data/wild/maps/SafariZoneNorth.asm:SafariZoneNorthWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "rhyhorn"
+}

@@ -1,0 +1,37 @@
+{
+  "const": "NIDORAN_M",
+  "defect": null,
+  "dex": 32,
+  "game": [
+    "wild:grass:ROUTE_22:3",
+    "wild:grass:ROUTE_22:4",
+    "wild:grass:SAFARI_ZONE_EAST:24",
+    "wild:grass:SAFARI_ZONE_WEST:25"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "wild:grass:ROUTE_22:3": "Source/data/sourceSlice/Route22.json",
+    "wild:grass:ROUTE_22:4": "Source/data/sourceSlice/Route22.json",
+    "wild:grass:SAFARI_ZONE_EAST:24": "Source/data/midgameSouth/SafariZoneEast.json",
+    "wild:grass:SAFARI_ZONE_WEST:25": "Source/data/midgameSouth/SafariZoneWest.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "wild:grass:ROUTE_22:3",
+    "wild:grass:ROUTE_22:4",
+    "wild:grass:SAFARI_ZONE_EAST:24",
+    "wild:grass:SAFARI_ZONE_WEST:25"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "wild:grass:ROUTE_22:3": "data/wild/maps/Route22.asm:Route22WildMons",
+    "wild:grass:ROUTE_22:4": "data/wild/maps/Route22.asm:Route22WildMons",
+    "wild:grass:SAFARI_ZONE_EAST:24": "data/wild/maps/SafariZoneEast.asm:SafariZoneEastWildMons",
+    "wild:grass:SAFARI_ZONE_WEST:25": "data/wild/maps/SafariZoneWest.asm:SafariZoneWestWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "nidoranM"
+}

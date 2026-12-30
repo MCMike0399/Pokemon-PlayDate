@@ -1,0 +1,37 @@
+{
+  "const": "SANDSLASH",
+  "defect": null,
+  "dex": 28,
+  "game": [
+    "evolution:level:sandshrew:22",
+    "wild:grass:CERULEAN_CAVE_1F:52",
+    "wild:grass:CERULEAN_CAVE_B1F:57",
+    "wild:grass:ROUTE_23:41"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:sandshrew:22": "Source/data/evolutionData.lua",
+    "wild:grass:CERULEAN_CAVE_1F:52": "Source/data/zRemainder/CeruleanCave1F.json",
+    "wild:grass:CERULEAN_CAVE_B1F:57": "Source/data/zRemainder/CeruleanCaveB1F.json",
+    "wild:grass:ROUTE_23:41": "Source/data/zEndgame/Route23.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:sandshrew:22",
+    "wild:grass:CERULEAN_CAVE_1F:52",
+    "wild:grass:CERULEAN_CAVE_B1F:57",
+    "wild:grass:ROUTE_23:41"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:sandshrew:22": "data/pokemon/evos_moves.asm",
+    "wild:grass:CERULEAN_CAVE_1F:52": "data/wild/maps/CeruleanCave1F.asm:CeruleanCave1FWildMons",
+    "wild:grass:CERULEAN_CAVE_B1F:57": "data/wild/maps/CeruleanCaveB1F.asm:CeruleanCaveB1FWildMons",
+    "wild:grass:ROUTE_23:41": "data/wild/maps/Route23.asm:Route23WildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "sandslash"
+}

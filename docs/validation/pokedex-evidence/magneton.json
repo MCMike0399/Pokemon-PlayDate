@@ -1,0 +1,37 @@
+{
+  "const": "MAGNETON",
+  "defect": null,
+  "dex": 82,
+  "game": [
+    "evolution:level:magnemite:30",
+    "wild:grass:CERULEAN_CAVE_1F:46",
+    "wild:grass:POWER_PLANT:32",
+    "wild:grass:POWER_PLANT:35"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:magnemite:30": "Source/data/evolutionData.lua",
+    "wild:grass:CERULEAN_CAVE_1F:46": "Source/data/zRemainder/CeruleanCave1F.json",
+    "wild:grass:POWER_PLANT:32": "Source/data/zRemainder/PowerPlant.json",
+    "wild:grass:POWER_PLANT:35": "Source/data/zRemainder/PowerPlant.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:magnemite:30",
+    "wild:grass:CERULEAN_CAVE_1F:46",
+    "wild:grass:POWER_PLANT:32",
+    "wild:grass:POWER_PLANT:35"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:magnemite:30": "data/pokemon/evos_moves.asm",
+    "wild:grass:CERULEAN_CAVE_1F:46": "data/wild/maps/CeruleanCave1F.asm:CeruleanCave1FWildMons",
+    "wild:grass:POWER_PLANT:32": "data/wild/maps/PowerPlant.asm:PowerPlantWildMons",
+    "wild:grass:POWER_PLANT:35": "data/wild/maps/PowerPlant.asm:PowerPlantWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "magneton"
+}

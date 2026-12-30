@@ -1,0 +1,55 @@
+{
+  "const": "VOLTORB",
+  "defect": null,
+  "dex": 100,
+  "game": [
+    "wild:grass:POWER_PLANT:21",
+    "wild:grass:POWER_PLANT:23",
+    "wild:grass:ROUTE_10:14",
+    "wild:grass:ROUTE_10:16",
+    "wild:grass:ROUTE_10:17",
+    "wild:static:POWER_PLANT:40",
+    "wild:static:POWER_PLANT:40",
+    "wild:static:POWER_PLANT:40",
+    "wild:static:POWER_PLANT:40",
+    "wild:static:POWER_PLANT:40",
+    "wild:static:POWER_PLANT:40"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "wild:grass:POWER_PLANT:21": "Source/data/zRemainder/PowerPlant.json",
+    "wild:grass:POWER_PLANT:23": "Source/data/zRemainder/PowerPlant.json",
+    "wild:grass:ROUTE_10:14": "Source/data/midgameEast/Route10.json",
+    "wild:grass:ROUTE_10:16": "Source/data/midgameEast/Route10.json",
+    "wild:grass:ROUTE_10:17": "Source/data/midgameEast/Route10.json",
+    "wild:static:POWER_PLANT:40": "Source/domain/sourceEncounters.lua"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "wild:grass:POWER_PLANT:21",
+    "wild:grass:POWER_PLANT:23",
+    "wild:grass:ROUTE_10:14",
+    "wild:grass:ROUTE_10:16",
+    "wild:grass:ROUTE_10:17",
+    "wild:static:POWER_PLANT:40",
+    "wild:static:POWER_PLANT:40",
+    "wild:static:POWER_PLANT:40",
+    "wild:static:POWER_PLANT:40",
+    "wild:static:POWER_PLANT:40",
+    "wild:static:POWER_PLANT:40"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "wild:grass:POWER_PLANT:21": "data/wild/maps/PowerPlant.asm:PowerPlantWildMons",
+    "wild:grass:POWER_PLANT:23": "data/wild/maps/PowerPlant.asm:PowerPlantWildMons",
+    "wild:grass:ROUTE_10:14": "data/wild/maps/Route10.asm:Route10WildMons",
+    "wild:grass:ROUTE_10:16": "data/wild/maps/Route10.asm:Route10WildMons",
+    "wild:grass:ROUTE_10:17": "data/wild/maps/Route10.asm:Route10WildMons",
+    "wild:static:POWER_PLANT:40": "data/maps/objects/PowerPlant.asm:28"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "voltorb"
+}

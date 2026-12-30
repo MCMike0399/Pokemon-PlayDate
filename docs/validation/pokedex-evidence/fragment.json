@@ -1,0 +1,2740 @@
+{
+  "evidence": {
+    "m1-dex-abra": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/abra.json",
+      "scope": "English Blue obtainability for ABRA at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "a61b315704b64e271a4ac0edda122508066e800a4bbcee84c67db2585179cbc6"
+    },
+    "m1-dex-aerodactyl": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/aerodactyl.json",
+      "scope": "English Blue obtainability for AERODACTYL at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "127d19cce099ce36ecca17e6fbfe0a79ac0b8e1b5bc4d6d907614bb060d11f28"
+    },
+    "m1-dex-alakazam": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/alakazam.json",
+      "scope": "English Blue obtainability for ALAKAZAM at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "fcf45574eb05d094f7facac0fdc58b103816c3ac01b3dd1438bff985254930c1"
+    },
+    "m1-dex-arbok": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/arbok.json",
+      "scope": "English Blue obtainability for ARBOK at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "a441455d4521d816b671e36d6df1dd624a10fa9dd0372418615415c7bfb8fa2d"
+    },
+    "m1-dex-arcanine": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/arcanine.json",
+      "scope": "English Blue obtainability for ARCANINE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "8a535c000dc8dade2badc66905691b63beab694960e447c878f13e6fd3abf6d5"
+    },
+    "m1-dex-articuno": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/articuno.json",
+      "scope": "English Blue obtainability for ARTICUNO at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "c292deae93b29c242e30d93a04317b7a209a90070d54be13d0f119584ea680e5"
+    },
+    "m1-dex-beedrill": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/beedrill.json",
+      "scope": "English Blue obtainability for BEEDRILL at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "dc84bebef9fa0670596bcfa04c3489be31eb78c4af8c6c31812422624604e978"
+    },
+    "m1-dex-bellsprout": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/bellsprout.json",
+      "scope": "English Blue obtainability for BELLSPROUT at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "ec8bda8edccef84aca412c2b117565fd17d031763885c2d609da2c1ff3b60ec6"
+    },
+    "m1-dex-blastoise": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/blastoise.json",
+      "scope": "English Blue obtainability for BLASTOISE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "d2003214eda60085e6d2cd212927264cdc74fabe1e9c26efde27b6a82cb4b05a"
+    },
+    "m1-dex-bulbasaur": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/bulbasaur.json",
+      "scope": "English Blue obtainability for BULBASAUR at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "06cc56118dd595ece9a852dce1857a46a417eea63f1c2d848b3a9b2f30ed3ece"
+    },
+    "m1-dex-butterfree": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/butterfree.json",
+      "scope": "English Blue obtainability for BUTTERFREE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "4013d582237ebb1289b5e81210f5178fa9740af67f67c9dcb9be27df4a687268"
+    },
+    "m1-dex-caterpie": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/caterpie.json",
+      "scope": "English Blue obtainability for CATERPIE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "44287069105edc363c70140cb50274d67661bf35d5bbe49984f89e517acd75b3"
+    },
+    "m1-dex-chansey": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/chansey.json",
+      "scope": "English Blue obtainability for CHANSEY at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "25f43e94694427efebffdad98a3c9c3ef61c5318773a8045828c268d46a46f94"
+    },
+    "m1-dex-charizard": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/charizard.json",
+      "scope": "English Blue obtainability for CHARIZARD at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "10e001c0230c02cb9d1ef26869d32fb1c04952b3cb115d2c0a53d02ee73bbec2"
+    },
+    "m1-dex-charmander": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/charmander.json",
+      "scope": "English Blue obtainability for CHARMANDER at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "3667a20317ea5c67e5e6f26e277341caf5329930cbe744b6eea4101d6b9335d1"
+    },
+    "m1-dex-charmeleon": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/charmeleon.json",
+      "scope": "English Blue obtainability for CHARMELEON at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "60102a5c78ae8b5c102a9687fbc29d89253908a42332c0a8b9fdcafc10d697e4"
+    },
+    "m1-dex-clefable": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/clefable.json",
+      "scope": "English Blue obtainability for CLEFABLE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "772c8ff26afedc2ac406132e16e492a3e3d14fbea825a3cca1d6876d1856bd61"
+    },
+    "m1-dex-clefairy": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/clefairy.json",
+      "scope": "English Blue obtainability for CLEFAIRY at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "1303d65509012e58fdb14c8e7e55ea74778d79206e82abedb7f73211cbfca738"
+    },
+    "m1-dex-cloyster": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/cloyster.json",
+      "scope": "English Blue obtainability for CLOYSTER at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "c98c6432963d3ac0e085537e2bccc924501085adc77a38ee97208bd4798b47de"
+    },
+    "m1-dex-cubone": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/cubone.json",
+      "scope": "English Blue obtainability for CUBONE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "5338291e562ac3c55ed2e915216b19b35c1c7ff9cf6bc610c9456dc6d5d8bfeb"
+    },
+    "m1-dex-dewgong": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/dewgong.json",
+      "scope": "English Blue obtainability for DEWGONG at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "38d8b5ce8d120f7d42bcbc6e39dc6c13fa9b6a77345f83639dcd1017f45eb78d"
+    },
+    "m1-dex-diglett": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/diglett.json",
+      "scope": "English Blue obtainability for DIGLETT at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "9f232a509903720c965ccdd2f8639ca6c6d30b57c73022207ffd3215dd619636"
+    },
+    "m1-dex-ditto": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/ditto.json",
+      "scope": "English Blue obtainability for DITTO at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "821aa00301aa0284e1edb24d103b4f55abaca18a3ad49ecea8ed443a2b814ec5"
+    },
+    "m1-dex-dodrio": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/dodrio.json",
+      "scope": "English Blue obtainability for DODRIO at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "4b04228bfd373a8c5ec89e8a89175835e0757c2702214fb2a65ff06a59b3ac6f"
+    },
+    "m1-dex-doduo": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/doduo.json",
+      "scope": "English Blue obtainability for DODUO at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "8e7ac24700cf76db27933856fee32f4838d7c7c680e09557722c064c70e9faf5"
+    },
+    "m1-dex-dragonair": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/dragonair.json",
+      "scope": "English Blue obtainability for DRAGONAIR at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "4db78e1ce03ae259fd11d06620eaaf6f132e4e30033ecab7ccdb545ee91622d0"
+    },
+    "m1-dex-dragonite": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/dragonite.json",
+      "scope": "English Blue obtainability for DRAGONITE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "19aaf2a2de016a55750cfa7570b1d0f07e3050f7fb14d3f50492e43d5453a544"
+    },
+    "m1-dex-dratini": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/dratini.json",
+      "scope": "English Blue obtainability for DRATINI at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "655449259c064ee8801df57f3a74aa80fc50f8cdce6ed5137f9c33f5b2be8afa"
+    },
+    "m1-dex-drowzee": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/drowzee.json",
+      "scope": "English Blue obtainability for DROWZEE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "a7c9c31ff6cbfb1ea34747adc7c5fa7db6042f0ef51944e14d704d56cc96b5bf"
+    },
+    "m1-dex-dugtrio": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/dugtrio.json",
+      "scope": "English Blue obtainability for DUGTRIO at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "bdbfb3774081c074dbe2e51e44591c2295db7067296292f035c039376767c640"
+    },
+    "m1-dex-eevee": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/eevee.json",
+      "scope": "English Blue obtainability for EEVEE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "44590c156ff2baa0b529fd723383f474fd9642f824d4b5b8de54b1cc497e1254"
+    },
+    "m1-dex-ekans": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/ekans.json",
+      "scope": "English Blue obtainability for EKANS at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "0afc232411c8cbd02436aee86b213492fe273fe704d46d58ebd4941f71d459e3"
+    },
+    "m1-dex-electabuzz": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/electabuzz.json",
+      "scope": "English Blue obtainability for ELECTABUZZ at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "bf39c2064906f55f3d3559f900b7250e0e7635387717bf1b1296fcc38bbb9194"
+    },
+    "m1-dex-electrode": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/electrode.json",
+      "scope": "English Blue obtainability for ELECTRODE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "09ada7a6944f36e68be72f38fdc6a80fe305c059a8c871e67b48af1e4c04e52f"
+    },
+    "m1-dex-exeggcute": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/exeggcute.json",
+      "scope": "English Blue obtainability for EXEGGCUTE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "6bf1e57991a331402f34ea01fa42c02928cd750d0dc49f9b1346aa75f0f27b58"
+    },
+    "m1-dex-exeggutor": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/exeggutor.json",
+      "scope": "English Blue obtainability for EXEGGUTOR at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "115aa7e60790ffb874362f7a1b4b0bcb4eeb003ea8e6d38e2010a3747ab7a65d"
+    },
+    "m1-dex-farfetchd": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/farfetchd.json",
+      "scope": "English Blue obtainability for FARFETCHD at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "977bd368b79fcf4457a76ba47338897fc7e1c439ea7c2584effa5b5dd78c7d26"
+    },
+    "m1-dex-fearow": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/fearow.json",
+      "scope": "English Blue obtainability for FEAROW at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "ac19cd06e7a49ab99a22b7917ec80807cb226008295f66ff7f4adeb2aacfe8fd"
+    },
+    "m1-dex-flareon": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/flareon.json",
+      "scope": "English Blue obtainability for FLAREON at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "117b40e48134ae1edb6b45ee33988b7de6eb191b3556fd02f54fdb5c7541da5c"
+    },
+    "m1-dex-gastly": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/gastly.json",
+      "scope": "English Blue obtainability for GASTLY at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "6e938a9e77a1ed0872c4097e4f043c53a6c39b8122e5f0c07ba04b96e07e33d2"
+    },
+    "m1-dex-gengar": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/gengar.json",
+      "scope": "English Blue obtainability for GENGAR at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "546ea91468a1fadcb45e254619c8c6f0ddef30730c11b45d9d62c3c3861b7146"
+    },
+    "m1-dex-geodude": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/geodude.json",
+      "scope": "English Blue obtainability for GEODUDE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "be3716e519344fb55acf760900c7eb6045347179777fa876dcb647c427ecd849"
+    },
+    "m1-dex-gloom": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/gloom.json",
+      "scope": "English Blue obtainability for GLOOM at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "ce28838693efe2f8bc15ff573e9b0288a5c9fd4d7fe7e0fe74a45dbd3ffd93f6"
+    },
+    "m1-dex-golbat": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/golbat.json",
+      "scope": "English Blue obtainability for GOLBAT at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "e4d04f10ce9e1d2b15e6cc15a78c542ddbb5d531f9ec3560559886eb1c3868e4"
+    },
+    "m1-dex-goldeen": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/goldeen.json",
+      "scope": "English Blue obtainability for GOLDEEN at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "92dd4fbfe4b11a32608619fbb0aaa8e19c4329243abbe5ee96fbac6b168159ec"
+    },
+    "m1-dex-golduck": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/golduck.json",
+      "scope": "English Blue obtainability for GOLDUCK at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "68d2d1d767a2aed072f2f4cc74e2080a5edcafe8425b748be1cc952c845d5313"
+    },
+    "m1-dex-golem": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/golem.json",
+      "scope": "English Blue obtainability for GOLEM at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "5c6b025c36d5e6264b6a60ff3b5a09b404c365e4218d8210e57454536cf2a074"
+    },
+    "m1-dex-graveler": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/graveler.json",
+      "scope": "English Blue obtainability for GRAVELER at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "c274f1b1370f930910e71f251665b9819881f171821e7b08214ed987938d450e"
+    },
+    "m1-dex-grimer": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/grimer.json",
+      "scope": "English Blue obtainability for GRIMER at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "a0c7cf852acb0c81af3777ea99080a048dad796b8f7b729cc6654ebad21c1540"
+    },
+    "m1-dex-growlithe": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/growlithe.json",
+      "scope": "English Blue obtainability for GROWLITHE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "333b6050dcff484543cc5aa651e05a47a8c87bea303c0a10740e424016cecd10"
+    },
+    "m1-dex-gyarados": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/gyarados.json",
+      "scope": "English Blue obtainability for GYARADOS at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "790e36519bacdc153672d1165d4929ac553042207f46c65662340c02e88c200b"
+    },
+    "m1-dex-haunter": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/haunter.json",
+      "scope": "English Blue obtainability for HAUNTER at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "9e43f0dbf5989abefa138bdd5e68fb98783859e614316b40d134bb0eb407567b"
+    },
+    "m1-dex-hitmonchan": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/hitmonchan.json",
+      "scope": "English Blue obtainability for HITMONCHAN at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "f040791b85dea590ff5174dfc80f238f811a15c6ac06037c63901ab12ab17be2"
+    },
+    "m1-dex-hitmonlee": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/hitmonlee.json",
+      "scope": "English Blue obtainability for HITMONLEE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "94ceae307d27f3c61c8b315574fd5e4e4dffb04e9dab1a2af9b47c32228556bc"
+    },
+    "m1-dex-horsea": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/horsea.json",
+      "scope": "English Blue obtainability for HORSEA at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "70b09c0af27b71a3b68906aa7844ab3adc6ecd61c003a631d8f56eaebdfbe772"
+    },
+    "m1-dex-hypno": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/hypno.json",
+      "scope": "English Blue obtainability for HYPNO at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "41c6a2feaabbca99f596815e43b34b548b6452051fd2ed078599b5234f55e5d9"
+    },
+    "m1-dex-ivysaur": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/ivysaur.json",
+      "scope": "English Blue obtainability for IVYSAUR at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "375a02ba9e0007fff06fbea4558fa0b80a9c2e66c0e232ca086f1838441f6ba2"
+    },
+    "m1-dex-jigglypuff": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/jigglypuff.json",
+      "scope": "English Blue obtainability for JIGGLYPUFF at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "0487a99e1f8e173b58872b1f57dce7710a0ddba77559838dcf325bf26a3286cf"
+    },
+    "m1-dex-jolteon": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/jolteon.json",
+      "scope": "English Blue obtainability for JOLTEON at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "8a7b084f88a45d9929e9f54c65ec38c86e538f0da9e094de8566d8deaf551c33"
+    },
+    "m1-dex-jynx": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/jynx.json",
+      "scope": "English Blue obtainability for JYNX at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "3e69e5917d6146b89d249cf85dac62950f34418cd507306ddbff7c03e4e991e6"
+    },
+    "m1-dex-kabuto": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/kabuto.json",
+      "scope": "English Blue obtainability for KABUTO at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "662091424883dd3095b61ed77827ba9dacf4f25f5758ac6f00eb4c2cb4f5ca8c"
+    },
+    "m1-dex-kabutops": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/kabutops.json",
+      "scope": "English Blue obtainability for KABUTOPS at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "174f4adf466a39d4d7c382970346b9ab62af32d17f59638beed35e3a410619e2"
+    },
+    "m1-dex-kadabra": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/kadabra.json",
+      "scope": "English Blue obtainability for KADABRA at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "46e2fa7bda809dea3a17983082bb5ffd649eeeee80956c30b6d66e828f775d23"
+    },
+    "m1-dex-kakuna": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/kakuna.json",
+      "scope": "English Blue obtainability for KAKUNA at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "2173555f0ac94f17cf83140065bd7c19124b0fa5400ceedd8a1894f3310510c2"
+    },
+    "m1-dex-kangaskhan": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/kangaskhan.json",
+      "scope": "English Blue obtainability for KANGASKHAN at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "8082b05a02cb6197676ea99e9b23b3a8ee9bf59bae948715231e7b845824a337"
+    },
+    "m1-dex-kingler": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/kingler.json",
+      "scope": "English Blue obtainability for KINGLER at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "03c7935d41a5758aa5f2d10c6460ca4688017d15d497e2de14cc9a0f05cb5b6a"
+    },
+    "m1-dex-koffing": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/koffing.json",
+      "scope": "English Blue obtainability for KOFFING at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "7f32edb0140d612bb005f59b3a85823dc8973301b5b2d9dd21043fb0f5293c07"
+    },
+    "m1-dex-krabby": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/krabby.json",
+      "scope": "English Blue obtainability for KRABBY at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "befa53c42318c71330347b7edd8fb7e249968dc58d5c53d0bc1e03fedf438859"
+    },
+    "m1-dex-lapras": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/lapras.json",
+      "scope": "English Blue obtainability for LAPRAS at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "a29dae8827820345e91d8f037e4bdeca0e8ddc23276a87e6fb9149a512d1c56c"
+    },
+    "m1-dex-lickitung": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/lickitung.json",
+      "scope": "English Blue obtainability for LICKITUNG at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "b8e4409908156c74fa5ff780be1aff863b543866d3e796b2dbf44076e7039ad5"
+    },
+    "m1-dex-machamp": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/machamp.json",
+      "scope": "English Blue obtainability for MACHAMP at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "2310099b8ae6bd078d00bbabf42486490f4cef53d32e825596293a61db8f8f6a"
+    },
+    "m1-dex-machoke": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/machoke.json",
+      "scope": "English Blue obtainability for MACHOKE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "5982177ddf609aae4529054e0d09e4d02cd68cec2aabb558f938461b23e6e9a9"
+    },
+    "m1-dex-machop": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/machop.json",
+      "scope": "English Blue obtainability for MACHOP at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "5fb212bace714b45a4d8afe17c1b43f17cac009b56714ee7b2976fc60b791180"
+    },
+    "m1-dex-magikarp": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/magikarp.json",
+      "scope": "English Blue obtainability for MAGIKARP at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "297ff8940fde3053a0e9014a45945c815fa6bb6ed5421512e17ca167d2a449fe"
+    },
+    "m1-dex-magmar": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/magmar.json",
+      "scope": "English Blue obtainability for MAGMAR at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "2032b0d029b381770a1eb2bb926ebd93d84aee55946079b25db2e40b4cb07820"
+    },
+    "m1-dex-magnemite": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/magnemite.json",
+      "scope": "English Blue obtainability for MAGNEMITE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "e5783f1dbb2b4efcac9dd1cddce6f00e3e8248700e77f12f8102bf8be94d3182"
+    },
+    "m1-dex-magneton": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/magneton.json",
+      "scope": "English Blue obtainability for MAGNETON at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "a592b77ff55dcdb09cc0dd883a30b12f239da5a2f6366e26091ec1a2323def16"
+    },
+    "m1-dex-mankey": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/mankey.json",
+      "scope": "English Blue obtainability for MANKEY at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "8390c4acdb03fd9d36a148ed2eceb1d1775be1552b04c16adf3ce3dbd381ec83"
+    },
+    "m1-dex-marowak": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/marowak.json",
+      "scope": "English Blue obtainability for MAROWAK at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "59304e8562c240d3280f71b0dadd1b8896f425f8e0f624577ec6168c8b4deb5a"
+    },
+    "m1-dex-meowth": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/meowth.json",
+      "scope": "English Blue obtainability for MEOWTH at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "fea34d739618a475a01399bce9e168c1cc24bff167b0de8c6bba9c23cd779d02"
+    },
+    "m1-dex-metapod": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/metapod.json",
+      "scope": "English Blue obtainability for METAPOD at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "ec616ebd748e8f745248a380c72e5c5d6d61ba987cf9a0679d029d771cf49364"
+    },
+    "m1-dex-mew": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/mew.json",
+      "scope": "English Blue obtainability for MEW at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "364503f99634ba76c2c88e05e859897518473a8aa1f47a836b8a4e78570def3c"
+    },
+    "m1-dex-mewtwo": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/mewtwo.json",
+      "scope": "English Blue obtainability for MEWTWO at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "c8d5e08fa8ed1a33b9a57ae774558a73eaaaa56ff5c3f9d284bca1ee197a4cb5"
+    },
+    "m1-dex-moltres": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/moltres.json",
+      "scope": "English Blue obtainability for MOLTRES at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "59267d2006983d114e84bee2caa9cee79249e2c3f5cd952891550a752d4c10f6"
+    },
+    "m1-dex-mr": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/mr.json",
+      "scope": "English Blue obtainability for MR_MIME at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "84a371fe72f264c9e31b42758ea5cc9c375bad99121a90a9685a69bb15e2e17e"
+    },
+    "m1-dex-muk": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/muk.json",
+      "scope": "English Blue obtainability for MUK at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "2fd877e0f2a545f6421e4ebb5cdfc459251cd4607e2db04381cfabf9c59d70b9"
+    },
+    "m1-dex-nidoking": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/nidoking.json",
+      "scope": "English Blue obtainability for NIDOKING at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "cb100a052c9a2fc1795f29fbd208beb93ba66629ba421ca19aaec52314520a53"
+    },
+    "m1-dex-nidoqueen": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/nidoqueen.json",
+      "scope": "English Blue obtainability for NIDOQUEEN at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "764ac6943288dd3321dc1a805174d6db565139abfae32891f8faf21717aae923"
+    },
+    "m1-dex-nidoranF": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/nidoranF.json",
+      "scope": "English Blue obtainability for NIDORAN_F at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "276333d465ff065ef89da62d8c09535a93f889418984252030ff0d6142207c58"
+    },
+    "m1-dex-nidoranM": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/nidoranM.json",
+      "scope": "English Blue obtainability for NIDORAN_M at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "a5f3647b2617d55cd1a368d12bf01c7a44b24fb6263faea18191bc3ec3966a21"
+    },
+    "m1-dex-nidorina": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/nidorina.json",
+      "scope": "English Blue obtainability for NIDORINA at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "25e1ec49383971c6d7dfd5100a76d829a8bf46fcccc745b3580541e100e855ab"
+    },
+    "m1-dex-nidorino": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/nidorino.json",
+      "scope": "English Blue obtainability for NIDORINO at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "30330803450b71c5fe6076fbfae53de159a5259ac19d7b097307324c6b67808e"
+    },
+    "m1-dex-ninetales": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/ninetales.json",
+      "scope": "English Blue obtainability for NINETALES at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "cd0def7856b77e8dadc315dd6f6bf4928e5f9b1d137f360ba042ac0184eb7c26"
+    },
+    "m1-dex-oddish": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/oddish.json",
+      "scope": "English Blue obtainability for ODDISH at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "74c3e36beed2b143d060bffb8d9195ed3626d90f8db4c3a8f8c9746e7f0ff9ac"
+    },
+    "m1-dex-omanyte": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/omanyte.json",
+      "scope": "English Blue obtainability for OMANYTE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "1216f33869f22eb57fe3384d5eadb98f02363dc0f39fc2ffd66e21c4bac20a13"
+    },
+    "m1-dex-omastar": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/omastar.json",
+      "scope": "English Blue obtainability for OMASTAR at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "f574a3aee2525893620696d47690536aad1eb2d217c76c1db4375e71f9d6fb19"
+    },
+    "m1-dex-onix": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/onix.json",
+      "scope": "English Blue obtainability for ONIX at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "ebbe0f3505e4eb8e4f7fdad178bbe4512256a6e1a589a13a9176bd1248f256fc"
+    },
+    "m1-dex-paras": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/paras.json",
+      "scope": "English Blue obtainability for PARAS at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "95c536061c4a21ae4ea69cec15343fdb09409f6321c7d7997d22eaefe2f62dfd"
+    },
+    "m1-dex-parasect": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/parasect.json",
+      "scope": "English Blue obtainability for PARASECT at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "7fc91a6222ac1271f61f24ddbdbd3b817b06e43543fe640d4ade2b3a5a6579f6"
+    },
+    "m1-dex-persian": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/persian.json",
+      "scope": "English Blue obtainability for PERSIAN at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "d28af0da176a7cbf956ee27e333a6407cc22996aa1f265d94f99f22e8ce07728"
+    },
+    "m1-dex-pidgeot": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/pidgeot.json",
+      "scope": "English Blue obtainability for PIDGEOT at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "a39deba17a3967a47e3722404eb020676a75b24b42931d4792eb10eded0e1c13"
+    },
+    "m1-dex-pidgeotto": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/pidgeotto.json",
+      "scope": "English Blue obtainability for PIDGEOTTO at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "863904abd2aba7eaafaed9052a0ef0b3a6961c2691eaaf34bd4278466b68adae"
+    },
+    "m1-dex-pidgey": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/pidgey.json",
+      "scope": "English Blue obtainability for PIDGEY at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "29a54d3f6dc381e1a90995bcf6b6fbe778b7b0459bb705a5907f5ba4e91cb24a"
+    },
+    "m1-dex-pikachu": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/pikachu.json",
+      "scope": "English Blue obtainability for PIKACHU at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "3fa817a1d8c78d094039ac9258deb41fd9e2876eda4546172c27ab71bd8df33f"
+    },
+    "m1-dex-pinsir": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/pinsir.json",
+      "scope": "English Blue obtainability for PINSIR at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "774022d85d888b944d6e4787b414df5201aff4772351a714c3ab48c31f2cf578"
+    },
+    "m1-dex-pokedex-availability": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/pokedex-availability.json",
+      "scope": "Host proof of English Blue obtainability for all 151 species. Defects are the species the installed data does not match or does not provide.",
+      "sha256": "31a7d482cfaf33779d5628e58056b8dc84b0acacc79ab79dad98018f263b83e3"
+    },
+    "m1-dex-poliwag": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/poliwag.json",
+      "scope": "English Blue obtainability for POLIWAG at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "e2676082c238135001f9371b23dd1a7c60875ad7982980e56d69e4e739ffe1a6"
+    },
+    "m1-dex-poliwhirl": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/poliwhirl.json",
+      "scope": "English Blue obtainability for POLIWHIRL at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "7f1bae84605f5c2e16ac2d8d498a37e0aa25e2bad0a71e79d77276e07c1c51d2"
+    },
+    "m1-dex-poliwrath": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/poliwrath.json",
+      "scope": "English Blue obtainability for POLIWRATH at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "873bc7339690a94d3edceea1bf11647c684d8b765f0e7c826278226484b9507b"
+    },
+    "m1-dex-ponyta": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/ponyta.json",
+      "scope": "English Blue obtainability for PONYTA at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "dc91f6869bc6b640e3cf6d64a89fa46c97b0b9f67200f2778eff090e6133f4fc"
+    },
+    "m1-dex-porygon": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/porygon.json",
+      "scope": "English Blue obtainability for PORYGON at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "defc59c3498a2140a98fda3504fe17fdc3d9d7e9811dbc6c3afa8416cb438066"
+    },
+    "m1-dex-primeape": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/primeape.json",
+      "scope": "English Blue obtainability for PRIMEAPE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "f4fca7ddc209f6e6de9f398ba26e53d506dd5722f50babe454b32a0caba550c7"
+    },
+    "m1-dex-psyduck": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/psyduck.json",
+      "scope": "English Blue obtainability for PSYDUCK at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "73b5640728cc1f1f5d267011c0e9c0e3ec029f30912cf7578f4e14c0255e374a"
+    },
+    "m1-dex-raichu": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/raichu.json",
+      "scope": "English Blue obtainability for RAICHU at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "8a8968c1189e8aae87342a930f8c57254b5bdbad485756d9bb65e07837f26a6d"
+    },
+    "m1-dex-rapidash": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/rapidash.json",
+      "scope": "English Blue obtainability for RAPIDASH at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "3a3f9d9ce5172a0259ede73c09e508ec0dc633b4d0cd29fa95388f0df75907b0"
+    },
+    "m1-dex-raticate": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/raticate.json",
+      "scope": "English Blue obtainability for RATICATE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "874a6a9f312a9ec0a227849123c1c8a6e9961fb351cda10d677eba27d4ab76c9"
+    },
+    "m1-dex-rattata": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/rattata.json",
+      "scope": "English Blue obtainability for RATTATA at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "fbbb7d18b3db94a606bdb41b5d7010b979bdf0ca967f435ed50d9787664c0d0b"
+    },
+    "m1-dex-rhydon": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/rhydon.json",
+      "scope": "English Blue obtainability for RHYDON at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "a2339a89ea61231109b0d0bb473b3590b2fdc3201717484ee4d180759257fcb8"
+    },
+    "m1-dex-rhyhorn": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/rhyhorn.json",
+      "scope": "English Blue obtainability for RHYHORN at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "88f0011c4190073c87224df86b991e2205307a41d63e77a8b92f980e88f20fcd"
+    },
+    "m1-dex-sandshrew": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/sandshrew.json",
+      "scope": "English Blue obtainability for SANDSHREW at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "f99207e1af2843a198637a748b605ec8dabe242618d87a06d15675750b204eec"
+    },
+    "m1-dex-sandslash": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/sandslash.json",
+      "scope": "English Blue obtainability for SANDSLASH at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "a09bf97938d4692befca4ad6173d806be96bc127463ae1e910df279ed3ccadf6"
+    },
+    "m1-dex-scyther": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/scyther.json",
+      "scope": "English Blue obtainability for SCYTHER at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "106db076f5dabf9474dac5d315f09a04cba5b62e06dd672a0d37bd32441d1541"
+    },
+    "m1-dex-seadra": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/seadra.json",
+      "scope": "English Blue obtainability for SEADRA at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "dd1254894dde36cfbab9e2b7e446cac90b541494c808e6b10b928a1158f96de7"
+    },
+    "m1-dex-seaking": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/seaking.json",
+      "scope": "English Blue obtainability for SEAKING at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "1973bd87bcc834a0eb2fd477d758fe86ba6e5666785732077ce91ee9d8e2b93a"
+    },
+    "m1-dex-seel": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/seel.json",
+      "scope": "English Blue obtainability for SEEL at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "22285ae877310f8d23eef1f6c84d011b0f038b979c0ac5ea497cf5a3de49549e"
+    },
+    "m1-dex-shellder": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/shellder.json",
+      "scope": "English Blue obtainability for SHELLDER at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "5df63c820b7ec2ec2d1e66c3ef40fb0594fe345baf494d84555717933a331af9"
+    },
+    "m1-dex-slowbro": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/slowbro.json",
+      "scope": "English Blue obtainability for SLOWBRO at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "c58bfc51949ff77fd51e5012113dd2fcc1ea82a350b0890778f3fe2641bb2cc0"
+    },
+    "m1-dex-slowpoke": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/slowpoke.json",
+      "scope": "English Blue obtainability for SLOWPOKE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "386b9ce3269018cc9dd99cc50c35bf58ececfd663560a5395db43493eb343edb"
+    },
+    "m1-dex-snorlax": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/snorlax.json",
+      "scope": "English Blue obtainability for SNORLAX at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "e8f47a98793dd09f8361eeebee2dd5b36be7051295a7911be1762cf4a0ee3cd7"
+    },
+    "m1-dex-spearow": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/spearow.json",
+      "scope": "English Blue obtainability for SPEAROW at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "fbf972299c9638fdec5a09e108d61df072471552b8e86c44229dc2a3448cb684"
+    },
+    "m1-dex-squirtle": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/squirtle.json",
+      "scope": "English Blue obtainability for SQUIRTLE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "133862d2ee2c4b57a17e0b1f03a16485c6a04de8224b327636c7a4b740bdf445"
+    },
+    "m1-dex-starmie": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/starmie.json",
+      "scope": "English Blue obtainability for STARMIE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "853079cc15badad77b874eb53600d498698967e20eb724f0f79731a748f50374"
+    },
+    "m1-dex-staryu": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/staryu.json",
+      "scope": "English Blue obtainability for STARYU at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "e0fa34aec4fef67cdfc655e13b6fe2596a90a795fea0ca2619568e0cfaf52162"
+    },
+    "m1-dex-tangela": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/tangela.json",
+      "scope": "English Blue obtainability for TANGELA at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "63b9626214ccbd999801a612eb41c2ab7490239db882df3fa50cf660c89a89db"
+    },
+    "m1-dex-tauros": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/tauros.json",
+      "scope": "English Blue obtainability for TAUROS at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "6f201baa1ae8fdffaac6c7884f10337f379fc668da8b4216ee3f87747287bd08"
+    },
+    "m1-dex-tentacool": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/tentacool.json",
+      "scope": "English Blue obtainability for TENTACOOL at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "78cc7182e4d217ae5354ec3e77cb5e56b47ca828e472d003a99e5a2e584bd073"
+    },
+    "m1-dex-tentacruel": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/tentacruel.json",
+      "scope": "English Blue obtainability for TENTACRUEL at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "f15b4a2120f5a757aa0ba8fea9b944f72beb4b9da67991f110bf4fb59be78104"
+    },
+    "m1-dex-vaporeon": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/vaporeon.json",
+      "scope": "English Blue obtainability for VAPOREON at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "ca5c7a8686bc7d0211565637e5113c5f68736cdaa706edcba6437f73c14aad85"
+    },
+    "m1-dex-venomoth": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/venomoth.json",
+      "scope": "English Blue obtainability for VENOMOTH at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "76a9fda2a55a0ef2075eeeda53f70b3d31e8acf0ea15fd5175f11b319383bc46"
+    },
+    "m1-dex-venonat": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/venonat.json",
+      "scope": "English Blue obtainability for VENONAT at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "e46e576935f9a1f75fa63b65e42f47995a0ce5df3852481a279675d41ba3ff50"
+    },
+    "m1-dex-venusaur": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/venusaur.json",
+      "scope": "English Blue obtainability for VENUSAUR at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "90cabbd6627b991da4c343c00ac7eb26c06d9074374ad723fade31355d11006e"
+    },
+    "m1-dex-victreebel": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/victreebel.json",
+      "scope": "English Blue obtainability for VICTREEBEL at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "f402afa521ad5756d391d9af246f37add98688d757e9b2d678c118df5af492f0"
+    },
+    "m1-dex-vileplume": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/vileplume.json",
+      "scope": "English Blue obtainability for VILEPLUME at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "b169d618316629ab7bf7123334c14b38607b391d20be5971a6652265a83ecdf5"
+    },
+    "m1-dex-voltorb": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/voltorb.json",
+      "scope": "English Blue obtainability for VOLTORB at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "7ab7f9416c0e07d435377b54d6129d776384e55a2cf333e589e10cbbcd57a556"
+    },
+    "m1-dex-vulpix": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/vulpix.json",
+      "scope": "English Blue obtainability for VULPIX at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "5f041511ef98811d020e8c4b49f6dd849943341a1649df234f1cab52fa576b7a"
+    },
+    "m1-dex-wartortle": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/wartortle.json",
+      "scope": "English Blue obtainability for WARTORTLE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "458f8483f3cc15bea57ec853c7df127e0b9e55c1b4c90b6da604fe3bcb7e328a"
+    },
+    "m1-dex-weedle": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/weedle.json",
+      "scope": "English Blue obtainability for WEEDLE at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "57cac499289fc36dce747d911986c3f8d5186a66ed1623a11a6227d2826c3345"
+    },
+    "m1-dex-weepinbell": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/weepinbell.json",
+      "scope": "English Blue obtainability for WEEPINBELL at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "fcf1fb19ce565140e8853e59e2a2a3102d8daa02fd8b65ef491442246f539a17"
+    },
+    "m1-dex-weezing": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/weezing.json",
+      "scope": "English Blue obtainability for WEEZING at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "12053bcc814915525c3a8730229d6c2ad0116433194432a626591ca429bacc39"
+    },
+    "m1-dex-wigglytuff": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/wigglytuff.json",
+      "scope": "English Blue obtainability for WIGGLYTUFF at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "cb7613ce40b658a615e55fdfaa062696a8037fd168d1418c1697ee397ad53df5"
+    },
+    "m1-dex-zapdos": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/zapdos.json",
+      "scope": "English Blue obtainability for ZAPDOS at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "e82aa56cd2eb0ad1d4629064e4b66a915e234d0558af2440456c1e505f758835"
+    },
+    "m1-dex-zubat": {
+      "kind": "host",
+      "path": "docs/validation/pokedex-evidence/zubat.json",
+      "scope": "English Blue obtainability for ZUBAT at pokered af519899719f0754965776faac0e836a3b906e6d, checked against installed game data.",
+      "sha256": "f8c64c0d5763a46e09809faea3f63cf164d76fa50254d6713662bf678b7cf4b5"
+    }
+  },
+  "lane": "M1-DEX-EVIDENCE",
+  "pending_species_proofs": [
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:bulbasaur",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:bulbasaur",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:ivysaur",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:ivysaur",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:venusaur",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:venusaur",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:charmander",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:charmander",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:charmeleon",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:charmeleon",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:charizard",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:charizard",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:squirtle",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:squirtle",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:wartortle",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:wartortle",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:blastoise",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:blastoise",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:caterpie",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:caterpie",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:metapod",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:metapod",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:butterfree",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:butterfree",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:weedle",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:weedle",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:kakuna",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:kakuna",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:beedrill",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:beedrill",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:pidgey",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:pidgey",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:pidgeotto",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:pidgeotto",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:pidgeot",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:pidgeot",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:rattata",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:rattata",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:raticate",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:raticate",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:spearow",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:spearow",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:fearow",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:fearow",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:ekans",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:ekans",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:arbok",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:arbok",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:pikachu",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:pikachu",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:raichu",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:raichu",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:sandshrew",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:sandshrew",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:sandslash",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:sandslash",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:nidoranF",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:nidoranF",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:nidorina",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:nidorina",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:nidoqueen",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:nidoqueen",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:nidoranM",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:nidoranM",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:nidorino",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:nidorino",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:nidoking",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:nidoking",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:clefairy",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:clefairy",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:clefable",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:clefable",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:vulpix",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:vulpix",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:ninetales",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:ninetales",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:jigglypuff",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:jigglypuff",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:wigglytuff",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:wigglytuff",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:zubat",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:zubat",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:golbat",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:golbat",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:oddish",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:oddish",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:gloom",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:gloom",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:vileplume",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:vileplume",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:paras",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:paras",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:parasect",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:parasect",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:venonat",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:venonat",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:venomoth",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:venomoth",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:diglett",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:diglett",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:dugtrio",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:dugtrio",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:meowth",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:meowth",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:persian",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:persian",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:psyduck",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:psyduck",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:golduck",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:golduck",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:mankey",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:mankey",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:primeape",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:primeape",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:growlithe",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:growlithe",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:arcanine",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:arcanine",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:poliwag",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:poliwag",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:poliwhirl",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:poliwhirl",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:poliwrath",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:poliwrath",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:abra",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:abra",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:kadabra",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:kadabra",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:alakazam",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:alakazam",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:machop",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:machop",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:machoke",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:machoke",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:machamp",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:machamp",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:bellsprout",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:bellsprout",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:weepinbell",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:weepinbell",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:victreebel",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:victreebel",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:tentacool",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:tentacool",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:tentacruel",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:tentacruel",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:geodude",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:geodude",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:graveler",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:graveler",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:golem",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:golem",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:ponyta",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:ponyta",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:rapidash",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:rapidash",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:slowpoke",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:slowpoke",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:slowbro",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:slowbro",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:magnemite",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:magnemite",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:magneton",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:magneton",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:farfetchd",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:farfetchd",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:doduo",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:doduo",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:dodrio",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:dodrio",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:seel",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:seel",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:dewgong",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:dewgong",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:grimer",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:grimer",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:muk",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:muk",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:shellder",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:shellder",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:cloyster",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:cloyster",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:gastly",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:gastly",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:haunter",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:haunter",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:gengar",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:gengar",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:onix",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:onix",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:drowzee",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:drowzee",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:hypno",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:hypno",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:krabby",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:krabby",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:kingler",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:kingler",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:voltorb",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:voltorb",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:electrode",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:electrode",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:exeggcute",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:exeggcute",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:exeggutor",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:exeggutor",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:cubone",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:cubone",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:marowak",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:marowak",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:hitmonlee",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:hitmonlee",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:hitmonchan",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:hitmonchan",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:lickitung",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:lickitung",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:koffing",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:koffing",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:weezing",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:weezing",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:rhyhorn",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:rhyhorn",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:rhydon",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:rhydon",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:chansey",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:chansey",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:tangela",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:tangela",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:kangaskhan",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:kangaskhan",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:horsea",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:horsea",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:seadra",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:seadra",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:goldeen",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:goldeen",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:seaking",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:seaking",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:staryu",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:staryu",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:starmie",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:starmie",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:mr",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:mr",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:scyther",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:scyther",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:jynx",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:jynx",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:electabuzz",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:electabuzz",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:magmar",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:magmar",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:pinsir",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:pinsir",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:tauros",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:tauros",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:magikarp",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:magikarp",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:gyarados",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:gyarados",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:lapras",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:lapras",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:ditto",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:ditto",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:eevee",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:eevee",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:vaporeon",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:vaporeon",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:jolteon",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:jolteon",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:flareon",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:flareon",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:porygon",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:porygon",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:omanyte",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:omanyte",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:omastar",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:omastar",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:kabuto",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:kabuto",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:kabutops",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:kabutops",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:aerodactyl",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:aerodactyl",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:snorlax",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:snorlax",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:articuno",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:articuno",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:zapdos",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:zapdos",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:moltres",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:moltres",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:dratini",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:dratini",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:dragonair",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:dragonair",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:dragonite",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:dragonite",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:mewtwo",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:mewtwo",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "regional_fidelity",
+      "id": "species:mew",
+      "promote": false
+    },
+    {
+      "blocked_by": "W1-GATE-B",
+      "facet": "full_mechanics",
+      "id": "species:mew",
+      "promote": false
+    }
+  ],
+  "promote": false,
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "system_update": {
+    "evidence_add": [],
+    "id": "system:pokedex-availability",
+    "notes": "Host obtainability record for English Blue at pokered af519899. Acceptance stays deferred until W1-GATE-B scopes evidence to the claimed behavior.",
+    "promote": false
+  }
+}
