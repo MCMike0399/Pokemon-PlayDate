@@ -1,0 +1,61 @@
+{
+  "const": "CUBONE",
+  "defect": null,
+  "dex": 104,
+  "game": [
+    "wild:grass:POKEMON_TOWER_3F:20",
+    "wild:grass:POKEMON_TOWER_3F:22",
+    "wild:grass:POKEMON_TOWER_4F:20",
+    "wild:grass:POKEMON_TOWER_4F:22",
+    "wild:grass:POKEMON_TOWER_5F:20",
+    "wild:grass:POKEMON_TOWER_5F:22",
+    "wild:grass:POKEMON_TOWER_6F:22",
+    "wild:grass:POKEMON_TOWER_6F:24",
+    "wild:grass:POKEMON_TOWER_7F:22",
+    "wild:grass:POKEMON_TOWER_7F:24"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "wild:grass:POKEMON_TOWER_3F:20": "Source/data/midgameSouth/PokemonTower3F.json",
+    "wild:grass:POKEMON_TOWER_3F:22": "Source/data/midgameSouth/PokemonTower3F.json",
+    "wild:grass:POKEMON_TOWER_4F:20": "Source/data/midgameSouth/PokemonTower4F.json",
+    "wild:grass:POKEMON_TOWER_4F:22": "Source/data/midgameSouth/PokemonTower4F.json",
+    "wild:grass:POKEMON_TOWER_5F:20": "Source/data/midgameSouth/PokemonTower5F.json",
+    "wild:grass:POKEMON_TOWER_5F:22": "Source/data/midgameSouth/PokemonTower5F.json",
+    "wild:grass:POKEMON_TOWER_6F:22": "Source/data/midgameSouth/PokemonTower6F.json",
+    "wild:grass:POKEMON_TOWER_6F:24": "Source/data/midgameSouth/PokemonTower6F.json",
+    "wild:grass:POKEMON_TOWER_7F:22": "Source/data/midgameSouth/PokemonTower7F.json",
+    "wild:grass:POKEMON_TOWER_7F:24": "Source/data/midgameSouth/PokemonTower7F.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "wild:grass:POKEMON_TOWER_3F:20",
+    "wild:grass:POKEMON_TOWER_3F:22",
+    "wild:grass:POKEMON_TOWER_4F:20",
+    "wild:grass:POKEMON_TOWER_4F:22",
+    "wild:grass:POKEMON_TOWER_5F:20",
+    "wild:grass:POKEMON_TOWER_5F:22",
+    "wild:grass:POKEMON_TOWER_6F:22",
+    "wild:grass:POKEMON_TOWER_6F:24",
+    "wild:grass:POKEMON_TOWER_7F:22",
+    "wild:grass:POKEMON_TOWER_7F:24"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "wild:grass:POKEMON_TOWER_3F:20": "data/wild/maps/PokemonTower3F.asm:PokemonTower3FWildMons",
+    "wild:grass:POKEMON_TOWER_3F:22": "data/wild/maps/PokemonTower3F.asm:PokemonTower3FWildMons",
+    "wild:grass:POKEMON_TOWER_4F:20": "data/wild/maps/PokemonTower4F.asm:PokemonTower4FWildMons",
+    "wild:grass:POKEMON_TOWER_4F:22": "data/wild/maps/PokemonTower4F.asm:PokemonTower4FWildMons",
+    "wild:grass:POKEMON_TOWER_5F:20": "data/wild/maps/PokemonTower5F.asm:PokemonTower5FWildMons",
+    "wild:grass:POKEMON_TOWER_5F:22": "data/wild/maps/PokemonTower5F.asm:PokemonTower5FWildMons",
+    "wild:grass:POKEMON_TOWER_6F:22": "data/wild/maps/PokemonTower6F.asm:PokemonTower6FWildMons",
+    "wild:grass:POKEMON_TOWER_6F:24": "data/wild/maps/PokemonTower6F.asm:PokemonTower6FWildMons",
+    "wild:grass:POKEMON_TOWER_7F:22": "data/wild/maps/PokemonTower7F.asm:PokemonTower7FWildMons",
+    "wild:grass:POKEMON_TOWER_7F:24": "data/wild/maps/PokemonTower7F.asm:PokemonTower7FWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "cubone"
+}

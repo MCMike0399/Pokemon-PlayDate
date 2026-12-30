@@ -1,0 +1,29 @@
+{
+  "const": "MAGNEMITE",
+  "defect": null,
+  "dex": 81,
+  "game": [
+    "wild:grass:POWER_PLANT:21",
+    "wild:grass:POWER_PLANT:23"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "wild:grass:POWER_PLANT:21": "Source/data/zRemainder/PowerPlant.json",
+    "wild:grass:POWER_PLANT:23": "Source/data/zRemainder/PowerPlant.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "wild:grass:POWER_PLANT:21",
+    "wild:grass:POWER_PLANT:23"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "wild:grass:POWER_PLANT:21": "data/wild/maps/PowerPlant.asm:PowerPlantWildMons",
+    "wild:grass:POWER_PLANT:23": "data/wild/maps/PowerPlant.asm:PowerPlantWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "magnemite"
+}

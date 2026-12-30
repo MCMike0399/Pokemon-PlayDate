@@ -1,0 +1,45 @@
+{
+  "const": "METAPOD",
+  "defect": null,
+  "dex": 11,
+  "game": [
+    "evolution:level:caterpie:7",
+    "wild:grass:ROUTE_24:8",
+    "wild:grass:ROUTE_25:9",
+    "wild:grass:VIRIDIAN_FOREST:4",
+    "wild:grass:VIRIDIAN_FOREST:5",
+    "wild:grass:VIRIDIAN_FOREST:6"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:caterpie:7": "Source/data/evolutionData.lua",
+    "wild:grass:ROUTE_24:8": "Source/data/sourceSlice/Route24.json",
+    "wild:grass:ROUTE_25:9": "Source/data/sourceSlice/Route25.json",
+    "wild:grass:VIRIDIAN_FOREST:4": "Source/data/pewterSlice/ViridianForest.json",
+    "wild:grass:VIRIDIAN_FOREST:5": "Source/data/pewterSlice/ViridianForest.json",
+    "wild:grass:VIRIDIAN_FOREST:6": "Source/data/pewterSlice/ViridianForest.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:caterpie:7",
+    "wild:grass:ROUTE_24:8",
+    "wild:grass:ROUTE_25:9",
+    "wild:grass:VIRIDIAN_FOREST:4",
+    "wild:grass:VIRIDIAN_FOREST:5",
+    "wild:grass:VIRIDIAN_FOREST:6"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:caterpie:7": "data/pokemon/evos_moves.asm",
+    "wild:grass:ROUTE_24:8": "data/wild/maps/Route24.asm:Route24WildMons",
+    "wild:grass:ROUTE_25:9": "data/wild/maps/Route25.asm:Route25WildMons",
+    "wild:grass:VIRIDIAN_FOREST:4": "data/wild/maps/ViridianForest.asm:ViridianForestWildMons",
+    "wild:grass:VIRIDIAN_FOREST:5": "data/wild/maps/ViridianForest.asm:ViridianForestWildMons",
+    "wild:grass:VIRIDIAN_FOREST:6": "data/wild/maps/ViridianForest.asm:ViridianForestWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "metapod"
+}

@@ -1,0 +1,53 @@
+{
+  "const": "NIDORAN_F",
+  "defect": null,
+  "dex": 29,
+  "game": [
+    "in_game_trade:SPOT:nidoranM",
+    "wild:grass:ROUTE_22:2",
+    "wild:grass:ROUTE_22:3",
+    "wild:grass:ROUTE_22:4",
+    "wild:grass:SAFARI_ZONE_CENTER:22",
+    "wild:grass:SAFARI_ZONE_EAST:24",
+    "wild:grass:SAFARI_ZONE_NORTH:22",
+    "wild:grass:SAFARI_ZONE_WEST:25"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "in_game_trade:SPOT:nidoranM": "Source/data/npcTrades/policy.json",
+    "wild:grass:ROUTE_22:2": "Source/data/sourceSlice/Route22.json",
+    "wild:grass:ROUTE_22:3": "Source/data/sourceSlice/Route22.json",
+    "wild:grass:ROUTE_22:4": "Source/data/sourceSlice/Route22.json",
+    "wild:grass:SAFARI_ZONE_CENTER:22": "Source/data/midgameSouth/SafariZoneCenter.json",
+    "wild:grass:SAFARI_ZONE_EAST:24": "Source/data/midgameSouth/SafariZoneEast.json",
+    "wild:grass:SAFARI_ZONE_NORTH:22": "Source/data/midgameSouth/SafariZoneNorth.json",
+    "wild:grass:SAFARI_ZONE_WEST:25": "Source/data/midgameSouth/SafariZoneWest.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "in_game_trade:SPOT:nidoranM",
+    "wild:grass:ROUTE_22:2",
+    "wild:grass:ROUTE_22:3",
+    "wild:grass:ROUTE_22:4",
+    "wild:grass:SAFARI_ZONE_CENTER:22",
+    "wild:grass:SAFARI_ZONE_EAST:24",
+    "wild:grass:SAFARI_ZONE_NORTH:22",
+    "wild:grass:SAFARI_ZONE_WEST:25"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "in_game_trade:SPOT:nidoranM": "data/events/trades.asm",
+    "wild:grass:ROUTE_22:2": "data/wild/maps/Route22.asm:Route22WildMons",
+    "wild:grass:ROUTE_22:3": "data/wild/maps/Route22.asm:Route22WildMons",
+    "wild:grass:ROUTE_22:4": "data/wild/maps/Route22.asm:Route22WildMons",
+    "wild:grass:SAFARI_ZONE_CENTER:22": "data/wild/maps/SafariZoneCenter.asm:SafariZoneCenterWildMons",
+    "wild:grass:SAFARI_ZONE_EAST:24": "data/wild/maps/SafariZoneEast.asm:SafariZoneEastWildMons",
+    "wild:grass:SAFARI_ZONE_NORTH:22": "data/wild/maps/SafariZoneNorth.asm:SafariZoneNorthWildMons",
+    "wild:grass:SAFARI_ZONE_WEST:25": "data/wild/maps/SafariZoneWest.asm:SafariZoneWestWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "nidoranF"
+}

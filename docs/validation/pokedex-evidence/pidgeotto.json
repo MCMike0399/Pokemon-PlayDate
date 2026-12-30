@@ -1,0 +1,49 @@
+{
+  "const": "PIDGEOTTO",
+  "defect": null,
+  "dex": 17,
+  "game": [
+    "evolution:level:pidgey:18",
+    "wild:grass:ROUTE_14:28",
+    "wild:grass:ROUTE_14:30",
+    "wild:grass:ROUTE_15:28",
+    "wild:grass:ROUTE_15:30",
+    "wild:grass:ROUTE_21:30",
+    "wild:grass:ROUTE_21:32"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:pidgey:18": "Source/data/evolutionData.lua",
+    "wild:grass:ROUTE_14:28": "Source/data/midgameSouth/Route14.json",
+    "wild:grass:ROUTE_14:30": "Source/data/midgameSouth/Route14.json",
+    "wild:grass:ROUTE_15:28": "Source/data/midgameSouth/Route15.json",
+    "wild:grass:ROUTE_15:30": "Source/data/midgameSouth/Route15.json",
+    "wild:grass:ROUTE_21:30": "Source/data/zCoast/Route21.json",
+    "wild:grass:ROUTE_21:32": "Source/data/zCoast/Route21.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:pidgey:18",
+    "wild:grass:ROUTE_14:28",
+    "wild:grass:ROUTE_14:30",
+    "wild:grass:ROUTE_15:28",
+    "wild:grass:ROUTE_15:30",
+    "wild:grass:ROUTE_21:30",
+    "wild:grass:ROUTE_21:32"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:pidgey:18": "data/pokemon/evos_moves.asm",
+    "wild:grass:ROUTE_14:28": "data/wild/maps/Route14.asm:Route14WildMons",
+    "wild:grass:ROUTE_14:30": "data/wild/maps/Route14.asm:Route14WildMons",
+    "wild:grass:ROUTE_15:28": "data/wild/maps/Route15.asm:Route15WildMons",
+    "wild:grass:ROUTE_15:30": "data/wild/maps/Route15.asm:Route15WildMons",
+    "wild:grass:ROUTE_21:30": "data/wild/maps/Route21.asm:Route21WildMons",
+    "wild:grass:ROUTE_21:32": "data/wild/maps/Route21.asm:Route21WildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "pidgeotto"
+}

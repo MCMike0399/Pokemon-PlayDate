@@ -1,0 +1,25 @@
+{
+  "const": "OMASTAR",
+  "defect": null,
+  "dex": 139,
+  "game": [
+    "evolution:level:omanyte:40"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:omanyte:40": "Source/data/evolutionData.lua"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:omanyte:40"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:omanyte:40": "data/pokemon/evos_moves.asm"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "omastar"
+}

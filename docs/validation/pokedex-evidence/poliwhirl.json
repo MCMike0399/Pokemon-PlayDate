@@ -1,0 +1,33 @@
+{
+  "const": "POLIWHIRL",
+  "defect": null,
+  "dex": 61,
+  "game": [
+    "evolution:level:poliwag:25",
+    "wild:super_rod:CELADON_CITY:23",
+    "wild:super_rod:ROUTE_10:23"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:poliwag:25": "Source/data/evolutionData.lua",
+    "wild:super_rod:CELADON_CITY:23": "Source/data/fieldGear.json",
+    "wild:super_rod:ROUTE_10:23": "Source/data/fieldGear.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:poliwag:25",
+    "wild:super_rod:CELADON_CITY:23",
+    "wild:super_rod:ROUTE_10:23"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:poliwag:25": "data/pokemon/evos_moves.asm",
+    "wild:super_rod:CELADON_CITY:23": "data/wild/super_rod.asm:Group5",
+    "wild:super_rod:ROUTE_10:23": "data/wild/super_rod.asm:Group5"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "poliwhirl"
+}

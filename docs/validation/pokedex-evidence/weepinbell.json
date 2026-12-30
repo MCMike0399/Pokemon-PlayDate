@@ -1,0 +1,49 @@
+{
+  "const": "WEEPINBELL",
+  "defect": null,
+  "dex": 70,
+  "game": [
+    "evolution:level:bellsprout:21",
+    "wild:grass:ROUTE_12:28",
+    "wild:grass:ROUTE_12:30",
+    "wild:grass:ROUTE_13:28",
+    "wild:grass:ROUTE_13:30",
+    "wild:grass:ROUTE_14:30",
+    "wild:grass:ROUTE_15:30"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:bellsprout:21": "Source/data/evolutionData.lua",
+    "wild:grass:ROUTE_12:28": "Source/data/midgameSouth/Route12.json",
+    "wild:grass:ROUTE_12:30": "Source/data/midgameSouth/Route12.json",
+    "wild:grass:ROUTE_13:28": "Source/data/midgameSouth/Route13.json",
+    "wild:grass:ROUTE_13:30": "Source/data/midgameSouth/Route13.json",
+    "wild:grass:ROUTE_14:30": "Source/data/midgameSouth/Route14.json",
+    "wild:grass:ROUTE_15:30": "Source/data/midgameSouth/Route15.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:bellsprout:21",
+    "wild:grass:ROUTE_12:28",
+    "wild:grass:ROUTE_12:30",
+    "wild:grass:ROUTE_13:28",
+    "wild:grass:ROUTE_13:30",
+    "wild:grass:ROUTE_14:30",
+    "wild:grass:ROUTE_15:30"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:bellsprout:21": "data/pokemon/evos_moves.asm",
+    "wild:grass:ROUTE_12:28": "data/wild/maps/Route12.asm:Route12WildMons",
+    "wild:grass:ROUTE_12:30": "data/wild/maps/Route12.asm:Route12WildMons",
+    "wild:grass:ROUTE_13:28": "data/wild/maps/Route13.asm:Route13WildMons",
+    "wild:grass:ROUTE_13:30": "data/wild/maps/Route13.asm:Route13WildMons",
+    "wild:grass:ROUTE_14:30": "data/wild/maps/Route14.asm:Route14WildMons",
+    "wild:grass:ROUTE_15:30": "data/wild/maps/Route15.asm:Route15WildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "weepinbell"
+}

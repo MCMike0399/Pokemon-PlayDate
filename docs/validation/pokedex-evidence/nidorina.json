@@ -1,0 +1,45 @@
+{
+  "const": "NIDORINA",
+  "defect": null,
+  "dex": 30,
+  "game": [
+    "evolution:level:nidoranF:16",
+    "in_game_trade:TERRY:nidorino",
+    "wild:grass:SAFARI_ZONE_CENTER:31",
+    "wild:grass:SAFARI_ZONE_EAST:33",
+    "wild:grass:SAFARI_ZONE_NORTH:30",
+    "wild:grass:SAFARI_ZONE_WEST:33"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:nidoranF:16": "Source/data/evolutionData.lua",
+    "in_game_trade:TERRY:nidorino": "Source/data/npcTrades/policy.json",
+    "wild:grass:SAFARI_ZONE_CENTER:31": "Source/data/midgameSouth/SafariZoneCenter.json",
+    "wild:grass:SAFARI_ZONE_EAST:33": "Source/data/midgameSouth/SafariZoneEast.json",
+    "wild:grass:SAFARI_ZONE_NORTH:30": "Source/data/midgameSouth/SafariZoneNorth.json",
+    "wild:grass:SAFARI_ZONE_WEST:33": "Source/data/midgameSouth/SafariZoneWest.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:nidoranF:16",
+    "in_game_trade:TERRY:nidorino",
+    "wild:grass:SAFARI_ZONE_CENTER:31",
+    "wild:grass:SAFARI_ZONE_EAST:33",
+    "wild:grass:SAFARI_ZONE_NORTH:30",
+    "wild:grass:SAFARI_ZONE_WEST:33"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:nidoranF:16": "data/pokemon/evos_moves.asm",
+    "in_game_trade:TERRY:nidorino": "data/events/trades.asm",
+    "wild:grass:SAFARI_ZONE_CENTER:31": "data/wild/maps/SafariZoneCenter.asm:SafariZoneCenterWildMons",
+    "wild:grass:SAFARI_ZONE_EAST:33": "data/wild/maps/SafariZoneEast.asm:SafariZoneEastWildMons",
+    "wild:grass:SAFARI_ZONE_NORTH:30": "data/wild/maps/SafariZoneNorth.asm:SafariZoneNorthWildMons",
+    "wild:grass:SAFARI_ZONE_WEST:33": "data/wild/maps/SafariZoneWest.asm:SafariZoneWestWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "nidorina"
+}
