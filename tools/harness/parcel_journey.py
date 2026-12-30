@@ -402,8 +402,10 @@ def connection_zone_id(label):
     return label
 
 
-def arrival_zone_id(label, point):
-    """Route 1's south edge publishes the story id. The lab door publishes the imported id."""
+def arrival_zone_id(label, point, origin=None):
+    """Story doors publish story ids. The imported lab door publishes the pokered id."""
+    if origin == "oaks_lab" and label == "pallet_town":
+        return "pallet_town"
     if label == "pallet_town" and point[1] == 0:
         return "pallet_town"
     return connection_zone_id(label)
@@ -735,7 +737,7 @@ class ParcelJourney(Journey):
             raise ProtocolError("requested connection disagrees with pinned source/header transformation")
         self.send("press " + direction, "wait 12")
         self.drain()
-        self.require(zone_id=arrival_zone_id(zone, destination), **{"player.x": destination[0], "player.y": destination[1]})
+        self.require(zone_id=arrival_zone_id(zone, destination, origin=before), **{"player.x": destination[0], "player.y": destination[1]})
         self.summary["navigation"].append({"connection_from": before, "direction": direction,
                                            "connection_to": zone, "destination": destination})
 
@@ -762,12 +764,22 @@ class ParcelJourney(Journey):
         self.drain(stop_phase=stop_phase)
 
     def leave_lab(self):
+        zone = self.state.get("zone_id")
+        if zone == "oaks_lab":
+            # maps.lua story doors (5, 11) and (6, 11) return to story pallet_town.
+            self.navigate(LAB_EXIT)
+            self.cross("down", "pallet_town", PALLET_OUTSIDE_LAB)
+            return
         self.require(zone_id=LAB_ZONE_ID)
         self.navigate(LAB_EXIT)
         self.cross("down", "pallet_town", PALLET_OUTSIDE_LAB)
 
     def north_to_city(self):
-        self.navigate((10, 0))
+        if self.state.get("zone_id") == "pallet_town":
+            # Story gap (9, 0) is the authored +1 seam onto Route 1 (10, 35).
+            self.navigate((9, 0))
+        else:
+            self.navigate((10, 0))
         self.cross("up", NAMES["Route1"], (10, 35))
         self.navigate((10, 0))
         self.cross("up", NAMES["ViridianCity"], (20, 35))
@@ -789,8 +801,8 @@ class ParcelJourney(Journey):
         self.cross("down", NAMES["Route1"], (10, 0))
         self.navigate((10, 35))
         self.cross("down", "pallet_town", (9, 0))
-        self.navigate((PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"]), transition=LAB_ZONE_ID)
-        self.require(zone_id=LAB_ZONE_ID)
+        self.navigate((PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"]), transition=PALLET_LAB_DOOR["to"])
+        self.require(zone_id=PALLET_LAB_DOOR["to"])
         self.interact(name="OAK")
         if not self.flag("EVENT_OAK_GOT_PARCEL") or not self.flag("EVENT_GOT_POKEDEX") or self.quantity("oaksParcel") != 0:
             raise ProtocolError("Oak dialogue did not atomically consume parcel/unlock Pokédex")

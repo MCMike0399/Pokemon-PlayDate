@@ -245,6 +245,156 @@ class PinnedParcelPlannerTests(unittest.TestCase):
         self.assertEqual(journey.state["zone_id"], "pallet_town")
         self.assertIs(journey.model(), self.models["pallet_story"])
 
+    def test_story_return_enters_oaks_lab_not_the_imported_id(self):
+        # maps.lua story door (12, 11) publishes oaks_lab (6, 10), not pokered:OAKS_LAB.
+        journey = object.__new__(ParcelJourney)
+        journey.models = self.models
+        journey.summary = {"navigation": []}
+        journey.config = {}
+        journey.state = {
+            "root": "overworld",
+            "overworld": "explore",
+            "zone_id": "pallet_town",
+            "player": {"x": 12, "y": 12, "settled": True},
+            "npcs": [],
+            "session": {"flags": {"quest": {}}, "inventory": {"slots": []}},
+        }
+        seen = {"navigations": 0}
+        real_navigate = ParcelJourney.navigate.__get__(journey, ParcelJourney)
+
+        def navigate(goals, transition=None):
+            seen["navigations"] += 1
+            if seen["navigations"] < 3:
+                return None
+            return real_navigate(goals, transition)
+
+        def send(*_commands):
+            journey.state = {
+                "root": "overworld",
+                "overworld": "explore",
+                "zone_id": "oaks_lab",
+                "player": {"x": 6, "y": 10, "settled": True},
+                "npcs": [],
+                "session": journey.state["session"],
+            }
+
+        journey.navigate = navigate
+        journey.cross = lambda *_args, **_kwargs: None
+        journey.send = send
+        journey.drain = lambda: None
+        journey.interact = lambda **_kwargs: None
+        journey.checkpoint = lambda _label: None
+        journey.flag = lambda name: name in {"EVENT_OAK_GOT_PARCEL", "EVENT_GOT_POKEDEX"}
+        journey.quantity = lambda _item: 0
+        journey.return_to_oak()
+        self.assertEqual(journey.state["zone_id"], "oaks_lab")
+        self.assertIs(journey.model(), self.models["oaks_lab"])
+
+    def test_story_lab_exit_returns_to_story_pallet(self):
+        journey = object.__new__(ParcelJourney)
+        journey.models = self.models
+        journey.summary = {"navigation": []}
+        journey.config = {}
+        journey.state = {
+            "root": "overworld",
+            "overworld": "explore",
+            "zone_id": "oaks_lab",
+            "player": {"x": LAB_EXIT[0], "y": LAB_EXIT[1], "settled": True},
+            "npcs": [],
+        }
+
+        def send(*_commands):
+            journey.state = {
+                "root": "overworld",
+                "overworld": "explore",
+                "zone_id": "pallet_town",
+                "player": {"x": PALLET_OUTSIDE_LAB[0], "y": PALLET_OUTSIDE_LAB[1], "settled": True},
+                "npcs": [],
+            }
+
+        journey.send = send
+        journey.drain = lambda: None
+        journey.leave_lab()
+        self.assertEqual(journey.state["zone_id"], "pallet_town")
+        self.assertIs(journey.model(), self.models["pallet_story"])
+
+    def test_imported_lab_exit_still_publishes_the_pokered_pallet(self):
+        journey = object.__new__(ParcelJourney)
+        journey.models = self.models
+        journey.summary = {"navigation": []}
+        journey.config = {}
+        journey.state = {
+            "root": "overworld",
+            "overworld": "explore",
+            "zone_id": LAB_ZONE_ID,
+            "player": {"x": LAB_EXIT[0], "y": LAB_EXIT[1], "settled": True},
+            "npcs": [],
+        }
+
+        def send(*_commands):
+            journey.state = {
+                "root": "overworld",
+                "overworld": "explore",
+                "zone_id": PALLET_ZONE_ID,
+                "player": {"x": PALLET_OUTSIDE_LAB[0], "y": PALLET_OUTSIDE_LAB[1], "settled": True},
+                "npcs": [],
+            }
+
+        journey.send = send
+        journey.drain = lambda: None
+        journey.leave_lab()
+        self.assertEqual(journey.state["zone_id"], PALLET_ZONE_ID)
+        self.assertIs(journey.model(), self.models["pallet_town"])
+
+    def test_story_pallet_north_uses_the_authored_gap(self):
+        # Story (9, 0) goes to Route 1 (10, 35). Imported (10, 0) stays on the source header.
+        journey = object.__new__(ParcelJourney)
+        journey.models = self.models
+        journey.summary = {"navigation": []}
+        journey.config = {}
+        journey.state = {
+            "root": "overworld",
+            "overworld": "explore",
+            "zone_id": "pallet_town",
+            "player": {"x": 9, "y": 0, "settled": True},
+            "npcs": [],
+        }
+        seams = {"done": False}
+        real_navigate = ParcelJourney.navigate.__get__(journey, ParcelJourney)
+        real_cross = ParcelJourney.cross.__get__(journey, ParcelJourney)
+
+        def navigate(goals, transition=None):
+            if seams["done"]:
+                return None
+            return real_navigate(goals, transition)
+
+        def cross(direction, zone, destination):
+            if seams["done"]:
+                return None
+            real_cross(direction, zone, destination)
+            seams["done"] = True
+
+        def send(*commands):
+            text = " ".join(str(command) for command in commands)
+            direction = next((word for word in text.split() if word in {"up", "down", "left", "right"}), None)
+            if direction is None:
+                return
+            x, y = journey.position()
+            if journey.state["zone_id"] == "pallet_town" and direction == "up" and y == 0 and x in (9, 10):
+                journey.state["zone_id"] = NAMES["Route1"]
+                journey.state["player"] = {"x": x + 1, "y": 35, "settled": True}
+                return
+            delta = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}[direction]
+            journey.state["player"] = {"x": x + delta[0], "y": y + delta[1], "settled": True}
+
+        journey.navigate = navigate
+        journey.cross = cross
+        journey.send = send
+        journey.drain = lambda: None
+        journey.north_to_city()
+        self.assertEqual(journey.state["zone_id"], NAMES["Route1"])
+        self.assertEqual(journey.position(), (10, 35))
+
     def test_all_required_source_routes_exist_and_south_route_uses_real_ledges(self):
         plan = offline_plan(self.evidence)
         self.assertFalse(plan["ok"])
