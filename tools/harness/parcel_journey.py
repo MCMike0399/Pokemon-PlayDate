@@ -33,6 +33,29 @@ DEPENDENCIES = {
     "dispatcher": "journeys.run must dispatch parcel-natural to this module",
     "natural_constraints": "one initial new-game seed reset; no inventory/HP/position/encounter/outcome fixtures afterward",
 }
+# Source/data/maps.lua registerPalletZones. The lab is padded by 1 to width 13.
+# Pallet stays pad 0, width 20, and (9, 0) is opened for the Route 1 seam.
+PALLET_PAD, PALLET_WIDTH = 0, 20
+LAB_PAD, LAB_WIDTH = 1, 13
+PALLET_DOORS = (
+    {"x": 5, "y": 5, "facing": "up", "to": "reds_house", "toX": 5, "toY": 6},
+    {"x": 13, "y": 5, "facing": "up", "to": "blues_house", "toX": 5, "toY": 6},
+    {"x": 12, "y": 11, "facing": "up", "to": "oaks_lab", "toX": 6, "toY": 10},
+)
+LAB_DOORS = (
+    {"x": 5, "y": 11, "edge": "down", "facing": "down", "to": "pallet_town", "toX": 12, "toY": 12},
+    {"x": 6, "y": 11, "edge": "down", "facing": "down", "to": "pallet_town", "toX": 12, "toY": 12},
+)
+LAB_EXIT = (LAB_DOORS[0]["x"], LAB_DOORS[0]["y"])
+PALLET_OUTSIDE_LAB = (LAB_DOORS[0]["toX"], LAB_DOORS[0]["toY"])
+PALLET_LAB_DOOR = next(door for door in PALLET_DOORS if door["to"] == "oaks_lab")
+LAB_ENTRY = (PALLET_LAB_DOOR["toX"], PALLET_LAB_DOOR["toY"])
+_STARTUP_SPECS = (
+    {"key": "pallet_town", "relative": "data/zRemainder/PalletTown.json",
+     "pad": PALLET_PAD, "width": PALLET_WIDTH, "open": ((9, 0),), "doors": PALLET_DOORS},
+    {"key": "oaks_lab", "relative": "data/zRemainder/OaksLab.json",
+     "pad": LAB_PAD, "width": LAB_WIDTH, "open": (), "doors": LAB_DOORS},
+)
 
 
 def sequence(value, label):
@@ -199,18 +222,24 @@ def parcel_bundle_source():
     return dest
 
 
-def load_geometry(evidence, require_authored=True):
-    """Consume the exact immutable Source copied for this identified bundle."""
-    evidence = Path(evidence)
-    manifest = json.loads((evidence / "source-manifest.json").read_text())
+def _staged_map_bytes(evidence, manifest, relative):
+    path = Path(evidence) / "Source" / relative
+    if not path.is_file():
+        raise ProtocolError("parcel dependency missing/changed compiled map: " + relative)
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != manifest.get(relative):
+        raise ProtocolError("parcel dependency missing/changed compiled map: " + relative)
+    return raw
+
+
+def _reviewed_authored_maps(evidence):
+    """Older callers that opt out still skip the retired authored rows."""
     authored = json.loads(Path(__file__).with_name("parcel_authored.json").read_text())
-    source = evidence / "Source" / authored["source_file"]
+    source = Path(evidence) / "Source" / authored["source_file"]
     body = source.read_bytes()
     # The retirement note wraps, so match the contiguous phrase on its own line.
     # Lane E then registered the same keys from padded pokered collision.
-    # A continued campaign does not rebuild that reviewed collision reference.
-    retired = not require_authored and (
-        b"hand-authored tile rows" in body or b"registerPalletZones" in body)
+    retired = b"hand-authored tile rows" in body or b"registerPalletZones" in body
     if not retired:
         from tools.source_preservation import canonical_startup_source
         try:
@@ -230,12 +259,114 @@ def load_geometry(evidence, require_authored=True):
             raise ProtocolError("malformed reviewed authored collision/terrain reference")
         models[key] = Geometry(key, [[int(c == "#") for c in row] for row in rows],
                                [[c == "g" for c in row] for row in entry["grass_rows"]], doors=entry["doors"])
+    return models
+
+
+def _startup_geometry(spec, data):
+    """Pad one imported map the way registerPalletZones does, then keep its doors."""
+    if data.get("source_revision") != REVISION:
+        raise ProtocolError("imported Pallet/lab startup is not the pinned Blue slice")
+    rows = data.get("collision")
+    tile_ids = data.get("tile_ids")
+    grids = data.get("grids")
+    events = data.get("events") if isinstance(data.get("events"), dict) else {}
+    if (not isinstance(rows, list) or not rows or not isinstance(tile_ids, list) or not isinstance(grids, list)
+            or any(type(cell) is not int or cell not in (0, 1) for row in rows for cell in row)):
+        raise ProtocolError("imported Pallet/lab collision is missing")
+    raw_width, height = len(rows[0]), len(rows)
+    if any(len(row) != raw_width for row in rows) or len(tile_ids) != height:
+        raise ProtocolError("imported Pallet/lab collision is not rectangular")
+    pad, width = spec["pad"], spec["width"]
+    right = width - raw_width - pad
+    if right < 0:
+        raise ProtocolError("imported Pallet/lab collision does not fit the registered pad")
+    warps = events.get("warps")
+    if not isinstance(warps, list):
+        raise ProtocolError("imported Pallet/lab startup warp disagrees with the registered door")
+    padded_warps = []
+    for warp in warps:
+        if type(warp.get("x")) is not int or type(warp.get("y")) is not int:
+            raise ProtocolError("imported Pallet/lab startup warp disagrees with the registered door")
+        padded_warps.append((warp["x"] + pad, warp["y"]))
+    doors = [dict(door) for door in spec["doors"]]
+    if {(door["x"], door["y"]) for door in doors} != set(padded_warps) or len(padded_warps) != len(set(padded_warps)):
+        raise ProtocolError("imported Pallet/lab startup warp disagrees with the registered door")
+    collision, grass, feet = [], [], []
+    for y, row in enumerate(rows):
+        if len(tile_ids[y]) != raw_width:
+            raise ProtocolError("imported Pallet/lab collision disagrees with source terrain")
+        line, grow, walk = [1] * pad, [False] * pad, [None] * pad
+        for x, cell in enumerate(row):
+            local_id = tile_ids[y][x]
+            if type(local_id) is not int or not 1 <= local_id <= len(grids):
+                raise ProtocolError("imported Pallet/lab collision disagrees with source terrain")
+            terrain = grids[local_id - 1].get("terrain") if isinstance(grids[local_id - 1], dict) else None
+            if not isinstance(terrain, dict) or cell != int(not terrain.get("land_passable")):
+                raise ProtocolError("imported Pallet/lab collision disagrees with source terrain")
+            line.append(cell)
+            grow.append(bool(terrain.get("grass")))
+            walk.append(terrain.get("foot_tile"))
+        line.extend([1] * right)
+        grow.extend([False] * right)
+        walk.extend([None] * right)
+        collision.append(line)
+        grass.append(grow)
+        feet.append(walk)
+    for x, y in spec["open"]:
+        if not (0 <= x < width and 0 <= y < height):
+            raise ProtocolError("imported Pallet/lab startup blocks a door")
+        collision[y][x] = 0
+    for door in doors:
+        x, y = door["x"], door["y"]
+        if not (0 <= y < height and 0 <= x < width) or collision[y][x] != 0:
+            raise ProtocolError("imported Pallet/lab startup blocks a door")
+    padded_events = {}
+    for kind, entries in events.items():
+        if not isinstance(entries, list):
+            raise ProtocolError("source parcel event outside map")
+        shifted = []
+        for event in entries:
+            if type(event.get("x")) is not int or type(event.get("y")) is not int:
+                raise ProtocolError("source parcel event outside map")
+            shifted.append(dict(event, x=event["x"] + pad))
+        if any(not (0 <= event["x"] < width and 0 <= event["y"] < height) for event in shifted):
+            raise ProtocolError("source parcel event outside map")
+        padded_events[kind] = shifted
+    for kind in ("objects", "warps", "background_events"):
+        padded_events.setdefault(kind, [])
+    rules = data.get("directional_rules") if isinstance(data.get("directional_rules"), dict) else {}
+    model = Geometry(spec["key"], collision, grass, feet, rules.get("ledges") or (),
+                     rules.get("forbidden_tile_pairs") or (), padded_events, doors=doors)
+    model.source_data = data
+    tileset = data.get("tileset") if isinstance(data.get("tileset"), dict) else {}
+    model.counter_feet = tuple(tileset.get("counter_tiles") or ())
+    return model
+
+
+def _imported_pallet_startup(evidence, manifest):
+    models = {}
+    for spec in _STARTUP_SPECS:
+        data = json.loads(_staged_map_bytes(evidence, manifest, spec["relative"]).decode())
+        models[spec["key"]] = _startup_geometry(spec, data)
+    return models
+
+
+def load_geometry(evidence, require_authored=True):
+    """Consume the exact immutable Source copied for this identified bundle.
+
+    Parcel startup no longer hashes the deleted hand-authored Pallet rows.
+    Pallet and Oak's Lab come from the staged zRemainder JSON, checked
+    against source-manifest.json.
+    """
+    evidence = Path(evidence)
+    manifest = json.loads((evidence / "source-manifest.json").read_text())
+    if require_authored:
+        models = _imported_pallet_startup(evidence, manifest)
+    else:
+        models = _reviewed_authored_maps(evidence)
     for name, stable in NAMES.items():
         relative = "data/viridianSlice/" + name + ".json"
-        path = evidence / "Source" / relative
-        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != manifest.get(relative):
-            raise ProtocolError("parcel dependency missing/changed compiled map: " + relative)
-        data = json.loads(path.read_text())
+        data = json.loads(_staged_map_bytes(evidence, manifest, relative).decode())
         if data.get("id") != stable or data.get("name") != name:
             raise ProtocolError("compiled parcel map filename/identity mismatch")
         models[stable] = Geometry.imported(data)
@@ -579,8 +710,8 @@ class ParcelJourney(Journey):
 
     def leave_lab(self):
         self.require(zone_id="oaks_lab")
-        self.navigate((5, 9))
-        self.cross("down", "pallet_town", (10, 11))
+        self.navigate(LAB_EXIT)
+        self.cross("down", "pallet_town", PALLET_OUTSIDE_LAB)
 
     def north_to_city(self):
         self.navigate((9, 0))
@@ -605,7 +736,7 @@ class ParcelJourney(Journey):
         self.cross("down", NAMES["Route1"], (10, 0))
         self.navigate((10, 35))
         self.cross("down", "pallet_town", (9, 0))
-        self.navigate((10, 11), transition="oaks_lab")
+        self.navigate((PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"]), transition="oaks_lab")
         self.require(zone_id="oaks_lab")
         self.interact(name="OAK")
         if not self.flag("EVENT_OAK_GOT_PARCEL") or not self.flag("EVENT_GOT_POKEDEX") or self.quantity("oaksParcel") != 0:
@@ -833,15 +964,15 @@ def offline_plan(evidence):
     # Door and connection end points are source landmarks. Each interior segment
     # is solved from the collision/ledge graph, not a pretyped movement shortcut.
     segments = [
-        ("oaks_lab", (5, 9), (5, 9)),
-        ("pallet_town", (10, 11), (9, 0)),
+        ("oaks_lab", LAB_EXIT, LAB_EXIT),
+        ("pallet_town", PALLET_OUTSIDE_LAB, (9, 0)),
         (NAMES["Route1"], (10, 35), (10, 0)),
         (NAMES["ViridianCity"], (20, 35), (29, 19)),
         (NAMES["ViridianMart"], (4, 5), (5, 7)),
         (NAMES["ViridianCity"], (29, 20), (20, 35)),
         (NAMES["Route1"], (10, 0), (10, 35)),
-        ("pallet_town", (9, 0), (10, 11)),
-        ("oaks_lab", (5, 9), (5, 4)),
+        ("pallet_town", (9, 0), (PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"])),
+        ("oaks_lab", LAB_ENTRY, (5, 4)),
         (NAMES["ViridianCity"], (29, 20), (23, 25)),
         (NAMES["ViridianPokecenter"], (3, 6), (3, 3)),
     ]

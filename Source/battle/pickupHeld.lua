@@ -43,7 +43,7 @@ PickupHeld.native = {
     {id = "twistedSpoon", family = "power", reachable = false, wired = false, showdown = "twistedspoon"},
     {id = "luckyPunch", family = "crit", reachable = false, wired = false, showdown = "luckypunch"},
     {id = "metalPowder", family = "defense", reachable = false, wired = false, showdown = "metalpowder"},
-    {id = "thickClub", family = "attack", reachable = false, wired = false, showdown = "thickclub"},
+    {id = "thickClub", family = "attack", reachable = false, wired = true, showdown = "thickclub"},
     {id = "stick", family = "crit", reachable = false, wired = false, showdown = "stick"},
     {id = "toxicOrb", family = "orb", reachable = false, wired = false, showdown = "toxicorb"},
     {id = "quickPowder", family = "speed", reachable = false, wired = true, showdown = "quickpowder"},
@@ -146,7 +146,7 @@ end
 
 -- Light Ball and Thick Club use the party species, matching Showdown
 -- baseSpecies. Transform does not rewrite it. The live attackStat hook
--- still reads the current forme until it calls this function.
+-- calls this function.
 function PickupHeld.attack(effects, attacker, move, value)
     if not move or (move.category ~= "physical" and move.category ~= "special") then
         return value

@@ -1,10 +1,23 @@
+import hashlib
 import json
 import os
 from pathlib import Path
 import tempfile
 import unittest
 
-from tools.harness.parcel_journey import Geometry, ParcelJourney, NAMES, ProtocolError, load_geometry, offline_plan, project_connection
+from tools.harness.parcel_journey import (
+    LAB_ENTRY, LAB_EXIT, PALLET_LAB_DOOR, PALLET_OUTSIDE_LAB, Geometry, ParcelJourney, NAMES,
+    ProtocolError, load_geometry, offline_plan, project_connection,
+)
+
+_STARTUP_FILES = (
+    "data/zRemainder/PalletTown.json",
+    "data/zRemainder/OaksLab.json",
+    "data/viridianSlice/Route1.json",
+    "data/viridianSlice/ViridianCity.json",
+    "data/viridianSlice/ViridianMart.json",
+    "data/viridianSlice/ViridianPokecenter.json",
+)
 
 
 class FakeClient:
@@ -173,7 +186,41 @@ class PinnedParcelPlannerTests(unittest.TestCase):
         with self.assertRaises(ProtocolError):
             project_connection(self.models, route, (10, 10), "up")
 
+    def _stage_startup(self, root):
+        manifest = {}
+        for relative in _STARTUP_FILES:
+            raw = (self.evidence / "Source" / relative).read_bytes()
+            target = root / "Source" / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(raw)
+            manifest[relative] = hashlib.sha256(raw).hexdigest()
+        (root / "source-manifest.json").write_text(json.dumps(manifest))
+        return root
+
+    def _rewrite_startup(self, root, filename, mutate):
+        relative = "data/zRemainder/" + filename
+        data = json.loads((root / "Source" / relative).read_text())
+        mutate(data)
+        raw = json.dumps(data).encode()
+        (root / "Source" / relative).write_bytes(raw)
+        manifest = json.loads((root / "source-manifest.json").read_text())
+        manifest[relative] = hashlib.sha256(raw).hexdigest()
+        (root / "source-manifest.json").write_text(json.dumps(manifest))
+
     def test_malformed_source_and_changed_authored_hash_fail_before_input(self):
+        # The authored maps.lua hash is gone with the hand-authored rows.
+        # Startup still fails before any input when the imported body is wrong.
+        lab, pallet = self.models["oaks_lab"], self.models["pallet_town"]
+        self.assertEqual(sorted((door["x"], door["y"]) for door in lab.doors), [(5, 11), (6, 11)])
+        self.assertEqual(lab.collision[LAB_EXIT[1]][LAB_EXIT[0]], 0)
+        self.assertEqual((PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"]), (12, 11))
+        self.assertEqual(pallet.collision[PALLET_LAB_DOOR["y"]][PALLET_LAB_DOOR["x"]], 0)
+        self.assertEqual(pallet.collision[0][9], 0)
+        plan = offline_plan(self.evidence)
+        origins = [(segment["zone_id"], segment["origin"]) for segment in plan["segments"]]
+        self.assertIn(("oaks_lab", LAB_EXIT), origins)
+        self.assertIn(("pallet_town", PALLET_OUTSIDE_LAB), origins)
+        self.assertIn(("oaks_lab", LAB_ENTRY), origins)
         data = json.loads((self.evidence / "Source/data/viridianSlice/Route1.json").read_text())
         data["source_revision"] = "unreviewed"
         with self.assertRaises(ProtocolError):
@@ -181,10 +228,36 @@ class PinnedParcelPlannerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "Source/data").mkdir(parents=True)
-            (root / "Source/data/maps.lua").write_text("changed")
             (root / "source-manifest.json").write_text("{}")
-            with self.assertRaisesRegex(ProtocolError, "authored Pallet"):
+            with self.assertRaisesRegex(ProtocolError, "missing/changed"):
                 load_geometry(root)
+
+        def flip_collision(body):
+            body["collision"][2][2] ^= 1
+
+        def block_door(body):
+            # Pad 1 places the west exit at raw (4, 11). A new blocked tile
+            # keeps the other cells in agreement with their terrain.
+            grid = json.loads(json.dumps(body["grids"][0]))
+            grid["terrain"] = dict(grid["terrain"], land_passable=False)
+            body["grids"].append(grid)
+            body["tile_ids"][11][4] = len(body["grids"])
+            body["collision"][11][4] = 1
+
+        def shift_warp(body):
+            body["events"]["warps"][0]["x"] += 3
+
+        faults = (
+            ("PalletTown.json", flip_collision, "collision disagrees"),
+            ("OaksLab.json", block_door, "blocks a door"),
+            ("OaksLab.json", shift_warp, "warp disagrees"),
+        )
+        for filename, mutate, message in faults:
+            with self.subTest(fault=message), tempfile.TemporaryDirectory() as directory:
+                staged = self._stage_startup(Path(directory))
+                self._rewrite_startup(staged, filename, mutate)
+                with self.assertRaisesRegex(ProtocolError, message):
+                    load_geometry(staged)
 
 
 if __name__ == "__main__":
