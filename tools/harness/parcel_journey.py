@@ -42,7 +42,10 @@ DEPENDENCIES = {
 # Source/data/maps.lua registerPalletZones. The lab is padded by 1 to width 13.
 # Pallet stays pad 0, width 20. Source collision leaves (9, 0) blocked.
 # The imported north gap is (10, 0) and (11, 0). The story zone opens (9, 0)
-# because Route 1's south edge uses that cell.
+# because Route 1's south edge uses that cell. Both seams arrive at (10, 35).
+STORY_NORTH_GAP = (9, 0)
+IMPORTED_NORTH_GAP = (10, 0)
+ROUTE1_SOUTH = (10, 35)
 PALLET_PAD, PALLET_WIDTH = 0, 20
 LAB_PAD, LAB_WIDTH = 1, 13
 PALLET_DOORS = (
@@ -58,6 +61,15 @@ LAB_EXIT = (LAB_DOORS[0]["x"], LAB_DOORS[0]["y"])
 PALLET_OUTSIDE_LAB = (LAB_DOORS[0]["toX"], LAB_DOORS[0]["toY"])
 PALLET_LAB_DOOR = next(door for door in PALLET_DOORS if door["to"] == "oaks_lab")
 LAB_ENTRY = (PALLET_LAB_DOOR["toX"], PALLET_LAB_DOOR["toY"])
+
+
+def pallet_north_gap(zone_id):
+    """Story Pallet and the imported town do not share a north cell."""
+    if zone_id == "pallet_town":
+        return STORY_NORTH_GAP
+    return IMPORTED_NORTH_GAP
+
+
 _STARTUP_SPECS = (
     {"key": "pallet_town", "relative": "data/zRemainder/PalletTown.json",
      "pad": PALLET_PAD, "width": PALLET_WIDTH, "open": (), "doors": PALLET_DOORS},
@@ -775,12 +787,8 @@ class ParcelJourney(Journey):
         self.cross("down", "pallet_town", PALLET_OUTSIDE_LAB)
 
     def north_to_city(self):
-        if self.state.get("zone_id") == "pallet_town":
-            # Story gap (9, 0) is the authored +1 seam onto Route 1 (10, 35).
-            self.navigate((9, 0))
-        else:
-            self.navigate((10, 0))
-        self.cross("up", NAMES["Route1"], (10, 35))
+        self.navigate(pallet_north_gap(self.state.get("zone_id")))
+        self.cross("up", NAMES["Route1"], ROUTE1_SOUTH)
         self.navigate((10, 0))
         self.cross("up", NAMES["ViridianCity"], (20, 35))
 
@@ -799,8 +807,8 @@ class ParcelJourney(Journey):
     def return_to_oak(self):
         self.navigate((20, 35))
         self.cross("down", NAMES["Route1"], (10, 0))
-        self.navigate((10, 35))
-        self.cross("down", "pallet_town", (9, 0))
+        self.navigate(ROUTE1_SOUTH)
+        self.cross("down", "pallet_town", STORY_NORTH_GAP)
         self.navigate((PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"]), transition=PALLET_LAB_DOOR["to"])
         self.require(zone_id=PALLET_LAB_DOOR["to"])
         self.interact(name="OAK")
@@ -1030,13 +1038,13 @@ def offline_plan(evidence):
     # is solved from the collision/ledge graph, not a pretyped movement shortcut.
     segments = [
         ("oaks_lab", LAB_EXIT, LAB_EXIT),
-        ("pallet_town", PALLET_OUTSIDE_LAB, (10, 0)),
-        (NAMES["Route1"], (10, 35), (10, 0)),
+        ("pallet_town", PALLET_OUTSIDE_LAB, IMPORTED_NORTH_GAP),
+        (NAMES["Route1"], ROUTE1_SOUTH, (10, 0)),
         (NAMES["ViridianCity"], (20, 35), (29, 19)),
         (NAMES["ViridianMart"], (4, 5), (5, 7)),
         (NAMES["ViridianCity"], (29, 20), (20, 35)),
-        (NAMES["Route1"], (10, 0), (10, 35)),
-        ("pallet_story", (9, 0), (PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"])),
+        (NAMES["Route1"], (10, 0), ROUTE1_SOUTH),
+        ("pallet_story", STORY_NORTH_GAP, (PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"])),
         ("oaks_lab", LAB_ENTRY, (5, 4)),
         (NAMES["ViridianCity"], (29, 20), (23, 25)),
         (NAMES["ViridianPokecenter"], (3, 6), (3, 3)),

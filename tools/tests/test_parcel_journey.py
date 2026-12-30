@@ -395,6 +395,36 @@ class PinnedParcelPlannerTests(unittest.TestCase):
         self.assertEqual(journey.state["zone_id"], NAMES["Route1"])
         self.assertEqual(journey.position(), (10, 35))
 
+    def test_brock_north_uses_the_shared_pallet_gap(self):
+        # Brock walks the parcel sequence. The imported town and the story
+        # town do not share a north cell, and Brock must not keep a second copy.
+        from tools.harness.brock_journey import BrockJourney
+
+        def walk(zone_id, expected):
+            journey = object.__new__(BrockJourney)
+            journey.state = {
+                "zone_id": zone_id,
+                "player": {"x": 12, "y": 12, "settled": True},
+            }
+            goals = []
+
+            def navigate(goal, transition=None):
+                goals.append(goal)
+                journey.state["player"] = {"x": goal[0], "y": goal[1], "settled": True}
+
+            def cross(direction, zone, destination):
+                journey.state["zone_id"] = zone
+                journey.state["player"] = {"x": destination[0], "y": destination[1], "settled": True}
+
+            journey.navigate = navigate
+            journey.cross = cross
+            journey.flag = lambda name: True
+            journey.north_to_city()
+            self.assertEqual(goals[0], expected)
+
+        walk(PALLET_ZONE_ID, (10, 0))
+        walk("pallet_town", (9, 0))
+
     def test_all_required_source_routes_exist_and_south_route_uses_real_ledges(self):
         plan = offline_plan(self.evidence)
         self.assertFalse(plan["ok"])
