@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1736,
+    "pure-host": 1740,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1441,6 +1441,10 @@
     "tools.tests.test_self_ko_move_generation.SelfKOProducerTests.test_current_inverse_and_missing_current_flags_fail_closed": "pure-host",
     "tools.tests.test_self_ko_move_generation.SelfKOProducerTests.test_epoch17_to18_only_adds_declared_two_flags_and_regenerates": "pure-host",
     "tools.tests.test_self_ko_move_generation.SelfKOProducerTests.test_epoch18_flag_deletion_wrong_type_identity_and_original_scalar_mutants_reject": "pure-host",
+    "tools.tests.test_shipped_actor_sprites.ProductionReadRuleTests.test_complete_string_reads_ignore_concatenation_and_optional_files": "pure-host",
+    "tools.tests.test_shipped_actor_sprites.ProductionReadRuleTests.test_journey_overlay_drops_excluded_sidecars": "pure-host",
+    "tools.tests.test_shipped_actor_sprites.ShippedActorSpriteTests.test_runtime_map_sprites_resolve_key_strip_and_poses": "pure-host",
+    "tools.tests.test_shipped_actor_sprites.ShippedActorSpriteTests.test_staged_lua_reads_name_files_that_ship": "pure-host",
     "tools.tests.test_shipped_map_qualification.ShippedMapQualificationTests.test_changed_binary_cells_are_rejected_before_flag_publication": "pure-host",
     "tools.tests.test_shipped_map_qualification.ShippedMapQualificationTests.test_changed_compact_cache_is_rejected_before_flag_publication": "pure-host",
     "tools.tests.test_shipped_map_qualification.ShippedMapQualificationTests.test_changed_content_chunk_is_rejected_before_content_flag_publication": "pure-host",
