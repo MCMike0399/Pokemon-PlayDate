@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1736,
+"pure-host": 1744,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -381,6 +381,14 @@
     "tools.tests.test_checkpoint_b_inventory.CheckpointBInventory.test_exact_scope_and_unchanged_pinned_map_bytes": "pure-host",
     "tools.tests.test_checkpoint_b_inventory.CheckpointBInventory.test_production_scope_rejects_partial_extra_and_identity_drift": "pure-host",
     "tools.tests.test_cinnabar_stay_motion.CinnabarStayMotionTest.test_fixed_facing_stay_loads_on_its_object_tile": "pure-host",
+    "tools.tests.test_coast_events.CoastEventTests.test_a_defeat_stays_after_save_and_reload": "pure-host",
+    "tools.tests.test_coast_events.CoastEventTests.test_a_mansion_pickup_is_granted_once_and_stays_gone": "pure-host",
+    "tools.tests.test_coast_events.CoastEventTests.test_every_coast_sign_and_event_text_renders": "pure-host",
+    "tools.tests.test_coast_events.CoastEventTests.test_production_bundle_resolves_blaine_nurse_and_articuno": "pure-host",
+    "tools.tests.test_coast_events.CoastEventTests.test_route_19_trainer_spots_the_player_and_starts_a_battle": "pure-host",
+    "tools.tests.test_coast_events.CoastEventTests.test_talking_to_a_trainer_works": "pure-host",
+    "tools.tests.test_coast_events.CoastEventTests.test_the_island_girl_speaks": "pure-host",
+    "tools.tests.test_coast_events.CoastEventTests.test_the_mart_clerk_opens_its_stock_and_a_purchase_changes_money_and_bag": "pure-host",
     "tools.tests.test_comprehensive_catalog.ComprehensiveCatalogTests.test_all_before_after_native_files_are_required_not_just_counts": "pure-host",
     "tools.tests.test_comprehensive_catalog.ComprehensiveCatalogTests.test_capture_materialization_helper_is_byte_preserved": "pure-host",
     "tools.tests.test_comprehensive_catalog.ComprehensiveCatalogTests.test_every_source_direction_and_real_walk_alternate_has_all_variants": "pure-host",

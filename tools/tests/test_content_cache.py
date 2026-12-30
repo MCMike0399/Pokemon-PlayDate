@@ -100,11 +100,17 @@ class ContentCacheTests(unittest.TestCase):
             revision = '2dd9f3cc' if path.startswith(('data/midgameEast/', 'data/midgameSouth/')) else 'd858032'
             if path.startswith('data/midgameSaffron/'):
                 revision = '24ea539cd68142af6b50ca57841cdb8ae350f519'
+            if path == 'data/zCoast/dialogue.json':
+                revision = 'e108bc2b8d645ffe97bf50e59f7acf7d87ac5743'
+            elif path.startswith('data/zCoast/'):
+                revision = 'b086c523fb0e7ab6193a7de6cff67f65674317cd'
             baseline = subprocess.check_output(['git', 'show', revision + ':Source/' + path])
             if path.endswith('/sprites.json'):
                 current = (SOURCE / path).read_bytes()
                 self.assertEqual(hashlib.sha256(current).hexdigest(), digest, path)
-                self.assertTrue(same_except_opaque_white(current, baseline), path)
+                # The remap rewrites current "w" back to historical "1". A baseline
+                # that already uses "w" fails that rewrite even when the bytes match.
+                self.assertTrue(current == baseline or same_except_opaque_white(current, baseline), path)
             else:
                 self.assertEqual(hashlib.sha256(baseline).hexdigest(), digest, path)
         manifest = SOURCE / 'data/sourceMaps.json'

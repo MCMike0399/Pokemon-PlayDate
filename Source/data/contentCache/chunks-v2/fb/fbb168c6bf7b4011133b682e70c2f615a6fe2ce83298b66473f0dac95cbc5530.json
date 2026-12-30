@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":13,"text":"Switches open and"},{"op":"line","source_line":14,"text":"close alternating"},{"op":"cont","source_line":15,"text":"sets of doors!"},{"op":"control","source":"done","source_line":16}],"source":"text/PokemonMansion2F.asm"}
