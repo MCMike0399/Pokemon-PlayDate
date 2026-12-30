@@ -1553,16 +1553,34 @@ class BrockJourney(ParcelJourney):
         path=self.evidence/'journey-receipt.json';atomic_json(path,packet)
         self.summary['receipt']={'path':'journey-receipt.json','sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
 
-    def continue_saved(self,prior):
-        if not isinstance(prior,dict)or prior.get('schema')!=1 or prior.get('kind')!='brock-saved'or prior.get('build_id')!=self.client.identity['build_id']or prior.get('session_id')!=self.client.identity['session_id']:raise ProtocolError('missing or wrong-build Brock continuation receipt')
-        self.starter=prior['state'].get('starter')
-        if self.starter not in FAMILIES:raise ProtocolError('saved starter identity missing')
-        self.dependencies();self.require(root='title',**{'title.phase':'menu'})
+    def present_title_menu(self):
+        # A restarted Simulator is still on the intro movie at the first
+        # snapshot. Copyright and the black bars ignore A for 244 frames.
+        # A skips the star, and the next A ends the fight. The menu then
+        # ignores input for its own short delay.
+        self.send('wait 260', 'press a', 'wait 30', 'press a')
+        self.await_value('title.phase', 'menu', frames=900)
+        self.send('wait 30')
+
+    def confirm_saved_continue(self):
         options=sequence(lookup(self.state,'title.menu.options'),'title.menu.options')
         if options.count('CONTINUE')!=1:raise ProtocolError('title must expose exactly one real CONTINUE')
         self.select('title.selected',options.index('CONTINUE')+1)
         self.capture_presentation('brock-title-continue-selected','title')
-        self.send('press a');self.drain()
+        self.send('press a')
+        self.await_value('title.phase', 'continue-info', frames=90)
+        # CONTINUE_DELAY is 30 frames. The info page ignores A until then.
+        self.send('wait 45', 'press a')
+        self.await_value('root', 'overworld', frames=900)
+
+    def continue_saved(self,prior):
+        if not isinstance(prior,dict)or prior.get('schema')!=1 or prior.get('kind')!='brock-saved'or prior.get('build_id')!=self.client.identity['build_id']or prior.get('session_id')!=self.client.identity['session_id']:raise ProtocolError('missing or wrong-build Brock continuation receipt')
+        self.starter=prior['state'].get('starter')
+        if self.starter not in FAMILIES:raise ProtocolError('saved starter identity missing')
+        self.dependencies()
+        self.present_title_menu()
+        self.require(root='title',**{'title.phase':'menu'})
+        self.confirm_saved_continue()
         actual=self.receipt_state()
         if actual!=prior['state']:
             raise ProtocolError('Continue differs from prior immutable journey receipt: '+', '.join(identity_problems(prior['state'], actual)))

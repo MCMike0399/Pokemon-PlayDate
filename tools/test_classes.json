@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1836,
+    "pure-host": 1837,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1255,6 +1255,7 @@
     "tools.tests.test_npc_trades.NPCTradeDataTests.test_generated_data_is_current": "pure-host",
     "tools.tests.test_npc_trades.NPCTradeDataTests.test_native_xp_order_and_q12_ties_oracle": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_checkpoint_records_null_memory_when_no_simulator_sample_exists": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_continue_waits_out_the_intro_movie_before_loading_the_save": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_durable_hashes_keep_the_save_and_ignore_handshake_checksums": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_heavy_lock_probe_sees_a_held_lock_and_a_free_one": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_identity_problems_names_the_saved_fields": "pure-host",

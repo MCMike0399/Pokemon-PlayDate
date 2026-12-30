@@ -841,18 +841,120 @@ class BrockSegmentTests(unittest.TestCase):
             self.assertEqual(row['error'], kind)
             self.assertEqual(row['interruption'], kind)
 
+    def test_continue_waits_out_the_intro_movie_before_loading_the_save(self):
+        from tools.harness.brock_journey import BrockJourney
+
+        class Client:
+            def __init__(self):
+                self.commands = []
+
+            def send(self, commands, timeout=60, max_frames=1800):
+                self.commands.extend(commands)
+
+                def awaited(path, value):
+                    return any(isinstance(item, dict) and item.get('op') == 'await'
+                               and item.get('path') == path and item.get('equals') == value
+                               for item in self.commands)
+
+                phase = 'intro'
+                root = 'title'
+                if awaited('root', 'overworld'):
+                    phase, root = 'closed', 'overworld'
+                elif awaited('title.phase', 'continue-info'):
+                    phase = 'continue-info'
+                elif awaited('title.phase', 'menu'):
+                    phase = 'menu'
+                return {'snapshot': {
+                    'root': root,
+                    'title': {
+                        'phase': phase,
+                        'selected': 1,
+                        'menu': {'options': ['CONTINUE', 'NEW GAME', 'OPTION'], 'active': phase == 'menu'},
+                    },
+                }}
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            client = Client()
+            journey = BrockJourney(client, directory, {'name': 'brock-continue', 'segment': 'brock'})
+            journey.present_title_menu()
+            self.assertEqual(journey.state['title']['phase'], 'menu')
+            journey.capture_presentation = lambda label, kind: None
+            journey.confirm_saved_continue()
+            self.assertEqual(journey.state['root'], 'overworld')
+        strings = [item for item in client.commands if isinstance(item, str)]
+        self.assertEqual(strings, [
+            'wait 260', 'press a', 'wait 30', 'press a', 'wait 30',
+            'press a', 'wait 45', 'press a',
+        ])
+        awaited = [item for item in client.commands if isinstance(item, dict)]
+        self.assertEqual(
+            [(item['path'], item['equals']) for item in awaited],
+            [('title.phase', 'menu'), ('title.phase', 'continue-info'), ('root', 'overworld')],
+        )
+
     def test_durable_hashes_keep_the_save_and_ignore_handshake_checksums(self):
-        from tools.harness.restarting import durable_hashes
+        # Boot may rewrite handshake files. It may not rewrite a save.
+        # Ignored files, and no fields inside a save: the whole recent/ tree,
+        # owner.lock, trace.jsonl, captures.jsonl, boot-trace.tsv, every
+        # TRANSIENT name, that name plus .tmp, and that name plus .sha256.
+        # The active slot is whichever of adventure.a.json and adventure.b.json
+        # has the greater sequence. That field stays inside the hashed file.
+        from tools.harness.restarting import TRANSIENT, durable_hashes
         with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
             data = Path(directory)
-            (data / 'adventure.a.json').write_bytes(b'original\0save')
-            (data / 'ready.json.sha256').write_text('old\n')
+            slot_a = b'{"checksum":"aa","format":"pokemon-playdate-save","payload":"slot-a","schema":1,"sequence":"1"}'
+            slot_b = b'{"checksum":"bb","format":"pokemon-playdate-save","payload":"slot-b","schema":1,"sequence":"2"}'
+            candidate = b'{"checksum":"cc","format":"pokemon-playdate-save","payload":"candidate","schema":1,"sequence":"3"}'
+            originals = {
+                'adventure.a.json': slot_a,
+                'adventure.b.json': slot_b,
+                'adventure.candidate.json': candidate,
+                'adventure.a.json.sha256': b'save-checksum\n',
+            }
+            for name, content in originals.items():
+                (data / name).write_bytes(content)
+            (data / 'recent').mkdir()
+            (data / 'recent' / 'frame.png').write_bytes(b'png')
+            for name in ('owner.lock', 'trace.jsonl', 'captures.jsonl', 'boot-trace.tsv'):
+                (data / name).write_text('old\n')
+            for name in TRANSIENT:
+                (data / name).write_text('old\n')
+                (data / (name + '.tmp')).write_text('old\n')
+                (data / (name + '.sha256')).write_text('old\n')
             hashed = durable_hashes(data)
-            self.assertEqual(set(hashed), {'adventure.a.json'})
-            (data / 'ready.json.sha256').write_text('new\n')
+            self.assertEqual(set(hashed), set(originals))
+
+            (data / 'recent' / 'frame.png').write_bytes(b'png2')
+            for name in ('owner.lock', 'trace.jsonl', 'captures.jsonl', 'boot-trace.tsv'):
+                (data / name).write_text('new\n')
+            for name in TRANSIENT:
+                (data / name).write_text('new\n')
+                (data / (name + '.tmp')).write_text('new\n')
+                (data / (name + '.sha256')).write_text('new\n')
             self.assertEqual(durable_hashes(data), hashed)
-            (data / 'adventure.a.json').write_bytes(b'changed\0save')
-            self.assertNotEqual(durable_hashes(data)['adventure.a.json'], hashed['adventure.a.json'])
+
+            def changed(name, content):
+                path = data / name
+                if content is None:
+                    path.unlink()
+                else:
+                    path.write_bytes(content)
+                try:
+                    self.assertNotEqual(durable_hashes(data), hashed)
+                finally:
+                    if name in originals:
+                        path.write_bytes(originals[name])
+                    self.assertEqual(durable_hashes(data), hashed)
+
+            changed('adventure.a.json', slot_a + b'\n')
+            changed('adventure.b.json', slot_b + b'\n')
+            changed('adventure.candidate.json', candidate + b'\n')
+            changed('adventure.a.json.sha256', b'other-save-checksum\n')
+            # sequence 0 makes slot A the newer published slot.
+            changed('adventure.b.json', slot_b.replace(b'"sequence":"2"', b'"sequence":"0"'))
+            changed('adventure.a.json', None)
+            changed('adventure.b.json', None)
+            changed('adventure.candidate.json', None)
 
     def test_heavy_lock_probe_sees_a_held_lock_and_a_free_one(self):
         import fcntl
