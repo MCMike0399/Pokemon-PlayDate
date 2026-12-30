@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":72,"text":"Do you know how"},{"op":"line","source_line":73,"text":"hot #MON fire"},{"op":"cont","source_line":74,"text":"breath can get?"},{"op":"control","source":"done","source_line":75}],"source":"text/CinnabarGym.asm"}
