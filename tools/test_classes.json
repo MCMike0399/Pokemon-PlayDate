@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1818,
+    "pure-host": 1822,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1254,6 +1254,10 @@
     "tools.tests.test_npc_trades.NPCTradeDataTests.test_exact_nine_original_identities": "pure-host",
     "tools.tests.test_npc_trades.NPCTradeDataTests.test_generated_data_is_current": "pure-host",
     "tools.tests.test_npc_trades.NPCTradeDataTests.test_native_xp_order_and_q12_ties_oracle": "pure-host",
+    "tools.tests.test_parcel_journey.EarlyHouseVisitTests.test_a_missing_cry_fails_and_a_present_cry_is_kept": "pure-host",
+    "tools.tests.test_parcel_journey.EarlyHouseVisitTests.test_authored_pages_and_cries_match_the_visit": "pure-host",
+    "tools.tests.test_parcel_journey.EarlyHouseVisitTests.test_house_geometry_comes_from_the_city_door_data": "pure-host",
+    "tools.tests.test_parcel_journey.EarlyHouseVisitTests.test_visit_enters_talks_and_leaves_before_the_next_road": "pure-host",
     "tools.tests.test_parcel_journey.ParcelPlannerTests.test_battle_run_selection_supports_expanded_two_column_menu": "pure-host",
     "tools.tests.test_parcel_journey.ParcelPlannerTests.test_empty_sdk_quest_array_is_map_but_malformed_arrays_are_rejected": "pure-host",
     "tools.tests.test_parcel_journey.ParcelPlannerTests.test_ledge_one_way_and_occupied_landing": "pure-host",

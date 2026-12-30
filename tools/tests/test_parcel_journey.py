@@ -589,5 +589,172 @@ class PinnedParcelPlannerTests(unittest.TestCase):
                     load_geometry(staged)
 
 
+class EarlyHouseVisitTests(unittest.TestCase):
+    """The Brock path visits four houses. The simulator run is later."""
+
+    def test_authored_pages_and_cries_match_the_visit(self):
+        from tools.harness.early_house_journey import PARKED, VISITS
+        from tools.tests.test_early_house_npcs import TALKS
+        root = Path(__file__).resolve().parents[2]
+        dialogue = json.loads((root / "Source/data/zRemainder/dialogue.json").read_text())["texts"]
+        events = json.loads((root / "Source/data/zRemainder/events.json").read_text())["events"]
+        pinned = {event_id: (fragment, cry) for event_id, fragment, cry in TALKS}
+        seen = []
+        for house in VISITS:
+            self.assertNotIn(house["zone"], PARKED)
+            self.assertNotIn(house["city"], PARKED)
+            for event_id, fragment, cry in house["talks"]:
+                seen.append(event_id)
+                self.assertEqual(pinned[event_id], (fragment, cry))
+                steps = events[event_id]["steps"]
+                label = next(step["labels"][0] for step in steps if step["op"] == "dialog")
+                page = " ".join(
+                    row["text"].replace("#", "POK\u00e9").replace("@", "")
+                    for row in dialogue[label]["recipe"] if "text" in row
+                )
+                self.assertIn(fragment, page)
+                species = [step.get("species") for step in steps if step.get("cue") == "cry"]
+                if cry is None:
+                    self.assertEqual(species, [])
+                else:
+                    self.assertEqual(species, [cry])
+        self.assertEqual(len(seen), 11)
+        self.assertNotIn("pokered:CERULEAN_TRADE_HOUSE:objects:1", seen)
+
+    def test_house_geometry_comes_from_the_city_door_data(self):
+        from tools.harness.early_house_journey import VISITS, geometry_from_source
+        root = Path(__file__).resolve().parents[2]
+        driver = (root / "tools/harness/early_house_journey.py").read_text(encoding="utf-8")
+        self.assertNotRegex(driver, r"\(\d+,\s*\d+\)")
+        cities = {
+            "pokered:VIRIDIAN_CITY": json.loads((root / "Source/data/viridianSlice/ViridianCity.json").read_text()),
+            "pokered:PEWTER_CITY": json.loads((root / "Source/data/pewterSlice/PewterCity.json").read_text()),
+        }
+        for house in VISITS:
+            data = json.loads((root / "Source" / house["file"]).read_text())
+            model = geometry_from_source(data)
+            self.assertEqual(model.source_data["source_map_constant"], house["map"])
+            self.assertGreater(model.padding, 0)
+            ids = [event["id"] for event in model.events["objects"]]
+            self.assertEqual(ids, [row[0] for row in house["talks"]])
+            self.assertTrue(any(
+                warp["destination"].get("map") == house["map"]
+                for warp in cities[house["city"]]["events"]["warps"]
+            ))
+            self.assertTrue(all(
+                warp["destination"].get("kind") == "last_outdoor_map"
+                for warp in model.events["warps"]
+            ))
+
+    def test_visit_enters_talks_and_leaves_before_the_next_road(self):
+        import inspect
+        from tools.harness.brock_journey import BrockJourney, MAPS
+        from tools.harness.early_house_journey import VISITS, talk, visit_early_houses
+        from tools.harness import early_house_journey as houses
+        source = inspect.getsource(BrockJourney.natural)
+        viridian = source.index("visit_early_houses(self, PARCEL_NAMES['ViridianCity'])")
+        north = source.index("self.navigate((18,0))")
+        returned = source.index("self.return_to_pewter()")
+        pewter = source.index("visit_early_houses(self, MAPS['PewterCity'])")
+        gym = source.index("self.warp(MAPS['PewterGym'])")
+        self.assertLess(viridian, north)
+        self.assertLess(returned, pewter)
+        self.assertLess(pewter, gym)
+        self.assertNotIn("visit_early_houses", inspect.getsource(BrockJourney.__bases__[0].natural))
+
+        class Fake:
+            def __init__(self):
+                self.calls = []
+                self.summary = {}
+                self.config = {}
+                self.models = {house["zone"]: object() for house in VISITS}
+                self.state = {"zone_id": "pokered:VIRIDIAN_CITY"}
+
+            def warp(self, zone):
+                self.calls.append(("warp", zone))
+                self.state["zone_id"] = zone
+
+            def require(self, **kwargs):
+                self.calls.append(("require", kwargs.get("zone_id")))
+                if kwargs.get("zone_id") != self.state["zone_id"]:
+                    raise AssertionError(kwargs)
+
+            def checkpoint(self, name):
+                self.calls.append(("checkpoint", name))
+
+        fake = Fake()
+        original = houses.talk
+        houses.talk = lambda journey, source_id, fragment, cry: journey.calls.append(
+            ("talk", journey.state["zone_id"], source_id, fragment, cry))
+        try:
+            visit_early_houses(fake, "pokered:VIRIDIAN_CITY")
+        finally:
+            houses.talk = original
+        zones = [house["zone"] for house in VISITS if house["city"] == "pokered:VIRIDIAN_CITY"]
+        self.assertEqual([call[1] for call in fake.calls if call[0] == "warp"], [
+            zones[0], "pokered:VIRIDIAN_CITY", zones[1], "pokered:VIRIDIAN_CITY"])
+        talks = [call for call in fake.calls if call[0] == "talk"]
+        self.assertEqual([call[2] for call in talks], [
+            row[0] for house in VISITS if house["city"] == "pokered:VIRIDIAN_CITY" for row in house["talks"]])
+        self.assertEqual(talks[2][4], "spearow")
+        self.assertIn(("checkpoint", "early-house-viridian-nickname-house"), fake.calls)
+        with self.assertRaises(ProtocolError):
+            visit_early_houses(fake, "pokered:PALLET_TOWN")
+        self.assertEqual(MAPS["PewterCity"], "pokered:PEWTER_CITY")
+        self.assertIs(talk, houses.talk)
+
+    def test_a_missing_cry_fails_and_a_present_cry_is_kept(self):
+        from tools.harness.early_house_journey import geometry_from_source, talk
+        root = Path(__file__).resolve().parents[2]
+        data = json.loads((root / "Source/data/zRemainder/PewterNidoranHouse.json").read_text())
+        model = geometry_from_source(data)
+        source_id = "pokered:PEWTER_NIDORAN_HOUSE:objects:1"
+        obj = next(event for event in model.events["objects"] if event["id"] == source_id)
+        approaches = model.approaches((obj["x"], obj["y"]))
+        point, facing = next(iter(approaches.items()))
+
+        class Fake:
+            def __init__(self, gaps):
+                self.model_obj = model
+                self.summary = {}
+                self.config = {"max_steps": 5}
+                self.sent = []
+                self.state = {
+                    "zone_id": model.name, "root": "overworld", "overworld": "explore",
+                    "player": {"x": point[0], "y": point[1], "facing": facing, "settled": True},
+                    "npcs": [], "event": {"id": "none", "audio_gaps": []},
+                }
+                self.gaps = gaps
+
+            def model(self):
+                return self.model_obj
+
+            def position(self):
+                return self.state["player"]["x"], self.state["player"]["y"]
+
+            def occupied(self):
+                return set()
+
+            def require(self, **kwargs):
+                return None
+
+            def send(self, *commands):
+                self.sent.extend(commands)
+                if "press a" in commands:
+                    self.state["root"] = "dialog"
+                    self.state["event"] = {"id": source_id, "audio_gaps": self.gaps}
+
+            def dialog(self):
+                self.state["root"] = "overworld"
+
+        cried = Fake([{"cue": "cry", "species": "nidoranM"}])
+        talk(cried, source_id, "NIDORAN: Bowbow!", "nidoranM")
+        self.assertEqual(cried.summary["early_houses"][0]["cry"], "nidoranM")
+        self.assertEqual(cried.summary["early_houses"][0]["text"], "NIDORAN: Bowbow!")
+        quiet = Fake([])
+        with self.assertRaisesRegex(ProtocolError, "house cry nidoranM missing"):
+            talk(quiet, source_id, "NIDORAN: Bowbow!", "nidoranM")
+
+
 if __name__ == "__main__":
     unittest.main()

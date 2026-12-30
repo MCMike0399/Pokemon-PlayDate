@@ -10,6 +10,7 @@ import json
 import math
 from pathlib import Path
 from tools.harness.parcel_journey import ParcelJourney, Geometry, Step, sequence, load_geometry, project_connection, arrival_zone_id, pallet_north_gap, ROUTE1_SOUTH, NAMES as PARCEL_NAMES, REVISION
+from tools.harness.early_house_journey import visit_early_houses
 from tools.harness.journeys import lookup, DIRECTIONS, LAB_RIVAL_PAYOUT
 from tools.harness.protocol import ProtocolError, atomic_json
 
@@ -1004,6 +1005,7 @@ class BrockJourney(ParcelJourney):
         self.buy_item('pokered:VIRIDIAN_MART:objects:1','antidote',3,100)
         self.buy_item('pokered:VIRIDIAN_MART:objects:1','pokeBall',5,200)
         self.warp(PARCEL_NAMES['ViridianCity'])
+        visit_early_houses(self, PARCEL_NAMES['ViridianCity'])
         self.navigate((18,0));self.cross('up',MAPS['Route2'],(8,71))
         self.train_to(8,capture=True)
         self.warp(MAPS['ViridianForestSouthGate']);self.warp(MAPS['ViridianForest'])
@@ -1016,6 +1018,7 @@ class BrockJourney(ParcelJourney):
             self.repeat_trainer(id);self.checkpoint('forest-defeated-'+id.rsplit(':',1)[1])
         self.train_to(self.config.get('training_level',16))
         self.return_to_pewter()
+        visit_early_houses(self, MAPS['PewterCity'])
         count=max(0,min(3-self.quantity('potion'),self.inventory()['money']//300))
         if count:
             self.warp(MAPS['PewterMart']);self.buy_item('pokered:PEWTER_MART:objects:1','potion',count,300);self.warp(MAPS['PewterCity'])
