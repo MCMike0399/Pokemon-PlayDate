@@ -27,6 +27,14 @@ This process holds /var/tmp/pokemon-heavy.lock only while it runs, and
 releases it on every exit. An ancestor that already holds the lock is
 refused. Waiting would deadlock, because that ancestor is waiting for
 this process.
+
+SIM_DOCKER_NETWORK is not a flag. Unset, it leaves the default bridge and
+does not pass --network. The only accepted value is none, which passes
+--network none. SIM_BIND_MOUNTS is a semicolon-separated list of absolute
+src:dst or src:dst:ro binds, applied after the standard mounts so a later
+entry can overlay an earlier one. A source that is missing, relative, or
+too broad is refused before a container is created. SDL_VIDEODRIVER is
+forwarded only when that variable is set.
 """
 import argparse
 import fcntl
@@ -250,6 +258,52 @@ def too_broad(path):
     return any(real == prefix.rstrip("/") or real.startswith(prefix) for prefix in SYSTEM_PREFIXES)
 
 
+def network_args(env):
+    """Return docker --network args, or refuse anything except an explicit none."""
+    value = env.get("SIM_DOCKER_NETWORK")
+    if value is None or value == "":
+        return []
+    if value == "none":
+        return ["--network", "none"]
+    raise ValueError("SIM_DOCKER_NETWORK must be unset or none, not %r" % (value,))
+
+
+def extra_binds(env):
+    """Parse SIM_BIND_MOUNTS. Each entry is absolute src:dst or src:dst:ro."""
+    raw = env.get("SIM_BIND_MOUNTS") or ""
+    specs = []
+    for entry in raw.split(";"):
+        entry = entry.strip()
+        if not entry:
+            continue
+        read_only = False
+        if entry.endswith(":ro"):
+            read_only = True
+            entry = entry[:-3]
+        elif entry.endswith(":rw"):
+            entry = entry[:-3]
+        src, sep, dst = entry.rpartition(":")
+        if not sep or not src or not dst:
+            raise ValueError("SIM_BIND_MOUNTS entry needs src:dst or src:dst:ro")
+        if not os.path.isabs(src) or not os.path.isabs(dst):
+            raise ValueError("SIM_BIND_MOUNTS paths must be absolute: " + entry)
+        if too_broad(src):
+            raise ValueError("SIM_BIND_MOUNTS source is too broad: " + src)
+        if not os.path.isdir(src):
+            raise ValueError("SIM_BIND_MOUNTS source is not a directory: " + src)
+        specs.append((src, dst, read_only))
+    return specs
+
+
+def option_error(env):
+    try:
+        network_args(env)
+        extra_binds(env)
+    except ValueError as error:
+        return str(error)
+    return None
+
+
 def covered(path, roots):
     real = os.path.realpath(path)
     for root in roots:
@@ -305,20 +359,28 @@ def mount_args(env, cwd, fake_home, command=()):
             add_mount(args, tmpdir, tmpdir)
     for extra in output_mounts(command, cwd, mounted_sources(args)):
         add_mount(args, extra, extra)
+    # Explicit binds come last so a mailbox can overlay a read-only SDK.
+    for src, dst, read_only in extra_binds(env):
+        spec = src + ":" + dst + (":ro" if read_only else "")
+        args.extend(["-v", spec])
     return args
 
 
 def create_args(name, command, env, cwd, fake_home):
     display = env.get("SIM_DISPLAY") or env.get("DISPLAY") or ":99"
     image = env.get("PLAYDATE_SIM_IMAGE") or DEFAULT_IMAGE
-    args = [
-        "create", "--name", name, "--init",
+    args = ["create", "--name", name, "--init"]
+    args.extend(network_args(env))
+    args.extend([
         "--memory", MEMORY_SPEC, "--memory-swap", MEMORY_SPEC,
         "--user", "%d:%d" % (os.getuid(), os.getgid()),
         "-e", "DISPLAY=" + display,
         "-e", "SDL_AUDIODRIVER=dummy",
         "-e", "HOME=" + fake_home,
-    ]
+    ])
+    video = env.get("SDL_VIDEODRIVER")
+    if video:
+        args.extend(["-e", "SDL_VIDEODRIVER=" + video])
     args.extend(mount_args(env, cwd, fake_home, command))
     args.extend(["-w", cwd, image, "/bin/sh", "-c", WAITER, "_", *command])
     return args
@@ -625,6 +687,10 @@ def run(argv, docker=None, lock_path=LOCK_PATH, meminfo_path="/proc/meminfo",
     timeout, command = parse_args(argv)
     stderr = stderr or sys.stderr
     env = dict(os.environ if environ is None else environ)
+    problem = option_error(env)
+    if problem:
+        say(stderr, "SIMULATOR_LIMIT " + problem)
+        return EXIT_LIMIT
     cwd = cwd or os.getcwd()
     if not command:
         sdk = env.get("PLAYDATE_SDK_PATH") or ""
