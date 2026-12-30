@@ -265,11 +265,11 @@ end
 local function dependencyStamp(deps)
     if type(deps) ~= "table" then return nil end
     return {deps.validateWorld, deps.resolveLocation, deps.validateActors, deps.hiddenActors,
-        deps.resolvePlayerLocation, deps.itemDefinitions}
+        deps.resolvePlayerLocation, deps.itemDefinitions, deps.legacyActors}
 end
 local function sameStamp(left, right)
     if type(left) ~= "table" or type(right) ~= "table" then return false end
-    for index = 1, 6 do
+    for index = 1, 7 do
         if left[index] ~= right[index] then return false end
     end
     return true

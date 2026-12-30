@@ -2,7 +2,7 @@
   "id": "M2-A0",
   "wave": 2,
   "summary": "Shared progression and earned-chain coordination. Owns kantoScenes.lua and kantoScenesContracts.lua.",
-  "base": "2d9783133fe67fc56b3f0fcb5412a564a04d2e0f",
+  "base": "8fc788193df4e2a543e8cebf47d808a80e1bdc20",
   "depends_on": [
     "W0-6",
     "W0-5"

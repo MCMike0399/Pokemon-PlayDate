@@ -2,10 +2,15 @@
 local gfx <const> = playdate.graphics
 Class("ItemPCState"):extends(State)
 local messages={
-    ["pc-full"]="No room to store items!",["bag-full"]="You can't carry any more items!",
-    ["important-item"]="That's too important to toss!",["stale-selection"]="That selection has changed. Try again.",
+    ["pc-full"]="No room left to\nstore items.",
+    ["bag-full"]="You can't carry\nany more items.",
+    ["important-item"]="That's too impor-\ntant to toss!",
+    ["stale-selection"]="That selection has changed. Try again.",
     ["invalid-quantity"]="Choose a quantity from this item stack.",
 }
+local function cue(name)
+    if KantoAudio and KantoAudio.playSFX then KantoAudio.playSFX(name) end
+end
 function ItemPCState:init(game)
     ItemPCState.super.init(self,"itemPC");self.game,self.menu=game,BattleMenu();self.epoch=0;self.serial=0;self.phase="closed"
     self.font=assert(gfx.font.new("/System/Fonts/Asheville-Sans-14-Bold"))
@@ -66,7 +71,7 @@ end
 function ItemPCState:list()
     self:cancelSelection();self:hideMenu();self.phase,self.result="list",nil
     local count=#self:slots();self.selected=math.max(1,math.min(self.selected,math.max(1,count)))
-    if count==0 then self:message(false,"empty",self.operation=="deposit"and "You have nothing to deposit."or "There are no items stored.","menu")end
+    if count==0 then self:message(false,"empty",self.operation=="deposit"and "You have nothing\nto deposit."or "There is nothing\nstored.","menu")end
 end
 function ItemPCState:message(ok,reason,text,back)
     self:hideMenu();self.phase="message";self.result={ok=ok,reason=reason,message=text or messages[reason]or "The item operation could not be completed."};self.back=back or "list"
@@ -87,7 +92,10 @@ function ItemPCState:commit()
     local ok,result=self.session:resolvePCItem(self.request,self.quantity,"confirm");self.request=nil
     if not ok then self:message(false,result);return false,result end
     local name=ItemData.definitions[result.id].name
-    local text=result.operation=="deposit"and name.." was stored."or result.operation=="withdraw"and "Withdrew "..name.."."or "Threw away "..name.."."
+    local text=result.operation=="deposit"and name.." was\nstored via PC."
+        or result.operation=="withdraw"and "Withdrew\n"..name.."."
+        or "Threw away\n"..name.."."
+    if result.operation=="deposit" or result.operation=="withdraw" then cue("pc_withdraw") end
     self:message(true,result.operation,text);return true
 end
 function ItemPCState:update()
@@ -130,29 +138,60 @@ function ItemPCState:handleInput()
         self.selected = self.crank:move(self.selected, #self:slots())
     end
 end
+function ItemPCState:prompt()
+    if self.result and self.result.message then return self.result.message end
+    if self.phase=="confirm" then
+        local name=self.selection and ItemData.definitions[self.selection.id].name or "item"
+        return "Is it OK to toss\n"..name.."?"
+    end
+    if self.phase=="quantity" then return "How many?" end
+    if self.phase=="list" then
+        if self.operation=="deposit" then return "What do you want\nto deposit?" end
+        if self.operation=="withdraw" then return "What do you want\nto withdraw?" end
+        if self.operation=="toss" then return "What do you want\nto toss away?" end
+    end
+    if self.phase=="menu" then
+        local title=self.session and self.session:title()
+        local name=title and title.playerName or "RED"
+        if self.parent then
+            return "Accessed my PC.\n\nAccessed Item\nStorage System.\n\nWhat do you want\nto do?"
+        end
+        return name.." turned on\nthe PC.\n\nWhat do you want\nto do?"
+    end
+    return "A: Choose   B: Back"
+end
 function ItemPCState:getSnapshot()
     return {phase=self.phase or "closed",operation=self.operation or "none",selected=self.selected or 1,quantity=self.quantity or 1,
         item=self.selection and self.selection.id or "none",result=self.result or {ok=false,reason="none"},
+        prompt=self.phase and self.phase~="closed" and self:prompt() or "",
         menu={active=self.menu.isActive,selected=self.menu.selectedIndex,options=Party._primitive(self.menu.options)}}
 end
 local function panel(x,y,w,h)gfx.setColor(gfx.kColorWhite);gfx.fillRect(x,y,w,h);gfx.setColor(gfx.kColorBlack);gfx.drawRect(x,y,w,h)end
 function ItemPCState:draw()
     if not self.active then return end
     gfx.pushContext();gfx.setDrawOffset(0,0);gfx.clearClipRect();gfx.clearStencil();gfx.setImageDrawMode(gfx.kDrawModeCopy);gfx.setFont(self.font);gfx.setLineWidth(1)
-    panel(4,4,392,232);gfx.drawText("RED'S PC",16,12);gfx.drawText(self.session:itemStorage():count().."/50",310,12)
-    if self.phase=="menu"then self.menu:draw(18,44,260,122)
+    panel(4,4,392,232)
+    local title=self.session:title();gfx.drawText((title and title.playerName or "RED").."'S PC",16,12);gfx.drawText(self.session:itemStorage():count().."/50",310,12)
+    if self.phase=="menu"then
+        local y,row=34,self.font:getHeight()
+        for line in (self:prompt().."\n"):gmatch("(.-)\n") do
+            gfx.drawText(line,18,y);y=y+row
+        end
+        self.menu:draw(230,36,156,140)
     else
         gfx.drawText(({withdraw="WITHDRAW ITEM",deposit="DEPOSIT ITEM",toss="TOSS ITEM"})[self.operation]or "ITEM STORAGE",18,42)
         local slots=self:slots();local first=math.max(1,self.selected-4)
         for i=first,math.min(#slots,first+4)do local slot=slots[i];local y=66+(i-first)*22
             gfx.drawText((i==self.selected and "> "or "  ")..ItemData.definitions[slot.id].name,18,y);gfx.drawText("x"..slot.quantity,310,y)
         end
-        if self.phase=="quantity"then panel(244,112,140,60);gfx.drawText("HOW MANY?",252,120);gfx.drawText("x"..self.quantity,300,144)
-        elseif self.phase=="confirm"then self.menu:draw(262,112,120,60)end
+        if self.phase=="quantity"then panel(244,112,140,60);gfx.drawText("How many?",252,120);gfx.drawText("x"..self.quantity,300,144)
+        elseif self.phase=="confirm"then self.menu:draw(262,84,120,60)end
     end
-    panel(12,184,376,44)
-    local text=self.result and self.result.message or self.phase=="confirm"and "Is it OK to throw away this item?"or "A: Choose   B: Back"
-    gfx.drawTextInRect(text,20,190,360,36);gfx.popContext()
+    local tall=self.phase=="message" or self.phase=="confirm"
+    local footerY,footerH=tall and 156 or 188,tall and 72 or 44
+    panel(12,footerY,376,footerH)
+    local text=self.phase=="menu" and "A: Choose   B: Back" or self:prompt()
+    gfx.drawTextInRect(text,20,footerY+6,360,footerH-12);gfx.popContext()
 end
 
 function ItemPCState:resume()
