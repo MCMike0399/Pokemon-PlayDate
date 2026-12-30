@@ -275,6 +275,19 @@ function Autopilot.step(cmd, game)
             results[#results + 1] = "pokemon none"
         end
         return true
+
+    elseif name == "switchzone" then
+        -- Production switch: release the departed zone, then respawn in the
+        -- destination. The plateau measurement repeats this for every map.
+        player = nil
+        local key = cmd[2]
+        assert(game.machine:is("overworld"), "switchzone requires overworld")
+        assert(WorldDeltas.describeZone(key), "unknown zone")
+        switchZone(key)
+        game.machine:change("overworld", { respawn = true })
+        player = game.player
+        results[#results + 1] = "switchzone " .. tostring(currentZone and currentZone.stableID)
+        return true
     end
 
     -- Commands that need the overworld player -----------------------------

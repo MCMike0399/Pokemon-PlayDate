@@ -127,13 +127,21 @@ local function releaseFlyOrigin(game, owner, previous, sprites)
     currentZone = nil
     if SourceMaps and SourceMaps.releaseRetainedRuntime then SourceMaps.releaseRetainedRuntime() end
     if SourceMaps and SourceMaps._releaseTileGrids then SourceMaps._releaseTileGrids() end
+    if SourceMaps and SourceMaps.releaseTileCatalogue then SourceMaps.releaseTileCatalogue() end
+    if SourceActors and SourceActors.releaseDepartedProfiles then
+        SourceActors.releaseDepartedProfiles()
+    end
     if WorldDeltas.disposeImportedCache then WorldDeltas.disposeImportedCache() end
     if SourceEvents and SourceEvents.releaseRecentContent then SourceEvents.releaseRecentContent() end
     if KantoSynth and KantoSynth.unloadAll then KantoSynth.unloadAll() end
     gfx.sprite.removeAll()
-    if WorldTiles and WorldTiles.releaseRenderedImages then
-        WorldTiles:releaseRenderedImages()
-    end
+    if WorldTiles and WorldTiles.releaseDepartedImports then WorldTiles:releaseDepartedImports() end
+    if SliceSprites and SliceSprites.releaseDepartedStrips then SliceSprites.releaseDepartedStrips() end
+    if CeruleanContent and CeruleanContent.releaseDepartedStrips then CeruleanContent.releaseDepartedStrips() end
+    if FieldMoves and FieldMoves.releaseDepartedMaps then FieldMoves.releaseDepartedMaps() end
+    if FieldEncounters and FieldEncounters.releaseDepartedZone then FieldEncounters.releaseDepartedZone() end
+    collectgarbage("collect")
+    collectgarbage("collect")
     zone = nil
     previous.scoreReleased = true
 end

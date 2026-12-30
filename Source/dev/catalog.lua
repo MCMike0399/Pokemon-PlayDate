@@ -25,6 +25,23 @@ local function pathBuckets()
     for index = 1, PATH_BUCKETS do buckets[index] = {} end
     return buckets
 end
+-- One handle for the whole export. Opening catalog-mark.txt per map filled
+-- the SDK file table before the reply could be published.
+local catalogMarkFile
+local function catalogMark(line)
+    if not catalogMarkFile then
+        catalogMarkFile = playdate.file.open("catalog-mark.txt", playdate.file.kFileAppend)
+    end
+    if catalogMarkFile then catalogMarkFile:write(line .. "\n") end
+end
+local function catalogMarkReset(line)
+    if catalogMarkFile then catalogMarkFile:close(); catalogMarkFile = nil end
+    catalogMarkFile = playdate.file.open("catalog-mark.txt", playdate.file.kFileWrite)
+    if catalogMarkFile and line then catalogMarkFile:write(line .. "\n") end
+end
+local function catalogMarkClose()
+    if catalogMarkFile then catalogMarkFile:close(); catalogMarkFile = nil end
+end
 
 -- A dense Lua array cannot grow past 8192 slots in this pool: the 16384-slot
 -- vector is one contiguous allocation the simulator will not satisfy. Image
@@ -141,10 +158,40 @@ local function copyImageList(list)
     end
     return out
 end
+local function releaseSharedCatalogue()
+    local provider = WorldDeltas and WorldDeltas.definitionProvider and WorldDeltas.definitionProvider()
+    if provider and provider.releaseCatalogue then provider:releaseCatalogue() end
+    if SourceMaps and SourceMaps._releaseSharedCompact then SourceMaps._releaseSharedCompact() end
+    collectgarbage("collect")
+end
+-- Palette membership is the only catalogue read in an exporter inventory.
+-- The image rows are built after tiles() returns, so the compact table has
+-- to be gone before those rows exist or the second inventory does not fit.
+function VisualCatalog.prepareCatalogMemory()
+    for _, owner in ipairs({ CeruleanCatalogExporter, VermilionCatalogExporter, MidgameCatalogExporter }) do
+        if owner and type(owner.tiles) == "function" and not owner._tilesDropCatalogue then
+            local tiles = owner.tiles
+            owner._tilesDropCatalogue = true
+            function owner.tiles(...)
+                local result = tiles(...)
+                releaseSharedCatalogue()
+                return result
+            end
+        end
+    end
+    releaseSharedCatalogue()
+end
 local function rows(record)
+    -- The caller may already be holding another exporter inventory. Drop the
+    -- cached catalogue so this inventory can reload one copy, not two.
+    releaseSharedCatalogue()
     local inventory=CatalogRuntime.guard(record.inventory)
     assert(type(inventory)=="table" and type(inventory.images)=="table","exporter image inventory required")
     assert(Party._array(inventory.images,16384),"bounded dense exporter inventory required")
+    -- inventory() puts the compact catalogue back so the guard sees no
+    -- provider change. That table is about 1.7 MiB and the detached row copy
+    -- does not fit beside it.
+    releaseSharedCatalogue()
     -- Midgame returns 2250 rows near 13821 KiB. One path hash then resizes
     -- as a single node vector, and that vector still did not fit after the
     -- match() strings were collected. Buckets keep each vector small.
@@ -187,21 +234,34 @@ function VisualCatalog.runExporter(name,consume,prepared)
     local record=assert(exporters[name],"unknown exporter")
     -- The catalog command already built this inventory. Building it again
     -- beside the retained declarations does not fit in the pool.
-    local inventory=prepared or rows(record);local allowed,seen={},{}
-    for _,entry in ipairs(inventory.images) do allowed[entry.path]=entry end
+    local inventory=prepared or rows(record)
+    -- One hash of every declaration resizes as a single node vector and does
+    -- not fit beside a city bitmap. Buckets keep each vector small, and the
+    -- source row array is dropped before the writer allocates that bitmap.
+    local allowed,seen=pathBuckets(),pathBuckets()
+    for _,entry in ipairs(inventory.images) do
+        local slot=assert(pathSlot(entry.path),"unsafe exporter path: "..tostring(entry.path))
+        assert(not allowed[slot][entry.path],"duplicate exporter path: "..entry.path)
+        allowed[slot][entry.path]=entry
+    end
+    inventory.images, inventory.shared_images = nil, nil
+    if SourceMaps and SourceMaps._releaseSharedCompact then SourceMaps._releaseSharedCompact() end
+    collectgarbage("collect")
     assert(not collecting,"exporter already collecting");collecting=true
     local values=table.pack(pcall(function() return CatalogRuntime.guard(function()
         local sink={}
         function sink.save(stem,image,category,mask)
             local path=stem..".png"
+            local slot=assert(pathSlot(path),"unsafe exporter path: "..path)
             -- A saved path is removed from the declaration list so the final
             -- pass can report anything never written. A second save must still
             -- be the duplicate, which is why that check comes first.
-            assert(not seen[path],"duplicate exporter path: "..path)
-            local declared=assert(allowed[path],"undeclared exporter path: "..path)
+            assert(not seen[slot][path],"duplicate exporter path: "..path)
+            local declared=assert(allowed[slot][path],"undeclared exporter path: "..path)
             local w,h=image:getSize()
             assert(w==declared.width and h==declared.height and category==declared.category and (mask or false)==declared.mask,"exporter dimensions/metadata mismatch: "..path)
-            seen[path]=true;consume(stem,image,category,mask);allowed[path]=nil
+            seen[slot][path]=true;consume(stem,image,category,mask);allowed[slot][path]=nil
+            if w*h>400*240 then collectgarbage("collect") end
         end
         function sink.asset(stem,image,category,backgrounds)
             sink.save(stem,image,category)
@@ -216,7 +276,7 @@ function VisualCatalog.runExporter(name,consume,prepared)
             end end
         end
         local metadata=record.writer(sink)
-        for path in pairs(allowed) do assert(seen[path],"missing declared exporter output: "..path) end
+        for slot=1,PATH_BUCKETS do for path in pairs(allowed[slot]) do assert(seen[slot][path],"missing declared exporter output: "..path) end end
         allowed=nil
         inventory.images, inventory.shared_images = nil, nil
         if VisualCatalog._dropSavedDeclarations then VisualCatalog._dropSavedDeclarations() end
@@ -249,12 +309,10 @@ local function legacyZone(key,zone) return protection().maps[key] or not owns("o
 local function legacyNPC(key) return protection().npcs[key] or not owns("ownsNPC",key) end
 local function legacyTile(key) return protection().tiles[key] or not owns("ownsTile",key) end
 function VisualCatalog.expectedInventory()
-    -- Decode the shared map catalogue before the protected image list is
-    -- copied. Doing it afterwards asks for the catalogue while the Lua heap
-    -- is already near the 16 MiB pool, and the decode dies with
-    -- "not enough memory".
-    if SourceMaps and SourceMaps._sharedCompact then SourceMaps._sharedCompact() end
-    collectgarbage("collect")
+    -- Each exporter loads the compact catalogue inside tiles() and drops it
+    -- before declaring image rows. Keeping that table beside the rows is the
+    -- allocation that dies with "not enough memory".
+    VisualCatalog.prepareCatalogMemory()
     local result={schema=1,exporters={},protected_count=1635,review_status="additions unreviewed"}
     -- The combined export is past 8192 rows. One array of that length cannot
     -- be allocated, so each path bucket keeps its own short list.
@@ -276,17 +334,16 @@ function VisualCatalog.expectedInventory()
     -- pool for the exporter frame lists (cerulean starts near 13696 KiB and
     -- dies). Build the exporter lists while the heap is still near the
     -- post-boot live set, then copy the protected rows.
+    releaseSharedCatalogue()
     for _,name in ipairs(keys(exporters)) do
         collectgarbage("collect")
         local inventory=rows(exporters[name]);result.exporters[name]=inventory
         for _,entry in ipairs(inventory.images) do add(entry) end
         collectgarbage("collect")
-        local mark=playdate.file.open("catalog-mark.txt", playdate.file.kFileAppend)
-        if mark then mark:write("rows-after "..name.."\t"..tostring(collectgarbage("count")).."\n"); mark:close() end
+        catalogMark("rows-after "..name.."\t"..tostring(collectgarbage("count")))
     end
     local function heapMark(label)
-        local file=playdate.file.open("catalog-mark.txt", playdate.file.kFileAppend)
-        if file then file:write(label.."\t"..tostring(collectgarbage("count")).."\n"); file:close() end
+        catalogMark(label.."\t"..tostring(collectgarbage("count")))
     end
     local protectedImages=protection().images
     collectgarbage("collect")
@@ -412,8 +469,7 @@ local function writeCatalog(outputDir)
     assert(playdate.isSimulator and playdate.simulator, "catalog requires Simulator")
     assert(type(outputDir) == "string" and outputDir:sub(1, 1) == "/", "absolute output directory required")
     local expected=VisualCatalog.expectedInventory()
-    local mark=playdate.file.open("catalog-mark.txt", playdate.file.kFileAppend)
-    if mark then mark:write("inventory-done\t"..tostring(collectgarbage("count")).."\n"); mark:close() end
+    catalogMark("inventory-done\t"..tostring(collectgarbage("count")))
     local declarations,seen=pathBuckets(),pathBuckets()
     for entry in VisualCatalog.iterImages(expected) do declarations[pathSlot(entry.path)][entry.path]=entry end
     -- Map bitmaps are native allocations from the same pool as this Lua heap.
@@ -424,8 +480,7 @@ local function writeCatalog(outputDir)
         SourceMaps._releaseSharedCompact()
         collectgarbage("collect")
     end
-    local released=playdate.file.open("catalog-mark.txt", playdate.file.kFileAppend)
-    if released then released:write("draw-catalogue-released\t"..tostring(collectgarbage("count")).."\n"); released:close() end
+    catalogMark("draw-catalogue-released\t"..tostring(collectgarbage("count")))
     local written=pathBuckets()
     local writtenCount=0
     local manifest = { expected_inventory=expected, exporters={}, schema = 1, images = {}, missing = {}, maps = {}, tiles = {}, source_npcs = {}, event_art = {}, runtime_art = {},
@@ -585,8 +640,7 @@ local function writeCatalog(outputDir)
         for _, key in ipairs(keys(zoneRegistry)) do
             local zone = zoneRegistry[key]
             if legacyZone(key,zone) then
-            local mapMark=playdate.file.open("catalog-mark.txt", playdate.file.kFileAppend)
-            if mapMark then mapMark:write("map "..key.."\t"..tostring(zone.width).."x"..tostring(zone.height).."\t"..tostring(collectgarbage("count")).."\n"); mapMark:close() end
+            catalogMark("map "..key.."\t"..tostring(zone.width).."x"..tostring(zone.height).."\t"..tostring(collectgarbage("count")))
             local prefix=zone.imported and importedMapName(zone) or "map_"..key
             local events={}
             local registryKeys={}
@@ -773,8 +827,7 @@ local function writeCatalog(outputDir)
                 inventory.shared_images=restore(name,"shared")
             end
             parkOthers(name)
-            local exporterMark=playdate.file.open("catalog-mark.txt", playdate.file.kFileAppend)
-            if exporterMark then exporterMark:write("exporter "..name.."\t"..tostring(collectgarbage("count")).."\n"); exporterMark:close() end
+            catalogMark("exporter "..name.."\t"..tostring(collectgarbage("count")))
             manifest.exporters[name]=VisualCatalog.runExporter(name,save,expected.exporters[name])
             expected.exporters[name].images, expected.exporters[name].shared_images = nil, nil
             if provider and provider.releaseCatalogue and SourceMaps and SourceMaps._releaseSharedCompact then
@@ -833,11 +886,11 @@ function VisualCatalog.write(outputDir, only)
     -- Suite closures are not part of the export. Drop them before the one
     -- inventory pass so the declarations and the map frames share the pool.
     if Contracts and Contracts.releaseSuiteCode then Contracts.releaseSuiteCode() end
-    local mark=playdate.file.open("catalog-mark.txt", playdate.file.kFileWrite)
-    if mark then mark:write("after-release\t"..tostring(collectgarbage("count")).."\n"); mark:close() end
+    catalogMarkReset("after-release\t"..tostring(collectgarbage("count")))
     assert(not exporting,"catalog export already running")
     exporting=true
     local result=table.pack(pcall(function() return CatalogRuntime.guard(function() return writeCatalog(outputDir) end) end))
     exporting=false
+    catalogMarkClose()
     assert(result[1],result[2]);return table.unpack(result,2,result.n)
 end
