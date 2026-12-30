@@ -1,5 +1,5 @@
 {
-  "build_id": "387bf5e0a024e4bd988dd35b92f75d2714450d88:0db748bf72b8fa1039bc834ba7fa26c81d8c994af5c39db2771df67e5e39d449",
+  "build_id": "710f4aef1f7ad3ebf91c19f982933957368cb501:4a89c57aa4964d1b25e9d7f1ab2bac5cac2078b96696850d09f8a3f8e353f172",
   "failed": 0,
   "mode": "production",
   "ok": true,
@@ -117,7 +117,7 @@
             "ok": true
           },
           {
-            "name": "brock-mechanics: Rattata level7 natural initializer exposes real FocusEnergy producer",
+            "name": "brock-mechanics: Rattata level23 natural initializer exposes real FocusEnergy producer",
             "ok": true
           },
           {
@@ -303,7 +303,7 @@
       "status": "ok"
     }
   ],
-  "session_id": "387bf5e0a024e4bd988dd35b92f75d2714450d88",
+  "session_id": "710f4aef1f7ad3ebf91c19f982933957368cb501",
   "simulator": true,
   "status": "ok"
 }
