@@ -7,9 +7,9 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1703,
+    "pure-host": 1704,
     "sdk-compile": 12,
-    "simulator": 16,
+    "simulator": 17,
     "device": 0
   },
   "tests": {
@@ -1057,6 +1057,8 @@
     "tools.tests.test_m1_batui.BattlePresentationTests.test_shift_party_cancel_sends_the_foe_and_keeps_the_lead": "pure-host",
     "tools.tests.test_m1_batui.BattlePresentationTests.test_sprites_cover_the_raised_enemy_platform": "pure-host",
     "tools.tests.test_m1_batui.BattlePresentationTests.test_yes_no_uses_the_canonical_rows_and_the_menu_font": "pure-host",
+    "tools.tests.test_m1_residency_plateau.ResidencyPlateauTest.test_fifty_maps_plateau_on_the_second_lap": "simulator",
+    "tools.tests.test_m1_residency_plateau.ResidencyPlateauTest.test_fly_drops_the_same_departed_resources_as_a_door": "pure-host",
     "tools.tests.test_map_generator.GeneratorTests.test_all_source_png_filters_preserve_four_shades": "pure-host",
     "tools.tests.test_map_generator.GeneratorTests.test_bad_png_crc_and_alpha_are_rejected": "pure-host",
     "tools.tests.test_map_generator.GeneratorTests.test_blue_selection_is_explicit_and_unknown_condition_fails": "pure-host",
