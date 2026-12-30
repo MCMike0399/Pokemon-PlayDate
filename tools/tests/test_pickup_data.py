@@ -132,6 +132,29 @@ class PickupDataTests(unittest.TestCase):
                 self.assertIn('no-combat', row['detail'])
                 self.assertIn('persisted', row['detail'])
 
+    def test_level_one_leftovers_and_black_sludge_heal_at_least_one_hp(self):
+        root = Path(pickup.ROOT) if hasattr(pickup, 'ROOT') else Path(__file__).resolve().parents[2]
+        report = _run_minimum_heal(root)
+        diglett = report['diglett']
+        self.assertEqual(diglett['before'], 1)
+        self.assertLess(diglett['maxHP'], 16)
+        self.assertEqual(diglett['kind'], 'leftovers')
+        self.assertEqual(diglett['hp'], 2)
+        self.assertEqual(diglett['held'], 'leftovers')
+        grimer = report['grimer']
+        self.assertEqual(grimer['before'], 1)
+        self.assertLess(grimer['maxHP'], 16)
+        self.assertEqual(grimer['kind'], 'blackSludge')
+        self.assertEqual(grimer['hp'], grimer['before'] + 1)
+        self.assertEqual(grimer['held'], 'blackSludge')
+        wide = report['wide']
+        self.assertEqual(wide['before'], 1)
+        self.assertGreater(wide['maxHP'] // 16, 1)
+        self.assertEqual(wide['floor'], wide['maxHP'] // 16)
+        self.assertEqual(wide['hp'] - wide['before'], wide['floor'])
+        self.assertEqual(wide['kind'], 'leftovers')
+        self.assertEqual(wide['held'], 'leftovers')
+
 
 def _showdown_key(item_id):
     return item_id[0].lower() + item_id[1:]
@@ -159,6 +182,32 @@ def _run_held_host(root):
             'reachable': reachable == 'true',
             'detail': detail,
         })
+    return rows
+
+
+def _run_minimum_heal(root):
+    from tools.tests._env import lua_binary
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / 'minimum_heal.lua'
+        path.write_text(MINIMUM_HEAL_LUA)
+        completed = __import__('subprocess').run(
+            [lua_binary(), str(path), str(root)],
+            check=False, capture_output=True, text=True)
+    if completed.returncode != 0:
+        raise AssertionError(completed.stderr or completed.stdout)
+    rows = {}
+    for line in completed.stdout.splitlines():
+        if not line.startswith('MINHEAL\t'):
+            continue
+        _, label, before, max_hp, hp, held, kind, floor = line.split('\t')
+        rows[label] = {
+            'before': int(before),
+            'maxHP': int(max_hp),
+            'hp': int(hp),
+            'held': held,
+            'kind': kind,
+            'floor': int(floor),
+        }
     return rows
 
 
@@ -524,6 +573,108 @@ for _, row in ipairs(PickupHeld.native) do
         row.id, row.family, row.showdown, tostring(row.reachable), detail))
 end
 io.write("held-host ok\n")
+'''
+
+
+MINIMUM_HEAL_LUA = r'''
+local ROOT = assert(arg[1], "repo path required")
+local SOURCE = ROOT .. "/Source/"
+local loaded = {}
+local function loadPlaydate(path)
+    local handle = assert(io.open(path, "r"))
+    local source = assert(handle:read("a"))
+    handle:close()
+    source = source:gsub("([%w_%.]+)%s*([%+%-])=%s*", "%1 = %1 %2 ")
+    return assert(load(source, "@" .. path))
+end
+function import(name)
+    if loaded[name] then return end
+    loaded[name] = true
+    local chunk, problem = loadPlaydate(SOURCE .. name .. ".lua")
+    if not chunk then loaded[name] = nil; error(problem) end
+    local ok, err = pcall(chunk)
+    if not ok then loaded[name] = nil; error(err) end
+end
+playdate = {
+    kButtonA = 1,
+    buttonJustPressed = function() return false end,
+    buttonIsPressed = function() return false end,
+    datastore = { read = function() return nil end },
+}
+import "lib/oop"
+import "lib/rng"
+import "lib/statemachine"
+import "data/individualData"
+import "domain/individualStats"
+import "data/pokemon"
+import "domain/party"
+import "domain/storage"
+import "data/typechart"
+import "battle/dsl"
+import "battle/moves"
+import "domain/decimalInteger"
+import "domain/gameSession"
+import "domain/npcTrades"
+import "domain/pokemonCodec"
+import "data/items"
+import "data/lightBall"
+import "data/pickupData"
+import "data/growthData"
+import "domain/growth"
+import "battle/battle"
+
+local function drain(battle)
+    local script = battle.machine:get("script")
+    local guard = 0
+    while battle:phase() == "script" do
+        guard = guard + 1
+        if guard > 80 then error("script did not finish: " .. tostring(battle.message)) end
+        script.waiting = false
+        battle.presentationRequest = nil
+        script:advance()
+    end
+end
+local function open(species, item, foe, level)
+    local player = Pokemon(species, level or 50)
+    player.heldItem = item or "none"
+    local enemy = Pokemon(foe or "rattata", level or 50)
+    local party = Party()
+    assert(party:add(player))
+    local battle = Battle(player, enemy, nil, {party = party})
+    drain(battle)
+    return battle, player
+end
+local function run(battle, fn)
+    battle:runScript(fn)
+    drain(battle)
+end
+local function emit(label, mon, before, kind)
+    io.write(string.format("MINHEAL\t%s\t%d\t%d\t%d\t%s\t%s\t%d\n",
+        label, before, mon.maxHP, mon.hp, mon.heldItem, kind, mon.maxHP // 16))
+end
+
+local diglettBattle, diglett = open("diglett", "leftovers", "rattata", 1)
+local diglettEvent = diglettBattle.effects:events()[1]
+diglett.hp = 1
+local diglettBefore = diglett.hp
+run(diglettBattle, function() diglettBattle.effects:residual(diglettEvent) end)
+emit("diglett", diglett, diglettBefore, diglettEvent.kind)
+
+local grimerBattle, grimer = open("grimer", "blackSludge", "rattata", 1)
+grimer.hp = 1
+local grimerBefore = grimer.hp
+run(grimerBattle, function()
+    PickupHeld.residual(grimerBattle.effects, {kind = "blackSludge", pokemon = grimer})
+end)
+emit("grimer", grimer, grimerBefore, "blackSludge")
+
+local wideBattle, wide = open("squirtle", "leftovers", "rattata", 25)
+local wideEvent = wideBattle.effects:events()[1]
+wide.hp = 1
+local wideBefore = wide.hp
+run(wideBattle, function() wideBattle.effects:residual(wideEvent) end)
+emit("wide", wide, wideBefore, wideEvent.kind)
+io.write("minimum-heal ok\n")
 '''
 
 

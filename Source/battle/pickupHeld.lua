@@ -101,8 +101,8 @@ function PickupHeld.event(effects, mon, side)
 end
 
 local function healFraction(effects, mon, divisor, line)
-    local amount <const> = mon.maxHP // divisor
-    if amount <= 0 then return 0 end
+    -- Gen V raises a positive heal of at most 1 HP to 1 before truncating.
+    local amount <const> = math.max(1, mon.maxHP // divisor)
     local before <const> = mon.hp
     mon:heal(amount)
     if mon.hp > before then effects.battle:say(line) end
