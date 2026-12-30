@@ -2,7 +2,7 @@
   "id": "M1-FRONT",
   "wave": 1,
   "summary": "Front end and naming",
-  "base": "24bf7b344f03e3547d92f18d218cd8b76317244b",
+  "base": "8fc788193df4e2a543e8cebf47d808a80e1bdc20",
   "depends_on": [
     "W0-6"
   ],
