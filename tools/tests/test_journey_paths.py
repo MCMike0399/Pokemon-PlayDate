@@ -394,6 +394,8 @@ class JourneySnapshotPaths(unittest.TestCase):
             battle["phase"] = "ended"
             battle["player"]["hp"] = 14
             battle["enemy"]["hp"] = 0
+        if mode == "long-bar":
+            battle["frames"] = 500
         driver.state = {"root": "battle", "battle": battle}
         closed_presses = {"n": 0}
 
@@ -416,7 +418,7 @@ class JourneySnapshotPaths(unittest.TestCase):
                     battle["moveMenu"] = {"active": False, "selected": 1}
                     return driver.state
                 closed_presses["n"] += 1
-                if mode == "first" or (mode == "retry" and closed_presses["n"] >= 2):
+                if mode in {"first", "long-bar", "stuck-bar"} or (mode == "retry" and closed_presses["n"] >= 2):
                     battle["inMoveSelect"] = True
                     battle["moveMenu"] = {"active": True, "selected": 1}
                 return driver.state
@@ -424,7 +426,20 @@ class JourneySnapshotPaths(unittest.TestCase):
                 battle["inMoveSelect"] = True
                 battle["moveMenu"] = {"active": True, "selected": 1}
                 return driver.state
-            if commands == ("wait 2",) and battle["phase"] == "script":
+            if (
+                len(commands) == 1
+                and isinstance(commands[0], str)
+                and commands[0].startswith("wait ")
+                and battle["phase"] == "script"
+                and not battle.get("waiting")
+            ):
+                if mode == "stuck-bar":
+                    return driver.state
+                if mode == "long-bar":
+                    battle["frames"] -= int(commands[0].split()[1])
+                    if battle["frames"] <= 0:
+                        battle["waiting"] = True
+                    return driver.state
                 battle["waiting"] = True
                 return driver.state
             if commands and isinstance(commands[0], str) and commands[0].startswith("record "):
@@ -488,3 +503,23 @@ class JourneySnapshotPaths(unittest.TestCase):
         self.assertEqual(stuck.calls.count(("press a",)), 8)
         self.assertEqual(stuck.calls.count(("wait 8",)), 8)
         self.assertEqual(stuck.state["root"], "battle")
+
+    def test_long_script_bar_reaches_the_win_before_the_action_cap(self):
+        # An EXP bar leaves waiting false for hundreds of frames. Sampling
+        # every 2 frames spends the 240-action budget; a 12-frame sample of a
+        # 500-frame bar still reaches the win. A bar that never becomes ready
+        # still stops.
+        long_bar = self._command_battle("long-bar")
+        self.assertEqual(long_bar.battle("rival"), (True, False))
+        polls = [
+            call for call in long_bar.calls
+            if len(call) == 1 and isinstance(call[0], str) and call[0].startswith("wait ") and call[0] != "wait 8"
+        ]
+        self.assertEqual(polls, [("wait 12",)] * 42)
+
+        stuck = self._command_battle("stuck-bar")
+        with self.assertRaisesRegex(ProtocolError, "battle exceeded 240 semantic actions"):
+            stuck.battle("rival")
+        self.assertEqual(stuck.state["root"], "battle")
+        self.assertFalse(stuck.state["battle"].get("waiting"))
+        self.assertEqual(stuck.state["battle"]["phase"], "script")

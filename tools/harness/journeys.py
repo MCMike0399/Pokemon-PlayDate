@@ -208,7 +208,10 @@ class Journey:
                 continue
             if phase == "script":
                 if not battle.get("waiting"):
-                    self.send("wait 2")
+                    # A presentation leaves waiting false until the next say
+                    # latches it. Sampling that bar every 2 frames spends the
+                    # action budget; 12 frames matches the message floor.
+                    self.send("wait 12")
                     continue
                 # The production message minimum is 10 frames. One A advances
                 # exactly one coroutine yield, then the next snapshot is read.
