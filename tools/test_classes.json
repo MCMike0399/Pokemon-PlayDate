@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1690,
+    "pure-host": 1693,
     "sdk-compile": 12,
     "simulator": 16,
     "device": 0
@@ -698,6 +698,9 @@
     "tools.tests.test_lane_e_audio_hooks.LaneEAudioHookTests.test_trainer_jingle_and_traversal_and_flute_are_hooked": "pure-host",
     "tools.tests.test_lane_e_audio_main_path.LaneEAudioMainPathTests.test_menu_save_medicine_catch_and_reorder_leave_receipts": "pure-host",
     "tools.tests.test_lane_e_audio_main_path.LaneEAudioMainPathTests.test_poison_rating_and_elevators_leave_receipts": "pure-host",
+    "tools.tests.test_lane_e_bag_yen.BagTransactionTests.test_field_use_refuses_bag_only_effects_and_keeps_party_and_gear": "pure-host",
+    "tools.tests.test_lane_e_bag_yen.BagTransactionTests.test_mart_clerk_labels_buy_at_the_mart_price": "pure-host",
+    "tools.tests.test_lane_e_bag_yen.BagTransactionTests.test_toss_drops_a_potion_and_refuses_an_hm_and_a_key_item": "pure-host",
     "tools.tests.test_lane_e_bag_yen.BagYenTests.test_bag_balance_uses_the_yen_tile": "pure-host",
     "tools.tests.test_lane_e_bag_yen.BagYenTests.test_charmap_money_sign_is_f0": "pure-host",
     "tools.tests.test_lane_e_battle_back_pic.BattleBackPicTests.test_draw_uses_the_redb_pic_without_a_second_bitmap": "pure-host",
