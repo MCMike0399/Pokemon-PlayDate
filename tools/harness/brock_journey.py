@@ -546,7 +546,12 @@ class BrockJourney(ParcelJourney):
         raise ProtocolError('event drain bound exceeded')
 
     def project(self,direction):
-        model=self.model();point=self.position();source=getattr(model,'source_data',{})
+        # Story Pallet (9, 0) and (10, 0) step onto Route 1 one cell east.
+        # The raw header lands on a blocked cell.
+        zone=self.state['zone_id'];point=self.position()
+        if zone=='pallet_town' and direction=='up' and point[1]==0 and point[0] in (9,10):
+            return project_connection(self.models,zone,point,direction)
+        model=self.model();source=getattr(model,'source_data',{})
         cardinal={'up':'north','down':'south','left':'west','right':'east'}
         header=next((c for c in source.get('connections',[])if c['direction']==cardinal[direction]),None)
         if header and header['target_header']in ALL_NAMES:

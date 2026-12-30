@@ -7,7 +7,7 @@ import unittest
 
 from tools.harness.parcel_journey import (
     LAB_ENTRY, LAB_EXIT, LAB_ZONE_ID, PALLET_LAB_DOOR, PALLET_OUTSIDE_LAB, PALLET_ZONE_ID,
-    Geometry, ParcelJourney, NAMES,
+    Geometry, ParcelJourney, NAMES, ROUTE1_SOUTH,
     ProtocolError, load_geometry, offline_plan, project_connection,
 )
 
@@ -448,6 +448,30 @@ class PinnedParcelPlannerTests(unittest.TestCase):
 
         walk(PALLET_ZONE_ID, (10, 0))
         walk("pallet_town", (9, 0))
+
+    def test_brock_story_north_uses_the_authored_seam(self):
+        # The header from story (9, 0) is blocked. The seam arrives at (10, 35).
+        from tools.harness.brock_journey import BrockJourney
+        journey = object.__new__(BrockJourney)
+        journey.models = self.models
+        journey.state = {
+            "root": "overworld",
+            "zone_id": "pallet_town",
+            "player": {"x": 9, "y": 0, "settled": True},
+        }
+
+        def send(*_commands):
+            journey.state = {
+                "root": "overworld",
+                "zone_id": NAMES["Route1"],
+                "player": {"x": ROUTE1_SOUTH[0], "y": ROUTE1_SOUTH[1], "settled": True},
+            }
+
+        journey.send = send
+        journey.drain = lambda: None
+        journey.cross("up", NAMES["Route1"], ROUTE1_SOUTH)
+        self.assertEqual(journey.state["zone_id"], NAMES["Route1"])
+        self.assertEqual(journey.position(), ROUTE1_SOUTH)
 
     def test_all_required_source_routes_exist_and_south_route_uses_real_ledges(self):
         plan = offline_plan(self.evidence)
