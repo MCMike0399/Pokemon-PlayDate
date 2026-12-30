@@ -1,0 +1,387 @@
+"""Host checks for the capped container launcher.
+
+No container is started. The launcher is fed a fake docker, a private lock,
+and a fake process list.
+"""
+import contextlib
+import fcntl
+import io
+import json
+import os
+import signal
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+from tools.harness import sim_container
+
+
+class _Stream:
+    def poll(self):
+        return 0
+
+    def terminate(self):
+        pass
+
+    def kill(self):
+        pass
+
+    def wait(self, timeout=None):
+        return 0
+
+
+class FakeDocker:
+    def __init__(self, memory=None, swap=None, oom=False, wait_code=0, rows=None,
+                 fail_create=False, fail_start=False, fail_ps=False, on_create=None,
+                 on_wait=None, block_wait=False):
+        self.memory = sim_container.MEMORY_BYTES if memory is None else memory
+        self.swap = sim_container.MEMORY_BYTES if swap is None else swap
+        self.oom = oom
+        self.wait_code = wait_code
+        self.rows = rows or []
+        self.fail_create = fail_create
+        self.fail_start = fail_start
+        self.fail_ps = fail_ps
+        self.on_create = on_create
+        self.on_wait = on_wait
+        self.block_wait = block_wait
+        self.calls = []
+        self.stopped = threading.Event()
+
+    def __call__(self, args, stream=False):
+        self.calls.append(list(args))
+        if stream:
+            return _Stream()
+        op = args[0]
+        if op == "ps":
+            if self.fail_ps:
+                return sim_container.CommandResult(1, "", "daemon down")
+            body = "".join(json.dumps(row) + "\n" for row in self.rows)
+            return sim_container.CommandResult(0, body)
+        if op == "create":
+            if self.on_create:
+                self.on_create()
+            if self.fail_create:
+                return sim_container.CommandResult(1, "", "denied")
+            return sim_container.CommandResult(0, "id\n")
+        if op == "start":
+            if self.fail_start:
+                return sim_container.CommandResult(1, "", "start refused")
+            return sim_container.CommandResult(0, "")
+        if op == "inspect":
+            running = "false" if self.stopped.is_set() else "true"
+            flag = "true" if self.oom else "false"
+            text = "%d %d %s 0 %s\n" % (self.memory, self.swap, flag, running)
+            return sim_container.CommandResult(0, text)
+        if op == "exec":
+            return sim_container.CommandResult(0, "")
+        if op == "wait":
+            if self.on_wait:
+                self.on_wait()
+            if self.block_wait and not self.stopped.wait(5):
+                raise AssertionError("container was not stopped")
+            return sim_container.CommandResult(0, "%d\n" % self.wait_code)
+        if op == "stop":
+            self.stopped.set()
+            return sim_container.CommandResult(0, "")
+        if op == "rm":
+            return sim_container.CommandResult(0, "")
+        raise AssertionError("unexpected docker %s" % op)
+
+
+class SimContainerTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        root = Path(self.tmp.name)
+        self.lock_path = str(root / "heavy.lock")
+        self.meminfo = str(root / "meminfo")
+        self.proc = str(root / "proc")
+        self.home = str(root / "home")
+        self.cwd = str(root / "work")
+        self.sdk = str(root / "sdk")
+        Path(self.proc).mkdir()
+        Path(self.home).mkdir()
+        Path(self.cwd).mkdir()
+        Path(self.sdk, "bin").mkdir(parents=True)
+        binary = Path(self.sdk) / "bin" / sim_container.SIMULATOR_BIN_NAME
+        binary.write_text("", encoding="utf-8")
+        self.env = {
+            "HOME": self.home,
+            "PLAYDATE_SIM_HOME": str(root / "sim-home"),
+            "PLAYDATE_SDK_PATH": self.sdk,
+            "SIM_DISPLAY": ":100",
+            "PLAYDATE_SIM_IMAGE": "m1-playdate-sim:local",
+        }
+        self.write_mem(20 * 1024 * 1024)
+
+    def write_mem(self, kib):
+        Path(self.meminfo).write_text("MemAvailable: %d kB\n" % kib, encoding="utf-8")
+
+    def launch(self, docker, argv=None):
+        if argv is None:
+            argv = ["--", "/bin/sleep", "5"]
+        err = io.StringIO()
+        code = sim_container.run(
+            argv, docker=docker, lock_path=self.lock_path, meminfo_path=self.meminfo,
+            proc_root=self.proc, environ=self.env, cwd=self.cwd, stderr=err)
+        return code, err.getvalue()
+
+    def lock_is_free(self):
+        self.assertTrue(os.path.isfile(self.lock_path))
+        fd = os.open(self.lock_path, os.O_RDWR)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(fd, fcntl.LOCK_UN)
+            return True
+        except BlockingIOError:
+            return False
+        finally:
+            os.close(fd)
+
+    def created_name(self, docker):
+        create = next(call for call in docker.calls if call[0] == "create")
+        return create[create.index("--name") + 1]
+
+    def assert_only_our_container_was_stopped(self, docker):
+        name = self.created_name(docker)
+        self.assertRegex(name, r"^playdate-sim-\d+-[0-9a-f]{8}$")
+        touched = [call for call in docker.calls if call[0] in {"stop", "rm", "kill"}]
+        self.assertTrue(any(call[0] == "rm" and call[-1] == name for call in touched))
+        for call in touched:
+            self.assertEqual(call[-1], name)
+        return name
+
+    def test_create_pins_twelve_gigabytes_without_auto_remove(self):
+        self.assertEqual(sim_container.MEMORY_BYTES, 12 * 1024 ** 3)
+        self.assertEqual(sim_container.MEMORY_BYTES, 12884901888)
+        self.assertEqual(sim_container.MIN_AVAILABLE_KIB, 14 * 1024 * 1024)
+        docker = FakeDocker()
+        code, err = self.launch(docker)
+        self.assertEqual(code, 0)
+        create = next(call for call in docker.calls if call[0] == "create")
+        image_at = create.index("m1-playdate-sim:local")
+        self.assertEqual(create[create.index("--memory") + 1], "12g")
+        self.assertEqual(create[create.index("--memory-swap") + 1], "12g")
+        self.assertEqual(create.count("--memory"), 1)
+        self.assertEqual(create.count("--memory-swap"), 1)
+        self.assertNotIn("--rm", create)
+        self.assertLess(create.index("--memory"), image_at)
+        self.assertLess(create.index("--memory-swap"), image_at)
+        self.assertEqual(create[-2:], ["/bin/sleep", "5"])
+        self.assertIn("sim-container-go", create[create.index("-c") + 1])
+        self.assertLess(image_at, create.index("-c"))
+        self.assertLess(create.index("-c"), create.index("/bin/sleep"))
+        ops = [call[0] for call in docker.calls]
+        self.assertEqual(ops, [
+            "ps", "create", "start", "inspect", "logs", "exec", "wait", "inspect", "stop", "rm"])
+        self.assertLess(ops.index("start"), ops.index("inspect"))
+        self.assertLess(ops.index("inspect"), ops.index("exec"))
+        released = next(call for call in docker.calls if call[0] == "exec")
+        self.assertEqual(released[-2:], ["touch", "/tmp/sim-container-go"])
+        self.assertIn("memory=12884901888", err)
+        self.assertIn("memory_swap=12884901888", err)
+        self.assert_only_our_container_was_stopped(docker)
+        self.assertTrue(self.lock_is_free())
+
+    def test_cli_rejects_memory_lock_and_remove_options(self):
+        for argv in (["--memory", "0"], ["--memory-swap", "0"], ["--lock", self.lock_path], ["--rm"]):
+            with self.subTest(argv=argv):
+                with self.assertRaises(SystemExit):
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        sim_container.parse_args(argv)
+        with self.assertRaises(SystemExit):
+            with contextlib.redirect_stderr(io.StringIO()):
+                sim_container.parse_args(["--timeout", "-1"])
+
+    def test_default_argv_uses_the_sdk_binary(self):
+        docker = FakeDocker()
+        code, _err = self.launch(docker, [])
+        self.assertEqual(code, 0)
+        create = next(call for call in docker.calls if call[0] == "create")
+        self.assertEqual(create[-4], "/usr/bin/stdbuf")
+        self.assertEqual(create[-3:-1], ["-o0", "-e0"])
+        self.assertTrue(create[-1].endswith("/bin/" + sim_container.SIMULATOR_BIN_NAME))
+        self.assertEqual(create[create.index("--memory") + 1], "12g")
+        self.assertNotIn("--rm", create)
+
+    def test_wrong_live_limit_stops_before_the_payload(self):
+        cases = (
+            (sim_container.MEMORY_BYTES, -1),
+            (sim_container.MEMORY_BYTES - 1, sim_container.MEMORY_BYTES),
+        )
+        for memory, swap in cases:
+            with self.subTest(memory=memory, swap=swap):
+                docker = FakeDocker(memory=memory, swap=swap)
+                code, err = self.launch(docker)
+                self.assertEqual(code, sim_container.EXIT_LIMIT)
+                self.assertNotIn("exec", [call[0] for call in docker.calls])
+                self.assertIn("SIMULATOR_LIMIT", err)
+                self.assertIn("memory=%d" % memory, err)
+                self.assertIn("memory_swap=%d" % swap, err)
+                self.assertIn("expected=12884901888", err)
+                self.assert_only_our_container_was_stopped(docker)
+                self.assertTrue(self.lock_is_free())
+
+    def test_a_running_container_is_reported_and_not_removed(self):
+        rows = [
+            {"ID": "pdc1", "Names": "compiler", "Image": "playdate-pdc:latest", "Command": "pdc"},
+            {"ID": "sdk1", "Names": "harness-44-sdk", "Image": "ubuntu:24.04", "Command": "/bin/bash"},
+            {"ID": "sim1", "Names": "already-up", "Image": "m1-playdate-sim:local", "Command": "/bin/sleep"},
+            {"ID": "sim2", "Names": "host-binary", "Image": "ubuntu:24.04",
+             "Command": sim_container.SIMULATOR_BIN_NAME},
+        ]
+        docker = FakeDocker(rows=rows)
+        code, err = self.launch(docker)
+        self.assertEqual(code, sim_container.EXIT_BUSY)
+        self.assertEqual([call[0] for call in docker.calls], ["ps"])
+        self.assertIn("already-up", err)
+        self.assertIn("sim1", err)
+        self.assertIn("host-binary", err)
+        self.assertIn("SIMULATOR_BUSY container", err)
+        self.assertNotIn("compiler", err)
+        self.assertNotIn("harness-44-sdk", err)
+        self.assertNotIn("kill", err)
+        self.assertTrue(self.lock_is_free())
+
+    def test_a_running_process_is_reported_and_not_signaled(self):
+        binary = sim_container.SIMULATOR_BIN_NAME
+        self.write_proc(4321, ["/usr/bin/" + binary, "--leave-this-process"])
+        self.write_proc(4322, ["python3", "tools/harness/sim_container.py", "--", "/opt/" + binary])
+        docker = FakeDocker()
+        code, err = self.launch(docker)
+        self.assertEqual(code, sim_container.EXIT_BUSY)
+        self.assertEqual([call[0] for call in docker.calls], ["ps"])
+        self.assertIn("pid=4321", err)
+        self.assertIn("leave-this-process", err)
+        self.assertNotIn("pid=4322", err)
+        self.assertNotIn("stop", [call[0] for call in docker.calls])
+        self.assertTrue(self.lock_is_free())
+
+    def write_proc(self, pid, args):
+        slot = Path(self.proc) / str(pid)
+        slot.mkdir()
+        (slot / "cmdline").write_bytes(b"\0".join(arg.encode() for arg in args) + b"\0")
+
+    def test_docker_ps_failure_starts_nothing(self):
+        docker = FakeDocker(fail_ps=True)
+        code, err = self.launch(docker)
+        self.assertEqual(code, sim_container.EXIT_BUSY)
+        self.assertEqual([call[0] for call in docker.calls], ["ps"])
+        self.assertIn("daemon down", err)
+        self.assertTrue(self.lock_is_free())
+
+    def test_fourteen_gigabytes_is_the_minimum_available(self):
+        self.write_mem(sim_container.MIN_AVAILABLE_KIB - 1)
+        docker = FakeDocker()
+        code, err = self.launch(docker)
+        self.assertEqual(code, sim_container.EXIT_MEMORY)
+        self.assertEqual([call[0] for call in docker.calls], ["ps"])
+        self.assertIn("SIMULATOR_MEMORY", err)
+        self.assertIn("available_kib=%d" % (sim_container.MIN_AVAILABLE_KIB - 1), err)
+        self.assertIn("required_kib=%d" % sim_container.MIN_AVAILABLE_KIB, err)
+        self.assertTrue(self.lock_is_free())
+
+        self.write_mem(sim_container.MIN_AVAILABLE_KIB)
+        docker = FakeDocker()
+        code, err = self.launch(docker)
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("SIMULATOR_MEMORY", err)
+        self.assertIn("create", [call[0] for call in docker.calls])
+
+    def test_oom_killed_is_its_own_failure(self):
+        docker = FakeDocker(oom=True, wait_code=137)
+        code, err = self.launch(docker)
+        self.assertEqual(code, sim_container.EXIT_OOM)
+        self.assertIn("SIMULATOR_OOM", err)
+        self.assertIn("OOMKilled=true", err)
+        self.assertNotIn("SIMULATOR_TIMEOUT", err)
+        self.assertIn("exec", [call[0] for call in docker.calls])
+        self.assert_only_our_container_was_stopped(docker)
+
+    def test_exit_137_without_our_stop_is_an_oom_failure(self):
+        docker = FakeDocker(oom=False, wait_code=137)
+        code, err = self.launch(docker)
+        self.assertEqual(code, sim_container.EXIT_OOM)
+        self.assertIn("SIMULATOR_OOM", err)
+        self.assertIn("exit=137", err)
+        self.assertNotIn("SIMULATOR_TIMEOUT", err)
+        self.assert_only_our_container_was_stopped(docker)
+
+    def test_payload_exit_code_is_preserved(self):
+        docker = FakeDocker(wait_code=2)
+        code, err = self.launch(docker)
+        self.assertEqual(code, 2)
+        self.assertNotIn("SIMULATOR_OOM", err)
+        self.assertNotIn("SIMULATOR_TIMEOUT", err)
+        self.assertNotIn("SIMULATOR_LIMIT", err)
+
+    def test_timeout_removes_only_our_container(self):
+        docker = FakeDocker(wait_code=137, block_wait=True)
+        code, err = self.launch(docker, ["--timeout", "0.2", "--", "/bin/sleep", "30"])
+        self.assertEqual(code, sim_container.EXIT_TIMEOUT, err)
+        self.assertIn("SIMULATOR_TIMEOUT", err)
+        self.assertNotIn("SIMULATOR_OOM", err)
+        self.assertIn("exec", [call[0] for call in docker.calls])
+        self.assert_only_our_container_was_stopped(docker)
+        self.assertTrue(self.lock_is_free())
+
+    def test_signal_stop_is_not_an_oom_failure(self):
+        docker = FakeDocker(wait_code=137)
+
+        def on_wait():
+            signal.getsignal(signal.SIGTERM)(signal.SIGTERM, None)
+
+        docker.on_wait = on_wait
+        code, err = self.launch(docker)
+        self.assertEqual(code, 128 + signal.SIGTERM, err)
+        self.assertIn("SIMULATOR_SIGNAL", err)
+        self.assertNotIn("SIMULATOR_OOM", err)
+        self.assertIn("exec", [call[0] for call in docker.calls])
+        self.assert_only_our_container_was_stopped(docker)
+        self.assertTrue(self.lock_is_free())
+
+    def test_lock_is_held_during_create_and_released_after(self):
+        seen = []
+        docker = FakeDocker()
+
+        def on_create():
+            seen.append(self.lock_is_free())
+
+        docker.on_create = on_create
+        code, err = self.launch(docker)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(seen, [False])
+        self.assertTrue(os.path.isfile(self.lock_path))
+        self.assertTrue(self.lock_is_free())
+
+    def test_create_failure_does_not_remove_anything(self):
+        docker = FakeDocker(fail_create=True)
+        code, err = self.launch(docker)
+        self.assertEqual(code, sim_container.EXIT_LIMIT)
+        self.assertIn("denied", err)
+        self.assertNotIn("stop", [call[0] for call in docker.calls])
+        self.assertNotIn("rm", [call[0] for call in docker.calls])
+        self.assertNotIn("kill", [call[0] for call in docker.calls])
+        self.assertTrue(self.lock_is_free())
+
+    def test_start_failure_removes_only_the_created_container(self):
+        docker = FakeDocker(fail_start=True)
+        code, err = self.launch(docker)
+        self.assertEqual(code, sim_container.EXIT_LIMIT)
+        self.assertIn("start refused", err)
+        self.assertNotIn("exec", [call[0] for call in docker.calls])
+        self.assert_only_our_container_was_stopped(docker)
+        self.assertTrue(self.lock_is_free())
+
+    def test_a_compiler_container_does_not_block(self):
+        rows = [
+            {"ID": "pdc1", "Names": "compiler", "Image": "playdate-pdc:latest", "Command": "pdc"},
+            {"ID": "sdk1", "Names": "m1-residency-sdk", "Image": "ubuntu:24.04", "Command": "/bin/bash"},
+        ]
+        docker = FakeDocker(rows=rows)
+        code, err = self.launch(docker)
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("SIMULATOR_BUSY", err)
+        self.assert_only_our_container_was_stopped(docker)

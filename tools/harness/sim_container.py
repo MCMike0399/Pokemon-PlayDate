@@ -1,0 +1,531 @@
+#!/usr/bin/env python3
+"""Run one container with a fixed 12 GiB memory cap.
+
+The SDK bin wrapper on this host is a docker run with --rm and no memory
+cap. This launcher is the shared replacement. It does not take a memory
+flag, a swap flag, or a lock path.
+
+    python3 tools/harness/sim_container.py [--timeout SEC] -- command arg...
+    python3 tools/harness/sim_container.py [--timeout SEC] [extra payload args]
+
+With no command, the payload is stdbuf and PLAYDATE_SDK_PATH's simulator
+binary. --timeout bounds that payload. It does not include the wait for
+/var/tmp/pokemon-heavy.lock.
+
+After the container starts, HostConfig.Memory and HostConfig.MemorySwap are
+read back. The payload is released only when both are exactly 12 GiB
+(12884901888). Otherwise this process stops and removes that container and
+exits before the payload runs.
+
+A running simulator container or process, or MemAvailable below 14 GiB, is
+printed and left alone. This process stops and removes only the container
+it created, including on failure, timeout, SIGTERM, SIGINT, and SIGHUP.
+OOMKilled, or an exit of 137 that this process did not request, is
+SIMULATOR_OOM rather than a payload result.
+
+Callers must not already hold /var/tmp/pokemon-heavy.lock. This process
+holds it only while it runs, and releases it on every exit.
+"""
+import argparse
+import fcntl
+import json
+import os
+import secrets
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+MEMORY_BYTES = 12 * 1024 ** 3
+MEMORY_SPEC = "12g"
+MIN_AVAILABLE_KIB = 14 * 1024 * 1024
+LOCK_PATH = "/var/tmp/pokemon-heavy.lock"
+DEFAULT_IMAGE = "m1-playdate-sim:local"
+DEFAULT_HOME = "/var/tmp/playdate-sim-home"
+SIMULATOR_BIN_NAME = "PlaydateSimulator.bin"
+RELEASE_FILE = "/tmp/sim-container-go"
+WAITER = 'while [ ! -f /tmp/sim-container-go ]; do sleep 0.05; done; exec "$@"'
+
+EXIT_BUSY = 3
+EXIT_MEMORY = 4
+EXIT_LIMIT = 5
+EXIT_OOM = 137
+EXIT_TIMEOUT = 124
+
+SIMULATOR_IMAGES = {"m1-playdate-sim", "playdate-sim"}
+CATCHABLE = (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)
+
+
+class CommandResult:
+    def __init__(self, returncode, stdout="", stderr=""):
+        self.returncode = returncode
+        self.stdout = stdout or ""
+        self.stderr = stderr or ""
+
+
+class Launch:
+    def __init__(self, docker):
+        self.docker = docker
+        self.name = None
+        self.created = False
+        self.reason = None
+        self.signum = None
+
+    def request_stop(self, reason, signum=None):
+        if self.reason is not None:
+            return False
+        self.reason = reason
+        self.signum = signum
+        if self.created and self.name:
+            _call(self.docker, ["stop", "-t", "2", self.name])
+        return True
+
+
+def say(stderr, text):
+    stderr.write(text + "\n")
+    flush = getattr(stderr, "flush", None)
+    if flush:
+        flush()
+
+
+def real_docker(args, stream=False):
+    command = ["docker", *args]
+    if stream:
+        return subprocess.Popen(command, stdin=subprocess.DEVNULL)
+    timeout = 20 if args and args[0] in {"stop", "rm"} else None
+    try:
+        completed = subprocess.run(
+            command, stdin=subprocess.DEVNULL, capture_output=True,
+            text=True, timeout=timeout)
+    except subprocess.TimeoutExpired as error:
+        return CommandResult(124, "", "docker %s timed out: %s" % (args[0], error))
+    return CommandResult(completed.returncode, completed.stdout, completed.stderr)
+
+
+def _call(docker, args, stream=False):
+    try:
+        return docker(args, stream=stream)
+    except Exception as error:
+        return CommandResult(1, "", str(error))
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(prog="tools/harness/sim_container.py")
+    parser.add_argument("--timeout", type=float, default=None)
+    parser.add_argument("command", nargs=argparse.REMAINDER)
+    args = parser.parse_args(argv)
+    if args.timeout is not None and args.timeout < 0:
+        parser.error("timeout must be zero or greater")
+    command = list(args.command)
+    if command and command[0] == "--":
+        command = command[1:]
+    return args.timeout, command
+
+
+def default_command(sdk_path, extra):
+    binary = str(Path(sdk_path) / "bin" / SIMULATOR_BIN_NAME)
+    return ["/usr/bin/stdbuf", "-o0", "-e0", binary, *list(extra or ())]
+
+
+def image_name(image):
+    return image.rsplit("/", 1)[-1].split(":", 1)[0]
+
+
+def is_simulator_container(image, command):
+    if image_name(image or "") in SIMULATOR_IMAGES:
+        return True
+    return "PlaydateSimulator" in (command or "")
+
+
+def simulator_processes(proc_root, own_pid):
+    found = []
+    root = Path(proc_root)
+    if not root.is_dir():
+        return found
+    for entry in sorted(root.iterdir(), key=lambda item: item.name):
+        if not entry.name.isdigit():
+            continue
+        pid = int(entry.name)
+        if pid == own_pid:
+            continue
+        try:
+            raw = (entry / "cmdline").read_bytes()
+        except OSError:
+            continue
+        if not raw:
+            continue
+        text = raw.replace(b"\x00", b" ").decode("utf-8", "replace").strip()
+        if "sim_container.py" in text or "PlaydateSimulator" not in text:
+            continue
+        if len(text) > 2000:
+            text = text[:2000] + "..."
+        found.append((pid, text))
+    return found
+
+
+def read_available_kib(meminfo_path):
+    text = Path(meminfo_path).read_text(encoding="utf-8")
+    for line in text.splitlines():
+        if line.startswith("MemAvailable:"):
+            return int(line.split()[1])
+    raise ValueError("MemAvailable missing")
+
+
+def ensure_fake_home(fake_home, real_home):
+    fake = Path(fake_home)
+    (fake / ".local" / "share").mkdir(parents=True, exist_ok=True)
+    (fake / ".config").mkdir(parents=True, exist_ok=True)
+    src = Path(real_home) / ".config" / "Playdate Simulator"
+    dst = fake / ".config" / "Playdate Simulator"
+    if src.is_dir() and not dst.exists():
+        try:
+            shutil.copytree(src, dst)
+        except FileExistsError:
+            pass
+
+
+def add_mount(args, src, dst, read_only=False):
+    if not src or not os.path.isdir(src):
+        return
+    spec = src + ":" + dst + (":ro" if read_only else "")
+    args.extend(["-v", spec])
+
+
+def mount_args(env, cwd, fake_home):
+    args = []
+    add_mount(args, "/tmp/.X11-unix", "/tmp/.X11-unix")
+    overlay = env.get("PLAYDATE_SDK_PATH")
+    add_mount(args, overlay, overlay)
+    real = env.get("PLAYDATE_REAL_SDK")
+    if not real:
+        real = os.path.join(env.get("HOME") or str(Path.home()), "Developer", "PlaydateSDK")
+    add_mount(args, real, real, read_only=True)
+    add_mount(args, cwd, cwd)
+    add_mount(args, fake_home, fake_home)
+    tmpdir = env.get("TMPDIR")
+    if tmpdir and os.path.isdir(tmpdir):
+        cwd_real = os.path.realpath(cwd)
+        tmp_real = os.path.realpath(tmpdir)
+        outside = tmp_real != cwd_real and not tmp_real.startswith(cwd_real + os.sep)
+        if outside:
+            add_mount(args, tmpdir, tmpdir)
+    return args
+
+
+def create_args(name, command, env, cwd, fake_home):
+    display = env.get("SIM_DISPLAY") or env.get("DISPLAY") or ":99"
+    image = env.get("PLAYDATE_SIM_IMAGE") or DEFAULT_IMAGE
+    args = [
+        "create", "--name", name, "--init",
+        "--memory", MEMORY_SPEC, "--memory-swap", MEMORY_SPEC,
+        "--user", "%d:%d" % (os.getuid(), os.getgid()),
+        "-e", "DISPLAY=" + display,
+        "-e", "SDL_AUDIODRIVER=dummy",
+        "-e", "HOME=" + fake_home,
+    ]
+    args.extend(mount_args(env, cwd, fake_home))
+    args.extend(["-w", cwd, image, "/bin/sh", "-c", WAITER, "_", *command])
+    return args
+
+
+def new_name():
+    return "playdate-sim-%d-%s" % (os.getpid(), secrets.token_hex(4))
+
+
+def parse_inspect(text):
+    memory, swap, oom, exit_code, running = text.split()
+    return (
+        int(memory), int(swap), oom.lower() == "true",
+        int(exit_code), running.lower() == "true",
+    )
+
+
+def inspect_container(docker, name):
+    result = _call(docker, [
+        "inspect", "--format",
+        "{{.HostConfig.Memory}} {{.HostConfig.MemorySwap}} "
+        "{{.State.OOMKilled}} {{.State.ExitCode}} {{.State.Running}}",
+        name,
+    ])
+    if result.returncode != 0:
+        return None, result
+    try:
+        return parse_inspect(result.stdout.strip()), result
+    except (ValueError, IndexError):
+        result.returncode = 1
+        result.stderr = result.stdout or result.stderr or "unreadable inspect"
+        return None, result
+
+
+def preflight(docker, proc_root, meminfo_path, stderr):
+    problems = []
+    busy = False
+    for pid, command in simulator_processes(proc_root, os.getpid()):
+        problems.append("SIMULATOR_BUSY process pid=%d cmd=%s" % (pid, command))
+        busy = True
+    listed = _call(docker, ["ps", "--no-trunc", "--format", "{{json .}}"])
+    if listed.returncode != 0:
+        detail = (listed.stderr or listed.stdout).strip() or "docker ps failed"
+        problems.append("SIMULATOR_BUSY docker ps failed: " + detail)
+        busy = True
+    else:
+        for line in listed.stdout.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                problems.append("SIMULATOR_BUSY docker ps returned " + line)
+                busy = True
+                continue
+            image = row.get("Image") or ""
+            command = row.get("Command") or ""
+            if not is_simulator_container(image, command):
+                continue
+            problems.append(
+                "SIMULATOR_BUSY container id=%s name=%s image=%s command=%s" % (
+                    row.get("ID") or "", row.get("Names") or "", image, command))
+            busy = True
+    try:
+        available = read_available_kib(meminfo_path)
+    except (OSError, ValueError, IndexError) as error:
+        problems.append(
+            "SIMULATOR_MEMORY available_kib=missing required_kib=%d (%s)" % (
+                MIN_AVAILABLE_KIB, error))
+        available = None
+    if available is not None and available < MIN_AVAILABLE_KIB:
+        problems.append(
+            "SIMULATOR_MEMORY available_kib=%d required_kib=%d" % (
+                available, MIN_AVAILABLE_KIB))
+    for line in problems:
+        say(stderr, line)
+    if busy:
+        return EXIT_BUSY
+    if available is None or available < MIN_AVAILABLE_KIB:
+        return EXIT_MEMORY
+    return None
+
+
+def signal_exit(launch, stderr):
+    say(stderr, "SIMULATOR_SIGNAL signal=%s" % launch.signum)
+    return 128 + (launch.signum or signal.SIGTERM)
+
+
+def interrupted_exit(launch, stderr):
+    if launch.reason == "signal":
+        return signal_exit(launch, stderr)
+    if launch.reason == "timeout":
+        say(stderr, "SIMULATOR_TIMEOUT exit=none")
+        return EXIT_TIMEOUT
+    return None
+
+
+def classify_exit(launch, exit_code, oom, stderr):
+    if oom or (exit_code == 137 and launch.reason is None):
+        known = "true" if oom else "false"
+        say(stderr, "SIMULATOR_OOM OOMKilled=%s exit=%s" % (known, exit_code))
+        return EXIT_OOM
+    if launch.reason == "timeout":
+        say(stderr, "SIMULATOR_TIMEOUT exit=%s" % exit_code)
+        return EXIT_TIMEOUT
+    if launch.reason == "signal":
+        return signal_exit(launch, stderr)
+    return exit_code
+
+
+def stop_logs(logs):
+    if logs is None:
+        return
+    poll = getattr(logs, "poll", None)
+    if poll is not None and poll() is None:
+        logs.terminate()
+    wait = getattr(logs, "wait", None)
+    if wait is None:
+        return
+    try:
+        wait(timeout=2)
+    except Exception:
+        kill = getattr(logs, "kill", None)
+        if kill:
+            kill()
+
+
+def remove_container(docker, name):
+    if not name:
+        return
+    _call(docker, ["stop", "-t", "2", name])
+    _call(docker, ["rm", "-f", name])
+
+
+def release_payload(docker, name):
+    last = CommandResult(1, "", "payload was not released")
+    for _ in range(50):
+        last = _call(docker, ["exec", name, "touch", RELEASE_FILE])
+        if last.returncode == 0:
+            return True
+        time.sleep(0.05)
+    return False
+
+
+def execute(launch, docker, command, env, cwd, fake_home, timeout, proc_root, meminfo_path, stderr):
+    refused = preflight(docker, proc_root, meminfo_path, stderr)
+    if refused is not None:
+        return refused
+    if launch.reason == "signal":
+        return signal_exit(launch, stderr)
+    name = new_name()
+    launch.name = name
+    created = _call(docker, create_args(name, command, env, cwd, fake_home))
+    if created.returncode != 0:
+        detail = (created.stderr or created.stdout).strip()
+        say(stderr, "SIMULATOR_LIMIT create failed: " + detail)
+        return EXIT_LIMIT
+    launch.created = True
+    say(stderr, "simulator container %s" % name)
+    timer = None
+    logs = None
+    try:
+        started = _call(docker, ["start", name])
+        if started.returncode != 0:
+            detail = (started.stderr or started.stdout).strip()
+            say(stderr, "SIMULATOR_LIMIT start failed: " + detail)
+            return EXIT_LIMIT
+        interrupted = interrupted_exit(launch, stderr)
+        if interrupted is not None:
+            return interrupted
+        inspected, raw = inspect_container(docker, name)
+        if inspected is None:
+            detail = (raw.stderr or raw.stdout).strip()
+            say(stderr, "SIMULATOR_LIMIT inspect failed: " + detail)
+            return EXIT_LIMIT
+        memory, swap, _oom, _exit_code, _running = inspected
+        if memory != MEMORY_BYTES or swap != MEMORY_BYTES:
+            say(stderr, "SIMULATOR_LIMIT memory=%d memory_swap=%d expected=%d" % (
+                memory, swap, MEMORY_BYTES))
+            launch.reason = "limit"
+            return EXIT_LIMIT
+        say(stderr, "simulator limit memory=%d memory_swap=%d" % (memory, swap))
+        logs = _call(docker, ["logs", "-f", name], stream=True)
+        if isinstance(logs, CommandResult):
+            say(stderr, "simulator logs unavailable: " + (logs.stderr or "failed"))
+            logs = None
+        if not release_payload(docker, name):
+            say(stderr, "SIMULATOR_LIMIT payload was not released")
+            return EXIT_LIMIT
+        if timeout is not None:
+            timer = threading.Timer(timeout, lambda: launch.request_stop("timeout"))
+            timer.daemon = True
+            timer.start()
+        interrupted = interrupted_exit(launch, stderr)
+        if interrupted is not None:
+            return interrupted
+        waited = _call(docker, ["wait", name])
+        if timer is not None:
+            timer.cancel()
+        if waited.returncode != 0 or not waited.stdout.strip():
+            detail = (waited.stderr or waited.stdout).strip() or "docker wait failed"
+            say(stderr, "SIMULATOR_ERROR " + detail)
+            return 1
+        exit_code = int(waited.stdout.strip().splitlines()[-1])
+        inspected, raw = inspect_container(docker, name)
+        if inspected is None:
+            if exit_code == 137:
+                say(stderr, "SIMULATOR_OOM OOMKilled=unknown exit=137")
+                return EXIT_OOM
+            detail = (raw.stderr or raw.stdout).strip()
+            say(stderr, "SIMULATOR_ERROR inspect failed after exit %s: %s" % (exit_code, detail))
+            return 1 if exit_code == 0 else exit_code
+        _memory, _swap, oom, _reported, _running = inspected
+        return classify_exit(launch, exit_code, oom, stderr)
+    finally:
+        if timer is not None:
+            timer.cancel()
+        stop_logs(logs)
+        if launch.created:
+            remove_container(docker, launch.name)
+
+
+def install_handlers(launch):
+    previous = {}
+
+    def handler(signum, _frame):
+        launch.request_stop("signal", signum)
+
+    for signum in CATCHABLE:
+        previous[signum] = signal.signal(signum, handler)
+    return previous
+
+
+def restore_handlers(previous):
+    for signum, handler in previous.items():
+        signal.signal(signum, handler)
+
+
+def acquire_lock(lock_path, launch, stderr):
+    fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o644)
+    announced = False
+    while True:
+        if launch.reason == "signal":
+            return fd, False
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return fd, True
+        except BlockingIOError:
+            if not announced:
+                say(stderr, "waiting for %s" % lock_path)
+                announced = True
+            time.sleep(0.2)
+
+
+def release_lock(fd):
+    try:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+    finally:
+        os.close(fd)
+
+
+def run(argv, docker=None, lock_path=LOCK_PATH, meminfo_path="/proc/meminfo",
+        proc_root="/proc", environ=None, cwd=None, stderr=None):
+    timeout, command = parse_args(argv)
+    stderr = stderr or sys.stderr
+    env = dict(os.environ if environ is None else environ)
+    cwd = cwd or os.getcwd()
+    if not command:
+        sdk = env.get("PLAYDATE_SDK_PATH") or ""
+        binary = Path(sdk) / "bin" / SIMULATOR_BIN_NAME
+        if not binary.is_file():
+            say(stderr, "SIMULATOR_LIMIT missing %s" % binary)
+            return EXIT_LIMIT
+        command = default_command(sdk, [])
+    fake_home = env.get("PLAYDATE_SIM_HOME") or DEFAULT_HOME
+    ensure_fake_home(fake_home, env.get("HOME") or str(Path.home()))
+    docker = docker or real_docker
+    launch = Launch(docker)
+    previous = install_handlers(launch)
+    fd = None
+    held = False
+    try:
+        fd, held = acquire_lock(lock_path, launch, stderr)
+        if not held:
+            return signal_exit(launch, stderr)
+        return execute(
+            launch, docker, command, env, cwd, fake_home, timeout,
+            proc_root, meminfo_path, stderr)
+    finally:
+        if held and fd is not None:
+            release_lock(fd)
+        elif fd is not None:
+            os.close(fd)
+        restore_handlers(previous)
+
+
+def main(argv=None):
+    return run(sys.argv[1:] if argv is None else argv)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
