@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1660,
+    "pure-host": 1661,
     "sdk-compile": 12,
     "simulator": 16,
     "device": 0
@@ -603,6 +603,7 @@
     "tools.tests.test_item_generator.ItemGeneratorTests.test_three_ascii_display_adaptations_preserve_exact_original_source_names": "pure-host",
     "tools.tests.test_item_generator.ItemGeneratorTests.test_unknown_mart_symbol_rejected": "pure-host",
     "tools.tests.test_item_generator.ItemGeneratorTests.test_unknown_unicode_or_changed_original_label_requires_explicit_review": "pure-host",
+    "tools.tests.test_item_reach.ItemReachTests.test_balls_machines_rods_keys_and_blocked_pp_up": "pure-host",
     "tools.tests.test_item_transactions.ItemTransactionTests.test_buy_sell_toss_storage_and_use": "pure-host",
     "tools.tests.test_journey_dialog.DialogJourneyTests.test_ready_callback_can_open_new_dialog_at_same_line": "pure-host",
     "tools.tests.test_journey_dialog.DialogJourneyTests.test_ready_same_instance_and_line_still_fails": "pure-host",

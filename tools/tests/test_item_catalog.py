@@ -160,8 +160,21 @@ class ItemCatalogTests(unittest.TestCase):
         for item_id in ("nugget", "expAll"):
             self.assertEqual(rows[item_id]["effect"], "passive")
             self.assertEqual(rows[item_id]["passive"], "unusable-in-blue")
-        for item_id in ("guardSpec", "direHit", "ppUp", "pokeBall", "tm01", "townMap", "fireStone"):
-            self.assertEqual(rows[item_id]["effect"], "unsupported" if item_id != "fireStone" else "evolution")
+        self.assertEqual(rows["pokeBall"]["effect"], "ball")
+        self.assertEqual(rows["pokeBall"]["where"], "Source/domain/capture.lua")
+        self.assertEqual(rows["tm01"]["effect"], "machine")
+        self.assertEqual(rows["hm01"]["where"], "Source/domain/teaching.lua")
+        self.assertEqual(rows["oldRod"]["effect"], "rod")
+        self.assertEqual(rows["townMap"]["effect"], "field")
+        self.assertEqual(rows["oaksParcel"]["effect"], "elsewhere")
+        self.assertEqual(rows["ppUp"]["effect"], "blocked")
+        self.assertEqual(rows["ppUp"]["blocked"], "pp-boost-persistence")
+        self.assertEqual(rows["fireStone"]["effect"], "evolution")
+        for item_id in ("guardSpec", "direHit"):
+            self.assertEqual(rows[item_id]["effect"], "unsupported")
+            self.assertEqual(rows[item_id]["owner"], "M1-BATRULE")
+        unsupported = sorted(item_id for item_id, item in rows.items() if item.get("effect") == "unsupported")
+        self.assertEqual(unsupported, ["direHit", "guardSpec"])
         self.assertEqual(rows["linkCable"]["price"], 2100)
         self.assertEqual(rows["linkCable"]["sellPrice"], 1050)
         self.assertEqual(rows["linkCable"]["effect"], "evolution")

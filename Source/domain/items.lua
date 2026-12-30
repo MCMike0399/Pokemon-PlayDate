@@ -45,7 +45,10 @@ end
 function Items.planUse(id, mon, moveSlot)
     local item = definition(id)
     if not item then return nil,"unknown-item" end
-    if item.effect == "unsupported" or item.effect == "passive" then return nil,"unsupported-item-use" end
+    -- Balls, machines, field gear, story keys, and blocked PP Up are committed
+    -- by the module named on the definition. A medicine preview must not spend them.
+    local delegated = {unsupported=true,passive=true,ball=true,machine=true,field=true,rod=true,elsewhere=true,blocked=true}
+    if delegated[item.effect] then return nil,"unsupported-item-use" end
     if item.effect == "repel" or item.effect == "escape" then return nil,"field-item" end
     if item.effect == "doll" then return nil,"battle-only" end
     if not target(mon) then return nil,"invalid-pokemon" end

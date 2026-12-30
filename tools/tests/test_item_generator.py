@@ -52,8 +52,20 @@ class ItemGeneratorTests(unittest.TestCase):
         self.assertEqual(items['nugget']['passive'],'unusable-in-blue')
         self.assertEqual(items['expAll']['effect'],'passive')
         self.assertEqual(items['xSpeed'],{**items['xSpeed'],'effect':'statStage','stat':'spe','stages':1})
-        for item_id in ('guardSpec','direHit','ppUp','pokeBall'):
+        self.assertEqual(items['pokeBall']['effect'],'ball')
+        self.assertEqual(items['pokeBall']['where'],'Source/domain/capture.lua')
+        self.assertEqual(items['tm01']['effect'],'machine')
+        self.assertEqual(items['hm01']['where'],'Source/domain/teaching.lua')
+        self.assertEqual(items['oldRod']['effect'],'rod')
+        self.assertEqual(items['townMap']['effect'],'field')
+        self.assertEqual(items['oaksParcel']['effect'],'elsewhere')
+        self.assertEqual(items['ppUp']['effect'],'blocked')
+        self.assertEqual(items['ppUp']['blocked'],'pp-boost-persistence')
+        for item_id in ('guardSpec','direHit'):
             self.assertEqual(items[item_id]['effect'],'unsupported')
+            self.assertEqual(items[item_id]['owner'],'M1-BATRULE')
+        unsupported=sorted(item_id for item_id,item in items.items() if item['effect']=='unsupported')
+        self.assertEqual(unsupported,['direHit','guardSpec'])
     def test_mart_script_label_cannot_be_an_item_id(self):
         raw=fixture();raw['data/items/marts.asm']=raw['data/items/marts.asm'].replace('Mart0::','PokeBall::',1)
         with self.assertRaisesRegex(g.GenerationError,'mart key is an item id'):g.collect(raw)

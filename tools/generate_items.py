@@ -39,6 +39,42 @@ FIELD={
  'EXP_ALL':{'effect':'passive','passive':'unusable-in-blue'},
 }
 STAGES={'X_ACCURACY':'acc','X_ATTACK':'atk','X_DEFEND':'def','X_SPEED':'spe','X_SPECIAL':'spa'}
+# Capture rates stay in Source/domain/capture.lua. These rows only name that owner.
+BALLS={
+ 'MASTER_BALL':{'effect':'ball','where':'Source/domain/capture.lua'},
+ 'ULTRA_BALL':{'effect':'ball','where':'Source/domain/capture.lua'},
+ 'GREAT_BALL':{'effect':'ball','where':'Source/domain/capture.lua'},
+ 'POKE_BALL':{'effect':'ball','where':'Source/domain/capture.lua'},
+}
+# Medicine use does not commit these. `where` is the module that does.
+# Guard Spec. and Dire Hit stay effect "unsupported": tools/tests/test_lane_e_x_items.py
+# pins that string, and Battle:useItem belongs to M1-BATRULE.
+# PP Up stays blocked until PokemonCodec can store per-move PP-boost counts.
+OWNED={
+ 'TOWN_MAP':{'effect':'field','where':'Source/game/townMapState.lua'},
+ 'BICYCLE':{'effect':'field','where':'Source/game/fieldGearState.lua'},
+ 'ITEMFINDER':{'effect':'field','where':'Source/game/hiddenItems.lua'},
+ 'POKE_FLUTE':{'effect':'field','where':'Source/game/snorlaxStory.lua'},
+ 'OLD_ROD':{'effect':'rod','where':'Source/domain/fieldFishing.lua'},
+ 'GOOD_ROD':{'effect':'rod','where':'Source/domain/fieldFishing.lua'},
+ 'SUPER_ROD':{'effect':'rod','where':'Source/domain/fieldFishing.lua'},
+ 'OLD_AMBER':{'effect':'elsewhere','where':'Source/game/fossilRevival.lua'},
+ 'DOME_FOSSIL':{'effect':'elsewhere','where':'Source/game/fossilRevival.lua'},
+ 'HELIX_FOSSIL':{'effect':'elsewhere','where':'Source/game/fossilRevival.lua'},
+ 'SECRET_KEY':{'effect':'elsewhere','where':'Source/game/coastStory.lua'},
+ 'BIKE_VOUCHER':{'effect':'elsewhere','where':'Source/game/kantoServices.lua'},
+ 'CARD_KEY':{'effect':'elsewhere','where':'Source/game/silphStory.lua'},
+ 'S_S_TICKET':{'effect':'elsewhere','where':'Source/game/vermilionStoryState.lua'},
+ 'GOLD_TEETH':{'effect':'elsewhere','where':'Source/game/midgameServices.lua'},
+ 'COIN_CASE':{'effect':'elsewhere','where':'Source/game/celadonEconomy.lua'},
+ 'OAKS_PARCEL':{'effect':'elsewhere','where':'Source/game/sourceEventHandlers.lua'},
+ 'SILPH_SCOPE':{'effect':'elsewhere','where':'Source/game/towerStory.lua'},
+ 'LIFT_KEY':{'effect':'elsewhere','where':'Source/game/rocketHideoutStory.lua'},
+ 'PP_UP':{'effect':'blocked','blocked':'pp-boost-persistence','where':'Source/domain/pokemonCodec.lua'},
+ 'GUARD_SPEC':{'effect':'unsupported','owner':'M1-BATRULE','battle':'mist'},
+ 'DIRE_HIT':{'effect':'unsupported','owner':'M1-BATRULE','battle':'focus-energy'},
+}
+OPEN_BATTLE={'guardSpec','direHit'}
 
 class GenerationError(ValueError):pass
 
@@ -116,6 +152,8 @@ def collect(raw):
         if symbol in FIELD:entry.update(FIELD[symbol])
         if symbol in STAGES:
             entry['effect'],entry['stat'],entry['stages']='statStage',STAGES[symbol],1
+        if symbol in BALLS:entry.update(BALLS[symbol])
+        if symbol in OWNED:entry.update(OWNED[symbol])
         entry['sellPrice']=entry['price']//2 if not entry['keyItem'] else None
         items[identity]=entry;symbols[symbol]=identity
     tm_prices=[int(x)*1000 for x in re.findall(r'^\s*nybble\s+(\d+)\s*;',raw['data/items/tm_prices.asm'],re.M)]
@@ -128,7 +166,7 @@ def collect(raw):
             price=0 if kind=='hm' else tm_prices[index-1]
             items[identity]={'id':identity,'symbol':symbol,'numericId':start+index-1,'name':identity.upper(),
                 'keyItem':kind=='hm','price':price,'sellPrice':price//2 if kind=='tm' else None,
-                'category':kind,'effect':'unsupported','moveSymbol':move}
+                'category':kind,'effect':'machine','where':'Source/domain/teaching.lua','moveSymbol':move}
             symbols[symbol]=identity;symbols[identity.upper()]=identity;machines.append(identity)
     marts={}
     for label,stock in re.findall(r'^(\w+)::[^\n]*\n\s*script_mart\s+([^\n]+)',raw['data/items/marts.asm'],re.M):
@@ -141,6 +179,15 @@ def collect(raw):
         marts[key]=[symbols[token] for token in tokens]
         if key in items:raise GenerationError('mart key is an item id: '+key)
     if len(marts)!=14:raise GenerationError('incomplete referenced Blue mart catalog')
+    delegated={'ball','machine','field','rod','elsewhere','blocked'}
+    for identity,item in items.items():
+        if item['effect']=='unsupported':
+            if identity not in OPEN_BATTLE or item.get('owner')!='M1-BATRULE':
+                raise GenerationError('unclassified item effect '+identity)
+        elif item['effect'] in delegated and not isinstance(item.get('where'),str):
+            raise GenerationError('item owner missing '+identity)
+        if item['effect']=='blocked' and item.get('blocked')!='pp-boost-persistence':
+            raise GenerationError('blocked item needs a persistence reason '+identity)
     return items,symbols,marts
 
 def lua(value):
