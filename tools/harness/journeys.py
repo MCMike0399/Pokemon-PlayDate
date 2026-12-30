@@ -90,7 +90,11 @@ class Journey:
         # A finished page stays up for about a second while a clip is open,
         # so badge, defeat, and prize text can be read in the video.
         stalls = 0
-        for _ in range(64):
+        # Oak's new-game speech is one dialog of 36 authored lines. A line
+        # takes a reveal press and an advance press, so 64 presses stops
+        # inside that speech. 96 covers it and still stops a dialog that
+        # never closes.
+        for _ in range(96):
             if self.state.get("root") != "dialog":
                 return
             previous = (self.state["dialog"].get("instance"), self.state["dialog"].get("line"))
@@ -116,7 +120,7 @@ class Journey:
                     self.send("wait 45")
                     continue
             stalls = 0
-        raise ProtocolError("dialog exceeded 64 semantic presses")
+        raise ProtocolError("dialog exceeded 96 semantic presses")
 
     def walk(self, direction, count=1, record=None, arrival=None, root="overworld"):
         self.require(root="overworld", **{"overworld": "explore", "player.settled": True})
