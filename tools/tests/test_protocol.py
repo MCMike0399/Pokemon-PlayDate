@@ -140,6 +140,45 @@ class ProtocolTests(unittest.TestCase):
             self.client.send(['snapshot'], timeout=.01)
         self.assertFalse((self.data / 'request.json').exists())
 
+    def _checksummed(self, body):
+        raw = json.dumps(body, sort_keys=True, separators=(',', ':')).encode('utf-8')
+        (self.data / 'result.json.sha256').write_text(hashlib.sha256(raw).hexdigest() + '\n')
+        return raw
+
+    def test_truncated_reply_is_not_accepted_until_the_checksum_matches(self):
+        def reply(request):
+            raw = self._checksummed(self.response(id=request['id'], status='ok',
+                results=[{'command': 1, 'status': 'ok'}], snapshot={'seen': 'whole'}))
+            (self.data / 'result.json').write_bytes(raw[:10])
+            time.sleep(.08)
+            (self.data / 'result.json').write_bytes(raw)
+        self.runtime(reply)
+        result = self.client.send(['snapshot'], timeout=1)
+        self.assertEqual(result['snapshot']['seen'], 'whole')
+
+    def test_empty_reply_is_not_accepted_until_the_checksum_matches(self):
+        def reply(request):
+            raw = self._checksummed(self.response(id=request['id'], status='ok',
+                results=[{'command': 1, 'status': 'ok'}], snapshot={'seen': 'filled'}))
+            (self.data / 'result.json').write_bytes(b'')
+            time.sleep(.08)
+            (self.data / 'result.json').write_bytes(raw)
+        self.runtime(reply)
+        result = self.client.send(['snapshot'], timeout=1)
+        self.assertEqual(result['snapshot']['seen'], 'filled')
+
+    def test_short_result_with_the_same_id_waits_for_the_checksummed_body(self):
+        def reply(request):
+            full = self.response(id=request['id'], status='ok',
+                results=[{'command': 1, 'status': 'ok', 'detail': 'full'}], snapshot={})
+            raw = self._checksummed(full)
+            atomic_json(self.data / 'result.json', self.response(id=request['id'], status='ok', results=[], snapshot={}))
+            time.sleep(.08)
+            (self.data / 'result.json').write_bytes(raw)
+        self.runtime(reply)
+        result = self.client.send(['snapshot'], timeout=1)
+        self.assertEqual(result['results'][0]['detail'], 'full')
+
     def test_incomplete_success_is_failure(self):
         def reply(request):
             atomic_json(self.data / 'result.json', self.response(id=request['id'], status='ok', results=[], snapshot={}))
