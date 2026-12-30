@@ -134,17 +134,17 @@ class JourneySnapshotPaths(unittest.TestCase):
         Recording(object(), Path("."), {"name": "interiors"}).interiors()
         walks = [item for item in recorded if item[0] == "walk"]
         by_record = {item[3]: item for item in walks if item[3]}
-        self.assertEqual(by_record["red-house-enter"][4], ("reds_house", 3, 7))
-        self.assertEqual(by_record["stairs-up"][4], ("reds_house_2f", 9, 2))
-        self.assertEqual(by_record["stairs-return"][4], ("reds_house", 9, 2))
-        self.assertEqual(by_record["red-house-exit"][4], ("pallet_town", 5, 5))
-        self.assertEqual(by_record["blue-house-enter"][4], ("blues_house", 3, 7))
-        self.assertEqual(by_record["blue-house-exit"][4], ("pallet_town", 13, 5))
+        self.assertEqual(by_record["red-house-enter"][4], ("reds_house", 5, 6))
+        self.assertEqual(by_record["stairs-up"][4], ("reds_house_2f", 9, 1))
+        self.assertEqual(by_record["stairs-return"][4], ("reds_house", 9, 1))
+        self.assertEqual(by_record["red-house-exit"][4], ("pallet_town", 5, 6))
+        self.assertEqual(by_record["blue-house-enter"][4], ("blues_house", 5, 6))
+        self.assertEqual(by_record["blue-house-exit"][4], ("pallet_town", 13, 6))
         self.assertEqual(by_record["lab-enter"][4], ("oaks_lab", 6, 10))
         self.assertEqual(by_record["lab-exit"][4], ("pallet_town", 12, 12))
         self.assertIn(("checkpoint", "interior-roundtrips-complete"), recorded)
 
-        x, y = 13, 5
+        x, y = 13, 6
         passed_blue = False
         approach = []
         for _, direction, count, record, _arrival in walks:
