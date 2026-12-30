@@ -264,8 +264,12 @@ function PostgameStory.installEvents()
     end
     local function addStatic(row)
         events[row.id] = {kind = "bespoke", content = CONTENT}
-        SourceEventHandlers[row.id] = function(observation)
-            return PostgameStory.staticPlan(row.id, observation)
+        -- A boot registration (Power Plant before the Hall) already owns the
+        -- scene. Replacing the handler would start a second copy of the battle.
+        if type(SourceEventHandlers[row.id]) ~= "function" then
+            SourceEventHandlers[row.id] = function(observation)
+                return PostgameStory.staticPlan(row.id, observation)
+            end
         end
     end
     addStatic(data.cave.mewtwo)
