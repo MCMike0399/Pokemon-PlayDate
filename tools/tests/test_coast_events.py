@@ -305,6 +305,134 @@ if COMMAND == "bundle-text" then
     os.exit(0)
 end
 
+if COMMAND == "render" then
+    -- Play draws event and sign copy through EventState:pages, which is
+    -- SourceEvents.pages, and trainer prize lines the same way.
+    if not step("INSTALL", CoastStoryWorld.install) then os.exit(1) end
+    local function sortedKeys(map)
+        local list = {}
+        for id in pairs(map) do list[#list + 1] = id end
+        table.sort(list)
+        return list
+    end
+    local function addLabel(bucket, label)
+        if type(label) == "string" and (label:sub(1, 1) == "_" or label:sub(-4) == "Text") then
+            bucket[#bucket + 1] = label
+        end
+    end
+    local function addList(bucket, list)
+        if type(list) ~= "table" then
+            addLabel(bucket, list)
+            return
+        end
+        for _, label in ipairs(list) do addLabel(bucket, label) end
+    end
+    local function collect(descriptor, bucket)
+        if type(descriptor) ~= "table" then return end
+        addList(bucket, descriptor.before)
+        addList(bucket, descriptor.after)
+        addList(bucket, descriptor.won)
+        addList(bucket, descriptor.lost)
+        addList(bucket, descriptor.success)
+        addList(bucket, descriptor.full)
+        addList(bucket, descriptor.completed)
+        if type(descriptor.reward) == "table" then collect(descriptor.reward, bucket) end
+        if type(descriptor.steps) == "table" then
+            for _, row in ipairs(descriptor.steps) do
+                addList(bucket, row.labels)
+                addLabel(bucket, row.welcome)
+                addLabel(bucket, row.prompt)
+                addLabel(bucket, row.before)
+                addLabel(bucket, row.after)
+                addLabel(bucket, row.farewell)
+            end
+        end
+        if type(descriptor.cases) == "table" then
+            for _, caseRow in ipairs(descriptor.cases) do
+                if type(caseRow["then"]) == "table" then collect(caseRow["then"], bucket) end
+            end
+        end
+        if type(descriptor.otherwise) == "table" then collect(descriptor.otherwise, bucket) end
+    end
+    local function playRam(id, descriptor)
+        local ram = { player = "RED" }
+        local trainer = SourceEvents.trainerDefinition(id)
+        if trainer and type(trainer.payout) == "number" then
+            ram.wAmountMoneyWon = trainer.payout
+        end
+        local item = descriptor.item
+        if type(descriptor.reward) == "table" and type(descriptor.reward.item) == "string" then
+            item = descriptor.reward.item
+        end
+        if type(item) == "string" and ItemData.definitions[item] then
+            local name = ItemData.definitions[item].name
+            ram.wStringBuffer = name
+            ram.wNameBuffer = name
+        end
+        return ram
+    end
+    local eventIds = sortedKeys(SourceEvents._contentField("data/zCoast/", "events", "events"))
+    local signIds = sortedKeys(SourceEvents._contentField("data/zCoast/", "events", "signs"))
+    local seenEvent = {}
+    for _, id in ipairs(eventIds) do seenEvent[id] = true end
+    for id in pairs(CoastStory.gymEvents()) do
+        if not seenEvent[id] then
+            eventIds[#eventIds + 1] = id
+            seenEvent[id] = true
+        end
+    end
+    table.sort(eventIds)
+    local signLabels, eventLabels, failed = {}, {}, {}
+    local diaryPage
+    local function renderGroup(ids, bucket)
+        for _, id in ipairs(ids) do
+            local descriptor = SourceEvents.descriptor(id)
+            local labels = {}
+            collect(descriptor, labels)
+            if descriptor.kind == "trainer" and descriptor.won then
+                labels[#labels + 1] = "_MoneyForWinningText"
+            end
+            local ram = playRam(id, descriptor)
+            for _, label in ipairs(labels) do
+                bucket[label] = true
+                local pages
+                local ok, err = xpcall(function()
+                    pages = SourceEvents.pages(id, { label }, ram)
+                    assert(type(pages) == "table" and #pages > 0, "no pages")
+                    for _, page in ipairs(pages) do
+                        assert(type(page.text) == "string" and page.text ~= "", "empty page")
+                    end
+                end, function(e) return debug.traceback(tostring(e), 2) end)
+                if not ok then
+                    failed[label] = flatten(err)
+                elseif label == "_PokemonMansionB1FDiaryText" then
+                    diaryPage = pages[1].text
+                end
+            end
+        end
+    end
+    renderGroup(signIds, signLabels)
+    renderGroup(eventIds, eventLabels)
+    local function count(map)
+        local n = 0
+        for _ in pairs(map) do n = n + 1 end
+        return n
+    end
+    local names = {}
+    for label in pairs(failed) do names[#names + 1] = label end
+    table.sort(names)
+    print(string.format(
+        "RENDER signs=%d events=%d sign-texts=%d event-texts=%d failed=%d",
+        #signIds, #eventIds, count(signLabels), count(eventLabels), #names))
+    if diaryPage then
+        print("DIARY " .. diaryPage:gsub("\n", " | "))
+    end
+    for _, label in ipairs(names) do
+        print("FAIL " .. label .. " " .. failed[label])
+    end
+    os.exit(#names > 0 and 1 or 0)
+end
+
 if COMMAND ~= "play" then
     error("unknown command")
 end
@@ -596,6 +724,15 @@ class CoastEventTests(unittest.TestCase):
         self.assertNotIn("TEXT blaine ERROR", output)
         self.assertNotIn("TEXT nurse ERROR", output)
         self.assertNotIn("TEXT articuno ERROR", output)
+
+    def test_every_coast_sign_and_event_text_renders(self):
+        code, output = _lua(ROOT, "render")
+        failed = [line for line in output.splitlines() if line.startswith("FAIL ")]
+        self.assertEqual(code, 0, output)
+        self.assertEqual(failed, [], "\n".join(failed))
+        render = next(line for line in output.splitlines() if line.startswith("RENDER "))
+        self.assertRegex(render, r"signs=\d+ events=\d+ sign-texts=\d+ event-texts=\d+ failed=0")
+        self.assertIn("DIARY Diary; Sept. 1", output)
 
     def _play(self):
         if "output" not in _PLAY:
