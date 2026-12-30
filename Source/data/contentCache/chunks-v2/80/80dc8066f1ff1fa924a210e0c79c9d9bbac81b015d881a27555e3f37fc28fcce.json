@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":22,"text":"You have too much"},{"op":"line","source_line":23,"text":"stuff with you."},{"op":"control","source":"done","source_line":24}],"source":"text/BluesHouse.asm"}

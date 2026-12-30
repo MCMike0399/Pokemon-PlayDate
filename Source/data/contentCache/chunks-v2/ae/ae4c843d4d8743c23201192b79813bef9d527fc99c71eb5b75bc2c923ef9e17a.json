@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":41,"text":"So! You want the"},{"op":"line","source_line":42,"text":"plant #MON,"},{"op":"cont","source_line":43,"text":"BULBASAUR?"},{"op":"control","source":"done","source_line":44}],"source":"text/OaksLab.asm"}

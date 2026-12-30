@@ -68,13 +68,28 @@ class ContentCacheTests(unittest.TestCase):
         self.assertEqual(set(catalog['packages']), set(self.pins['packages']))
         for root, name in catalog['packages'].items():
             index = json.loads(self.files[name + '.json'])
+            exclusions = self.pins.get('package_exclusions', {}).get(root, {})
+            excluded = set(exclusions.get('maps', []))
+            sources = set(exclusions.get('text_sources', []))
+
+            def scoped(record, field, values):
+                if record in {'events', 'trainers'} and field != 'rival_classes':
+                    return {key: value for key, value in values.items()
+                            if ':'.join(key.split(':')[:2]) not in excluded}
+                if record == 'dialogue':
+                    return {key: value for key, value in values.items()
+                            if value.get('source') not in sources}
+                return values
+
             for record, fields in index['records'].items():
                 original = json.loads((SOURCE / root / (record + '.json')).read_bytes())
                 for field in fields:
-                    expected = original[field]
+                    expected = scoped(record, field, original[field])
                     self.assertEqual(self.decode(index, record, field), expected, (root, record, field))
             events = json.loads((SOURCE / root / 'events.json').read_bytes())
             trainers = json.loads((SOURCE / root / 'trainers.json').read_bytes())['trainers']
+            events = {field: scoped('events', field, events[field]) for field in ('events', 'signs')}
+            trainers = scoped('trainers', 'trainers', trainers)
             expected = {key for key, event in events['events'].items() if event['kind'] == 'trainer'}
             self.assertEqual(set(index['ordinary_trainers']), expected)
             self.assertLessEqual(expected, trainers.keys())
@@ -100,6 +115,8 @@ class ContentCacheTests(unittest.TestCase):
             revision = '2dd9f3cc' if path.startswith(('data/midgameEast/', 'data/midgameSouth/')) else 'd858032'
             if path.startswith('data/midgameSaffron/'):
                 revision = '24ea539cd68142af6b50ca57841cdb8ae350f519'
+            if path.startswith('data/zRemainder/'):
+                revision = '68ff3b1f'
             if path == 'data/zCoast/dialogue.json':
                 revision = 'e108bc2b8d645ffe97bf50e59f7acf7d87ac5743'
             elif path.startswith('data/zCoast/'):

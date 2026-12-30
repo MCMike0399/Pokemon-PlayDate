@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":2,"text":"Hi <PLAYER>!"},{"op":"line","source_line":3,"text":"<RIVAL> is out at"},{"op":"cont","source_line":4,"text":"Grandpa's lab."},{"op":"control","source":"done","source_line":5}],"source":"text/BluesHouse.asm"}

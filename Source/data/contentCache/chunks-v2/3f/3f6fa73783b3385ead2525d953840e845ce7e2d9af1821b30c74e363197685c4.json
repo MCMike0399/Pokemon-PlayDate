@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":246,"text":"<RIVAL> received"},{"op":"line","source_line":247,"text":"a @"},{"op":"text_ram","source_line":248,"symbol":"wNameBuffer"},{"op":"text","source_line":249,"text":"!@"},{"op":"control","source":"text_end","source_line":250}],"source":"text/OaksLab.asm"}

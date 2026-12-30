@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":77,"text":"OAK: <PLAYER>,"},{"op":"line","source_line":78,"text":"raise your young"},{"op":"cont","source_line":79,"text":"#MON by making"},{"op":"cont","source_line":80,"text":"it fight!"},{"op":"control","source":"done","source_line":81}],"source":"text/OaksLab.asm"}
