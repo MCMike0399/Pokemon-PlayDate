@@ -35,8 +35,8 @@ class Journey:
         self.summary = {"schema": 1, "journey": config, "checkpoints": self.checkpoints,
                         "recordings": self.recordings, "fixtures": self.fixtures}
 
-    def send(self, *commands):
-        result = JourneyClient(self.client).send(list(commands), timeout=60, max_frames=1800)
+    def send(self, *commands, timeout=60):
+        result = JourneyClient(self.client).send(list(commands), timeout=timeout, max_frames=1800)
         self.state = result["snapshot"]
         for command in commands:
             if isinstance(command, str):
@@ -90,7 +90,11 @@ class Journey:
         # A finished page stays up for about a second while a clip is open,
         # so badge, defeat, and prize text can be read in the video.
         stalls = 0
-        for _ in range(64):
+        # Oak's new-game speech is one dialog of 36 authored lines. A line
+        # takes a reveal press and an advance press, so 64 presses stops
+        # inside that speech. 96 covers it and still stops a dialog that
+        # never closes.
+        for _ in range(96):
             if self.state.get("root") != "dialog":
                 return
             previous = (self.state["dialog"].get("instance"), self.state["dialog"].get("line"))
@@ -116,7 +120,15 @@ class Journey:
                     self.send("wait 45")
                     continue
             stalls = 0
-        raise ProtocolError("dialog exceeded 64 semantic presses")
+        raise ProtocolError("dialog exceeded 96 semantic presses")
+
+    def dismiss_nickname(self):
+        # Declining the yes/no keeps the species name and opens the received text.
+        if self.state.get("root") != "naming":
+            return
+        self.send("press b")
+        self.await_value("root", "dialog")
+        self.dialog()
 
     def walk(self, direction, count=1, record=None, arrival=None, root="overworld"):
         self.require(root="overworld", **{"overworld": "explore", "player.settled": True})
@@ -144,6 +156,38 @@ class Journey:
         self.send("press " + direction, "wait 2")
         self.require(**{"player.x": x, "player.y": y, "player.facing": direction, "player.settled": True})
 
+    def _move_select_open(self):
+        battle = self.state.get("battle") or {}
+        menu = battle.get("moveMenu") or {}
+        return bool(battle.get("inMoveSelect") and menu.get("active"))
+
+    def _open_move_select(self):
+        # BattleScene:handleInput returns while the HP bar is still moving,
+        # so the A that lands on that frame does not open FIGHT. Read the
+        # menu before every later press: a wait that opens it is not a selection.
+        for _ in range(6):
+            if self._move_select_open():
+                return
+            self.send("press a")
+            if self._move_select_open():
+                return
+            self.send("wait 8")
+        if not self._move_select_open():
+            raise ProtocolError("move select did not open")
+
+    def _leave_ended_battle(self):
+        # The victory line ignores A while the HP bar is still moving.
+        # Read the root before every later press so a wait that leaves is final.
+        for _ in range(8):
+            if self.state.get("root") != "battle":
+                return
+            self.send("press a")
+            if self.state.get("root") != "battle":
+                return
+            self.send("wait 8")
+        if self.state.get("root") == "battle":
+            raise ProtocolError("battle end was not acknowledged")
+
     def battle(self, name, strategy="attack", expected=None):
         self.require(root="battle")
         self.await_value("battle.introPhase", "ready")
@@ -160,11 +204,14 @@ class Journey:
             if phase == "ended":
                 terminal = {"player_hp": battle["player"]["hp"], "enemy_hp": battle["enemy"]["hp"]}
                 self.checkpoint(name + "-ended")
-                self.send("press a")
+                self._leave_ended_battle()
                 continue
             if phase == "script":
                 if not battle.get("waiting"):
-                    self.send("wait 2")
+                    # A presentation leaves waiting false until the next say
+                    # latches it. Sampling that bar every 2 frames spends the
+                    # action budget; 12 frames matches the message floor.
+                    self.send("wait 12")
                     continue
                 # The production message minimum is 10 frames. One A advances
                 # exactly one coroutine yield, then the next snapshot is read.
@@ -175,7 +222,7 @@ class Journey:
                     self.send("wait 12", "press a")
             elif phase == "command":
                 if not battle.get("inMoveSelect"):
-                    self.send("press a")
+                    self._open_move_select()
                     self.require(**{"battle.inMoveSelect": True, "battle.moveMenu.active": True})
                     self.checkpoint(name + f"-moves-{selections:02d}")
                 else:
@@ -212,39 +259,46 @@ class Journey:
         self.checkpoint("opening")
         self.dialog()
         self.require(root="overworld", **{"player.x": 5, "player.y": 3})
-        self.face("up")  # TV collision; the player stays at (5,3).
+        # Padded Red's room: (5, 2) and (5, 1) are floor. The north wall is y=0.
+        self.walk("up", 2)
+        self.face("up")
         self.checkpoint("bedroom-collision")
-        self.walk("right", 4, record="walking-bedroom")
-        self.walk("up", arrival=("reds_house", 9, 2), record="stairs-down")
-        self.walk("down", 4)
-        self.walk("left", 6)
+        # Stairs are the padded door (9, 1). Step onto it from (8, 1).
+        self.walk("right", 3, record="walking-bedroom")
+        self.walk("right", arrival=("reds_house", 9, 1), record="stairs-down")
+        # Mom stands on the solid table. The exit mats are (4, 7) and (5, 7).
+        self.walk("down", 5)
+        self.walk("left", 4)
         self.walk("down")
         self.checkpoint("exit-mat")
-        self.walk("down", arrival=("pallet_town", 5, 5), record="door-exterior")
+        self.walk("down", arrival=("pallet_town", 5, 6), record="door-exterior")
         self.require(**{"player.facing": "down"})
-        self.walk("down")
-        self.walk("right", 4, record="camera-scroll")
-        self.walk("up", 4, record="grass-oak-stop", root="dialog")
-        self.require(zone="pallet_town", **{"story.stage": "pre_oak", "player.tile": 8})
+        # (5, 5) is the door back inside. Oak stops any Pallet tile with y <= 2.
+        self.walk("right", 3, record="camera-scroll")
+        self.walk("up", 3)
+        self.walk("up", record="grass-oak-stop", root="dialog")
+        self.require(zone="pallet_town", **{"story.stage": "pre_oak", "player.x": 8, "player.y": 2, "player.tile": 2})
         self.checkpoint("oak-stop")
         self.dialog()
-        self.await_value("zone", "oaks_lab")
+        # The escort warps to the imported lab, not the authored oaks_lab door.
+        self.await_value("zone", "kanto_oaks_lab")
         self.await_value("root", "dialog")
         self.require(**{"story.stage": "choose"})
         self.checkpoint("lab-greeting")
         self.dialog()
-        self.walk("up")
-        ball_x = {"charmander": 6, "squirtle": 7, "bulbasaur": 8}[starter]
-        self.walk("right", ball_x - 5)
-        self.walk("up")
+        # Landing is (6, 4). Balls are charmander (7, 3), squirtle (8, 3), bulbasaur (9, 3).
+        ball_x = {"charmander": 7, "squirtle": 8, "bulbasaur": 9}[starter]
+        self.walk("right", ball_x - 6)
         self.face("up")
+        # The ball's A press settles on the following snapshot, not this one.
         self.send("press a")
+        self.await_value("root", "dialog")
         self.require(root="dialog", **{"story.stage": "pre_rival", "story.starter": starter,
                                         "story.rivalStarter": COUNTERS[starter], "pokemon.species": starter})
         self.checkpoint("starter-" + starter)
         self.dialog()
-        self.walk("down")
-        self.walk("left", ball_x - 5)
+        self.dismiss_nickname()
+        self.walk("left", ball_x - 6)
         self.walk("down", 4, root="dialog")
         self.checkpoint("rival-challenge")
         self.dialog()
@@ -262,7 +316,7 @@ class Journey:
         # advances the goodbye gate. Finish that overlay before awaiting it.
         self.dialog()
         self.await_value("story.stage", "done")
-        self.require(zone="oaks_lab", **{"story.rivalOutcome": won})
+        self.require(zone="kanto_oaks_lab", **{"story.rivalOutcome": won})
         self.dialog()
         self.require(root="overworld", **{"story.stage": "done", "pokemon.present": True})
         if any(npc["name"] == "BLUE" for npc in self.state.get("npcs", [])):
@@ -276,32 +330,36 @@ class Journey:
     def interiors(self):
         # Explicit free-play fixture isolates traversal from story progression.
         self.reset(intro="skip", zone="pallet_town", entry={"x": 5, "y": 6, "facing": "up"})
-        self.walk("up", arrival=("reds_house", 3, 7), record="red-house-enter")
-        self.walk("up")
-        self.walk("right", 6)
-        self.walk("up", 4, arrival=("reds_house_2f", 9, 2), record="stairs-up")
+        # maps.lua: Pallet (5, 5) enters Red's house at (5, 6). The stairs are (9, 1).
+        self.walk("up", arrival=("reds_house", 5, 6), record="red-house-enter")
+        self.walk("left", 3)
+        self.walk("up", 4)
+        self.walk("right", 7)
+        self.walk("up", arrival=("reds_house_2f", 9, 1), record="stairs-up")
         self.walk("left")
-        self.walk("right", arrival=("reds_house", 9, 2), record="stairs-return")
-        self.walk("down", 4)
-        self.walk("left", 6)
-        self.walk("down")
-        self.walk("down", arrival=("pallet_town", 5, 5), record="red-house-exit")
-        self.require(**{"player.facing": "down"})
-        self.walk("down", 2)
-        self.walk("right", 8)
-        self.walk("up", 2, arrival=("blues_house", 3, 7), record="blue-house-enter")
-        self.walk("up")
-        self.walk("down")
-        self.walk("down", arrival=("pallet_town", 13, 5), record="blue-house-exit")
-        self.require(**{"player.facing": "down"})
-        self.walk("down", 2)
-        self.walk("right")
-        self.walk("down", 5)
+        self.walk("right", arrival=("reds_house", 9, 1), record="stairs-return")
+        self.walk("down", 6)
         self.walk("left", 4)
-        self.walk("up", arrival=("oaks_lab", 5, 9), record="lab-enter")
+        self.walk("down", arrival=("pallet_town", 5, 6), record="red-house-exit")
+        self.require(**{"player.facing": "down"})
+        self.walk("right", 8)
+        self.walk("up", arrival=("blues_house", 5, 6), record="blue-house-enter")
         self.walk("up")
         self.walk("down")
-        self.walk("down", arrival=("pallet_town", 10, 11), record="lab-exit")
+        self.walk("down")
+        self.walk("down", arrival=("pallet_town", 13, 6), record="blue-house-exit")
+        self.require(**{"player.facing": "down"})
+        # Imported Pallet door (12, 11) is only open from the south. The lab
+        # mat is an edge door: stand on it, then walk down to Pallet (12, 12).
+        from tools.harness.parcel_journey import LAB_ENTRY, PALLET_OUTSIDE_LAB
+        self.walk("right", 3)
+        self.walk("down", 6)
+        self.walk("left", 4)
+        self.walk("up", arrival=("oaks_lab", LAB_ENTRY[0], LAB_ENTRY[1]), record="lab-enter")
+        self.walk("up")
+        self.walk("down")
+        self.walk("down")
+        self.walk("down", arrival=("pallet_town", PALLET_OUTSIDE_LAB[0], PALLET_OUTSIDE_LAB[1]), record="lab-exit")
         self.require(**{"player.facing": "down"})
         self.checkpoint("interior-roundtrips-complete")
 
