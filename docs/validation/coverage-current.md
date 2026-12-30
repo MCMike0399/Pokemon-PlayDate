@@ -1,6 +1,6 @@
 # Coverage release punch list
 
-Release fails. Findings: 3636.
+Release fails. Findings: 3634.
 
 ## Totals by check
 
@@ -11,8 +11,8 @@ Release fails. Findings: 3636.
 | reachable_unimplemented | 248 |
 | unexplained_exclusion | 4 |
 | missing_acceptance | 3368 |
-| stale_acceptance | 1 |
-| structural_assert | 1 |
+| stale_acceptance | 0 |
+| structural_assert | 0 |
 | unassigned_deficiency | 0 |
 | open_defect | 13 |
 
@@ -20,7 +20,6 @@ Release fails. Findings: 3636.
 
 | Lane | Findings |
 | --- | ---: |
-| W0-3c | 2 |
 | M1-SAVE-A | 4 |
 | M1-SAVE-B | 3 |
 | M1-BATRULE | 6 |
@@ -57,11 +56,6 @@ Release fails. Findings: 3636.
 | M4-FREEZE | 3 |
 | M4-NAT | 3 |
 | M4-REG | 3 |
-
-## W0-3c
-
-- `stale_acceptance` `snapshot`. The matrix source fingerprint does not match this Source tree.
-- `structural_assert` `validate`. matrix stale: Source fingerprint differs; regenerate/review, never relabel evidence
 
 ## M1-SAVE-A
 
