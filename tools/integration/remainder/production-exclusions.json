@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "scope": "Remainder install: 222 maps. Power Plant, Cerulean Cave, the early houses, the Trade Center and the Colosseum are in the shared manifest. Their event sidecars stay out of the production bundle. data/endgame/story.json and data/lateKanto/scenes.json ship because the runtime reads them.",
+  "scope": "Remainder install: 222 maps. Power Plant, Cerulean Cave, the early houses, the Trade Center and the Colosseum are in the shared manifest. Their event sidecars stay out of the production bundle. data/endgame/story.json and data/lateKanto/scenes.json ship because the runtime reads them. data/zEndgame/sprites.json and data/zRemainder/sprites.json ship because CeruleanContent and EndgameStory read them.",
   "exclude": [
     "data/midgameSouth/dialogue.json",
     "data/midgameSouth/events.json",
@@ -31,7 +31,6 @@
     "data/zEndgame/dialogue.json",
     "data/zEndgame/events.json",
     "data/zEndgame/trainers.json",
-    "data/zEndgame/sprites.json",
     "data/zEndgame/manifest-entries.json",
     "data/zEndgame/provenance.json",
     "data/zEndgame/reservations.json",
@@ -39,7 +38,6 @@
     "data/zRemainder/dialogue.json",
     "data/zRemainder/events.json",
     "data/zRemainder/trainers.json",
-    "data/zRemainder/sprites.json",
     "data/zRemainder/manifest-entries.json",
     "data/zRemainder/provenance.json",
     "data/zRemainder/reservations.json",
@@ -64,5 +62,5 @@
     "game/lateKantoStory.lua",
     "data/zRemainder/inventory.json"
   ],
-  "reason": "The remainder maps use the shared map cache. Event, dialogue and trainer sidecars stay in Git and are not registered in the content cache. The generated story, the credits player and the late Kanto plan are loaded by the runtime. No badge write and no campaign save."
+  "reason": "The remainder maps use the shared map cache. Event, dialogue and trainer sidecars stay in Git and are not registered in the content cache. Actor sprite catalogs for those maps ship because the runtime resolves them outside the content cache. The generated story, the credits player and the late Kanto plan are loaded by the runtime. No badge write and no campaign save."
 }
