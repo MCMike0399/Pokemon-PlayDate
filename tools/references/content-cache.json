@@ -40,10 +40,12 @@
         "pokered:CERULEAN_CAVE_B1F",
         "pokered:POWER_PLANT",
         "pokered:COLOSSEUM",
-        "pokered:TRADE_CENTER",
-        "pokered:PALLET_TOWN",
-        "pokered:OAKS_LAB",
-        "pokered:BLUES_HOUSE"
+        "pokered:TRADE_CENTER"
+      ],
+      "ids": [
+        "pokered:OAKS_LAB:objects:1",
+        "pokered:OAKS_LAB:objects:8",
+        "pokered:BLUES_HOUSE:objects:2"
       ]
     }
   },

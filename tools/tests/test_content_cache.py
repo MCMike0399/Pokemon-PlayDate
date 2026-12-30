@@ -71,11 +71,20 @@ class ContentCacheTests(unittest.TestCase):
             exclusions = self.pins.get('package_exclusions', {}).get(root, {})
             excluded = set(exclusions.get('maps', []))
             sources = set(exclusions.get('text_sources', []))
+            omitted = set(exclusions.get('ids', []))
+            if root == 'data/zRemainder/':
+                self.assertEqual(omitted, {
+                    'pokered:OAKS_LAB:objects:1',
+                    'pokered:OAKS_LAB:objects:8',
+                    'pokered:BLUES_HOUSE:objects:2',
+                })
+            else:
+                self.assertEqual(omitted, set())
 
             def scoped(record, field, values):
                 if record in {'events', 'trainers'} and field != 'rival_classes':
                     return {key: value for key, value in values.items()
-                            if ':'.join(key.split(':')[:2]) not in excluded}
+                            if key not in omitted and ':'.join(key.split(':')[:2]) not in excluded}
                 if record == 'dialogue':
                     return {key: value for key, value in values.items()
                             if value.get('source') not in sources}
@@ -227,6 +236,71 @@ class ContentCacheTests(unittest.TestCase):
                 pinfile.write_bytes(generator.canonical(pins))
                 with self.assertRaisesRegex(ValueError, 'conflicting immutable'):
                     generator.build(source, pinfile)
+
+    def test_absent_id_list_matches_map_scoped_bytes(self):
+        # No listed ids must not change canonical records. Catalog bytes follow
+        # the pin file, so the comparison excludes that one hash carrier.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / 'Source'
+            shutil.copytree(SOURCE, source)
+            bare = copy.deepcopy(self.pins)
+            empty = copy.deepcopy(self.pins)
+            for exclusions in bare.get('package_exclusions', {}).values():
+                exclusions.pop('ids', None)
+            for exclusions in empty.get('package_exclusions', {}).values():
+                exclusions.pop('ids', None)
+                exclusions['ids'] = []
+            bare_path = root / 'bare.json'
+            empty_path = root / 'empty.json'
+            bare_path.write_bytes(generator.canonical(bare))
+            empty_path.write_bytes(generator.canonical(empty))
+            bare_files = generator.build(source, bare_path)
+            empty_files = generator.build(source, empty_path)
+            self.assertNotEqual(bare_files['catalog.json'], empty_files['catalog.json'])
+            for name, raw in bare_files.items():
+                if name != 'catalog.json':
+                    self.assertEqual(empty_files[name], raw, name)
+
+    def test_missing_exclusion_id_fails_and_a_listed_id_drops_from_every_field(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / 'Source'
+            shutil.copytree(SOURCE, source)
+            missing = copy.deepcopy(self.pins)
+            missing['package_exclusions']['data/zRemainder/'].setdefault('ids', []).append(
+                'pokered:NO_SUCH_MAP:objects:99')
+            pinfile = root / 'missing.json'
+            pinfile.write_bytes(generator.canonical(missing))
+            with self.assertRaisesRegex(ValueError, 'excluded id missing from package'):
+                generator.build(source, pinfile)
+            # One id from each field the exclusion must cover: an event, a sign,
+            # and a trainer. Each has to leave every index, not only its own.
+            dropped = {
+                'events': 'pokered:PEWTER_NIDORAN_HOUSE:objects:1',
+                'signs': 'pokered:PALLET_TOWN:background_events:1',
+                'trainers': 'pokered:OAKS_LAB:objects:1',
+            }
+            source_events = json.loads((source / 'data/zRemainder/events.json').read_bytes())
+            source_trainers = json.loads((source / 'data/zRemainder/trainers.json').read_bytes())['trainers']
+            self.assertIn(dropped['events'], source_events['events'])
+            self.assertIn(dropped['signs'], source_events['signs'])
+            self.assertIn(dropped['trainers'], source_trainers)
+            present = copy.deepcopy(self.pins)
+            present['package_exclusions']['data/zRemainder/']['ids'] = list(dropped.values())
+            pinfile.write_bytes(generator.canonical(present))
+            files = generator.build(source, pinfile)
+            catalog = json.loads(files['catalog.json'])
+            package = catalog['packages']['data/zRemainder/']
+            indexes = {
+                field: json.loads(files[f'{package}-{record}-{field}.json'])['records']
+                for record, field in (('events', 'events'), ('events', 'signs'), ('trainers', 'trainers'))
+            }
+            for event_id in dropped.values():
+                for records in indexes.values():
+                    self.assertNotIn(event_id, records)
+            self.assertIn('pokered:PEWTER_NIDORAN_HOUSE:objects:2', indexes['events'])
+            self.assertIn('pokered:PALLET_TOWN:background_events:2', indexes['signs'])
 
 
 if __name__ == '__main__':
