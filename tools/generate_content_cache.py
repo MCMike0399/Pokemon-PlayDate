@@ -42,17 +42,32 @@ def item_ids(value):
 
 
 def scoped_records(records, exclusions):
-    """Omit parked map records without editing checksum-pinned source inputs."""
+    """Omit parked maps and exact ids without editing checksum-pinned inputs.
+
+    An id exclusion applies to events, signs, and trainers. rival_classes is a
+    class table, not an event id. A listed id that is absent from all three
+    fails generation so a typo cannot leave the record registered.
+    """
     excluded = set(exclusions.get('maps', []))
     sources = set(exclusions.get('text_sources', []))
+    listed = exclusions.get('ids', [])
+    require(isinstance(listed, list), 'package exclusion ids must be a list')
+    omitted = set(listed)
+    require(len(omitted) == len(listed), 'duplicate package exclusion id')
+    present = set()
     for record, fields in records.items():
         for field, values in fields.items():
             if record in {'events', 'trainers'} and field != 'rival_classes':
+                for key in values:
+                    if key in omitted:
+                        present.add(key)
                 fields[field] = {key: value for key, value in values.items()
-                                 if ':'.join(key.split(':')[:2]) not in excluded}
+                                 if key not in omitted and ':'.join(key.split(':')[:2]) not in excluded}
             elif record == 'dialogue':
                 fields[field] = {key: value for key, value in values.items()
                                  if value.get('source') not in sources}
+    missing = [key for key in listed if key not in present]
+    require(not missing, 'excluded id missing from package: ' + ', '.join(missing))
     return records
 
 

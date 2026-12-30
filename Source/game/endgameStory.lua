@@ -1352,6 +1352,28 @@ function EndgameStory.prepareArt()
         if not unmapped(source) then
             return originalPose(source, pose, facing)
         end
+        if source == "SPRITE_OAK" and pose == "stand" then
+            return assert(SpriteFactory.npc.oak[facing], "protected OAK pose missing")
+        end
+        if source == "SPRITE_OAK" then
+            -- Hall of Fame and Champion's Room use this same wrapper. Walking
+            -- turns imported "w" and "2" into the protected white and omits
+            -- patternPhase, matching BLUE. The standing grid becomes the
+            -- protected grid under that same substitution.
+            local strip <const> = assert(endgameSprites()[source], "missing endgame sprite")
+            local direction <const> = facing == "right" and "left" or facing
+            local index <const> = assert(strip.walking[direction], "Oak has no walking frame")
+            local grid <const> = assert(strip.frames[tostring(index)], "missing endgame sprite frame")
+            local transformed = {}
+            for row, cells in ipairs(grid) do
+                transformed[row] = cells:gsub("w", "."):gsub("2", ".")
+            end
+            local image = SpriteFactory.makeSprite(transformed)
+            if facing == "right" or pose == "alternate" and (facing == "down" or facing == "up") then
+                image = SpriteFactory.flipped(image)
+            end
+            return image
+        end
         local strip <const> = assert(endgameSprites()[source], "missing endgame sprite")
         local direction <const> = facing == "right" and "left" or facing
         local index <const> = (pose == "stand" and strip.standing or strip.walking)[direction]

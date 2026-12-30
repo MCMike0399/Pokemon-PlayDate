@@ -163,9 +163,10 @@ function CeruleanContent.signs()
     return catalog("events", "signs")
 end
 
--- zEndgame and zRemainder keep their own event owners, so they are not content
--- packages. Their pokered strips still have to install. A second copy of a
--- strip already in the content cache is ignored; two catalogs must agree.
+-- zEndgame keeps its own event owner. zRemainder is a content package,
+-- registered from KantoScenes.install. Both catalogs still install strips
+-- that are not already in the content-cache sprite digest. A second copy of
+-- a cached strip is ignored; two catalogs must agree.
 local EXTRA_SPRITE_CATALOGS <const> = {
     "data/zEndgame/sprites.json",
     "data/zRemainder/sprites.json",
@@ -268,6 +269,31 @@ function CeruleanContent.poseImage(source, pose, facing)
         "unknown source facing")
     if source == "SPRITE_BLUE" and pose == "stand" then
         return assert(SpriteFactory.npc.rival[facing], "protected BLUE pose missing")
+    end
+    if source == "SPRITE_MOM" and pose == "stand" then
+        return assert(SpriteFactory.npc.mom[facing], "protected MOM pose missing")
+    end
+    if source == "SPRITE_DAISY" and pose == "stand" then
+        return assert(SpriteFactory.npc.daisy[facing], "protected DAISY pose missing")
+    end
+    if source == "SPRITE_DAISY" then
+        -- Mom has no walking frames. Daisy keeps the imported walk after "w"
+        -- becomes the protected white. Omit patternPhase: SDK 3.1.2 does not
+        -- treat an explicit {0,0} as the omitted phase BLUE already uses.
+        local strip = spriteRecord(source)
+        local direction = strip.fixed and "down" or facing == "right" and "left" or facing
+        local index = assert(strip.walking[direction], "Daisy has no walking frame")
+        local grid = assert(strip.frames[tostring(index)], "missing Daisy walking frame")
+        local transformed = {}
+        for row, cells in ipairs(grid) do
+            transformed[row] = cells:gsub("w", ".")
+        end
+        local image = SpriteFactory.makeSprite(transformed)
+        if not strip.fixed and (facing == "right"
+            or pose == "alternate" and (facing == "down" or facing == "up")) then
+            image = SpriteFactory.flipped(image)
+        end
+        return image
     end
     local strip = spriteRecord(source)
     local direction = strip.fixed and "down" or facing == "right" and "left" or facing

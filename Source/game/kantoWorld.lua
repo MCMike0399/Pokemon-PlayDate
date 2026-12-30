@@ -156,9 +156,13 @@ function KantoWorld.tryInteract(game)
         end
         id = npc and npc.def and npc.def.source_event_id
     end
-    if not id and npc and npc.name=="OAK"
-        and (currentZone.stableID=="pokered:OAKS_LAB" or currentZone.stableID=="oaks_lab")
-        and game.session:getIntro().stage=="done" then
+    -- Imported Oaks already have a source event id, so the nameless authored
+    -- fallback never reaches them. Oak1 (objects:5) and Oak2 (objects:8) both
+    -- hand the parcel through the same script once the intro is done.
+    local lab = currentZone.stableID=="pokered:OAKS_LAB" or currentZone.stableID=="oaks_lab"
+    local importedOak = id=="pokered:OAKS_LAB:objects:5" or id=="pokered:OAKS_LAB:objects:8"
+    if lab and game.session:getIntro().stage=="done"
+        and (importedOak or (not id and npc and npc.name=="OAK")) then
         id="pokered:OAKS_LAB:script:parcel-handoff"
     end
     if not id and currentZone:isSliceReady() and inside(currentZone,fx,fy) then

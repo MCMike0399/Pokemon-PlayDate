@@ -605,13 +605,22 @@ local function renderAll()
     print(string.format("RENDER events=%d pages=%d", rendered, pages))
 end
 
+local EXCLUDED_IDS = {
+    ["pokered:OAKS_LAB:objects:1"] = true,
+    ["pokered:OAKS_LAB:objects:8"] = true,
+    ["pokered:BLUES_HOUSE:objects:2"] = true,
+}
 local function parkedAll()
     local ids = parkedIds()
     print("PARKED count=" .. #ids)
     for _, id in ipairs(ids) do
         local registered = SourceEvents.has(id)
         print("KEPT " .. id .. " registered=" .. tostring(registered))
-        if registered then fail("parked id registered " .. id) end
+        if EXCLUDED_IDS[id] then
+            if registered then fail("parked id registered " .. id) end
+        elseif not registered then
+            fail("pallet id unregistered " .. id)
+        end
     end
     local trade = "pokered:CERULEAN_TRADE_HOUSE:objects:2"
     print("KEPT " .. trade .. " registered=" .. tostring(SourceEvents.has(trade)))
@@ -840,10 +849,30 @@ class EarlyHouseNpcTests(unittest.TestCase):
             self.assertIn(fragment, page, output)
             self.assertNotEqual(page.split(" ", 2)[-1].strip(), "")
         parked = parked_ids()
-        self.assertEqual(len(parked), 15)
-        self.assertIn("PARKED count=15", output)
-        for event_id in parked:
+        excluded = (
+            "pokered:OAKS_LAB:objects:1",
+            "pokered:OAKS_LAB:objects:8",
+            "pokered:BLUES_HOUSE:objects:2",
+        )
+        registered = (
+            "pokered:PALLET_TOWN:objects:2",
+            "pokered:PALLET_TOWN:objects:3",
+            "pokered:PALLET_TOWN:background_events:1",
+            "pokered:PALLET_TOWN:background_events:2",
+            "pokered:PALLET_TOWN:background_events:3",
+            "pokered:PALLET_TOWN:background_events:4",
+            "pokered:OAKS_LAB:objects:6",
+            "pokered:OAKS_LAB:objects:7",
+            "pokered:OAKS_LAB:objects:9",
+            "pokered:OAKS_LAB:objects:10",
+            "pokered:OAKS_LAB:objects:11",
+            "pokered:BLUES_HOUSE:objects:3",
+        )
+        self.assertEqual(set(parked), set(excluded) | set(registered))
+        for event_id in excluded:
             self.assertIn("KEPT " + event_id + " registered=false", output)
+        for event_id in registered:
+            self.assertIn("KEPT " + event_id + " registered=true", output)
         self.assertIn("KEPT pokered:CERULEAN_TRADE_HOUSE:objects:2 registered=false", output)
         self.assertEqual(code, 0, output)
 
