@@ -32,10 +32,23 @@ SLICE_SECONDS=360
 BATTLE_HOLD=300
 LAB_RIVAL_ID='authored:oaks_lab:npc:2'
 PRIZE_TEXT='RED got ¥175\nfor winning!'
+# objects:2 is the south Bug Catcher. His sight covers the path to the Potion,
+# so the forest approach only enters and menu-saves. Each trainer is its own
+# later slice. 'forest' remains a legacy receipt name for that approach.
+FOREST_BY_PHASE={'forest-'+trainer.rsplit(':',1)[1]: trainer for trainer in FOREST}
 PHASE_NAMES=(
     'parcel-received','parcel-delivered','parcel-ready','viridian-houses','route2-capture',
-    'forest','prepared','pewter-houses','gym-jr','brock',
+    'forest-approach',*FOREST_BY_PHASE,
+    'prepared','pewter-houses','gym-jr','brock',
 )
+# When one of these phases returns, menu-save before the next phase. The clock
+# yield still splits a long phase such as train-to-16. A fight is never in the
+# same slice as level-8 preparation.
+SLICE_ENDS=frozenset({
+    'route2-capture','forest-approach',*FOREST_BY_PHASE,
+    'prepared','pewter-houses','gym-jr',
+})
+LEGACY_SEGMENTS={'forest':'forest-approach'}
 WITNESS_NAMES=('capture','preparation_switch','forest_potion')
 
 
@@ -1141,10 +1154,14 @@ class BrockJourney(ParcelJourney):
     def _resume_index(self, prior):
         if prior.get('segment_complete') is True:
             return len(PHASE_NAMES)
-        name = prior.get('segment')
+        name = LEGACY_SEGMENTS.get(prior.get('segment'), prior.get('segment'))
         if name not in PHASE_NAMES:
             raise ProtocolError('Brock segment receipt has no resume phase')
         return PHASE_NAMES.index(name)
+
+    def _require_menu_save_field(self):
+        if self.state.get('root') != 'overworld' or self.state.get('overworld') != 'explore':
+            raise ProtocolError('menu save requires the field, with no script or battle running')
 
     def _require_lab(self):
         money = self.inventory()['money']
@@ -1167,6 +1184,7 @@ class BrockJourney(ParcelJourney):
 
     def _finish_slice(self, segment, complete):
         self.training_mode = None
+        self._require_menu_save_field()
         self._stored_segment = segment
         self._stored_complete = complete
         if complete:
@@ -1216,8 +1234,8 @@ class BrockJourney(ParcelJourney):
                     complete = True
                     resume = 'brock'
                     break
-                if index < len(PHASE_NAMES) and should_yield(time.monotonic() - self._slice_started):
-                    resume = PHASE_NAMES[index]
+                if resume in SLICE_ENDS or (index < len(PHASE_NAMES) and should_yield(time.monotonic() - self._slice_started)):
+                    resume = PHASE_NAMES[index] if index < len(PHASE_NAMES) else 'brock'
                     complete = False
                     break
                 resume = PHASE_NAMES[index] if index < len(PHASE_NAMES) else 'brock'
@@ -1233,12 +1251,15 @@ class BrockJourney(ParcelJourney):
             'parcel-ready': self._phase_parcel_ready,
             'viridian-houses': self._phase_viridian_houses,
             'route2-capture': self._phase_route2_capture,
-            'forest': self._phase_forest,
+            'forest-approach': self._phase_forest_approach,
             'prepared': self._phase_prepared,
             'pewter-houses': self._phase_pewter_houses,
             'gym-jr': self._phase_gym_jr,
             'brock': self._phase_brock,
         }.get(name)
+        if method is None and name in FOREST_BY_PHASE:
+            self._phase_forest_trainer(FOREST_BY_PHASE[name])
+            return
         if method is None:
             raise ProtocolError('unknown Brock segment phase: ' + str(name))
         method()
@@ -1396,21 +1417,33 @@ class BrockJourney(ParcelJourney):
         self.warp(MAPS['ViridianForestSouthGate'])
         self.warp(MAPS['ViridianForest'])
 
-    def _phase_forest(self):
+    def _phase_forest_approach(self):
+        # The south Bug Catcher sees the tiles between the entrance and the
+        # Potion. Stop on the landing tile so the save is before his fight.
         self._enter_forest()
-        witnesses = self._merged_witnesses()
-        if not witnesses['forest_potion'] and not any(self.defeated(trainer) for trainer in FOREST):
-            self.interact(source_id='pokered:VIRIDIAN_FOREST:objects:6')
-            self._forest_potion = True
-        for trainer in FOREST:
-            if self.defeated(trainer):
-                continue
-            self.field_recover()
-            self.defeat_source(trainer)
-            if not self.defeated(trainer):
-                raise ProtocolError('source Forest trainer was not actually defeated: ' + trainer)
-            self.repeat_trainer(trainer)
-            self.checkpoint('forest-defeated-' + trainer.rsplit(':', 1)[1])
+
+    def _phase_forest_trainer(self, trainer):
+        self._enter_forest()
+        if self.defeated(trainer):
+            return
+        self.field_recover()
+        self.defeat_source(trainer)
+        if not self.defeated(trainer):
+            raise ProtocolError('source Forest trainer was not actually defeated: ' + trainer)
+        self.repeat_trainer(trainer)
+        self.checkpoint('forest-defeated-' + trainer.rsplit(':', 1)[1])
+
+    def _take_forest_potion(self):
+        # The first Bug Catcher's sight blocks this ball. Pick it up only after
+        # every forest trainer is defeated, in the fresh training slice.
+        if self._merged_witnesses()['forest_potion']:
+            return
+        if any(not self.defeated(trainer) for trainer in FOREST):
+            return
+        if self.state.get('zone_id') != MAPS['ViridianForest']:
+            self._enter_forest()
+        self.interact(source_id='pokered:VIRIDIAN_FOREST:objects:6')
+        self._forest_potion = True
 
     def _prepared_done(self, level):
         primary = self.party()[self.starter_index() - 1]
@@ -1422,6 +1455,7 @@ class BrockJourney(ParcelJourney):
 
     def _phase_prepared(self):
         level = self.config.get('training_level', 16)
+        self._take_forest_potion()
         if self._prepared_done(level):
             return
         zone = self.state.get('zone_id')
@@ -1465,14 +1499,22 @@ class BrockJourney(ParcelJourney):
         if not self.defeated(JR):
             raise ProtocolError('source Jr trainer victory missing')
         self.repeat_trainer(JR)
+        self._heal_before_brock()
+
+    def _heal_before_brock(self):
+        if self.state.get('zone_id') == MAPS['PewterGym']:
+            self.warp(MAPS['PewterCity'])
+        if self.state.get('zone_id') != MAPS['PewterCity']:
+            self.warp(MAPS['PewterCity'])
+        self.center(MAPS['PewterCity'])
 
     def _phase_brock(self):
-        if self.state.get('zone_id') != MAPS['PewterGym']:
-            if self.state.get('zone_id') != MAPS['PewterCity']:
-                self.warp(MAPS['PewterCity'])
-            self.center(MAPS['PewterCity'])
-            self.warp(MAPS['PewterGym'])
+        # Gym Jr's slice already healed in Pewter and menu-saved. Warp in and fight.
         if not self.defeated(BROCK):
+            if self.state.get('zone_id') != MAPS['PewterGym']:
+                if self.state.get('zone_id') != MAPS['PewterCity']:
+                    self.warp(MAPS['PewterCity'])
+                self.warp(MAPS['PewterGym'])
             self.defeat_source(BROCK)
         if not self.defeated(BROCK) or not self.flag('BADGE_BOULDER') or not self.flag('EVENT_GOT_TM34') or self.quantity('tm34') != 1:
             raise ProtocolError('Brock reward transaction incomplete')

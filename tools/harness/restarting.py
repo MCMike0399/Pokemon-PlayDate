@@ -107,8 +107,8 @@ def validate(scenario, qualification=False):
 
 
 def _brock_phase_names():
-    from tools.harness.brock_journey import PHASE_NAMES
-    return PHASE_NAMES
+    from tools.harness.brock_journey import LEGACY_SEGMENTS, PHASE_NAMES
+    return set(PHASE_NAMES).union(LEGACY_SEGMENTS)
 
 
 def packet_keys_ok(packet):

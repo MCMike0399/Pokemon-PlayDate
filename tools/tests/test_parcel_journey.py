@@ -990,6 +990,104 @@ class BrockSegmentTests(unittest.TestCase):
             text = (Path(directory) / 'checkpoint-memory.jsonl').read_text()
             self.assertIn('"memory_bytes": null', text)
 
+    def test_preparation_and_each_trainer_save_in_separate_slices(self):
+        from tools.harness.brock_journey import (
+            BROCK, FOREST, FOREST_BY_PHASE, JR, LEGACY_SEGMENTS, MAPS, PHASE_NAMES, SLICE_ENDS,
+            BrockJourney, SegmentYield,
+        )
+        from tools.harness.restarting import packet_keys_ok
+        route = PHASE_NAMES.index('route2-capture')
+        self.assertEqual(list(FOREST_BY_PHASE.values()), FOREST)
+        self.assertEqual(PHASE_NAMES[route + 1], 'forest-approach')
+        self.assertEqual(LEGACY_SEGMENTS['forest'], 'forest-approach')
+        self.assertNotIn('forest', PHASE_NAMES)
+        for name in ('route2-capture', 'forest-approach', 'forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr'):
+            self.assertIn(name, SLICE_ENDS)
+        self.assertNotIn('brock', SLICE_ENDS)
+        self.assertNotIn('parcel-received', SLICE_ENDS)
+        base = {'schema': 1, 'kind': 'brock-saved', 'build_id': 'b', 'session_id': 's', 'state': {'zone_id': 'x'}}
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'route2-capture', 'segment_complete': False}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'forest'}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'forest-2'}))
+        self.assertFalse(packet_keys_ok({**base, 'segment': 'not-a-phase'}))
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            journey = BrockJourney(FakeClient(), directory, {'name': 'brock-continue', 'segment': 'brock'})
+            self.assertEqual(journey._resume_index({'segment': 'forest', 'segment_complete': False}), PHASE_NAMES.index('forest-approach'))
+            self.assertEqual(journey._resume_index({'segment': 'route2-capture', 'segment_complete': False}), route)
+            ran = []
+            saved = {}
+            journey._resume_at = 0
+            journey._run_phase = ran.append
+            journey._finish_slice = lambda segment, complete: saved.update(segment=segment, complete=complete)
+            journey.segment_run(new_game=False, booted=True)
+            self.assertEqual(ran, list(PHASE_NAMES[:route + 1]))
+            self.assertEqual(saved, {'segment': 'forest-approach', 'complete': False})
+
+            ran.clear()
+            def yield_during_prep(name):
+                ran.append(name)
+                if name == 'route2-capture':
+                    raise SegmentYield()
+            journey._run_phase = yield_during_prep
+            journey.segment_run(new_game=False, booted=True)
+            self.assertEqual(saved['segment'], 'route2-capture')
+            self.assertNotIn('forest-approach', ran)
+
+            cursor = 'forest-approach'
+            seen = []
+            while cursor != 'brock':
+                ran.clear()
+                journey._resume_at = PHASE_NAMES.index(cursor)
+                journey._run_phase = ran.append
+                journey.segment_run(new_game=False, booted=True)
+                self.assertEqual(ran, [cursor])
+                self.assertIs(saved['complete'], False)
+                seen.append(saved['segment'])
+                cursor = saved['segment']
+            self.assertEqual(seen, ['forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr', 'brock'])
+
+            ran.clear()
+            journey._resume_at = PHASE_NAMES.index('brock')
+            journey._accept_witnesses = lambda: None
+            journey.segment_run(new_game=False, booted=True)
+            self.assertEqual(ran, ['brock'])
+            self.assertEqual(saved, {'segment': 'brock', 'complete': True})
+
+            journey.state = {'root': 'battle', 'overworld': 'explore'}
+            with self.assertRaisesRegex(ProtocolError, 'menu save requires the field'):
+                journey._require_menu_save_field()
+            journey.state = {'root': 'overworld', 'overworld': 'explore'}
+            journey._require_menu_save_field()
+
+            calls = []
+            beaten = set()
+            journey.state = {'zone_id': MAPS['PewterCity'], 'root': 'overworld', 'overworld': 'explore'}
+            journey.defeated = lambda trainer: trainer in beaten
+            journey._buy_pewter_potions = lambda: calls.append('buy')
+            def defeat(trainer):
+                beaten.add(trainer)
+                calls.append(('fight', trainer))
+            journey.defeat_source = defeat
+            journey.repeat_trainer = lambda trainer: calls.append(('repeat', trainer))
+            journey.warp = lambda zone: calls.append(('warp', zone)) or journey.state.update(zone_id=zone)
+            journey.center = lambda city: calls.append(('center', city))
+            journey.flag = lambda name: True
+            journey.quantity = lambda item: 1
+            journey.checkpoint = lambda label: calls.append(('checkpoint', label))
+            journey._phase_gym_jr()
+            self.assertEqual(calls, [
+                'buy', ('warp', MAPS['PewterGym']), ('fight', JR), ('repeat', JR),
+                ('warp', MAPS['PewterCity']), ('center', MAPS['PewterCity']),
+            ])
+            calls.clear()
+            journey.state['zone_id'] = MAPS['PewterCity']
+            journey._phase_brock()
+            self.assertEqual(calls, [
+                ('warp', MAPS['PewterGym']), ('fight', BROCK), ('repeat', BROCK),
+                ('checkpoint', 'brock-badge-tm34'),
+            ])
+
 
 if __name__ == "__main__":
     unittest.main()
