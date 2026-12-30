@@ -294,14 +294,18 @@ class Journey:
         self.walk("down")
         self.walk("down", arrival=("pallet_town", 13, 5), record="blue-house-exit")
         self.require(**{"player.facing": "down"})
-        self.walk("down", 2)
-        self.walk("right")
-        self.walk("down", 5)
+        # Imported Pallet door (12, 11) is only open from the south. The lab
+        # mat is an edge door: stand on it, then walk down to Pallet (12, 12).
+        from tools.harness.parcel_journey import LAB_ENTRY, PALLET_OUTSIDE_LAB
+        self.walk("down")
+        self.walk("right", 3)
+        self.walk("down", 6)
         self.walk("left", 4)
-        self.walk("up", arrival=("oaks_lab", 5, 9), record="lab-enter")
+        self.walk("up", arrival=("oaks_lab", LAB_ENTRY[0], LAB_ENTRY[1]), record="lab-enter")
         self.walk("up")
         self.walk("down")
-        self.walk("down", arrival=("pallet_town", 10, 11), record="lab-exit")
+        self.walk("down")
+        self.walk("down", arrival=("pallet_town", PALLET_OUTSIDE_LAB[0], PALLET_OUTSIDE_LAB[1]), record="lab-exit")
         self.require(**{"player.facing": "down"})
         self.checkpoint("interior-roundtrips-complete")
 
