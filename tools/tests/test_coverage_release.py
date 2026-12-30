@@ -486,7 +486,7 @@ class ReleaseCoverageTests(unittest.TestCase):
     def test_prose_covers_on_world_profile_close_nothing(self):
         document = json.loads(MATRIX.read_text())
         before = self.run_release_matrix(document)
-        self.assertIn("Findings: 3636.", before.stdout)
+        self.assertIn("Findings: 3634.", before.stdout)
         profile_path = ROOT / "docs/validation/world-profile.md"
         profile = profile_path.read_bytes()
         self.assertEqual(hashlib.sha256(profile).hexdigest(), document["evidence"]["profile"]["sha256"])
@@ -531,7 +531,7 @@ class ReleaseCoverageTests(unittest.TestCase):
         subjects = set(self.finding_subjects(after.stdout, "missing_acceptance"))
         self.assertTrue(all(subject in subjects for subject in loophole))
         self.assertEqual(set(), before_subjects - subjects)
-        self.assertIn("Findings: 3639.", after.stdout)
+        self.assertIn("Findings: 3637.", after.stdout)
         self.assertIn("| structural_assert | 0 |", after.stdout)
         stale = set(self.finding_subjects(after.stdout, "stale_acceptance"))
         self.assertEqual(stale, {"map:PALLET_TOWN full_mechanics", "move:absorb full_mechanics"})

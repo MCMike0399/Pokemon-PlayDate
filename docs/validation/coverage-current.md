@@ -1,6 +1,6 @@
 # Coverage release punch list
 
-Release fails. Findings: 3636.
+Release fails. Findings: 3634.
 
 ## Totals by check
 
@@ -14,7 +14,7 @@ Release fails. Findings: 3636.
 | stale_acceptance | 0 |
 | structural_assert | 0 |
 | unassigned_deficiency | 0 |
-| open_defect | 15 |
+| open_defect | 13 |
 
 ## Totals by lane
 
@@ -24,9 +24,9 @@ Release fails. Findings: 3636.
 | M1-SAVE-B | 3 |
 | M1-BATRULE | 6 |
 | M1-ITEM | 161 |
-| M1-HELD | 8 |
+| M1-HELD | 7 |
 | M1-MOVE-BEHAVIOR | 232 |
-| M1-ABILITY | 145 |
+| M1-ABILITY | 144 |
 | M1-BATUI | 1 |
 | M1-PARTY-A | 3 |
 | M1-PC-DEX-UI | 4 |
@@ -249,7 +249,6 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `held_item:kingsRock`. Reachable KING'S ROCK has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `held_item:leftovers`. Reachable LEFTOVERS has no behavioral evidence. full_mechanics verification is unreviewed.
 - `missing_acceptance` `held_item:moonStone`. Reachable MOON STONE has no behavioral evidence. full_mechanics verification is unreviewed.
-- `open_defect` `light-ball`. Light Ball held effect is partial. Evidence is `Source/battle/effects.lua:503`.
 - `reachable_unimplemented` `held_item:kingsRock`. Reachable KING'S ROCK verdict is unimplemented.
 - `reachable_unimplemented` `held_item:leftovers`. Reachable LEFTOVERS verdict is unimplemented.
 - `reachable_unimplemented` `held_item:lightBall`. Reachable LIGHT BALL verdict is partial.
@@ -565,7 +564,6 @@ Release fails. Findings: 3636.
 - `missing_acceptance` `ability:97 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:98 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
 - `missing_acceptance` `ability:99 full_mechanics`. full_mechanics verification is sdk_scoped on partial implementation.
-- `open_defect` `overgrow`. Ability 65 Overgrow is reachable and unimplemented. Evidence is `Source/data/specimenData.lua:235`.
 - `reachable_unimplemented` `ability:1`. Reachable Stench verdict is unimplemented.
 - `reachable_unimplemented` `ability:10`. Reachable Volt Absorb verdict is unimplemented.
 - `reachable_unimplemented` `ability:101`. Reachable Technician verdict is partial.

@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":109,"text":"You can't win!"},{"op":"line","source_line":110,"text":"I have studied"},{"op":"cont","source_line":111,"text":"#MON totally!"},{"op":"control","source":"done","source_line":112}],"source":"text/CinnabarGym.asm"}

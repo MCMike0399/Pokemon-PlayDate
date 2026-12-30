@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":11,"text":"You can find stuff"},{"op":"line","source_line":12,"text":"lying around."},{"op":"control","source":"done","source_line":13}],"source":"text/PokemonMansionB1F.asm"}

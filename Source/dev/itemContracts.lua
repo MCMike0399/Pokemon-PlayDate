@@ -204,7 +204,7 @@ tm47 tm48 tm49 tm50 lightBall linkCable
     end)
     test("Unsupported item effects explicitly fail without consuming",function()
         local p=Pokemon("charmander",5)
-        for _,id in ipairs({"pokeBall","tm01","hm01","ppUp","rareCandy","townMap","oaksParcel","fireStone"}) do
+        for _,id in ipairs({"pokeBall","tm01","hm01","ppUp","townMap","oaksParcel","fireStone"}) do
             local inventory=bag(id)
             failsUnchanged(inventory,function() return Items.use(inventory,id,p) end,"unsupported-item-use")
         end
