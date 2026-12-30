@@ -231,6 +231,27 @@ class CeruleanContentTests(unittest.TestCase):
                 for child in value:
                     check(child)
         check(self.events)
+        from tools.generate_vermilion_preparation import text_recipes as vermilion_recipes
+        self.check_semicolon_comments(generator.text_recipes)
+        self.check_semicolon_comments(vermilion_recipes)
+
+    def check_semicolon_comments(self, parse):
+        # A semicolon inside quotes is text. A semicolon outside quotes is a comment.
+        quoted = parse('_Sample::\n\ttext "Diary; Sept. 1"\n\tdone\n')
+        self.assertEqual(quoted['_Sample'][0]['op'], 'text')
+        self.assertEqual(quoted['_Sample'][0]['text'], 'Diary; Sept. 1')
+        trailed = parse('_Sample::\n\ttext "Hello" ; trailing\n\tdone\n')
+        self.assertEqual((trailed['_Sample'][0]['op'], trailed['_Sample'][0]['text']), ('text', 'Hello'))
+        both = parse('_Sample::\n\ttext "Diary; Sept. 1" ; note\n\tdone\n')
+        self.assertEqual((both['_Sample'][0]['op'], both['_Sample'][0]['text']), ('text', 'Diary; Sept. 1'))
+        commented = parse('_Sample::\n\ttext "Hello" ; say "no"\n\tdone\n')
+        self.assertEqual((commented['_Sample'][0]['op'], commented['_Sample'][0]['text']), ('text', 'Hello'))
+        labels = parse('_First::\n\ttext "one"\nPrivate: ; "not text"\n\ttext "hidden"\n_Second:: ; next\n\ttext "two"\n')
+        self.assertEqual([row.get('text') for row in labels['_First']], ['one'])
+        self.assertEqual([row.get('text') for row in labels['_Second']], ['two'])
+        diary = parse((self.reference / 'text/PokemonMansionB1F.asm').read_text())
+        row = diary['_PokemonMansionB1FDiaryText'][0]
+        self.assertEqual((row['op'], row['text']), ('text', 'Diary; Sept. 1'))
 
     def test_trainer_parties_match_independent_known_source_teams(self):
         trainers = self.trainers['trainers']

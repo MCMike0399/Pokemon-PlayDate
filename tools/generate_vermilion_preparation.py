@@ -17,7 +17,7 @@ from tools.generate_viridian_slice import sprite_data
 from tools.generate_source_map_cache import build as cache_build
 from tools.flower_phase import installed_flower_hash
 from tools.generate_cerulean_content import (canonical, digest, species, envelope,
-    blue_source, direct_labels, conditional,
+    blue_source, direct_labels, conditional, strip_comment,
     trainer_tables, sprite_sources, item_ids, verify)
 ROOT = Path(__file__).resolve().parents[1]
 PIN = ROOT / 'tools/references/vermilion-preparation.json'
@@ -125,8 +125,8 @@ def text_recipes(text):
     # Non-underscore text globals (the chef's courses) are real resources too.
     result, label = {}, None
     for number, line in enumerate(text.splitlines(), 1):
-        clean = line.split(';', 1)[0].strip()
-        found = re.fullmatch(r'(\w+)::?[ \t]*', line.split(';', 1)[0].rstrip())
+        clean = strip_comment(line).strip()
+        found = re.fullmatch(r'(\w+)::?[ \t]*', strip_comment(line).rstrip())
         if found:
             label = found[1]
             result[label] = []

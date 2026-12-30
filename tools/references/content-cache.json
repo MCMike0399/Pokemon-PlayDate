@@ -26,16 +26,35 @@
     "data/zCoast/dialogue.json": "dc003f5f3c60e4e87437b9399635c938037af8b870c49fa1a3ccaaf9564775c9",
     "data/zCoast/events.json": "edd0d6ba63ce9dca32575c0a67a9b0503a46fc1ec53e7b0a21d132853cef0c24",
     "data/zCoast/sprites.json": "7d0703c90ae224d84a33908af03890c50ab69ebbebd4ef00d8191cdc5cf72042",
-    "data/zCoast/trainers.json": "0141c47b6f96e8ae61184ce488b8c81d57221c5639de31de20f5702b1df7dadd"
+    "data/zCoast/trainers.json": "0141c47b6f96e8ae61184ce488b8c81d57221c5639de31de20f5702b1df7dadd",
+    "data/zRemainder/dialogue.json": "e390b3064918093cd7b1ff1c49cff5a873aff81dd903cadd3b20b47cb8aa1e7b",
+    "data/zRemainder/events.json": "f1db616222c10c09c21d99b3c315c35419a13df178ea0246e171cceaa0c56731",
+    "data/zRemainder/sprites.json": "00313c6482c6d6e489876b760a4725d4fd3a8622e08ea69033912238f3200a6a",
+    "data/zRemainder/trainers.json": "c47429c74128cc209639721d5001e4aa75f1c6cf09c523dd58839ec494894d10"
   },
-  "package_exclusions": {},
+  "package_exclusions": {
+    "data/zRemainder/": {
+      "maps": [
+        "pokered:CERULEAN_CAVE_1F",
+        "pokered:CERULEAN_CAVE_2F",
+        "pokered:CERULEAN_CAVE_B1F",
+        "pokered:POWER_PLANT",
+        "pokered:COLOSSEUM",
+        "pokered:TRADE_CENTER",
+        "pokered:PALLET_TOWN",
+        "pokered:OAKS_LAB",
+        "pokered:BLUES_HOUSE"
+      ]
+    }
+  },
   "packages": [
     "data/sourceSlice/",
     "data/vermilionPreparation/",
     "data/midgameEast/",
     "data/midgameSouth/",
     "data/midgameSaffron/",
-    "data/zCoast/"
+    "data/zCoast/",
+    "data/zRemainder/"
   ],
   "schema": 1,
   "source_revision": "af519899719f0754965776faac0e836a3b906e6d"

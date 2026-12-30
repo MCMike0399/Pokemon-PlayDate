@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":64,"text":"OAK: Now, <PLAYER>,"},{"op":"line","source_line":65,"text":"which #MON do"},{"op":"cont","source_line":66,"text":"you want?"},{"op":"control","source":"done","source_line":67}],"source":"text/OaksLab.asm"}

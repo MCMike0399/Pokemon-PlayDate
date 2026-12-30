@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":230,"text":"OAK: Be patient!"},{"op":"line","source_line":231,"text":"<RIVAL>, you can"},{"op":"cont","source_line":232,"text":"have one too!"},{"op":"control","source":"done","source_line":233}],"source":"text/OaksLab.asm"}

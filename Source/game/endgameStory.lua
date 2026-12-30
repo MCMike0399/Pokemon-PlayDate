@@ -4,7 +4,7 @@ import "game/drawnText"
 EndgameStory = {}
 local CONTENT <const> = "endgame"
 local REVISION <const> = "af519899719f0754965776faac0e836a3b906e6d"
-local cached, playCached, visualCached, spriteCatalog
+local cached, playCached, visualCached, powerCached, spriteCatalog
 local pending = {}
 local armed = {}
 local sceneWrapped = false
@@ -28,6 +28,15 @@ local INDIGO_RESET <const> = {
 local VISIBILITY <const> = {
     ["pokered:VIRIDIAN_GYM:objects:1"] = {{group = "quest", id = GIOVANNI_HIDE, equals = false}},
     [MOLTRES] = {{group = "quest", id = "EVENT_BEAT_MOLTRES", equals = false}},
+    ["pokered:POWER_PLANT:objects:1"] = {{group = "quest", id = "EVENT_BEAT_POWER_PLANT_VOLTORB_0", equals = false}},
+    ["pokered:POWER_PLANT:objects:2"] = {{group = "quest", id = "EVENT_BEAT_POWER_PLANT_VOLTORB_1", equals = false}},
+    ["pokered:POWER_PLANT:objects:3"] = {{group = "quest", id = "EVENT_BEAT_POWER_PLANT_VOLTORB_2", equals = false}},
+    ["pokered:POWER_PLANT:objects:4"] = {{group = "quest", id = "EVENT_BEAT_POWER_PLANT_VOLTORB_3", equals = false}},
+    ["pokered:POWER_PLANT:objects:5"] = {{group = "quest", id = "EVENT_BEAT_POWER_PLANT_VOLTORB_4", equals = false}},
+    ["pokered:POWER_PLANT:objects:6"] = {{group = "quest", id = "EVENT_BEAT_POWER_PLANT_VOLTORB_5", equals = false}},
+    ["pokered:POWER_PLANT:objects:7"] = {{group = "quest", id = "EVENT_BEAT_POWER_PLANT_VOLTORB_6", equals = false}},
+    ["pokered:POWER_PLANT:objects:8"] = {{group = "quest", id = "EVENT_BEAT_POWER_PLANT_VOLTORB_7", equals = false}},
+    ["pokered:POWER_PLANT:objects:9"] = {{group = "quest", id = "EVENT_BEAT_ZAPDOS", equals = false}},
     -- Pokered always places the 2F puzzle boulder (objects:13) at (23, 16).
     -- Route 23 sets TOGGLE_VICTORY_ROAD_2F_BOULDER on the way in, so hiding
     -- objects:13 on that flag removed the only boulder that can reach the
@@ -628,8 +637,25 @@ local function copy(value)
     return value
 end
 
+local function powerPlant()
+    if not powerCached then
+        local data <const> = assert(json.decodeFile("data/endgame/powerPlant.json"))
+        assert(data.schema == 1 and data.source_revision == REVISION, "unverified power plant")
+        powerCached = data
+    end
+    return powerCached
+end
+
+local function staticById(id)
+    for _, row in ipairs(powerPlant().statics) do
+        if row.id == id then
+            return row
+        end
+    end
+end
+
 function EndgameStory.text(label)
-    local row <const> = story().texts[label] or play().texts[label]
+    local row <const> = story().texts[label] or play().texts[label] or powerPlant().texts[label]
     assert(row, "missing endgame text: " .. tostring(label))
     return copy(row)
 end
@@ -814,6 +840,28 @@ function EndgameStory.moltresRequest(flags)
             run = {flags = {[flag] = true}}, defeat = {flags = {}}}}
 end
 
+function EndgameStory.staticRequest(row, flags)
+    local flag <const> = row.flag
+    assert(flags[flag] ~= true, "already-complete")
+    return {id = row.id, zone_id = "pokered:" .. row.map_constant, species = string.lower(row.species), level = row.level,
+        guards = {flags = {[flag] = false}, items = {}},
+        rules = {capture = true, unidentified = false},
+        outcomes = {victory = {flags = {[flag] = true}}, caught = {flags = {[flag] = true}},
+            run = {flags = {[flag] = true}}, defeat = {flags = {}}}}
+end
+
+function EndgameStory.staticPlan(row, observation)
+    if observation.source_receipt then
+        return {status = "ready", scene = "endgame", scene_script = "static-return", steps = {},
+            static_id = row.id, source_receipt = copy(observation.source_receipt)}
+    end
+    if observation.flags and observation.flags[row.flag] then
+        return {status = "already-complete", steps = {}}
+    end
+    return {status = "ready", scene = "endgame", scene_script = "static", static_id = row.id,
+        text = row.text, cry = row.cry, steps = {}}
+end
+
 function EndgameStory.moltresPlan(id, observation)
     if observation.source_receipt then
         return {status = "ready", scene = "endgame", scene_script = "moltres-return", steps = {},
@@ -933,6 +981,10 @@ function EndgameStory.plan(id, observation)
     end
     if id == MOLTRES then
         return EndgameStory.moltresPlan(id, observation)
+    end
+    local static <const> = staticById(id)
+    if static then
+        return EndgameStory.staticPlan(static, observation)
     end
     if id == "pokered:VICTORY_ROAD_3F:script:hole" then
         return {status = "ready", steps = {{op = "warp", to = "kanto_victory_road_2f", toX = 22, toY = 16, facing = "down"}}}
@@ -1958,11 +2010,25 @@ function EndgameStory.install()
     for _, guard in ipairs(data.route23.guards) do
         events[guard.id] = {kind = "bespoke", content = CONTENT}
     end
+    -- Power Plant statics and balls are reachable before the Hall. Skip an id
+    -- the postgame chunk already registered so this install does not assert.
+    local plant <const> = powerPlant()
+    for _, row in ipairs(plant.statics) do
+        if not SourceEvents.has(row.id) then
+            events[row.id] = {kind = "bespoke", content = CONTENT}
+        end
+    end
+    for _, item in ipairs(plant.items) do
+        if not SourceEvents.has(item.id) then
+            events[item.id] = {kind = "pickup", content = CONTENT, item = item.item,
+                flag = "PICKUP:" .. item.id, success = {"_FoundItemText"}, full = {"_NoMoreRoomForItemText"}}
+        end
+    end
     events[data.hall_of_fame.oak_id] = {kind = "bespoke", content = CONTENT}
     events[data.route22_gate.id] = {kind = "bespoke", content = CONTENT}
     for id, event in pairs(events) do
         assert(not SourceEvents.has(id), "duplicate endgame event: " .. id)
-        if event.kind == "bespoke" then
+        if event.kind == "bespoke" and type(SourceEventHandlers[id]) ~= "function" then
             local stable <const> = id
             SourceEventHandlers[id] = function(observation)
                 return EndgameStory.plan(stable, observation)
@@ -2011,14 +2077,23 @@ function EndgameStory.advanceScene(state)
     end
     if not state.endgameScene or state.endgameScene.epoch ~= state.epoch then
         state.endgameScene = {epoch = state.epoch, phase = "text"}
-        if state.plan.scene_script == "moltres" then
-            EndgameStory.playCry(state.plan.cry or "moltres")
-            state:source({"_VictoryRoad2FMoltresBattleText"}, function()
-                state:advance()
-            end)
+        if state.plan.scene_script == "moltres" or state.plan.scene_script == "static" then
+            if state.plan.scene_script == "static" then
+                if state.plan.cry then
+                    EndgameStory.playCry(state.plan.cry)
+                end
+                state:source({state.plan.text}, function()
+                    state:advance()
+                end)
+            else
+                EndgameStory.playCry(state.plan.cry or "moltres")
+                state:source({"_VictoryRoad2FMoltresBattleText"}, function()
+                    state:advance()
+                end)
+            end
             return true
         end
-        if state.plan.scene_script == "moltres-return" then
+        if state.plan.scene_script == "moltres-return" or state.plan.scene_script == "static-return" then
             if KantoScenes and KantoScenes.reconcileActors then
                 KantoScenes.reconcileActors(state.game)
             end
@@ -2028,9 +2103,16 @@ function EndgameStory.advanceScene(state)
         state:fail("unsupported-endgame-scene")
         return true
     end
-    if state.plan.scene_script == "moltres" and state.endgameScene.phase == "text" then
+    if (state.plan.scene_script == "moltres" or state.plan.scene_script == "static")
+        and state.endgameScene.phase == "text" then
         state.endgameScene.phase = "battle"
-        local request <const> = EndgameStory.moltresRequest(state.session:flags().quest)
+        local request
+        if state.plan.scene_script == "static" then
+            local row <const> = assert(staticById(state.plan.static_id), "power plant static")
+            request = EndgameStory.staticRequest(row, state.session:flags().quest)
+        else
+            request = EndgameStory.moltresRequest(state.session:flags().quest)
+        end
         local ok, reason = FieldBattle.startSourceEncounter(state.game, request)
         if not ok then
             state:fail(reason)

@@ -261,6 +261,27 @@ class VermilionPreparationTests(unittest.TestCase):
             self.assertNotRegex(raw.decode(), r'\\u[0-9a-fA-F]{4}', name)
             self.assertEqual(g.canonical(json.loads(raw)), raw, name)
         self.assertIn('¥', self.artifacts['dialogue.json'].decode())
+        from tools.generate_cerulean_content import text_recipes as cerulean_recipes
+        self.check_semicolon_comments(g.text_recipes)
+        self.check_semicolon_comments(cerulean_recipes)
+
+    def check_semicolon_comments(self, parse):
+        # A semicolon inside quotes is text. A semicolon outside quotes is a comment.
+        quoted = parse('_Sample::\n\ttext "Diary; Sept. 1"\n\tdone\n')
+        self.assertEqual(quoted['_Sample'][0]['op'], 'text')
+        self.assertEqual(quoted['_Sample'][0]['text'], 'Diary; Sept. 1')
+        trailed = parse('_Sample::\n\ttext "Hello" ; trailing\n\tdone\n')
+        self.assertEqual((trailed['_Sample'][0]['op'], trailed['_Sample'][0]['text']), ('text', 'Hello'))
+        both = parse('_Sample::\n\ttext "Diary; Sept. 1" ; note\n\tdone\n')
+        self.assertEqual((both['_Sample'][0]['op'], both['_Sample'][0]['text']), ('text', 'Diary; Sept. 1'))
+        commented = parse('_Sample::\n\ttext "Hello" ; say "no"\n\tdone\n')
+        self.assertEqual((commented['_Sample'][0]['op'], commented['_Sample'][0]['text']), ('text', 'Hello'))
+        labels = parse('_First::\n\ttext "one"\nPrivate: ; "not text"\n\ttext "hidden"\n_Second:: ; next\n\ttext "two"\n')
+        self.assertEqual([row.get('text') for row in labels['_First']], ['one'])
+        self.assertEqual([row.get('text') for row in labels['_Second']], ['two'])
+        diary = parse((self.ref / 'text/PokemonMansionB1F.asm').read_text())
+        row = diary['_PokemonMansionB1FDiaryText'][0]
+        self.assertEqual((row['op'], row['text']), ('text', 'Diary; Sept. 1'))
 
     def test_text_lines_events_and_reservations_are_complete_disjoint(self):
         for record in self.texts.values():

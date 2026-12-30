@@ -93,5 +93,8 @@ function KantoScenes.install()
         end,
         interact=TutorialEscort.tryInteract,
     })
+    -- Parked maps stay out through the content-cache pins. Do not wrap
+    -- SourceEvents._registerContent; this is the one package registration.
+    CeruleanContent.registerPackage("zRemainder", "data/zRemainder/")
     installed = true
 end

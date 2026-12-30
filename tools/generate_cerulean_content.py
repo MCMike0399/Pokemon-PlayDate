@@ -101,6 +101,17 @@ def sections(text):
             for i, m in enumerate(matches)}
 
 
+def strip_comment(line):
+    """Cut at the first semicolon that is outside double quotes."""
+    quoted = False
+    for index, char in enumerate(line):
+        if char == '"':
+            quoted = not quoted
+        elif char == ';' and not quoted:
+            return line[:index]
+    return line
+
+
 def text_recipes(text):
     """Keep imported underscore recipes inside their actual global ASM body.
 
@@ -109,8 +120,8 @@ def text_recipes(text):
     """
     result, label = {}, None
     for number, line in enumerate(text.splitlines(), 1):
-        clean = line.split(';', 1)[0].strip()
-        found = re.fullmatch(r'(\w+)::?', line.split(';', 1)[0].rstrip())
+        clean = strip_comment(line).strip()
+        found = re.fullmatch(r'(\w+)::?', strip_comment(line).rstrip())
         if found:
             label = found[1] if found[1].startswith('_') else None
             if label:
