@@ -271,7 +271,13 @@ function BagState:chooseTarget(id)
         end
         return ok, reason
     end
-    if item.effect == "unsupported" and not Evolution.isStone(id) and not Teaching.isMachine(id) then self:showMessage("That item can't be used here."); return end
+    local effect = item.effect
+    local fieldOnly = effect == "unsupported" or effect == "ball" or effect == "field"
+        or effect == "rod" or effect == "elsewhere" or effect == "blocked" or effect == "passive"
+    if fieldOnly and not Evolution.isStone(id) and not Teaching.isMachine(id) then
+        self:showMessage("That item can't be used here.")
+        return
+    end
     if self.game.session:party():count() == 0 then self:showMessage("You have no POKEMON yet."); return end
     local visit,session=self.visit,self.session
     local members=session:party():members()
@@ -327,8 +333,9 @@ function BagState:actions(id)
                     return
                 end
                 if choice == 2 then
-                    local ok = session:inventory():consume(id, 1)
-                    self:showMessage(ok and "Threw away one " .. ItemData.definitions[id].name .. "."
+                    local ok, why = session:inventory():toss(id, 1)
+                    self:showMessage((ok and "Threw away one " .. ItemData.definitions[id].name .. ".")
+                        or (why == "important-item" and "That's too important to toss.")
                         or "That item is no longer in your bag.")
                 else
                     self.phase = "list"
