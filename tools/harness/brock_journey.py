@@ -340,6 +340,25 @@ class BrockJourney(ParcelJourney):
             else:raise ProtocolError('unknown native evolution phase: '+str(phase))
         raise ProtocolError('evolution UI exceeded bounded inputs')
 
+    def finish_catch_pages(self):
+        # BattleState opens these over a catch whose phase is already ended.
+        # last_battle_outcome stays the previous fight until the ended phase
+        # is the input target again and A emits battleEnd.
+        battle=self.state.get('battle') or {}
+        if not (battle.get('phase')=='ended' and battle.get('outcome')=='caught'
+                and lookup(self.state,'last_battle_outcome.kind')!='caught'):
+            return False
+        root=self.state.get('root')
+        if root=='dialog':
+            self.dialog()
+        elif root=='naming':
+            self.dismiss_nickname()
+        elif root=='pokedex':
+            self.send('press a')
+        else:
+            return False
+        return True
+
     def battle(self,name,strategy='attack',expected=None):
         self._coverage_tries=0
         self._coverage_switch=False
@@ -359,6 +378,10 @@ class BrockJourney(ParcelJourney):
                 index=chooser() if chooser else next((i for i,m in enumerate(members,1)if i!=active and m['hp']>0),None)
                 if index is None:raise ProtocolError('forced switch has no conscious reserve')
                 self.select('party_ui.selected',index);self.send('press a');continue
+            # Dex, source entry, and nickname cover the ended catch before
+            # emitEnd writes last_battle_outcome. Stay in this loop until that
+            # write; a later root is a real exit.
+            if self.finish_catch_pages():continue
             if root!='battle':break
             battle=self.state['battle'];phase=battle['phase']
             for info in sequence(battle.get('legal_moves',[]),'battle.legal_moves'):self.observed_moves[info['key']]=info

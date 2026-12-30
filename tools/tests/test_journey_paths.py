@@ -507,6 +507,35 @@ class JourneySnapshotPaths(unittest.TestCase):
         opened = self._until_move_checkpoint(waited)
         self.assertEqual(opened[-3:], [("press a",), ("wait 8",), ("shot rival-moves-00",)])
 
+    def test_catch_pages_stay_inside_the_battle_until_the_outcome_is_published(self):
+        # The dex dialog, source page, and nickname question cover the ended
+        # catch before last_battle_outcome is written. Those pages stay in the
+        # battle loop. Once the outcome is caught, the loop may leave.
+        from tools.harness.brock_journey import BrockJourney
+        journey = object.__new__(BrockJourney)
+        journey.state = {
+            "root": "dialog",
+            "battle": {"phase": "ended", "outcome": "caught"},
+            "last_battle_outcome": {"kind": "run"},
+        }
+        seen = []
+        journey.dialog = lambda: seen.append("dialog")
+        journey.dismiss_nickname = lambda: seen.append("naming")
+        journey.send = lambda *commands: seen.append(commands)
+        self.assertTrue(journey.finish_catch_pages())
+        self.assertEqual(seen, ["dialog"])
+        journey.state["root"] = "pokedex"
+        self.assertTrue(journey.finish_catch_pages())
+        self.assertEqual(seen[-1], ("press a",))
+        journey.state["root"] = "naming"
+        self.assertTrue(journey.finish_catch_pages())
+        self.assertEqual(seen[-1], "naming")
+        journey.state["last_battle_outcome"] = {"kind": "caught"}
+        self.assertFalse(journey.finish_catch_pages())
+        journey.state["root"] = "overworld"
+        journey.state["last_battle_outcome"] = {"kind": "run"}
+        self.assertFalse(journey.finish_catch_pages())
+
     def test_command_stops_when_move_select_never_opens(self):
         driver = self._command_battle("never")
         with self.assertRaisesRegex(ProtocolError, "move select did not open"):
