@@ -3,6 +3,7 @@
 No process or mailbox ownership here: the runner passes its already-owned Client.
 """
 from pathlib import Path
+from tools.harness.journey_client import JourneyClient
 from tools.harness.protocol import ProtocolError, atomic_json
 
 DIRECTIONS = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
@@ -35,7 +36,7 @@ class Journey:
                         "recordings": self.recordings, "fixtures": self.fixtures}
 
     def send(self, *commands):
-        result = self.client.send(list(commands), timeout=60, max_frames=1800)
+        result = JourneyClient(self.client).send(list(commands), timeout=60, max_frames=1800)
         self.state = result["snapshot"]
         for command in commands:
             if isinstance(command, str):

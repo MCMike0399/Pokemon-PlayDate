@@ -10,6 +10,7 @@ import sys
 import threading
 import time
 
+from tools.harness.journey_client import JourneyClient
 from tools.harness.protocol import Client, ProtocolError, atomic_json
 
 # Only these protocol publications are removed between stopped processes.
@@ -1047,7 +1048,7 @@ def run(args, scenario, metadata, output, data, owner, runner):
                     atomic_json(evidence / 'process.json', record); publish()
                     client.history = JourneyHistory(args, metadata, output, evidence, process, client, startup)
                 # No prior ready exists, and the old publisher is confirmed dead.
-                ready = client.ready(args.ready_timeout)
+                ready = JourneyClient(client).ready(args.ready_timeout)
                 if process.poll() is not None:
                     raise ProtocolError('Simulator exited during fresh ready handshake')
                 if generation > 1 and durable_hashes(data) != expected_durable:
@@ -1068,7 +1069,7 @@ def run(args, scenario, metadata, output, data, owner, runner):
                     record['journey_summary']='journey-summary.json'
                 else:
                     for commands in group['requests']:
-                        result = client.send(commands, args.timeout, args.max_frames)
+                        result = JourneyClient(client).send(commands, args.timeout, args.max_frames)
                         runner.verify_request_outputs(commands, result, output)
                     prior_receipt=None
                 for path in group.get('outputs', []):

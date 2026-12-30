@@ -2,6 +2,7 @@
 import copy
 import hashlib
 from pathlib import Path
+from tools.harness.journey_client import JourneyClient
 from tools.harness.journeys import Journey, lookup
 from tools.harness.protocol import ProtocolError, atomic_json
 
@@ -171,7 +172,7 @@ class MotionJourney(Journey):
     def continue_frames(self):
         # Keep install and first eligible world update in one request, so host
         # response/poll latency cannot move the first-render observation boundary.
-        result=self.client.send(['record motion-continue-boundary 3','press a','snapshot'],timeout=60,max_frames=1800)
+        result=JourneyClient(self.client).send(['record motion-continue-boundary 3','press a','snapshot'],timeout=60,max_frames=1800)
         entries=result.get('results')
         if not isinstance(entries,list)or len(entries)!=3 or any(entry.get('command')!=i or entry.get('status')!='ok' for i,entry in enumerate(entries,1)):
             raise ProtocolError('Continue boundary requires three exact completed command snapshots')

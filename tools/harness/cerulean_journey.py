@@ -14,6 +14,7 @@ from pathlib import Path
 from tools.harness.brock_journey import BrockJourney, FAMILIES, NaturalBlackout, SourceGeometry, boolean_map
 from tools.harness.journeys import DIRECTIONS, lookup
 from tools.harness.parcel_journey import load_geometry, sequence, REVISION
+from tools.harness.journey_client import JourneyClient
 from tools.harness.protocol import ProtocolError, atomic_json
 
 
@@ -420,7 +421,7 @@ class CeruleanJourney(BrockJourney):
         self.actions += 1
         if self.actions > self.config.get("max_actions", 6000):
             raise ProtocolError("Cerulean observation action bound exceeded")
-        result = self.client.send([{"op": "observe", "args": [kind]}], timeout=60, max_frames=1800)
+        result = JourneyClient(self.client).send([{"op": "observe", "args": [kind]}], timeout=60, max_frames=1800)
         self.state = result["snapshot"]
         rows = result.get("results")
         if not isinstance(rows, list) or len(rows) != 1 or rows[0].get("op") != "observe" or rows[0].get("status") != "ok":
