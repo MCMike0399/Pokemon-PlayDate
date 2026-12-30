@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1732,
+    "pure-host": 1733,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -669,6 +669,7 @@
     "tools.tests.test_journey_history.JourneyHistoryTests.test_startup_stale_ack_and_replayed_publication_refuse": "pure-host",
     "tools.tests.test_journey_history.JourneyHistoryTests.test_startup_wrong_identity_stage_or_generation_poison_without_ack": "pure-host",
     "tools.tests.test_journey_parcel_fainted_lead.FaintedLeadParcelTests.test_fainted_lead_presses_the_party_slot_before_run": "pure-host",
+    "tools.tests.test_journey_paths.JourneySnapshotPaths.test_journey_commands_pass_through_the_client_adapter": "pure-host",
     "tools.tests.test_journey_paths.JourneySnapshotPaths.test_nested_records_and_false_values_are_retained": "pure-host",
     "tools.tests.test_journey_paths.JourneySnapshotPaths.test_one_based_moves_match_runtime_paths": "pure-host",
     "tools.tests.test_jump_art.JumpArtTests.test_candidate_rejects_source_and_reference_mutation_and_never_overwrites": "pure-host",
