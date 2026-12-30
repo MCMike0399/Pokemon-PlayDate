@@ -21,6 +21,9 @@ NAMES = {"Route1": "pokered:ROUTE_1", "ViridianCity": "pokered:VIRIDIAN_CITY",
 # Story leaves the player in the imported lab. Its session id is not the
 # authored registry key, and the padded OaksLab geometry stays keyed oaks_lab.
 LAB_ZONE_ID = "pokered:OAKS_LAB"
+# After the story warp, leaving the lab publishes the imported Pallet id.
+# The padded PalletTown geometry stays keyed pallet_town.
+PALLET_ZONE_ID = "pokered:PALLET_TOWN"
 KEYS = {"pallet_town": "pallet_town", "oaks_lab": "oaks_lab", **{v: k for k, v in NAMES.items()}}
 FLAGS = ("EVENT_GOT_OAKS_PARCEL", "EVENT_OAK_GOT_PARCEL", "EVENT_GOT_POKEDEX")
 DEPENDENCIES = {
@@ -379,7 +382,16 @@ def load_geometry(evidence, require_authored=True):
 def geometry_key(zone_id):
     if zone_id == LAB_ZONE_ID:
         return "oaks_lab"
+    if zone_id == PALLET_ZONE_ID:
+        return "pallet_town"
     return zone_id
+
+
+def connection_zone_id(label):
+    """The Pallet door label is the geometry key. The story warp publishes the pokered id."""
+    if label == "pallet_town":
+        return PALLET_ZONE_ID
+    return label
 
 
 def project_connection(models, zone, point, direction):
@@ -396,7 +408,7 @@ def project_connection(models, zone, point, direction):
     seam = pin["adapter_proposals"]["pallet_route1"]
     authored = [tuple(p) for p in seam["authored_pallet_north_cells"]]
     imported = [tuple(p) for p in seam["imported_route1_south_cells"]]
-    if zone == "pallet_town" and direction == "up" and point in authored:
+    if geometry_key(zone) == "pallet_town" and direction == "up" and point in authored:
         return NAMES["Route1"], imported[authored.index(point)]
     if zone == NAMES["Route1"] and direction == "down" and point in imported:
         return "pallet_town", authored[imported.index(point)]
@@ -692,7 +704,7 @@ class ParcelJourney(Journey):
             raise ProtocolError("requested connection disagrees with pinned source/header transformation")
         self.send("press " + direction, "wait 12")
         self.drain()
-        self.require(zone_id=zone, **{"player.x": destination[0], "player.y": destination[1]})
+        self.require(zone_id=connection_zone_id(zone), **{"player.x": destination[0], "player.y": destination[1]})
         self.summary["navigation"].append({"connection_from": before, "direction": direction,
                                            "connection_to": zone, "destination": destination})
 

@@ -6,7 +6,8 @@ import tempfile
 import unittest
 
 from tools.harness.parcel_journey import (
-    LAB_ENTRY, LAB_EXIT, LAB_ZONE_ID, PALLET_LAB_DOOR, PALLET_OUTSIDE_LAB, Geometry, ParcelJourney, NAMES,
+    LAB_ENTRY, LAB_EXIT, LAB_ZONE_ID, PALLET_LAB_DOOR, PALLET_OUTSIDE_LAB, PALLET_ZONE_ID,
+    Geometry, ParcelJourney, NAMES,
     ProtocolError, load_geometry, offline_plan, project_connection,
 )
 
@@ -153,6 +154,15 @@ class ParcelPlannerTests(unittest.TestCase):
         journey.leave_lab()
         self.assertEqual(seen, [("navigate", LAB_EXIT), ("cross", ("down", "pallet_town", PALLET_OUTSIDE_LAB))])
 
+    def test_live_pallet_zone_uses_the_padded_pallet_geometry(self):
+        # The lab exit stores pokered:PALLET_TOWN. Walking still uses padded Pallet.
+        journey = object.__new__(ParcelJourney)
+        sentinel = object()
+        journey.models = {"pallet_town": sentinel}
+        journey.state = {"zone_id": PALLET_ZONE_ID}
+        self.assertEqual(PALLET_ZONE_ID, "pokered:PALLET_TOWN")
+        self.assertIs(journey.model(), sentinel)
+
     def test_natural_rejects_outcome_fixture_and_failure_writes_normal_summary(self):
         from tools.harness.parcel_journey import run
         with tempfile.TemporaryDirectory() as directory:
@@ -171,6 +181,30 @@ class PinnedParcelPlannerTests(unittest.TestCase):
     def setUpClass(cls):
         cls.evidence = Path(os.environ["PARCEL_BUNDLE_SOURCE"])
         cls.models = load_geometry(cls.evidence)
+
+    def test_lab_exit_lands_on_the_imported_pallet_id(self):
+        # The door label stays pallet_town. The story map id after the step is imported.
+        journey = object.__new__(ParcelJourney)
+        journey.models = self.models
+        journey.summary = {"navigation": []}
+        journey.state = {
+            "root": "overworld",
+            "zone_id": LAB_ZONE_ID,
+            "player": {"x": LAB_EXIT[0], "y": LAB_EXIT[1], "settled": True},
+        }
+
+        def send(*_commands):
+            journey.state = {
+                "root": "overworld",
+                "zone_id": PALLET_ZONE_ID,
+                "player": {"x": PALLET_OUTSIDE_LAB[0], "y": PALLET_OUTSIDE_LAB[1], "settled": True},
+            }
+
+        journey.send = send
+        journey.drain = lambda: None
+        journey.cross("down", "pallet_town", PALLET_OUTSIDE_LAB)
+        self.assertEqual(journey.state["zone_id"], PALLET_ZONE_ID)
+        self.assertIs(journey.model(), self.models["pallet_town"])
 
     def test_all_required_source_routes_exist_and_south_route_uses_real_ledges(self):
         plan = offline_plan(self.evidence)
@@ -197,6 +231,10 @@ class PinnedParcelPlannerTests(unittest.TestCase):
         self.assertEqual(
             project_connection(self.models, LAB_ZONE_ID, LAB_EXIT, "down"),
             ("pallet_town", PALLET_OUTSIDE_LAB),
+        )
+        self.assertEqual(
+            project_connection(self.models, PALLET_ZONE_ID, (9, 0), "up"),
+            (route, (10, 35)),
         )
         self.assertEqual(project_connection(self.models, city, (20, 35), "down"), (route, (10, 0)))
         with self.assertRaises(ProtocolError):
