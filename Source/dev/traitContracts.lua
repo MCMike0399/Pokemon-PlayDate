@@ -145,5 +145,30 @@ function TraitContracts.run()
   local p=assert(Specimen.create("pikachu",5,"wild",RulesRNG.new(91)));local game=owned(p);assert(game.session:inventory():add("thunderStone",1));local history=cp(p.sexProvenance);local sex=p:getSex();local before=RulesRNG.snapshot()
   assert(Evolution.complete(assert(Evolution.prepare(game.session,p,{kind="stone",item="thunderStone"}))));eq(p.species,"raichu");eq(p:getSex(),sex);same(history,p.sexProvenance);eq(p.heldItem,"lightBall");eq(game.session:party():get(2),p);assert(PokemonCodec.encode(p));same(before,RulesRNG.snapshot())
  end)
+ test("Party and Storage round trip keeps sex Light Ball effort moves and choices",function()
+  local ivs={hp=31,atk=0,def=15,spa=7,spd=21,spe=30}
+  local evs={hp=4,atk=0,def=8,spa=0,spd=0,spe=12}
+  local p=Pokemon("pikachu",12,{natureId=3,abilitySlot="hidden",heldItem="lightBall",sex="male",ivs=ivs,evs=evs})
+  local move=p.moves[1]
+  p.pp[move]=2
+  local guard=0
+  while #p:getPendingMoveChoices()==0 and p.level<40 do
+    guard=guard+1
+    assert(guard<30)
+    p:gainXP(p:xpForLevel(p.level+1)-p.xp)
+  end
+  assert(#p:getPendingMoveChoices()>0)
+  local choice=p:getPendingMoveChoices()[1]
+  local party=Party();assert(party:add(p))
+  local again=assert(Party.fromData(assert(party:toData(PokemonCodec.encode)),PokemonCodec.decode))
+  local q=again:get(1)
+  eq(q.heldItem,"lightBall");eq(q:getSex(),"male");eq(q.sexProvenance.kind,"explicit");eq(q.natureId,3);eq(q.abilitySlot,"hidden");eq(q:ability(),31)
+  eq(q.ivs.hp,31);eq(q.evs.spe,12);eq(q.pp[move],2);eq(q:getPendingMoveChoices()[1].move,choice.move);eq(q.acquisition.kind,"neutral")
+  assert(again:add(Pokemon("rattata",5)))
+  local storage=Storage();assert(storage:deposit(again,1))
+  local boxed=assert(Storage.fromData(assert(storage:toData(PokemonCodec.encode)),PokemonCodec.decode))
+  local stored=boxed:get(1)
+  eq(stored.heldItem,"lightBall");eq(stored:getSex(),"male");eq(stored.pp[move],2);eq(stored:getPendingMoveChoices()[1].id,choice.id)
+ end)
  eq(GameSession.activeRNGSession(),previousOwner);RulesRNG.restore(saved);return report
 end
