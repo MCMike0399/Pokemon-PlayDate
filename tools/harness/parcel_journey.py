@@ -41,7 +41,8 @@ DEPENDENCIES = {
 }
 # Source/data/maps.lua registerPalletZones. The lab is padded by 1 to width 13.
 # Pallet stays pad 0, width 20. Source collision leaves (9, 0) blocked.
-# The north gap the story map walks is (10, 0) and (11, 0).
+# The imported north gap is (10, 0) and (11, 0). The story zone opens (9, 0)
+# because Route 1's south edge uses that cell.
 PALLET_PAD, PALLET_WIDTH = 0, 20
 LAB_PAD, LAB_WIDTH = 1, 13
 PALLET_DOORS = (
@@ -355,6 +356,10 @@ def _imported_pallet_startup(evidence, manifest):
     for spec in _STARTUP_SPECS:
         data = json.loads(_staged_map_bytes(evidence, manifest, spec["relative"]).decode())
         models[spec["key"]] = _startup_geometry(spec, data)
+        if spec["key"] == "pallet_town":
+            # maps.lua opens (9, 0) only on the story zone. The imported grid stays shut.
+            story = dict(spec, key="pallet_story", open=((9, 0),))
+            models["pallet_story"] = _startup_geometry(story, data)
     return models
 
 
@@ -383,27 +388,50 @@ def load_geometry(evidence, require_authored=True):
 def geometry_key(zone_id):
     if zone_id == LAB_ZONE_ID:
         return "oaks_lab"
+    if zone_id == "pallet_town":
+        return "pallet_story"
     if zone_id == PALLET_ZONE_ID:
         return "pallet_town"
     return zone_id
 
 
 def connection_zone_id(label):
-    """The Pallet door label is the geometry key. The story warp publishes the pokered id."""
+    """The Pallet door label is the geometry key. The lab warp publishes the pokered id."""
     if label == "pallet_town":
         return PALLET_ZONE_ID
     return label
 
 
-def project_connection(models, zone, point, direction):
-    """Project source headers and authored edge doors.
+def arrival_zone_id(label, point):
+    """Route 1's south edge publishes the story id. The lab door publishes the imported id."""
+    if label == "pallet_town" and point[1] == 0:
+        return "pallet_town"
+    return connection_zone_id(label)
 
-    The story Pallet map follows the source header, adjustment 0. The
-    review-candidate seam shifts that gap by one cell and is not walked.
+
+def project_connection(models, zone, point, direction):
+    """Project source headers and the Route 1 story seam.
+
+    Leaving imported Pallet uses the source header, adjustment 0.
+    KantoSlice.connection sends Route 1 (10, 35) and (11, 35) down to
+    story pallet_town one cell west, and the reverse step one cell east.
     """
     model = models[geometry_key(zone)]
     if not model.inside(point) or model.collision[point[1]][point[0]]:
         raise ProtocolError("connection origin is not passable source geometry")
+    route_id = NAMES["Route1"]
+    if zone == route_id and direction == "down" and point[1] == 35 and point[0] in (10, 11):
+        destination = (point[0] - 1, 0)
+        story = models["pallet_story"]
+        if not story.inside(destination) or story.collision[destination[1]][destination[0]]:
+            raise ProtocolError("source header connection arrives outside/passability mismatch")
+        return "pallet_town", destination
+    if zone == "pallet_town" and direction == "up" and point[1] == 0 and point[0] in (9, 10):
+        destination = (point[0] + 1, 35)
+        route = models[route_id]
+        if not route.inside(destination) or route.collision[destination[1]][destination[0]]:
+            raise ProtocolError("source header connection arrives outside/passability mismatch")
+        return route_id, destination
     for door in model.doors:
         if (door["x"], door["y"]) == point and door.get("edge") == direction:
             return door["to"], (door["toX"], door["toY"])
@@ -707,7 +735,7 @@ class ParcelJourney(Journey):
             raise ProtocolError("requested connection disagrees with pinned source/header transformation")
         self.send("press " + direction, "wait 12")
         self.drain()
-        self.require(zone_id=connection_zone_id(zone), **{"player.x": destination[0], "player.y": destination[1]})
+        self.require(zone_id=arrival_zone_id(zone, destination), **{"player.x": destination[0], "player.y": destination[1]})
         self.summary["navigation"].append({"connection_from": before, "direction": direction,
                                            "connection_to": zone, "destination": destination})
 
@@ -760,7 +788,7 @@ class ParcelJourney(Journey):
         self.navigate((20, 35))
         self.cross("down", NAMES["Route1"], (10, 0))
         self.navigate((10, 35))
-        self.cross("down", "pallet_town", (10, 0))
+        self.cross("down", "pallet_town", (9, 0))
         self.navigate((PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"]), transition=LAB_ZONE_ID)
         self.require(zone_id=LAB_ZONE_ID)
         self.interact(name="OAK")
@@ -996,7 +1024,7 @@ def offline_plan(evidence):
         (NAMES["ViridianMart"], (4, 5), (5, 7)),
         (NAMES["ViridianCity"], (29, 20), (20, 35)),
         (NAMES["Route1"], (10, 0), (10, 35)),
-        ("pallet_town", (10, 0), (PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"])),
+        ("pallet_story", (9, 0), (PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"])),
         ("oaks_lab", LAB_ENTRY, (5, 4)),
         (NAMES["ViridianCity"], (29, 20), (23, 25)),
         (NAMES["ViridianPokecenter"], (3, 6), (3, 3)),

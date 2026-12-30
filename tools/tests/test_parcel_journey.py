@@ -221,6 +221,30 @@ class PinnedParcelPlannerTests(unittest.TestCase):
         self.assertEqual(journey.state["zone_id"], PALLET_ZONE_ID)
         self.assertIs(journey.model(), self.models["pallet_town"])
 
+    def test_route_return_lands_on_the_story_pallet(self):
+        # KantoSlice sends Route 1 (10, 35) to story pallet_town (9, 0).
+        journey = object.__new__(ParcelJourney)
+        journey.models = self.models
+        journey.summary = {"navigation": []}
+        journey.state = {
+            "root": "overworld",
+            "zone_id": NAMES["Route1"],
+            "player": {"x": 10, "y": 35, "settled": True},
+        }
+
+        def send(*_commands):
+            journey.state = {
+                "root": "overworld",
+                "zone_id": "pallet_town",
+                "player": {"x": 9, "y": 0, "settled": True},
+            }
+
+        journey.send = send
+        journey.drain = lambda: None
+        journey.cross("down", "pallet_town", (9, 0))
+        self.assertEqual(journey.state["zone_id"], "pallet_town")
+        self.assertIs(journey.model(), self.models["pallet_story"])
+
     def test_all_required_source_routes_exist_and_south_route_uses_real_ledges(self):
         plan = offline_plan(self.evidence)
         self.assertFalse(plan["ok"])
@@ -239,20 +263,19 @@ class PinnedParcelPlannerTests(unittest.TestCase):
     def test_source_header_offsets_custom_pallet_seam_and_invalid_exits(self):
         route, city = NAMES["Route1"], NAMES["ViridianCity"]
         for x in (10, 11):
-            target, point = project_connection(self.models, "pallet_town", (x, 0), "up")
+            target, point = project_connection(self.models, PALLET_ZONE_ID, (x, 0), "up")
             self.assertEqual((target, point), (route, (x, 35)))
-            self.assertEqual(project_connection(self.models, target, point, "down"), ("pallet_town", (x, 0)))
+            # Route 1 south is the authored seam, one cell west of the header.
+            self.assertEqual(project_connection(self.models, target, point, "down"), ("pallet_town", (x - 1, 0)))
+        self.assertEqual(project_connection(self.models, "pallet_town", (9, 0), "up"), (route, (10, 35)))
+        self.assertEqual(project_connection(self.models, "pallet_town", (10, 0), "up"), (route, (11, 35)))
         self.assertEqual(project_connection(self.models, route, (10, 0), "up"), (city, (20, 35)))
         self.assertEqual(
             project_connection(self.models, LAB_ZONE_ID, LAB_EXIT, "down"),
             ("pallet_town", PALLET_OUTSIDE_LAB),
         )
-        self.assertEqual(
-            project_connection(self.models, PALLET_ZONE_ID, (10, 0), "up"),
-            (route, (10, 35)),
-        )
         with self.assertRaises(ProtocolError):
-            project_connection(self.models, "pallet_town", (9, 0), "up")
+            project_connection(self.models, PALLET_ZONE_ID, (9, 0), "up")
         self.assertEqual(project_connection(self.models, city, (20, 35), "down"), (route, (10, 0)))
         with self.assertRaises(ProtocolError):
             project_connection(self.models, city, (19, 0), "up")
@@ -289,6 +312,7 @@ class PinnedParcelPlannerTests(unittest.TestCase):
         self.assertEqual((PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"]), (12, 11))
         self.assertEqual(pallet.collision[PALLET_LAB_DOOR["y"]][PALLET_LAB_DOOR["x"]], 0)
         self.assertEqual(pallet.collision[0][9], 1)
+        self.assertEqual(self.models["pallet_story"].collision[0][9], 0)
         self.assertEqual(pallet.collision[0][10], 0)
         plan = offline_plan(self.evidence)
         origins = [(segment["zone_id"], segment["origin"]) for segment in plan["segments"]]
