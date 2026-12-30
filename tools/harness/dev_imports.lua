@@ -5,6 +5,47 @@ import "dev/sliceCatalog"
 import "dev/sliceContracts"
 import "dev/worldContracts"
 import "dev/contracts"
+-- Suites that later suites call by global name stay installed. Every other
+-- contract module is dropped after its own run so the catalogue heap can fall.
+local harnessKeepContracts <const> = {
+    Contracts = true,
+    SessionContracts = true,
+    PartyBattleContracts = true,
+    KantoServicesContracts = true,
+    CeruleanSceneContracts = true,
+    CeruleanRoutesContracts = true,
+}
+local registerContract <const> = Contracts.register
+function Contracts.register(name, run)
+    local suite = registerContract(name, function(...)
+        local ok, result = pcall(run, ...)
+        for key, value in pairs(_G) do
+            if type(key) == "string" and type(value) == "table" and not harnessKeepContracts[key]
+                and key:find("Contract", 1, true) and value.run == run then
+                _G[key] = nil
+            end
+        end
+        if zoneRegistry then
+            for key, zone in pairs(zoneRegistry) do
+                if type(key) == "string" and key:sub(1, 9) == "contract_" and zone ~= currentZone then
+                    zoneRegistry[key] = nil
+                end
+            end
+        end
+        collectgarbage("collect")
+        if not ok then error(result, 0) end
+        return result
+    end)
+    suite.source = run
+    local info = debug.getinfo(run, "S")
+    local origin = info and (info.source or info.short_src) or ""
+    suite.file = origin:match("([%w_]+)%.lua")
+    for key, value in pairs(_G) do
+        if type(key) == "string" and type(value) == "table" and value.run == run then
+            suite.globalName = key
+        end
+    end
+end
 import "dev/sessionFixture"
 import "dev/learnsetContracts"
 import "dev/partyContracts"
