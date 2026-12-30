@@ -317,9 +317,14 @@ def durable_hashes(data):
         relative = path.relative_to(data)
         if path.is_symlink():
             raise ProtocolError('private Data contains symlink: ' + relative.as_posix())
-        if relative.parts[0] == 'recent' or relative.as_posix() in {'owner.lock', 'trace.jsonl', 'captures.jsonl', 'boot-trace.tsv'}:
+        name = relative.as_posix()
+        if relative.parts[0] == 'recent' or name in {'owner.lock', 'trace.jsonl', 'captures.jsonl', 'boot-trace.tsv'}:
             continue
-        if relative.as_posix() in TRANSIENT or relative.as_posix() in {name + '.tmp' for name in TRANSIENT}:
+        if name in TRANSIENT or name in {item + '.tmp' for item in TRANSIENT}:
+            continue
+        # Boot refreshes handshake files and the checksums beside them.
+        # Those checksums are not the save.
+        if name.endswith('.sha256') and name[:-len('.sha256')] in TRANSIENT:
             continue
         if path.is_file():
             result[relative.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()

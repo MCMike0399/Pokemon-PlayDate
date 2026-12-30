@@ -842,6 +842,19 @@ class BrockSegmentTests(unittest.TestCase):
             self.assertEqual(row['error'], kind)
             self.assertEqual(row['interruption'], kind)
 
+    def test_durable_hashes_keep_the_save_and_ignore_handshake_checksums(self):
+        from tools.harness.restarting import durable_hashes
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            data = Path(directory)
+            (data / 'adventure.a.json').write_bytes(b'original\0save')
+            (data / 'ready.json.sha256').write_text('old\n')
+            hashed = durable_hashes(data)
+            self.assertEqual(set(hashed), {'adventure.a.json'})
+            (data / 'ready.json.sha256').write_text('new\n')
+            self.assertEqual(durable_hashes(data), hashed)
+            (data / 'adventure.a.json').write_bytes(b'changed\0save')
+            self.assertNotEqual(durable_hashes(data)['adventure.a.json'], hashed['adventure.a.json'])
+
     def test_heavy_lock_probe_sees_a_held_lock_and_a_free_one(self):
         import fcntl
         from tools.harness.restarting import heavy_lock_busy
