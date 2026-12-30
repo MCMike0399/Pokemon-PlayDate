@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from tools.harness.parcel_journey import (
-    LAB_ENTRY, LAB_EXIT, PALLET_LAB_DOOR, PALLET_OUTSIDE_LAB, Geometry, ParcelJourney, NAMES,
+    LAB_ENTRY, LAB_EXIT, LAB_ZONE_ID, PALLET_LAB_DOOR, PALLET_OUTSIDE_LAB, Geometry, ParcelJourney, NAMES,
     ProtocolError, load_geometry, offline_plan, project_connection,
 )
 
@@ -139,6 +139,20 @@ class ParcelPlannerTests(unittest.TestCase):
             journey.select("battle.menu.selected",4)
             self.assertEqual(client.inputs,["right","down"])
 
+    def test_live_lab_zone_uses_the_padded_oaks_lab_geometry(self):
+        # The story warp stores pokered:OAKS_LAB. Leaving still uses the padded lab.
+        journey = object.__new__(ParcelJourney)
+        sentinel = object()
+        journey.models = {"oaks_lab": sentinel}
+        journey.state = {"zone_id": LAB_ZONE_ID}
+        self.assertEqual(LAB_ZONE_ID, "pokered:OAKS_LAB")
+        self.assertIs(journey.model(), sentinel)
+        seen = []
+        journey.navigate = lambda goals: seen.append(("navigate", goals))
+        journey.cross = lambda *args: seen.append(("cross", args))
+        journey.leave_lab()
+        self.assertEqual(seen, [("navigate", LAB_EXIT), ("cross", ("down", "pallet_town", PALLET_OUTSIDE_LAB))])
+
     def test_natural_rejects_outcome_fixture_and_failure_writes_normal_summary(self):
         from tools.harness.parcel_journey import run
         with tempfile.TemporaryDirectory() as directory:
@@ -180,6 +194,10 @@ class PinnedParcelPlannerTests(unittest.TestCase):
             self.assertEqual((target, point), (route, (x + 1, 35)))
             self.assertEqual(project_connection(self.models, target, point, "down"), ("pallet_town", (x, 0)))
         self.assertEqual(project_connection(self.models, route, (10, 0), "up"), (city, (20, 35)))
+        self.assertEqual(
+            project_connection(self.models, LAB_ZONE_ID, LAB_EXIT, "down"),
+            ("pallet_town", PALLET_OUTSIDE_LAB),
+        )
         self.assertEqual(project_connection(self.models, city, (20, 35), "down"), (route, (10, 0)))
         with self.assertRaises(ProtocolError):
             project_connection(self.models, city, (19, 0), "up")

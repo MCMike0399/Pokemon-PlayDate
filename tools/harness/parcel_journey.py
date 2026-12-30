@@ -18,6 +18,9 @@ from tools.harness.protocol import ProtocolError, atomic_json
 REVISION = "af519899719f0754965776faac0e836a3b906e6d"
 NAMES = {"Route1": "pokered:ROUTE_1", "ViridianCity": "pokered:VIRIDIAN_CITY",
          "ViridianMart": "pokered:VIRIDIAN_MART", "ViridianPokecenter": "pokered:VIRIDIAN_POKECENTER"}
+# Story leaves the player in the imported lab. Its session id is not the
+# authored registry key, and the padded OaksLab geometry stays keyed oaks_lab.
+LAB_ZONE_ID = "pokered:OAKS_LAB"
 KEYS = {"pallet_town": "pallet_town", "oaks_lab": "oaks_lab", **{v: k for k, v in NAMES.items()}}
 FLAGS = ("EVENT_GOT_OAKS_PARCEL", "EVENT_OAK_GOT_PARCEL", "EVENT_GOT_POKEDEX")
 DEPENDENCIES = {
@@ -373,9 +376,15 @@ def load_geometry(evidence, require_authored=True):
     return models
 
 
+def geometry_key(zone_id):
+    if zone_id == LAB_ZONE_ID:
+        return "oaks_lab"
+    return zone_id
+
+
 def project_connection(models, zone, point, direction):
     """Project only source headers, authored edge doors, or the reviewed Pallet seam."""
-    model = models[zone]
+    model = models[geometry_key(zone)]
     if not model.inside(point) or model.collision[point[1]][point[0]]:
         raise ProtocolError("connection origin is not passable source geometry")
     for door in model.doors:
@@ -495,9 +504,10 @@ class ParcelJourney(Journey):
         return sequence(lookup(self.state, "session.party.members"), "session.party.members")
 
     def model(self):
-        key = self.state.get("zone_id")
+        zone_id = self.state.get("zone_id")
+        key = geometry_key(zone_id)
         if key not in self.models:
-            raise ProtocolError("parcel navigation reached unsupported zone: " + str(key))
+            raise ProtocolError("parcel navigation reached unsupported zone: " + str(zone_id))
         return self.models[key]
 
     def position(self):
@@ -709,7 +719,7 @@ class ParcelJourney(Journey):
         self.drain(stop_phase=stop_phase)
 
     def leave_lab(self):
-        self.require(zone_id="oaks_lab")
+        self.require(zone_id=LAB_ZONE_ID)
         self.navigate(LAB_EXIT)
         self.cross("down", "pallet_town", PALLET_OUTSIDE_LAB)
 
@@ -736,8 +746,8 @@ class ParcelJourney(Journey):
         self.cross("down", NAMES["Route1"], (10, 0))
         self.navigate((10, 35))
         self.cross("down", "pallet_town", (9, 0))
-        self.navigate((PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"]), transition="oaks_lab")
-        self.require(zone_id="oaks_lab")
+        self.navigate((PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"]), transition=LAB_ZONE_ID)
+        self.require(zone_id=LAB_ZONE_ID)
         self.interact(name="OAK")
         if not self.flag("EVENT_OAK_GOT_PARCEL") or not self.flag("EVENT_GOT_POKEDEX") or self.quantity("oaksParcel") != 0:
             raise ProtocolError("Oak dialogue did not atomically consume parcel/unlock Pokédex")
