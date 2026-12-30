@@ -1,4 +1,5 @@
 """Owned multi-process jobs. No Simulator or filesystem work at import time."""
+import fcntl
 import hashlib
 import json
 import os
@@ -1180,6 +1181,51 @@ class JourneyHistory:
             raise
 
 
+HEAVY_LOCK = "/var/tmp/pokemon-heavy.lock"
+
+
+def heavy_lock_busy(path=HEAVY_LOCK):
+    """True when another launcher holds the shared simulator lock.
+
+    The probe takes the lock and releases it. It does not wrap a launch.
+    """
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    else:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        return False
+    finally:
+        os.close(fd)
+
+
+def simulator_container_busy():
+    """True when a playdate-sim container is visible or docker cannot be asked."""
+    try:
+        proc = subprocess.run(
+            ["docker", "ps", "--format", "{{.Names}}"],
+            capture_output=True, text=True, timeout=5, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return True
+    if proc.returncode != 0:
+        return True
+    return any(line.startswith("playdate-sim-") for line in proc.stdout.splitlines())
+
+
+def wait_for_simulator_turn(output):
+    """Block until this process can start the launcher without sharing it.
+
+    A neighbor may restart the moment its case ends. Compiling does not hold
+    the lock, so the wait sits after the build and before the launcher.
+    """
+    while heavy_lock_busy() or simulator_container_busy():
+        if shutil.disk_usage(output).free < 31 * 1024 ** 3:
+            raise ProtocolError("journey admission requires 31 GiB disk headroom")
+        time.sleep(0.2)
+
+
 def run(args, scenario, metadata, output, data, owner, runner):
     """Run approved groups under the caller's uninterrupted global/private locks."""
     processes = []
@@ -1220,6 +1266,8 @@ def run(args, scenario, metadata, output, data, owner, runner):
                 runner.simulator_preflight()
                 if (metadata.get('history_clear') or sys.platform != 'darwin') and shutil.disk_usage(output).free < 31 * 1024**3:
                     raise ProtocolError('journey admission requires 31 GiB disk headroom')
+                if sys.platform != 'darwin':
+                    wait_for_simulator_turn(output)
                 if guard is not None:
                     guard.close()
                     if guard.budget == 'MEMORY_BUDGET':

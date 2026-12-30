@@ -842,6 +842,24 @@ class BrockSegmentTests(unittest.TestCase):
             self.assertEqual(row['error'], kind)
             self.assertEqual(row['interruption'], kind)
 
+    def test_heavy_lock_probe_sees_a_held_lock_and_a_free_one(self):
+        import fcntl
+        from tools.harness.restarting import heavy_lock_busy
+        fd, path = tempfile.mkstemp(dir='/var/tmp')
+        os.close(fd)
+        try:
+            self.assertFalse(heavy_lock_busy(path))
+            held = os.open(path, os.O_RDWR)
+            try:
+                fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.assertTrue(heavy_lock_busy(path))
+                fcntl.flock(held, fcntl.LOCK_UN)
+            finally:
+                os.close(held)
+            self.assertFalse(heavy_lock_busy(path))
+        finally:
+            os.unlink(path)
+
     def test_checkpoint_records_null_memory_when_no_simulator_sample_exists(self):
         class Client:
             def send(self, commands, timeout=60, max_frames=1800):
