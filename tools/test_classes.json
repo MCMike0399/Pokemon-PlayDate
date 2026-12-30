@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1730,
+    "pure-host": 1732,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -663,6 +663,8 @@
     "tools.tests.test_journey_parcel_fainted_lead.FaintedLeadParcelTests.test_fainted_lead_presses_the_party_slot_before_run": "pure-host",
     "tools.tests.test_journey_paths.JourneySnapshotPaths.test_checked_read_delegates_to_client_read": "pure-host",
     "tools.tests.test_journey_paths.JourneySnapshotPaths.test_checked_read_rejects_a_missing_or_non_object_reply": "pure-host",
+    "tools.tests.test_journey_paths.JourneySnapshotPaths.test_command_retries_a_until_move_select_opens": "pure-host",
+    "tools.tests.test_journey_paths.JourneySnapshotPaths.test_command_stops_when_move_select_never_opens": "pure-host",
     "tools.tests.test_journey_paths.JourneySnapshotPaths.test_interior_roundtrip_uses_imported_lab_landmarks": "pure-host",
     "tools.tests.test_journey_paths.JourneySnapshotPaths.test_intro_uses_padded_house_and_imported_lab": "pure-host",
     "tools.tests.test_journey_paths.JourneySnapshotPaths.test_journey_commands_pass_through_the_client_adapter": "pure-host",

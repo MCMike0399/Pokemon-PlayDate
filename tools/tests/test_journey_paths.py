@@ -371,3 +371,96 @@ class JourneySnapshotPaths(unittest.TestCase):
         self.assertEqual(lab[3][8], 1)
         for yy in range(5, 9):
             step_on(lab, 6, yy, "rival aisle")
+
+    def _command_battle(self, mode):
+        """One command turn, then a scripted win. `mode` decides when FIGHT opens."""
+        driver = object.__new__(Journey)
+        hold = tempfile.TemporaryDirectory(dir="/var/tmp")
+        self.addCleanup(hold.cleanup)
+        driver.evidence = Path(hold.name)
+        driver.checkpoints = []
+        driver.summary = {"checkpoints": driver.checkpoints}
+        driver.calls = []
+        battle = {
+            "phase": "command",
+            "introPhase": "ready",
+            "inMoveSelect": False,
+            "waiting": False,
+            "moveMenu": {"active": False, "selected": 1},
+            "player": {"hp": 20},
+            "enemy": {"hp": 12},
+        }
+        driver.state = {"root": "battle", "battle": battle}
+        closed_presses = {"n": 0}
+
+        def send(*commands):
+            driver.calls.append(commands)
+            if commands == ("press a",):
+                if battle["phase"] == "ended":
+                    driver.state = {"root": "overworld", "battle": battle}
+                    return driver.state
+                if battle.get("inMoveSelect"):
+                    battle["phase"] = "script"
+                    battle["inMoveSelect"] = False
+                    battle["waiting"] = False
+                    battle["moveMenu"] = {"active": False, "selected": 1}
+                    return driver.state
+                closed_presses["n"] += 1
+                if mode == "first" or (mode == "retry" and closed_presses["n"] >= 2):
+                    battle["inMoveSelect"] = True
+                    battle["moveMenu"] = {"active": True, "selected": 1}
+                return driver.state
+            if commands == ("wait 8",) and mode == "wait" and closed_presses["n"] >= 1:
+                battle["inMoveSelect"] = True
+                battle["moveMenu"] = {"active": True, "selected": 1}
+                return driver.state
+            if commands == ("wait 2",) and battle["phase"] == "script":
+                battle["waiting"] = True
+                return driver.state
+            if commands and isinstance(commands[0], str) and commands[0].startswith("record "):
+                battle["phase"] = "ended"
+                battle["enemy"]["hp"] = 0
+                battle["player"]["hp"] = 20
+                return driver.state
+            return driver.state
+
+        driver.send = send
+        return driver
+
+    def _until_move_checkpoint(self, driver):
+        prefix = []
+        for call in driver.calls:
+            prefix.append(call)
+            if call == ("shot rival-moves-00",):
+                return prefix
+        self.fail("move checkpoint was not recorded")
+
+    def test_command_retries_a_until_move_select_opens(self):
+        # A during the HP bar does not open FIGHT. The next A, after a short wait, does.
+        retry = self._command_battle("retry")
+        won, lost = retry.battle("rival")
+        self.assertEqual((won, lost), (True, False))
+        prefix = self._until_move_checkpoint(retry)
+        self.assertEqual(prefix[-4:], [("press a",), ("wait 8",), ("press a",), ("shot rival-moves-00",)])
+        self.assertEqual(retry.calls[len(prefix)], ("press a",))
+
+        # The same A opens FIGHT when the bar is already idle, with no extra wait.
+        first = self._command_battle("first")
+        self.assertEqual(first.battle("rival"), (True, False))
+        opened = self._until_move_checkpoint(first)
+        self.assertEqual(opened[-2:], [("press a",), ("shot rival-moves-00",)])
+        self.assertNotIn(("wait 8",), opened)
+
+        # A wait that opens the menu must not be followed by another A before the checkpoint.
+        waited = self._command_battle("wait")
+        self.assertEqual(waited.battle("rival"), (True, False))
+        opened = self._until_move_checkpoint(waited)
+        self.assertEqual(opened[-3:], [("press a",), ("wait 8",), ("shot rival-moves-00",)])
+
+    def test_command_stops_when_move_select_never_opens(self):
+        driver = self._command_battle("never")
+        with self.assertRaisesRegex(ProtocolError, "move select did not open"):
+            driver.battle("rival")
+        self.assertEqual(driver.calls.count(("press a",)), 6)
+        self.assertEqual(driver.calls.count(("wait 8",)), 6)
+        self.assertNotIn(("shot rival-moves-00",), driver.calls)

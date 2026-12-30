@@ -156,6 +156,25 @@ class Journey:
         self.send("press " + direction, "wait 2")
         self.require(**{"player.x": x, "player.y": y, "player.facing": direction, "player.settled": True})
 
+    def _move_select_open(self):
+        battle = self.state.get("battle") or {}
+        menu = battle.get("moveMenu") or {}
+        return bool(battle.get("inMoveSelect") and menu.get("active"))
+
+    def _open_move_select(self):
+        # BattleScene:handleInput returns while the HP bar is still moving,
+        # so the A that lands on that frame does not open FIGHT. Read the
+        # menu before every later press: a wait that opens it is not a selection.
+        for _ in range(6):
+            if self._move_select_open():
+                return
+            self.send("press a")
+            if self._move_select_open():
+                return
+            self.send("wait 8")
+        if not self._move_select_open():
+            raise ProtocolError("move select did not open")
+
     def battle(self, name, strategy="attack", expected=None):
         self.require(root="battle")
         self.await_value("battle.introPhase", "ready")
@@ -187,7 +206,7 @@ class Journey:
                     self.send("wait 12", "press a")
             elif phase == "command":
                 if not battle.get("inMoveSelect"):
-                    self.send("press a")
+                    self._open_move_select()
                     self.require(**{"battle.inMoveSelect": True, "battle.moveMenu.active": True})
                     self.checkpoint(name + f"-moves-{selections:02d}")
                 else:
