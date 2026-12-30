@@ -590,5 +590,246 @@ class JumpKickCrashTests(unittest.TestCase):
         self.assertIn("crash-underground", self.output)
 
 
+ABILITY_HOST = r"""
+-- Gen V Tinted Lens, Filter, Adaptability, and Scrappy.
+local ROOT = assert(arg[1], "repo path required")
+local SOURCE = ROOT .. "/Source/"
+
+local loaded = {}
+local function loadPlaydate(path)
+    local handle = assert(io.open(path, "r"))
+    local source = assert(handle:read("a"))
+    handle:close()
+    source = source:gsub("([%w_%.]+)%s*([%+%-])=%s*", "%1 = %1 %2 ")
+    return assert(load(source, "@" .. path))
+end
+function import(name)
+    if loaded[name] then return end
+    loaded[name] = true
+    local ok, problem = pcall(loadPlaydate, SOURCE .. name .. ".lua")
+    if not ok then loaded[name] = nil; error(problem) end
+    local chunk = problem
+    ok, problem = pcall(chunk)
+    if not ok then loaded[name] = nil; error(problem) end
+end
+
+playdate = {
+    kButtonA = 1,
+    buttonJustPressed = function() return false end,
+    buttonIsPressed = function() return false end,
+    datastore = { read = function() return nil end, write = function() return true end },
+}
+
+import "lib/oop"
+import "lib/rng"
+import "lib/statemachine"
+import "data/individualData"
+import "domain/individualStats"
+import "data/pokemon"
+import "domain/party"
+import "domain/storage"
+import "data/items"
+import "domain/inventory"
+import "domain/itemStorage"
+import "domain/worldMotion"
+import "domain/coinWallet"
+import "domain/safariGame"
+import "domain/fieldTravel"
+import "domain/decimalInteger"
+import "game/daycare"
+import "domain/gameSession"
+import "domain/npcTrades"
+import "domain/pokemonCodec"
+import "data/typechart"
+import "battle/dsl"
+import "battle/moves"
+import "domain/items"
+import "battle/battle"
+
+local function eq(actual, expected, label)
+    if actual ~= expected then
+        error(label .. " expected " .. tostring(expected) .. " got " .. tostring(actual))
+    end
+end
+
+local function drain(battle)
+    local lines = {}
+    local script = battle.machine:get("script")
+    local guard = 0
+    while battle:phase() == "script" do
+        guard = guard + 1
+        if guard > 80 then error("script did not finish: " .. tostring(battle.message)) end
+        lines[#lines + 1] = battle.message or ""
+        script.waiting = false
+        battle.presentationRequest = nil
+        script:advance()
+    end
+    return table.concat(lines, "\n")
+end
+
+local function own(mon, moves)
+    mon.moves = moves
+    mon.pp = {}
+    for _, key in ipairs(moves) do mon.pp[key] = moveData[key].maxPP end
+end
+
+local function attrs(slot)
+    return {natureId = 0, abilitySlot = slot or "first", heldItem = "none"}
+end
+
+local function battleOf(userSpecies, foeSpecies, userSlot, foeSlot, level)
+    local user = Pokemon(userSpecies, level or 50, attrs(userSlot))
+    local foe = Pokemon(foeSpecies, level or 50, attrs(foeSlot))
+    local battle = Battle(user, foe)
+    drain(battle)
+    user.spe, foe.spe = 400, 5
+    return battle, user, foe
+end
+
+local function use(battle, user, foe, move, foeMove, seed)
+    own(user, {move})
+    own(foe, {foeMove})
+    RulesRNG.seed(seed)
+    assert(battle:selectMove(1))
+    local before = foe.hp
+    local text = drain(battle)
+    return before - foe.hp, text
+end
+
+-- Seed 2, level 50: Signal Beam vs Charmander is 38. Tinted Lens doubles it.
+do
+    local battle, user, foe = battleOf("venomoth", "charmander")
+    eq(user:ability(), 19, "venomoth first")
+    local amount, text = use(battle, user, foe, "signalBeam", "splash", 2)
+    eq(amount, 38, "signal beam baseline")
+    eq(text:find("not very effective", 1, true) ~= nil, true, "signal beam nve")
+    battle, user, foe = battleOf("venomoth", "charmander", "second")
+    eq(user:ability(), 110, "tinted lens")
+    amount, text = use(battle, user, foe, "signalBeam", "splash", 2)
+    eq(amount, 76, "tinted lens damage")
+    eq(text:find("not very effective", 1, true) ~= nil, true, "tinted lens nve")
+    battle, user, foe = battleOf("venomoth", "snorlax")
+    amount, text = use(battle, user, foe, "signalBeam", "splash", 2)
+    eq(amount, 37, "neutral signal beam")
+    eq(text:find("not very effective", 1, true), nil, "neutral signal text")
+    battle, user, foe = battleOf("venomoth", "snorlax", "second")
+    eq(user:ability(), 110, "tinted lens neutral slot")
+    amount = use(battle, user, foe, "signalBeam", "splash", 2)
+    eq(amount, 37, "tinted lens neutral")
+    print("ability-tinted")
+end
+
+-- Level 49 Shadow Ball is 78. Filter takes 3072/4096, which is 58.
+do
+    local battle, user, foe = battleOf("gastly", "mr", "first", "first", 49)
+    eq(foe:ability(), 43, "soundproof")
+    local amount, text = use(battle, user, foe, "shadowBall", "splash", 2)
+    eq(amount, 78, "shadow ball baseline")
+    eq(text:find("super effective", 1, true) ~= nil, true, "shadow ball se")
+    battle, user, foe = battleOf("gastly", "mr", "first", "second", 49)
+    eq(foe:ability(), 111, "filter")
+    amount, text = use(battle, user, foe, "shadowBall", "splash", 2)
+    eq(amount, 58, "filter damage")
+    eq(text:find("super effective", 1, true) ~= nil, true, "filter se")
+    battle, user, foe = battleOf("eevee", "mr")
+    amount, text = use(battle, user, foe, "tackle", "splash", 2)
+    eq(amount, 25, "neutral tackle")
+    eq(text:find("super effective", 1, true), nil, "neutral tackle text")
+    battle, user, foe = battleOf("eevee", "mr", "first", "second")
+    eq(foe:ability(), 111, "filter neutral slot")
+    amount = use(battle, user, foe, "tackle", "splash", 2)
+    eq(amount, 25, "filter neutral")
+    print("ability-filter")
+end
+
+-- Same Tackle is 25 with STAB 1.5. Adaptability uses STAB 2, which is 34.
+do
+    local battle, user, foe = battleOf("eevee", "snorlax")
+    eq(user:ability(), 50, "run away")
+    local amount = use(battle, user, foe, "tackle", "splash", 2)
+    eq(amount, 25, "stab baseline")
+    battle, user, foe = battleOf("eevee", "snorlax", "second")
+    eq(user:ability(), 91, "adaptability")
+    amount = use(battle, user, foe, "tackle", "splash", 2)
+    eq(amount, 34, "adaptability damage")
+    print("ability-adaptability")
+end
+
+-- Scrappy's Normal and Fighting moves ignore Ghost and keep the other type.
+do
+    local battle, user, foe = battleOf("kangaskhan", "gastly")
+    eq(user:ability(), 48, "early bird")
+    local amount, text = use(battle, user, foe, "tackle", "splash", 2)
+    eq(text:find("doesn't affect", 1, true) ~= nil, true, "normal immune")
+    eq(amount, 0, "normal immune damage")
+    battle, user, foe = battleOf("kangaskhan", "gastly", "second")
+    eq(user:ability(), 113, "scrappy")
+    amount, text = use(battle, user, foe, "tackle", "splash", 2)
+    eq(text:find("doesn't affect", 1, true), nil, "scrappy normal")
+    eq(text:find("not very effective", 1, true), nil, "scrappy normal neutral")
+    eq(amount > 0, true, "scrappy normal damage")
+    battle, user, foe = battleOf("kangaskhan", "gengar")
+    amount, text = use(battle, user, foe, "karateChop", "splash", 2)
+    eq(text:find("doesn't affect", 1, true) ~= nil, true, "fighting immune")
+    eq(amount, 0, "fighting immune damage")
+    battle, user, foe = battleOf("kangaskhan", "gengar", "second")
+    amount, text = use(battle, user, foe, "karateChop", "splash", 2)
+    eq(text:find("not very effective", 1, true) ~= nil, true, "scrappy fighting poison")
+    eq(text:find("doesn't affect", 1, true), nil, "scrappy fighting hit")
+    eq(amount > 0, true, "scrappy fighting damage")
+    battle, user, foe = battleOf("kangaskhan", "gastly")
+    own(user, {"odorSleuth", "tackle"})
+    own(foe, {"splash"})
+    RulesRNG.seed(2)
+    assert(battle:selectMove(1))
+    local identified = drain(battle)
+    eq(identified:find("was identified!", 1, true) ~= nil, true, "identified")
+    eq(battle:phase(), "command", "after identify")
+    local before = foe.hp
+    assert(battle:selectMove(2))
+    local tackled = drain(battle)
+    eq(tackled:find("doesn't affect", 1, true), nil, "identified tackle")
+    eq(before - foe.hp, 84, "identified damage")
+    print("ability-scrappy")
+end
+
+print("ability-host ok")
+"""
+
+
+class DamageAbilityTests(unittest.TestCase):
+    """Tinted Lens, Filter, Adaptability, and Scrappy follow Gen V."""
+
+    @classmethod
+    def setUpClass(cls):
+        directory = tempfile.TemporaryDirectory()
+        path = Path(directory.name) / "abilities.lua"
+        path.write_text(ABILITY_HOST)
+        completed = subprocess.run(
+            [lua_binary(), str(path), str(ROOT)],
+            check=False, capture_output=True, text=True)
+        directory.cleanup()
+        cls.completed = completed
+        cls.output = completed.stdout
+
+    def test_host_completes(self):
+        self.assertEqual(
+            self.completed.returncode, 0,
+            self.completed.stderr or self.completed.stdout)
+        self.assertIn("ability-host ok", self.output)
+
+    def test_tinted_lens_doubles_a_not_very_effective_hit(self):
+        self.assertIn("ability-tinted", self.output)
+
+    def test_filter_reduces_a_super_effective_hit(self):
+        self.assertIn("ability-filter", self.output)
+
+    def test_adaptability_uses_stab_two(self):
+        self.assertIn("ability-adaptability", self.output)
+
+    def test_scrappy_ignores_ghost_and_keeps_the_other_type(self):
+        self.assertIn("ability-scrappy", self.output)
+
+
 if __name__ == '__main__':
     unittest.main()

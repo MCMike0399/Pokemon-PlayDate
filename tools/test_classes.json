@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1723,
+    "pure-host": 1728,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -145,6 +145,11 @@
     "tools.tests.test_battle_path.BattleResolutionTests.test_three_tenths_tie_one_three_tenths_then_speed_wins": "pure-host",
     "tools.tests.test_battle_path.BattleResolutionTests.test_trainer_send_names_the_pokemon": "pure-host",
     "tools.tests.test_battle_path.BattleResolutionTests.test_wild_send_is_two_lines": "pure-host",
+    "tools.tests.test_battle_path.DamageAbilityTests.test_adaptability_uses_stab_two": "pure-host",
+    "tools.tests.test_battle_path.DamageAbilityTests.test_filter_reduces_a_super_effective_hit": "pure-host",
+    "tools.tests.test_battle_path.DamageAbilityTests.test_host_completes": "pure-host",
+    "tools.tests.test_battle_path.DamageAbilityTests.test_scrappy_ignores_ghost_and_keeps_the_other_type": "pure-host",
+    "tools.tests.test_battle_path.DamageAbilityTests.test_tinted_lens_doubles_a_not_very_effective_hit": "pure-host",
     "tools.tests.test_battle_path.JumpKickCrashTests.test_crash_can_faint_the_user": "pure-host",
     "tools.tests.test_battle_path.JumpKickCrashTests.test_host_completes": "pure-host",
     "tools.tests.test_battle_path.JumpKickCrashTests.test_magic_guard_loses_none_and_a_hit_does_not_crash": "pure-host",

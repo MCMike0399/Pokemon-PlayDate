@@ -114,7 +114,10 @@ function calcDamage(attacker, defender, move, effectivePower, effects)
     end
     damage = math.floor(damage * RulesRNG.random(85, 100) / 100)
     if isSTAB then
-        damage = math.floor(damage * 1.5)
+        -- Showdown 9b136a8 abilities.ts:44-50: Adaptability (91) uses STAB 2.
+        local stab = 1.5
+        if effects and effects:effectiveAbility(attacker) == 91 then stab = 2 end
+        damage = math.floor(damage * stab)
     end
     damage = math.floor(damage * effectiveness)
     if attacker.status == "burn" and move.category == "physical" and not (effects and effects:ignoresBurn(attacker)) then
@@ -122,6 +125,15 @@ function calcDamage(attacker, defender, move, effectivePower, effects)
     end
 
     damage = math.max(1, damage)
+    -- Showdown gen5 sets this floor before ModifyDamage (battle-actions.ts:1876).
+    -- Tinted Lens (abilities.ts:5037-5041) doubles a not-very-effective hit.
+    -- Filter (abilities.ts:1285-1289) takes 3072/4096 off a super-effective hit.
+    if effects and effectiveness > 1 and effects:effectiveAbility(defender) == 111 then
+        damage = BattleEffects.fixedRound(damage, 3072)
+    elseif effects and effectiveness > 0 and effectiveness < 1
+        and effects:effectiveAbility(attacker) == 110 then
+        damage = BattleEffects.fixedRound(damage, 8192)
+    end
     -- GenV final screen modifier follows minimum1, so a real hit may do0.
     if effects then
         damage=effects:airborneDamage(move,defender,damage)
@@ -2323,8 +2335,11 @@ function Battle:typeMatchup(kind,mon)
     local held = self.effects and PickupHeld.matchup(self.effects, kind, mon)
     if held ~= nil then return held end
     local first,second=self:effectiveTypes(mon)
-    if self.conditions:identified(mon) and (kind == "normal" or kind == "fighting") then
-        -- Negate only Ghost immunity; the other type still contributes.
+    -- Identified targets, and Scrappy (113), drop only Ghost for Normal and
+    -- Fighting. Showdown 9b136a8 abilities.ts:4082-4087.
+    local scrappy = self.attacker and self.effects
+        and self.effects:effectiveAbility(self.attacker) == 113
+    if (self.conditions:identified(mon) or scrappy) and (kind == "normal" or kind == "fighting") then
         if first == "ghost" then first = nil end
         if second == "ghost" then second = nil end
     end
