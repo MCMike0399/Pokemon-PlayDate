@@ -28,6 +28,11 @@ function BattleState.trainerClassFor(id, definition)
     if definition and definition.class_source then
         return definition.class_source
     end
+    -- Intro Blue's definition id is the authored rival, not the live actor.
+    local saved = definition and definition.id
+    if saved and bespokeTrainerClasses[saved] then
+        return bespokeTrainerClasses[saved]
+    end
     return bespokeTrainerClasses[id]
 end
 

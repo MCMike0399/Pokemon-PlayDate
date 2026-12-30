@@ -18,6 +18,12 @@ from tools.harness.protocol import ProtocolError, atomic_json
 REVISION = "af519899719f0754965776faac0e836a3b906e6d"
 NAMES = {"Route1": "pokered:ROUTE_1", "ViridianCity": "pokered:VIRIDIAN_CITY",
          "ViridianMart": "pokered:VIRIDIAN_MART", "ViridianPokecenter": "pokered:VIRIDIAN_POKECENTER"}
+# Story leaves the player in the imported lab. Its session id is not the
+# authored registry key, and the padded OaksLab geometry stays keyed oaks_lab.
+LAB_ZONE_ID = "pokered:OAKS_LAB"
+# After the story warp, leaving the lab publishes the imported Pallet id.
+# The padded PalletTown geometry stays keyed pallet_town.
+PALLET_ZONE_ID = "pokered:PALLET_TOWN"
 KEYS = {"pallet_town": "pallet_town", "oaks_lab": "oaks_lab", **{v: k for k, v in NAMES.items()}}
 FLAGS = ("EVENT_GOT_OAKS_PARCEL", "EVENT_OAK_GOT_PARCEL", "EVENT_GOT_POKEDEX")
 DEPENDENCIES = {
@@ -34,7 +40,12 @@ DEPENDENCIES = {
     "natural_constraints": "one initial new-game seed reset; no inventory/HP/position/encounter/outcome fixtures afterward",
 }
 # Source/data/maps.lua registerPalletZones. The lab is padded by 1 to width 13.
-# Pallet stays pad 0, width 20, and (9, 0) is opened for the Route 1 seam.
+# Pallet stays pad 0, width 20. Source collision leaves (9, 0) blocked.
+# The imported north gap is (10, 0) and (11, 0). The story zone opens (9, 0)
+# because Route 1's south edge uses that cell. Both seams arrive at (10, 35).
+STORY_NORTH_GAP = (9, 0)
+IMPORTED_NORTH_GAP = (10, 0)
+ROUTE1_SOUTH = (10, 35)
 PALLET_PAD, PALLET_WIDTH = 0, 20
 LAB_PAD, LAB_WIDTH = 1, 13
 PALLET_DOORS = (
@@ -50,9 +61,18 @@ LAB_EXIT = (LAB_DOORS[0]["x"], LAB_DOORS[0]["y"])
 PALLET_OUTSIDE_LAB = (LAB_DOORS[0]["toX"], LAB_DOORS[0]["toY"])
 PALLET_LAB_DOOR = next(door for door in PALLET_DOORS if door["to"] == "oaks_lab")
 LAB_ENTRY = (PALLET_LAB_DOOR["toX"], PALLET_LAB_DOOR["toY"])
+
+
+def pallet_north_gap(zone_id):
+    """Story Pallet and the imported town do not share a north cell."""
+    if zone_id == "pallet_town":
+        return STORY_NORTH_GAP
+    return IMPORTED_NORTH_GAP
+
+
 _STARTUP_SPECS = (
     {"key": "pallet_town", "relative": "data/zRemainder/PalletTown.json",
-     "pad": PALLET_PAD, "width": PALLET_WIDTH, "open": ((9, 0),), "doors": PALLET_DOORS},
+     "pad": PALLET_PAD, "width": PALLET_WIDTH, "open": (), "doors": PALLET_DOORS},
     {"key": "oaks_lab", "relative": "data/zRemainder/OaksLab.json",
      "pad": LAB_PAD, "width": LAB_WIDTH, "open": (), "doors": LAB_DOORS},
 )
@@ -347,7 +367,14 @@ def _imported_pallet_startup(evidence, manifest):
     models = {}
     for spec in _STARTUP_SPECS:
         data = json.loads(_staged_map_bytes(evidence, manifest, spec["relative"]).decode())
-        models[spec["key"]] = _startup_geometry(spec, data)
+        model = _startup_geometry(spec, data)
+        models[spec["key"]] = model
+        if spec["key"] == "pallet_town":
+            # maps.lua opens (9, 0) only on the story zone. The imported grid stays shut.
+            # This is the same PalletTown JSON, so it is not another source-map key.
+            # load_models' length is the pinned source-map count.
+            story = dict(spec, key="pallet_story", open=((9, 0),))
+            model.story = _startup_geometry(story, data)
     return models
 
 
@@ -373,24 +400,72 @@ def load_geometry(evidence, require_authored=True):
     return models
 
 
+def geometry_key(zone_id):
+    if zone_id == LAB_ZONE_ID:
+        return "oaks_lab"
+    if zone_id == "pallet_town":
+        return "pallet_story"
+    if zone_id == PALLET_ZONE_ID:
+        return "pallet_town"
+    return zone_id
+
+
+def geometry_model(models, key):
+    """Resolve a navigation grid.
+
+    Story Pallet is the opened copy hung on pallet_town, not a dict key.
+    """
+    if key == "pallet_story":
+        pallet = models.get("pallet_town")
+        story = getattr(pallet, "story", None)
+        if story is None:
+            raise KeyError(key)
+        return story
+    return models[key]
+
+
+def connection_zone_id(label):
+    """The Pallet door label is the geometry key. The lab warp publishes the pokered id."""
+    if label == "pallet_town":
+        return PALLET_ZONE_ID
+    return label
+
+
+def arrival_zone_id(label, point, origin=None):
+    """Story doors publish story ids. The imported lab door publishes the pokered id."""
+    if origin == "oaks_lab" and label == "pallet_town":
+        return "pallet_town"
+    if label == "pallet_town" and point[1] == 0:
+        return "pallet_town"
+    return connection_zone_id(label)
+
+
 def project_connection(models, zone, point, direction):
-    """Project only source headers, authored edge doors, or the reviewed Pallet seam."""
-    model = models[zone]
+    """Project source headers and the Route 1 story seam.
+
+    Leaving imported Pallet uses the source header, adjustment 0.
+    KantoSlice.connection sends Route 1 (10, 35) and (11, 35) down to
+    story pallet_town one cell west, and the reverse step one cell east.
+    """
+    model = geometry_model(models, geometry_key(zone))
     if not model.inside(point) or model.collision[point[1]][point[0]]:
         raise ProtocolError("connection origin is not passable source geometry")
+    route_id = NAMES["Route1"]
+    if zone == route_id and direction == "down" and point[1] == 35 and point[0] in (10, 11):
+        destination = (point[0] - 1, 0)
+        story = geometry_model(models, "pallet_story")
+        if not story.inside(destination) or story.collision[destination[1]][destination[0]]:
+            raise ProtocolError("source header connection arrives outside/passability mismatch")
+        return "pallet_town", destination
+    if zone == "pallet_town" and direction == "up" and point[1] == 0 and point[0] in (9, 10):
+        destination = (point[0] + 1, 35)
+        route = models[route_id]
+        if not route.inside(destination) or route.collision[destination[1]][destination[0]]:
+            raise ProtocolError("source header connection arrives outside/passability mismatch")
+        return route_id, destination
     for door in model.doors:
         if (door["x"], door["y"]) == point and door.get("edge") == direction:
             return door["to"], (door["toX"], door["toY"])
-    pin = json.loads((Path(__file__).resolve().parents[1] / "references/map-pilot.json").read_text())
-    if pin.get("revision") != REVISION:
-        raise ProtocolError("wrong Pallet seam reference revision")
-    seam = pin["adapter_proposals"]["pallet_route1"]
-    authored = [tuple(p) for p in seam["authored_pallet_north_cells"]]
-    imported = [tuple(p) for p in seam["imported_route1_south_cells"]]
-    if zone == "pallet_town" and direction == "up" and point in authored:
-        return NAMES["Route1"], imported[authored.index(point)]
-    if zone == NAMES["Route1"] and direction == "down" and point in imported:
-        return "pallet_town", authored[imported.index(point)]
     cardinal = {"up": "north", "down": "south", "left": "west", "right": "east"}
     edge = {"up": point[1] == 0, "down": point[1] == model.height - 1,
             "left": point[0] == 0, "right": point[0] == model.width - 1}
@@ -398,9 +473,15 @@ def project_connection(models, zone, point, direction):
         raise ProtocolError("connection input is not on source map edge")
     source = getattr(model, "source_data", {})
     header = next((c for c in source.get("connections", []) if c["direction"] == cardinal[direction]), None)
-    if header is None or header["target_header"] not in NAMES:
+    if header is None:
         raise ProtocolError("source connection is outside the supported parcel slice")
-    target_id = NAMES[header["target_header"]]
+    name = header["target_header"]
+    if name == "PalletTown":
+        target_id = "pallet_town"
+    elif name in NAMES:
+        target_id = NAMES[name]
+    else:
+        raise ProtocolError("source connection is outside the supported parcel slice")
     target = models[target_id]
     adjustment = header["entry_lateral_adjustment_cells"]
     if direction in {"up", "down"}:
@@ -442,7 +523,9 @@ class ParcelJourney(Journey):
                     raise ProtocolError("natural parcel initialization accepts only a seed")
             elif op not in {"press", "hold", "release", "wait", "shot", "record", "snapshot", "await", "assert"}:
                 raise ProtocolError("non-input parcel action forbidden: " + str(op))
-        return super().send(*commands)
+        # A city reload on this host returned in 57.6s. The 60s budget then
+        # cancelled the next step before the runtime answered.
+        return super().send(*commands, timeout=180)
 
     def reset(self, **options):
         if not self.initializing or self.initialized:
@@ -495,10 +578,12 @@ class ParcelJourney(Journey):
         return sequence(lookup(self.state, "session.party.members"), "session.party.members")
 
     def model(self):
-        key = self.state.get("zone_id")
-        if key not in self.models:
-            raise ProtocolError("parcel navigation reached unsupported zone: " + str(key))
-        return self.models[key]
+        zone_id = self.state.get("zone_id")
+        key = geometry_key(zone_id)
+        try:
+            return geometry_model(self.models, key)
+        except KeyError:
+            raise ProtocolError("parcel navigation reached unsupported zone: " + str(zone_id))
 
     def position(self):
         return self.state["player"]["x"], self.state["player"]["y"]
@@ -682,7 +767,7 @@ class ParcelJourney(Journey):
             raise ProtocolError("requested connection disagrees with pinned source/header transformation")
         self.send("press " + direction, "wait 12")
         self.drain()
-        self.require(zone_id=zone, **{"player.x": destination[0], "player.y": destination[1]})
+        self.require(zone_id=arrival_zone_id(zone, destination, origin=before), **{"player.x": destination[0], "player.y": destination[1]})
         self.summary["navigation"].append({"connection_from": before, "direction": direction,
                                            "connection_to": zone, "destination": destination})
 
@@ -709,13 +794,19 @@ class ParcelJourney(Journey):
         self.drain(stop_phase=stop_phase)
 
     def leave_lab(self):
-        self.require(zone_id="oaks_lab")
+        zone = self.state.get("zone_id")
+        if zone == "oaks_lab":
+            # maps.lua story doors (5, 11) and (6, 11) return to story pallet_town.
+            self.navigate(LAB_EXIT)
+            self.cross("down", "pallet_town", PALLET_OUTSIDE_LAB)
+            return
+        self.require(zone_id=LAB_ZONE_ID)
         self.navigate(LAB_EXIT)
         self.cross("down", "pallet_town", PALLET_OUTSIDE_LAB)
 
     def north_to_city(self):
-        self.navigate((9, 0))
-        self.cross("up", NAMES["Route1"], (10, 35))
+        self.navigate(pallet_north_gap(self.state.get("zone_id")))
+        self.cross("up", NAMES["Route1"], ROUTE1_SOUTH)
         self.navigate((10, 0))
         self.cross("up", NAMES["ViridianCity"], (20, 35))
 
@@ -734,10 +825,10 @@ class ParcelJourney(Journey):
     def return_to_oak(self):
         self.navigate((20, 35))
         self.cross("down", NAMES["Route1"], (10, 0))
-        self.navigate((10, 35))
-        self.cross("down", "pallet_town", (9, 0))
-        self.navigate((PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"]), transition="oaks_lab")
-        self.require(zone_id="oaks_lab")
+        self.navigate(ROUTE1_SOUTH)
+        self.cross("down", "pallet_town", STORY_NORTH_GAP)
+        self.navigate((PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"]), transition=PALLET_LAB_DOOR["to"])
+        self.require(zone_id=PALLET_LAB_DOOR["to"])
         self.interact(name="OAK")
         if not self.flag("EVENT_OAK_GOT_PARCEL") or not self.flag("EVENT_GOT_POKEDEX") or self.quantity("oaksParcel") != 0:
             raise ProtocolError("Oak dialogue did not atomically consume parcel/unlock Pokédex")
@@ -965,20 +1056,20 @@ def offline_plan(evidence):
     # is solved from the collision/ledge graph, not a pretyped movement shortcut.
     segments = [
         ("oaks_lab", LAB_EXIT, LAB_EXIT),
-        ("pallet_town", PALLET_OUTSIDE_LAB, (9, 0)),
-        (NAMES["Route1"], (10, 35), (10, 0)),
+        ("pallet_town", PALLET_OUTSIDE_LAB, IMPORTED_NORTH_GAP),
+        (NAMES["Route1"], ROUTE1_SOUTH, (10, 0)),
         (NAMES["ViridianCity"], (20, 35), (29, 19)),
         (NAMES["ViridianMart"], (4, 5), (5, 7)),
         (NAMES["ViridianCity"], (29, 20), (20, 35)),
-        (NAMES["Route1"], (10, 0), (10, 35)),
-        ("pallet_town", (9, 0), (PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"])),
+        (NAMES["Route1"], (10, 0), ROUTE1_SOUTH),
+        ("pallet_story", STORY_NORTH_GAP, (PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"])),
         ("oaks_lab", LAB_ENTRY, (5, 4)),
         (NAMES["ViridianCity"], (29, 20), (23, 25)),
         (NAMES["ViridianPokecenter"], (3, 6), (3, 3)),
     ]
     result = []
     for name, start, goal in segments:
-        model = models[name]
+        model = geometry_model(models, name)
         occupied = {(e["x"], e["y"]) for e in model.events["objects"]
                     if not (name == NAMES["ViridianCity"] and e["source_index"] == 7)}
         route = model.path(start, {goal}, occupied, {goal})
