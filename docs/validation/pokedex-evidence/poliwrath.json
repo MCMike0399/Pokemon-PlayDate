@@ -1,0 +1,25 @@
+{
+  "const": "POLIWRATH",
+  "defect": null,
+  "dex": 62,
+  "game": [
+    "evolution:stone:poliwhirl:waterStone"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:stone:poliwhirl:waterStone": "Source/data/evolutionData.lua"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:stone:poliwhirl:waterStone"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:stone:poliwhirl:waterStone": "data/pokemon/evos_moves.asm"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "poliwrath"
+}

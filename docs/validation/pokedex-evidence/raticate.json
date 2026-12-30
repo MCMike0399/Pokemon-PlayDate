@@ -1,0 +1,57 @@
+{
+  "const": "RATICATE",
+  "defect": null,
+  "dex": 20,
+  "game": [
+    "evolution:level:rattata:20",
+    "wild:grass:ROUTE_16:23",
+    "wild:grass:ROUTE_16:25",
+    "wild:grass:ROUTE_17:25",
+    "wild:grass:ROUTE_17:27",
+    "wild:grass:ROUTE_17:29",
+    "wild:grass:ROUTE_18:25",
+    "wild:grass:ROUTE_18:29",
+    "wild:grass:ROUTE_21:30"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:rattata:20": "Source/data/evolutionData.lua",
+    "wild:grass:ROUTE_16:23": "Source/data/midgameSouth/Route16.json",
+    "wild:grass:ROUTE_16:25": "Source/data/midgameSouth/Route16.json",
+    "wild:grass:ROUTE_17:25": "Source/data/midgameSouth/Route17.json",
+    "wild:grass:ROUTE_17:27": "Source/data/midgameSouth/Route17.json",
+    "wild:grass:ROUTE_17:29": "Source/data/midgameSouth/Route17.json",
+    "wild:grass:ROUTE_18:25": "Source/data/midgameSouth/Route18.json",
+    "wild:grass:ROUTE_18:29": "Source/data/midgameSouth/Route18.json",
+    "wild:grass:ROUTE_21:30": "Source/data/zCoast/Route21.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:rattata:20",
+    "wild:grass:ROUTE_16:23",
+    "wild:grass:ROUTE_16:25",
+    "wild:grass:ROUTE_17:25",
+    "wild:grass:ROUTE_17:27",
+    "wild:grass:ROUTE_17:29",
+    "wild:grass:ROUTE_18:25",
+    "wild:grass:ROUTE_18:29",
+    "wild:grass:ROUTE_21:30"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:rattata:20": "data/pokemon/evos_moves.asm",
+    "wild:grass:ROUTE_16:23": "data/wild/maps/Route16.asm:Route16WildMons",
+    "wild:grass:ROUTE_16:25": "data/wild/maps/Route16.asm:Route16WildMons",
+    "wild:grass:ROUTE_17:25": "data/wild/maps/Route17.asm:Route17WildMons",
+    "wild:grass:ROUTE_17:27": "data/wild/maps/Route17.asm:Route17WildMons",
+    "wild:grass:ROUTE_17:29": "data/wild/maps/Route17.asm:Route17WildMons",
+    "wild:grass:ROUTE_18:25": "data/wild/maps/Route18.asm:Route18WildMons",
+    "wild:grass:ROUTE_18:29": "data/wild/maps/Route18.asm:Route18WildMons",
+    "wild:grass:ROUTE_21:30": "data/wild/maps/Route21.asm:Route21WildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "raticate"
+}

@@ -1,0 +1,25 @@
+{
+  "const": "CHARMANDER",
+  "defect": null,
+  "dex": 4,
+  "game": [
+    "gift:starter:OAKS_LAB:5"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "gift:starter:OAKS_LAB:5": "Source/game/story.lua"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "gift:starter:OAKS_LAB:5"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "gift:starter:OAKS_LAB:5": "scripts/OaksLab.asm"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "charmander"
+}

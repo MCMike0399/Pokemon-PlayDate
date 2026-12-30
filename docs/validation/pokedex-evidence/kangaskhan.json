@@ -1,0 +1,29 @@
+{
+  "const": "KANGASKHAN",
+  "defect": null,
+  "dex": 115,
+  "game": [
+    "wild:grass:SAFARI_ZONE_EAST:25",
+    "wild:grass:SAFARI_ZONE_WEST:28"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "wild:grass:SAFARI_ZONE_EAST:25": "Source/data/midgameSouth/SafariZoneEast.json",
+    "wild:grass:SAFARI_ZONE_WEST:28": "Source/data/midgameSouth/SafariZoneWest.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "wild:grass:SAFARI_ZONE_EAST:25",
+    "wild:grass:SAFARI_ZONE_WEST:28"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "wild:grass:SAFARI_ZONE_EAST:25": "data/wild/maps/SafariZoneEast.asm:SafariZoneEastWildMons",
+    "wild:grass:SAFARI_ZONE_WEST:28": "data/wild/maps/SafariZoneWest.asm:SafariZoneWestWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "kangaskhan"
+}

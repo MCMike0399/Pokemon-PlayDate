@@ -1,0 +1,33 @@
+{
+  "const": "DUGTRIO",
+  "defect": null,
+  "dex": 51,
+  "game": [
+    "evolution:level:diglett:26",
+    "wild:grass:DIGLETTS_CAVE:29",
+    "wild:grass:DIGLETTS_CAVE:31"
+  ],
+  "game_playthrough": true,
+  "game_sources": {
+    "evolution:level:diglett:26": "Source/data/evolutionData.lua",
+    "wild:grass:DIGLETTS_CAVE:29": "Source/data/vermilionPreparation/DiglettsCave.json",
+    "wild:grass:DIGLETTS_CAVE:31": "Source/data/vermilionPreparation/DiglettsCave.json"
+  },
+  "kind": "species-availability",
+  "match": true,
+  "method_match": true,
+  "pokered": [
+    "evolution:level:diglett:26",
+    "wild:grass:DIGLETTS_CAVE:29",
+    "wild:grass:DIGLETTS_CAVE:31"
+  ],
+  "pokered_playthrough": true,
+  "pokered_sources": {
+    "evolution:level:diglett:26": "data/pokemon/evos_moves.asm",
+    "wild:grass:DIGLETTS_CAVE:29": "data/wild/maps/DiglettsCave.asm:DiglettsCaveWildMons",
+    "wild:grass:DIGLETTS_CAVE:31": "data/wild/maps/DiglettsCave.asm:DiglettsCaveWildMons"
+  },
+  "schema": 1,
+  "source_revision": "af519899719f0754965776faac0e836a3b906e6d",
+  "species": "dugtrio"
+}
