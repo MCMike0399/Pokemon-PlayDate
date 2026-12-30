@@ -1,9 +1,10 @@
 """Real producer preservation failures on actual production rows; no network/SDK."""
-import importlib.util,json,re,tempfile,unittest
+import importlib.util,json,subprocess,sys,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 from tools import move_producer_contract as contract
 ROOT=Path(__file__).resolve().parents[2]
+ORACLE_TABLES=('moves.csv','moves_pre_sv.csv','move_changelog.csv','move_changelog_pre_sv.csv','types.csv','move_damage_classes.csv','version_groups.csv','pokemon_moves.csv','move_meta.csv','move_effect_prose.csv','move_meta_stat_changes.csv')
 spec=importlib.util.spec_from_file_location('preservation_generator',ROOT/'tools/generate_gen5_data.py');gen=importlib.util.module_from_spec(spec);spec.loader.exec_module(gen)
 KEYS=('tackle','poisonSting','guillotine','sandstorm','thunderWave','growl')
 def fixture():
@@ -18,6 +19,31 @@ def production():
 def generate(text,output,source):
     source.write_text(text)
     with patch.object(gen,'MOVES_INPUT',str(source)),patch.object(gen,'MOVES_LUA',str(output)),patch.object(gen,'EXTRA_MOVE_KEYS',[]):gen.generate_moves(fixture(),True)
+def production_scalar_drift(root=ROOT):
+    """Rows whose power, accuracy, PP, type, category, or priority leave the pinned B2W2 oracle."""
+    from tools.verify_moves.compare import Oracle
+    from tools.verify_moves.fetch_pokeapi import PinnedSources
+    from tools.verify_moves.parse_lua import read_moves
+    pinned=PinnedSources(fetch=False)
+    tables={name[:-4]: pinned.load(name) for name in ORACLE_TABLES}
+    oracle=Oracle(tables)
+    moves=read_moves(root/'Source/battle/moves.lua')
+    bad=[]
+    for key,row in moves.items():
+        for field,wanted in oracle.fields(key).items():
+            actual=row.get(field, 0 if field=='priority' else None)
+            if actual!=wanted: bad.append((key,field,actual,wanted))
+    return bad, moves, oracle, pinned
+
+def regenerated_moves(root, cache):
+    outs=[]
+    for _ in range(2):
+        with tempfile.TemporaryDirectory() as folder:
+            folder=Path(folder)
+            subprocess.run([sys.executable, str(root/'tools/generate_gen5_data.py'), '--input-root', str(root), '--output-root', str(folder), '--moves-only', '--pinned-cache', str(cache)], check=True, cwd=root)
+            outs.append((folder/'Source/battle/moves.lua').read_bytes())
+    return outs
+
 class ProducerPreservationTests(unittest.TestCase):
     def rejects(self,old,new):
         text=production();self.assertIn(old,text)
@@ -29,6 +55,18 @@ class ProducerPreservationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory()as tmp:
             root=Path(tmp);generate(production(),root/'out.lua',root/'input.lua')
             self.assertEqual(contract.read_rows((root/'out.lua').read_text()),contract.read_rows(production()))
+        bad, moves, oracle, pinned=production_scalar_drift()
+        self.assertEqual(bad, [])
+        note=json.loads((ROOT/'tools/references/move-gen5-scalar-notes.json').read_text())
+        ally=note['moves']['allySwitch']
+        self.assertEqual(note['schema'], 1)
+        self.assertEqual(moves['allySwitch'].get('priority', 0), ally['production'])
+        self.assertEqual(oracle.fields('allySwitch')['priority'], ally['b2w2_oracle'])
+        self.assertEqual(ally['showdown_gen5'], 1)
+        self.assertNotEqual(ally['showdown_gen5'], ally['production'])
+        first, second=regenerated_moves(ROOT, pinned.cache)
+        self.assertEqual(first, second)
+        self.assertEqual(first, (ROOT/'Source/battle/moves.lua').read_bytes())
     def test_wrong_already_present_target_contact_secondary_ohko_type_immunity_reject(self):
         for before,after in [('targetId = 10','targetId = 7'),('contact = true','contact = false'),('hasSecondary = true','hasSecondary = false'),('ohko = true','ohko = false'),('typeImmunity = true','typeImmunity = false')]:
             with self.subTest(field=before):self.rejects(before,after)

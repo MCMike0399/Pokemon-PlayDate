@@ -32,6 +32,26 @@ class CurrentMatrixTests(unittest.TestCase):
   row=next(r for r in d['rows']if r['id']=='move:protect')
   row['full_mechanics']['verification']='host'
   validate(d,ROOT,check_current=False)
+ def test_schema_accepts_inventory_ids_and_defect_crosswalk(self):
+  schema=json.loads((ROOT/'docs/validation/coverage.schema.json').read_text())
+  self.assertIs(schema['additionalProperties'],False)
+  self.assertIn('defect_crosswalk',schema['properties'])
+  self.assertIn('defect_crosswalk',schema['required'])
+  row_schema=schema['$defs']['row']
+  self.assertIs(row_schema['additionalProperties'],False)
+  self.assertIn('inventory_ids',row_schema['properties'])
+  self.assertLessEqual(set(self.data),set(schema['properties']))
+  allowed=set(row_schema['properties'])
+  cross=schema['properties']['defect_crosswalk']
+  for item in self.data['rows']:
+   self.assertLessEqual(set(item),allowed)
+   if item['kind']=='map_slot':
+    named=item['inventory_ids']
+    self.assertIsInstance(named,list)
+    self.assertEqual(named,sorted(set(named)))
+    self.assertTrue(all(isinstance(ident,str) and ident for ident in named))
+  for entry in self.data['defect_crosswalk']:
+   self.assertLessEqual(set(entry),set(cross['items']['properties']))
  def test_old_false_missing_private_conflation_and_stale_source_rejected(self):
   for change in('protect','private','snapshot'):
    d=copy.deepcopy(self.data)

@@ -1,0 +1,17 @@
+{
+  "id": "M3-SOAK",
+  "wave": 3,
+  "summary": "Simulator long sessions",
+  "base": "8fc788193df4e2a543e8cebf47d808a80e1bdc20",
+  "depends_on": [
+    "M3-MEAS"
+  ],
+  "acceptance": [
+    "python3 tools/measure_boot_budget.py"
+  ],
+  "writable": [
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M3-SOAK",
+  "findings": 0
+}

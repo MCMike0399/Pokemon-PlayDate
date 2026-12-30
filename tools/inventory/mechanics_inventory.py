@@ -16,6 +16,7 @@ from tools.inventory.mechanics_showdown import (
     load_items,
     load_moves,
     normalize_name,
+    showdown_move_id,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -379,8 +380,7 @@ def build(root, cache, fetch):
     move_rows = []
     for key in sorted(campaign["moves"]):
         local = campaign["moves"][key]
-        showdown_key = key.lower()
-        showdown = showdown_moves.get(showdown_key)
+        showdown = showdown_moves.get(showdown_move_id(key))
         support_entry = campaign["support"].get(key)
         if key in campaign["field_handlers"] and not isinstance(support_entry, dict):
             support_entry = {"handler": campaign["field_handlers"][key]}

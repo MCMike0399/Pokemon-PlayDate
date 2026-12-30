@@ -1,0 +1,22 @@
+{
+  "id": "M2-C2",
+  "wave": 2,
+  "summary": "Cinnabar, Mansion, Secret Key, Blaine quiz, and fossil revival",
+  "base": "8fc788193df4e2a543e8cebf47d808a80e1bdc20",
+  "depends_on": [
+    "W0-6",
+    "W0-5"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_fossil_revival"
+  ],
+  "writable": [
+    "Source/game/fossilRevival.lua",
+    "Source/game/midgameGymStory.lua",
+    "Source/game/midgameGymStoryController.lua",
+    "Source/data/midgameGymStory/**",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M2-C2",
+  "findings": 139
+}

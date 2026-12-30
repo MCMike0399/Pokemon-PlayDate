@@ -1,0 +1,48 @@
+{
+  "before": "b456876fe9072c62ffa2ff7d71d03d6419543067",
+  "after": "67c8f0a9e29710999e73213103b99eb22efd8969",
+  "diffs": [
+    {
+      "id": "contracts:cerulean-ambient-dialogue",
+      "kind": "timeout",
+      "before": "timeout",
+      "after": "fail"
+    },
+    {
+      "id": "contracts:cerulean-story",
+      "kind": "timeout",
+      "before": "timeout",
+      "after": "fail"
+    },
+    {
+      "id": "contracts:grass-cut",
+      "kind": "timeout",
+      "before": "timeout",
+      "after": "fail"
+    },
+    {
+      "id": "contracts:kanto-scenes",
+      "kind": "outcome",
+      "before": "pass",
+      "after": "fail"
+    },
+    {
+      "id": "contracts:pewterInstallContracts",
+      "kind": "timeout",
+      "before": "timeout",
+      "after": "pass"
+    },
+    {
+      "id": "contracts:scripted-npc",
+      "kind": "timeout",
+      "before": "timeout",
+      "after": "pass"
+    },
+    {
+      "id": "contracts:source-map-activation",
+      "kind": "timeout",
+      "before": "timeout",
+      "after": "pass"
+    }
+  ]
+}

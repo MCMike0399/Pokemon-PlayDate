@@ -353,3 +353,15 @@ def load_items(cache, fetch=True):
 
 def normalize_name(name):
     return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
+# Local camelCase and display names that are not the Showdown id.
+# Keys are normalize_name of the local key or display name.
+MOVE_ID_ALIASES = {
+    "vicegrip": "visegrip",
+}
+
+
+def showdown_move_id(key):
+    """Showdown move id: lowercase letters and digits, then the rename table."""
+    return MOVE_ID_ALIASES.get(normalize_name(key), normalize_name(key))

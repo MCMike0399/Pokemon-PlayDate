@@ -185,18 +185,28 @@ install_venv() {
 }
 
 install_b2w2_cache() {
-  local repo
+  # The pin is gitignored. A worktree without it turns 9 pure-host tests
+  # into errors (1571/12/57/7 becomes 1565/9/66/7). Publish one shared copy
+  # and point this checkout at it so every later worktree can use POKEMON_ENV.
+  local repo revision shared checkout
   repo="$(repo_root)"
+  revision="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["revision"])' "${repo}/tools/verify_moves/sources.json")"
+  shared="${ENV_ROOT}/references/pokeapi/b2w2/${revision}"
+  checkout="${repo}/tools/verify_moves/cache/b2w2/${revision}"
+  mkdir -p "${shared}" "$(dirname "${checkout}")"
+  if [[ -d "${checkout}" && ! -L "${checkout}" && -f "${checkout}/move_changelog.csv" ]]; then
+    cp -a --update=none "${checkout}/." "${shared}/"
+  fi
   (
     cd "${repo}"
-    "${VENV_DIR}/bin/python" - <<'PY'
+    POKEMON_ENV="${ENV_ROOT}" "${VENV_DIR}/bin/python" - <<'PY'
 import hashlib
 from tools.verify_moves.fetch_pokeapi import PinnedSources
 cached = PinnedSources(fetch=False)
 ready = True
-for name, spec in cached.manifest['files'].items():
+for name, spec in cached.manifest["files"].items():
     path = cached.cache / name
-    if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != spec['sha256']:
+    if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != spec["sha256"]:
         ready = False
         break
 if not ready:
@@ -205,6 +215,15 @@ if not ready:
 print(cached.cache)
 PY
   ) || fail "pinned B2W2 verify_moves cache failed"
+  if [[ ! -e "${checkout}" ]]; then
+    ln -s "${shared}" "${checkout}"
+  elif [[ -L "${checkout}" ]]; then
+    ln -sfn "${shared}" "${checkout}"
+  fi
+  [[ -f "${shared}/move_changelog.csv" ]] \
+    || fail "shared verify_moves cache is missing move_changelog.csv"
+  [[ -f "${checkout}/move_changelog.csv" ]] \
+    || fail "checkout verify_moves cache is missing move_changelog.csv"
 }
 
 ensure_ini_line() {
@@ -299,6 +318,47 @@ display_has_wm() {
     | grep -q '_NET_ACTIVE_WINDOW'
 }
 
+source_stamp() {
+  local repo="$1"
+  (
+    cd "${repo}"
+    find Source -type f ! -path 'Source/dev/*' -print0 \
+      | sort -z \
+      | xargs -0 sha256sum \
+      | sha256sum \
+      | awk '{print $1}'
+  )
+}
+
+install_parcel_bundle() {
+  # Pinned parcel tests skip unless PARCEL_BUNDLE_SOURCE points at a staged
+  # build. env.sh exports that variable when this manifest exists.
+  local repo stamp current parcel built link next
+  repo="$(repo_root)"
+  mkdir -p "${ENV_ROOT}/parcel-runs" "${MARKER_DIR}"
+  stamp="$(source_stamp "${repo}")"
+  current="$(cat "${MARKER_DIR}/parcel-source.sha256" 2>/dev/null || true)"
+  if [[ "${current}" == "${stamp}" && -f "${ENV_ROOT}/parcel-bundle/source-manifest.json" ]]; then
+    return 0
+  fi
+  parcel="$(mktemp -d "${ENV_ROOT}/parcel-runs/parcel.XXXXXX")"
+  built="${parcel}/bundle"
+  PLAYDATE_SDK_PATH="${SDK_ROOT}" PATH="${SDK_ROOT}/bin:${PATH}" \
+    "${VENV_DIR}/bin/python" "${repo}/tools/harness/run.py" \
+      --build-only --sdk "${SDK_ROOT}" --output "${built}" snapshot \
+    || fail "parcel bundle build failed"
+  [[ -f "${built}/source-manifest.json" ]] \
+    || fail "parcel bundle missing source-manifest.json"
+  link="${ENV_ROOT}/parcel-bundle"
+  if [[ -e "${link}" && ! -L "${link}" ]]; then
+    fail "parcel path exists and is not a symlink: ${link}"
+  fi
+  next="$(mktemp -u "${ENV_ROOT}/parcel-bundle.next.XXXXXX")"
+  ln -sfn "${built}" "${next}"
+  mv -Tf "${next}" "${link}"
+  printf '%s\n' "${stamp}" > "${MARKER_DIR}/parcel-source.sha256"
+}
+
 link_env() {
   local repo target
   repo="$(repo_root)"
@@ -330,6 +390,8 @@ main() {
   export GIT_TERMINAL_PROMPT=0
   export DEBIAN_FRONTEND=noninteractive
   install_packages
+  command -v xdotool >/dev/null || fail "xdotool is not installed"
+  command -v openbox >/dev/null || fail "openbox is not installed"
   install_sdk
   install_sdk_integration
   install_pokered
@@ -337,6 +399,7 @@ main() {
   install_b2w2_cache
   write_simulator_ini
   ensure_display
+  install_parcel_bundle
   link_env
   printf 'cloud-bootstrap: ok\n'
 }

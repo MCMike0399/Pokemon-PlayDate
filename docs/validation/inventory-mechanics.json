@@ -53962,12 +53962,13 @@
       "reachable": true,
       "source": "moves.lua",
       "status": {
+        "coarse_callbacks": [],
         "diffs": [],
-        "support": {
-          "handler": "standard-damage"
-        },
+        "showdown_functions": [],
+        "support_gap": null,
+        "support_handler": "standard-damage",
         "uncovered_callbacks": [],
-        "verdict": "no_showdown"
+        "verdict": "aligned"
       }
     },
     {
@@ -56097,15 +56098,14 @@
     },
     "move": {
       "by_verdict": {
-        "aligned": 259,
-        "no_showdown": 1,
+        "aligned": 260,
         "partial": 52,
         "unimplemented": 117,
         "wrong": 1
       },
       "entries": 430,
       "reachable": 165,
-      "reachable_aligned": 123,
+      "reachable_aligned": 124,
       "reachable_partial": 24,
       "reachable_unimplemented": 17,
       "reachable_wrong": 0

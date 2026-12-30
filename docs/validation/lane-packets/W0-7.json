@@ -1,0 +1,22 @@
+{
+  "id": "W0-7",
+  "wave": 0,
+  "summary": "Status narrative",
+  "base": "8fc788193df4e2a543e8cebf47d808a80e1bdc20",
+  "depends_on": [
+    "W0-6"
+  ],
+  "acceptance": [
+    "python3 -c \"import pathlib; assert len(pathlib.Path('docs/validation/progress.md').read_text().splitlines()) <= 150\""
+  ],
+  "writable": [
+    "README.md",
+    "CLAUDE.md",
+    "docs/validation/progress.md",
+    "docs/validation/progress-history-2026-11.md",
+    "docs/validation/status-table.md",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/W0-7",
+  "findings": 0
+}

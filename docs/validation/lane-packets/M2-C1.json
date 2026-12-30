@@ -1,0 +1,21 @@
+{
+  "id": "M2-C1",
+  "wave": 2,
+  "summary": "Surf routes and Seafoam. Articuno rows in lateKanto are submitted through M2-D1.",
+  "base": "8fc788193df4e2a543e8cebf47d808a80e1bdc20",
+  "depends_on": [
+    "W0-6",
+    "W0-5",
+    "M2-D1"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_lane_b_coast_scripts"
+  ],
+  "writable": [
+    "Source/game/coastStory*.lua",
+    "Source/data/zCoast/**",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M2-C1",
+  "findings": 108
+}

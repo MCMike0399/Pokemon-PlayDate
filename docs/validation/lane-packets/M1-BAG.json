@@ -1,0 +1,22 @@
+{
+  "id": "M1-BAG",
+  "wave": 1,
+  "summary": "Bag and shop transactions",
+  "base": "8fc788193df4e2a543e8cebf47d808a80e1bdc20",
+  "depends_on": [
+    "W0-6"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_lane_e_bag_yen"
+  ],
+  "writable": [
+    "Source/game/bagState.lua",
+    "Source/game/shopState.lua",
+    "Source/game/martList.lua",
+    "Source/game/pauseState.lua",
+    "tools/tests/test_lane_e_bag_yen.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/M1-BAG",
+  "findings": 0
+}

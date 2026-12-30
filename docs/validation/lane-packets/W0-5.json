@@ -1,0 +1,21 @@
+{
+  "id": "W0-5",
+  "wave": 0,
+  "summary": "Journey recovery engineering",
+  "base": "8fc788193df4e2a543e8cebf47d808a80e1bdc20",
+  "depends_on": [
+    "W0-2",
+    "W0-3c"
+  ],
+  "acceptance": [
+    "python3 -m unittest tools.tests.test_journey_paths"
+  ],
+  "writable": [
+    "tools/harness/*journey*.py",
+    "tools/harness/restarting.py",
+    "tools/lane_b_harness.py",
+    "tools/test_classes.json"
+  ],
+  "evidence": "lane-evidence/W0-5",
+  "findings": 0
+}

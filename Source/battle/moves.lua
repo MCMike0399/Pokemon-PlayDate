@@ -68,6 +68,8 @@ local Heal <const> = Heal
 local LeechSeedEffect <const> = LeechSeedEffect
 local LevelOf <const> = LevelOf
 local MaxHPOf <const> = MaxHPOf
+local MimicEffect <const> = MimicEffect
+local MinimizeEffect <const> = MinimizeEffect
 local ModifyStat <const> = ModifyStat
 local Move <const> = Move
 local MudSportEffect <const> = MudSportEffect
@@ -134,8 +136,6 @@ moveData = {
     swordsDance = function()
         return Move{ name = "SWORDS DANCE", type = "normal", category = "status", power = 0, accuracy = 0, pp = 30, targetId = 7, contact = false, hasSecondary = false, ohko = false, breaksProtect = false, protectable = false, effects = { ModifyStat(ATTACKER, "atk", 2) } }
     end,
-    -- HM01. pokered data/moves/moves.asm: CUT, no extra effect, power 50, NORMAL, accuracy 95, PP 30.
-    -- Lane E: regenerate docs/validation/coverage-current.json after this Source edit.
     cut = function()
         return Move{ name = "CUT", type = "normal", category = "physical", power = 50, accuracy = 95, pp = 30, targetId = 10, contact = true, hasSecondary = false, ohko = false, breaksProtect = false, protectable = true }
     end,
