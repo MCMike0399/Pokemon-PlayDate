@@ -461,3 +461,84 @@ class SimContainerTests(unittest.TestCase):
         self.assertTrue(any(item.split(":", 1)[0] == os.path.realpath(self.cwd) for item in mounts))
         self.assertNotIn(os.path.realpath(inside) + ":" + os.path.realpath(inside), mounts)
         self.assert_only_our_container_was_stopped(docker)
+
+    def test_default_create_omits_network_and_video_driver(self):
+        docker = FakeDocker()
+        code, err = self.launch(docker)
+        self.assertEqual(code, 0, err)
+        create = next(call for call in docker.calls if call[0] == "create")
+        self.assertNotIn("--network", create)
+        self.assertFalse(any(item.startswith("SDL_VIDEODRIVER=") for item in create))
+        self.assertEqual(create[create.index("--memory") + 1], "12g")
+
+    def test_network_none_is_passed_before_the_image(self):
+        self.env["SIM_DOCKER_NETWORK"] = "none"
+        docker = FakeDocker()
+        code, err = self.launch(docker)
+        self.assertEqual(code, 0, err)
+        create = next(call for call in docker.calls if call[0] == "create")
+        image_at = create.index("m1-playdate-sim:local")
+        network_at = create.index("--network")
+        self.assertEqual(create[network_at + 1], "none")
+        self.assertLess(network_at, image_at)
+        self.assertEqual(create[create.index("--memory") + 1], "12g")
+        self.assertEqual(create[create.index("--memory-swap") + 1], "12g")
+        self.assertNotIn("--rm", create)
+
+    def test_other_network_values_are_refused(self):
+        for value in ("host", "bridge", "default", "NONE", "none "):
+            with self.subTest(value=value):
+                self.env["SIM_DOCKER_NETWORK"] = value
+                docker = FakeDocker()
+                code, err = self.launch(docker)
+                self.assertEqual(code, sim_container.EXIT_LIMIT)
+                self.assertIn("SIMULATOR_LIMIT", err)
+                self.assertIn("SIM_DOCKER_NETWORK", err)
+                self.assertFalse(any(call[0] == "create" for call in docker.calls))
+                self.assertFalse(os.path.exists(self.lock_path) and not self.lock_is_free())
+
+    def test_extra_bind_overlays_and_a_broad_source_is_refused(self):
+        sdk = Path(self.tmp.name) / "real-sdk"
+        mailbox = Path(self.tmp.name) / "mailbox"
+        sdk.mkdir()
+        mailbox.mkdir()
+        self.env["SIM_BIND_MOUNTS"] = "%s:/sdk:ro;%s:/sdk/Disk/Data" % (sdk, mailbox)
+        docker = FakeDocker()
+        code, err = self.launch(docker)
+        self.assertEqual(code, 0, err)
+        create = next(call for call in docker.calls if call[0] == "create")
+        image_at = create.index("m1-playdate-sim:local")
+        mounts = [create[index + 1] for index, item in enumerate(create) if item == "-v" and index < image_at]
+        self.assertLess(mounts.index(str(sdk) + ":/sdk:ro"), mounts.index(str(mailbox) + ":/sdk/Disk/Data"))
+        for value in ("/var/tmp:/var/tmp", "/tmp:/tmp", "relative:/sdk", str(sdk) + ":relative"):
+            with self.subTest(value=value):
+                self.env["SIM_BIND_MOUNTS"] = value
+                docker = FakeDocker()
+                code, err = self.launch(docker)
+                self.assertEqual(code, sim_container.EXIT_LIMIT, err)
+                self.assertIn("SIM_BIND_MOUNTS", err)
+                self.assertFalse(any(call[0] == "create" for call in docker.calls))
+        missing = str(Path(self.tmp.name) / "missing-mailbox")
+        self.env["SIM_BIND_MOUNTS"] = missing + ":/sdk/Disk/Data"
+        docker = FakeDocker()
+        code, err = self.launch(docker)
+        self.assertEqual(code, sim_container.EXIT_LIMIT, err)
+        self.assertIn("not a directory", err)
+        self.assertFalse(any(call[0] == "create" for call in docker.calls))
+
+    def test_video_driver_is_forwarded_only_when_set(self):
+        self.env["SDL_VIDEODRIVER"] = "x11"
+        docker = FakeDocker()
+        code, err = self.launch(docker)
+        self.assertEqual(code, 0, err)
+        create = next(call for call in docker.calls if call[0] == "create")
+        image_at = create.index("m1-playdate-sim:local")
+        video_at = create.index("SDL_VIDEODRIVER=x11")
+        self.assertLess(video_at, image_at)
+        self.assertLess(create.index("SDL_AUDIODRIVER=dummy"), video_at)
+        self.env.pop("SDL_VIDEODRIVER")
+        docker = FakeDocker()
+        code, err = self.launch(docker)
+        self.assertEqual(code, 0, err)
+        create = next(call for call in docker.calls if call[0] == "create")
+        self.assertFalse(any(item.startswith("SDL_VIDEODRIVER=") for item in create))
