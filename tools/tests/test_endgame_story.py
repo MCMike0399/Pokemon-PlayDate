@@ -229,6 +229,522 @@ print("endgame-decisions ok")
         self.assertEqual(completed.returncode, 0, completed.stderr or completed.stdout)
         self.assertIn('endgame-decisions ok', completed.stdout)
 
+    def test_power_plant_before_the_hall(self):
+        """A pre-Hall player can fight Zapdos and take Carbos without the postgame chunk.
+
+        The A press is KantoWorld.tryInteract. The cry confirm is the callback
+        the scene stores. FieldBattle.startSourceEncounter and
+        SourceEncounters.prepare/terminal are the real functions. Save and
+        reload is the quest-flag and item snapshot those owners publish.
+        """
+        probe = r'''
+playdate = { file = { run = function() end }, graphics = {} }
+local SOURCE = ROOT .. "/Source/"
+json = {}
+function json.decode(text)
+    local i, n = 1, #text
+    local function peek() return text:sub(i, i) end
+    local function skip()
+        while i <= n and text:sub(i, i):match("%s") do i = i + 1 end
+    end
+    local parse
+    local function parse_string()
+        i = i + 1
+        local out = {}
+        while i <= n do
+            local c = text:sub(i, i)
+            if c == '"' then i = i + 1; return table.concat(out) end
+            if c == "\\" then
+                local esc = text:sub(i + 1, i + 1)
+                local simple = {['"']='"', ["\\"]="\\", ["/"]="/", b="\b", f="\f", n="\n", r="\r", t="\t"}
+                if esc == "u" then
+                    out[#out + 1] = utf8.char(assert(tonumber(text:sub(i + 2, i + 5), 16)))
+                    i = i + 6
+                else
+                    out[#out + 1] = assert(simple[esc], "bad string escape")
+                    i = i + 2
+                end
+            else
+                out[#out + 1] = c
+                i = i + 1
+            end
+        end
+        error("unterminated string")
+    end
+    local function parse_number()
+        local start = i
+        if peek() == "-" then i = i + 1 end
+        while text:sub(i, i):match("%d") do i = i + 1 end
+        if peek() == "." then
+            i = i + 1
+            while text:sub(i, i):match("%d") do i = i + 1 end
+        end
+        return math.tointeger(assert(tonumber(text:sub(start, i - 1)))) or tonumber(text:sub(start, i - 1))
+    end
+    function parse()
+        skip()
+        local c = peek()
+        if c == '"' then return parse_string() end
+        if c == "-" or c:match("%d") then return parse_number() end
+        if text:sub(i, i + 3) == "true" then i = i + 4; return true end
+        if text:sub(i, i + 4) == "false" then i = i + 5; return false end
+        if text:sub(i, i + 3) == "null" then i = i + 4; return nil end
+        if c == "[" then
+            i = i + 1
+            local array = {}
+            skip()
+            if peek() == "]" then i = i + 1; return array end
+            while true do
+                array[#array + 1] = parse()
+                skip()
+                local mark = peek()
+                if mark == "]" then i = i + 1; return array end
+                assert(mark == ",", "expected comma")
+                i = i + 1
+            end
+        end
+        if c == "{" then
+            i = i + 1
+            local object = {}
+            skip()
+            if peek() == "}" then i = i + 1; return object end
+            while true do
+                skip()
+                assert(peek() == '"', "expected key")
+                local key = parse_string()
+                skip()
+                assert(peek() == ":", "expected colon")
+                i = i + 1
+                object[key] = parse()
+                skip()
+                local mark = peek()
+                if mark == "}" then i = i + 1; return object end
+                assert(mark == ",", "expected comma")
+                i = i + 1
+            end
+        end
+        error("unexpected json at " .. i)
+    end
+    local value = parse()
+    skip()
+    assert(i > n, "trailing json")
+    return value
+end
+function json.decodeFile(path)
+    local handle = assert(io.open(SOURCE .. path, "r"))
+    local text = assert(handle:read("a"))
+    handle:close()
+    return json.decode(text)
+end
+local function integer(n, low, high)
+    return type(n) == "number" and n % 1 == 0 and n >= low and n <= high
+end
+local function primitive(value, visited)
+    local kind = type(value)
+    if kind == "boolean" or kind == "string" then return value end
+    if kind == "number" then return value end
+    assert(kind == "table" and getmetatable(value) == nil, "primitive table required")
+    visited = visited or {}
+    assert(not visited[value], "cyclic data")
+    visited[value] = true
+    local out = {}
+    for key, item in pairs(value) do
+        out[key] = primitive(item, visited)
+    end
+    visited[value] = nil
+    return out
+end
+local function array(value, limit)
+    if type(value) ~= "table" or getmetatable(value) ~= nil or #value > limit then return false end
+    local count = 0
+    for key in pairs(value) do
+        if not integer(key, 1, #value) then return false end
+        count = count + 1
+    end
+    return count == #value
+end
+Party = {}
+Party._integer, Party._primitive, Party._array = integer, primitive, array
+function Party._validPokemon(mon)
+    return type(mon) == "table" and type(mon.is) == "function" and mon:is("Pokemon")
+        and pokemonData[mon.species] ~= nil and mon.maxHP == 1 and mon.hp == 1
+end
+pokemonData = setmetatable({}, {__index = function() return true end})
+Inventory = { MONEY_LIMIT = 999999 }
+GameSession = { _copy = primitive, activeRNGSession = function() return session end }
+dofile(ROOT .. "/tools/tests/playdate_import_stub.lua")
+import "game/sourceEvents"
+import "data/items"
+import "domain/sourceEncounters"
+import "game/fieldBattle"
+import "world/sourceActors"
+import "game/kantoWorld"
+import "game/endgameStory"
+
+local cries = {}
+KantoAudio = {}
+function KantoAudio.playCry(species)
+    cries[#cries + 1] = species
+    return true
+end
+RulesRNG = {}
+function RulesRNG.snapshot() return { seed = 1 } end
+function RulesRNG.new()
+    return { restore = function() end, snapshot = function() return { seed = 1 } end }
+end
+Specimen = {}
+function Specimen.create(species, level, kind)
+    assert(kind == "wild", "wild specimen")
+    local enemy = { species = species, level = level, maxHP = 1, hp = 1 }
+    function enemy:is(name) return name == "Pokemon" end
+    function enemy:isAlive() return self.hp > 0 end
+    return enemy
+end
+HideoutTowerController = { advance = function() return false end }
+
+local lead = { species = "pikachu", maxHP = 1, hp = 1 }
+function lead:is(name) return name == "Pokemon" end
+function lead:isAlive() return self.hp > 0 end
+local party = {
+    firstUsable = function() return 1 end,
+    active = function() return lead end,
+    get = function() return lead end,
+}
+session = { _flags = {}, _items = {}, _pending = nil, _receipt = nil }
+function session:questFlag(id) return self._flags[id] == true end
+function session:flags() return { quest = self._flags } end
+function session:party() return party end
+function session:inventory() return { quantity = function() return 0 end } end
+function session:getIntro() return { stage = "done" } end
+function session:introStage() return "done" end
+function session:fieldWorldEpoch() return 1 end
+function session:prepareSourceEncounter(request, location)
+    if self._pending then return nil, "source-encounter-already-active" end
+    local ok, prepared = pcall(SourceEncounters.prepare, self, request, location)
+    if not ok then return nil, tostring(prepared) end
+    self._pending = prepared
+    return prepared.token, prepared.enemy
+end
+function session:sourceEncounterToken(enemy)
+    local prepared = self._pending
+    return prepared and prepared.enemy == enemy and prepared.token or nil
+end
+function session:cancelSourceEncounter() self._pending = nil end
+function session:takeSourceReceipt(id)
+    local receipt = self._receipt
+    if not receipt or receipt.id ~= id then return nil end
+    self._receipt = nil
+    return receipt
+end
+function session:transact(expected, changes)
+    for id, value in pairs(expected.flags or {}) do
+        if self:questFlag(id) ~= value then return false, "stale-flag" end
+    end
+    for id, quantity in pairs(expected.items or {}) do
+        if self._items[id] ~= quantity then return false, "stale-item" end
+    end
+    for id, value in pairs(changes.flags or {}) do self._flags[id] = value end
+    for _, step in ipairs(changes.items or {}) do
+        assert(step.op == "add", "item grant")
+        self._items[step.id] = (self._items[step.id] or 0) + step.quantity
+    end
+    return true
+end
+
+local ZAPDOS = "pokered:POWER_PLANT:objects:9"
+local VOLTORB = "pokered:POWER_PLANT:objects:1"
+local CARBOS = "pokered:POWER_PLANT:objects:10"
+local PLANT = "pokered:POWER_PLANT"
+
+local function shown(id)
+    local meta = EndgameStory.actorMetadata(id)
+    for _, condition in ipairs(meta.visibility or {}) do
+        if (session:questFlag(condition.id) == true) ~= condition.equals then return false end
+    end
+    return true
+end
+local function snapshot()
+    return primitive({ flags = session._flags, items = session._items })
+end
+local function reload(blob)
+    session._flags = primitive(blob.flags)
+    session._items = primitive(blob.items)
+    session._pending = nil
+    session._receipt = nil
+end
+local function clear_progress()
+    session._flags = {}
+    session._items = {}
+    session._pending = nil
+    session._receipt = nil
+    lead.hp = 1
+end
+
+if ORDER == "harness" then
+    dofile(SOURCE .. "game/postgameStory.lua")
+    PostgameStory.ensureRuntime()
+end
+EndgameStory.install()
+if ORDER ~= "harness" then
+    assert(PostgameStory == nil, "postgame chunk loaded before the Hall")
+end
+
+local started = nil
+local event = { epoch = 0, active = false }
+currentName = "overworld"
+function event:valid() return self.active end
+function event:isTop() return currentName == "event" end
+function event:source(labels, callback)
+    self.openedLabel = labels[1]
+    self.onConfirm = callback
+end
+function event:advance()
+    HideoutTowerController.advance(self)
+end
+function event:fail(reason) error(reason, 0) end
+function event:finish()
+    self.active = false
+    currentName = "overworld"
+end
+function event:enter(id)
+    self.epoch = self.epoch + 1
+    self.active = true
+    self.id = id
+    self.session = session
+    self.game = game
+    self.player = game.player
+    self.openedLabel = nil
+    self.onConfirm = nil
+    self.endgameScene = nil
+    self.postgameScene = nil
+    local observation = {
+        flags = session._flags, items = session._items, intro = "done", trainers = {},
+        can_add = { carbos = true, hpUp = true, rareCandy = true, tm25 = true, tm33 = true },
+        source_receipt = session:takeSourceReceipt(id),
+    }
+    self.plan = SourceEvents.plan(id, observation)
+    if self.plan.scene == "endgame" or self.plan.scene == "postgame" then
+        assert(HideoutTowerController.advance(self) == true, "scene did not take the talk")
+    elseif self.plan.expected then
+        local ok, reason = session:transact(self.plan.expected, self.plan.changes)
+        assert(ok, reason)
+        self.granted = true
+    end
+    self.status = self.plan.status
+end
+local machine = {}
+function machine:getCurrent() return currentName end
+function machine:depth() return 1 end
+function machine:get(name)
+    if name == "event" then return event end
+    if name == "battle" then return {} end
+    if name == "overworld" then
+        return { sub = { getCurrent = function() return "explore" end } }
+    end
+end
+function machine:push(name, id)
+    assert(currentName == "overworld" and name == "event", "push")
+    currentName = "event"
+    event:enter(id)
+end
+function machine:change(name, requested, enemy)
+    assert(name == "battle", "battle")
+    assert(requested == lead, "lead")
+    currentName = "battle"
+    started = { species = enemy.species, level = enemy.level }
+end
+currentZone = {
+    stableID = PLANT, width = 50, height = 40,
+    isSliceReady = function() return false end,
+}
+PCTerminals = { tryInteract = function() return false end }
+local actor = { gridX = 4, gridY = 9, def = {}, faceTowards = function() end }
+local player = { gridX = 4, gridY = 10, facing = "up", isMoving = false }
+function player:getFacingTile()
+    if self.facing == "up" then return self.gridX, self.gridY - 1 end
+    if self.facing == "down" then return self.gridX, self.gridY + 1 end
+    if self.facing == "left" then return self.gridX - 1, self.gridY end
+    return self.gridX + 1, self.gridY
+end
+local npcManager = { motion = { requestInteraction = function() return false end } }
+function npcManager:getNPCAt(x, y)
+    if x == actor.gridX and y == actor.gridY then return actor end
+end
+game = {
+    player = player, session = session, machine = machine, npcManager = npcManager,
+    getPlayerPokemon = function() return lead end,
+}
+
+local function reset_battle()
+    currentName = "overworld"
+    started = nil
+    cries = {}
+    event.epoch = 0
+    event.active = false
+    event.onConfirm = nil
+    event.openedLabel = nil
+    event.plan = nil
+    event.endgameScene = nil
+    event.postgameScene = nil
+    event.granted = nil
+    event.status = nil
+    session._pending = nil
+    lead.hp = 1
+end
+local function press_a(ax, ay, id, x, y, facing)
+    reset_battle()
+    currentZone.stableID = PLANT
+    actor.gridX, actor.gridY = ax, ay
+    actor.def.source_event_id = id
+    player.gridX, player.gridY, player.facing = x, y, facing
+    return KantoWorld.tryInteract(game)
+end
+local function confirm()
+    assert(type(event.onConfirm) == "function", "cry text was not opened")
+    event.onConfirm()
+end
+local function finish_battle(kind)
+    local prepared = assert(session._pending, "no pending encounter")
+    local enemy = prepared.enemy
+    local won = kind == "victory"
+    if kind == "victory" then enemy.hp = 0 end
+    if kind == "defeat" then lead.hp = 0 end
+    local battle = {
+        session = session, party = party, player = lead, enemy = enemy,
+        emittingEnd = true, endEmitted = true, outcome = kind,
+    }
+    function battle:hasUsablePlayer() return kind ~= "defeat" end
+    if kind == "caught" then
+        local result = {}
+        prepared.capture = { caught = true, enemy = enemy, result = result }
+        battle.caughtPokemon = enemy
+        battle.captureResult = result
+    end
+    prepared.phase = "active"
+    prepared.battle = battle
+    prepared.fieldEpoch = session:fieldWorldEpoch()
+    local terminal = SourceEncounters.terminal(session, prepared, battle, won, kind)
+    for flag, value in pairs(terminal.flags) do session._flags[flag] = value end
+    if kind ~= "defeat" and terminal.completed then
+        session._receipt = { id = prepared.id, zone_id = prepared.zone_id, confirmed = true,
+            kind = kind, completed = true }
+    end
+    session._pending = nil
+    return terminal
+end
+
+local function zapdos_battle()
+    clear_progress()
+    local talked = press_a(4, 9, ZAPDOS, 4, 10, "up")
+    assert(talked == true, "zapdos talk")
+    if event.openedLabel ~= "_PowerPlantZapdosBattleText" then
+        local block = player.lastTraversalBlock
+        error("zapdos text got " .. tostring(event.openedLabel)
+            .. " block " .. tostring(block and block.kind)
+            .. " id " .. tostring(block and block.id)
+            .. " where " .. tostring(currentName))
+    end
+    assert(#cries == 1 and cries[1] == "zapdos", "zapdos cry")
+    confirm()
+    assert(started.species == "zapdos" and started.level == 50, "zapdos level 50")
+end
+
+zapdos_battle()
+if ORDER ~= "harness" then
+    local words = EndgameStory.text("_PowerPlantZapdosBattleText")
+    assert(words.recipe[1].text == "Gyaoo!@", "zapdos words")
+    local buzz = EndgameStory.text("_PowerPlantVoltorbBattleText")
+    assert(buzz.recipe[1].text == "Bzzzt!", "voltorb words")
+    for _, kind in ipairs({ "victory", "caught", "run" }) do
+        zapdos_battle()
+        local terminal = finish_battle(kind)
+        assert(terminal.completed == true, kind .. " completes")
+        assert(session:questFlag("EVENT_BEAT_ZAPDOS") == true, kind .. " sets the flag")
+        assert(shown(ZAPDOS) == false, kind .. " hides zapdos")
+        local saved = snapshot()
+        clear_progress()
+        assert(session:questFlag("EVENT_BEAT_ZAPDOS") == false, "cleared")
+        reload(saved)
+        assert(session:questFlag("EVENT_BEAT_ZAPDOS") == true, kind .. " survives reload")
+        assert(shown(ZAPDOS) == false, kind .. " stays hidden")
+        assert(press_a(4, 9, ZAPDOS, 4, 10, "up") == true, "talk after " .. kind)
+        assert(started == nil, kind .. " does not battle again")
+    end
+    zapdos_battle()
+    local lost = finish_battle("defeat")
+    assert(lost.completed == false, "loss does not complete")
+    assert(session:questFlag("EVENT_BEAT_ZAPDOS") == false, "loss does not set the flag")
+    assert(shown(ZAPDOS) == true, "loss leaves zapdos")
+    local savedLoss = snapshot()
+    clear_progress()
+    reload(savedLoss)
+    assert(session:questFlag("EVENT_BEAT_ZAPDOS") == false, "loss survives reload")
+    assert(shown(ZAPDOS) == true, "zapdos remains after reload")
+
+    clear_progress()
+    assert(press_a(9, 20, VOLTORB, 9, 21, "up") == true, "voltorb talk")
+    assert(event.openedLabel == "_PowerPlantVoltorbBattleText", "voltorb text")
+    assert(#cries == 0, "disguised voltorb does not cry")
+    confirm()
+    assert(started.species == "voltorb" and started.level == 40, "voltorb level 40")
+
+    clear_progress()
+    assert(press_a(7, 25, CARBOS, 7, 26, "up") == true, "carbos talk")
+    assert(event.granted == true, "carbos granted")
+    assert(session._items.carbos == 1, "one carbos")
+    assert(session:questFlag("PICKUP:" .. CARBOS) == true, "carbos flag")
+    local savedItem = snapshot()
+    clear_progress()
+    reload(savedItem)
+    assert(session._items.carbos == 1, "carbos survives reload")
+    assert(session:questFlag("PICKUP:" .. CARBOS) == true, "carbos flag survives reload")
+    assert(press_a(7, 25, CARBOS, 7, 26, "up") == true, "carbos again")
+    assert(event.granted ~= true, "carbos is not granted twice")
+    assert(session._items.carbos == 1, "carbos stays one")
+
+    local ids = {}
+    for index = 1, 14 do ids[index] = "pokered:POWER_PLANT:objects:" .. index end
+    local handlers = {}
+    local contents = {}
+    for _, id in ipairs(ids) do
+        assert(SourceEvents.has(id), "missing " .. id)
+        handlers[id] = SourceEventHandlers[id]
+        contents[id] = SourceEvents.descriptor(id).content
+    end
+    dofile(SOURCE .. "game/postgameStory.lua")
+    PostgameStory.ensureRuntime()
+    PostgameStory.ensureRuntime()
+    for _, id in ipairs(ids) do
+        assert(SourceEvents.has(id), "dropped " .. id)
+        assert(SourceEvents.descriptor(id).content == contents[id], "reregistered " .. id)
+        assert(SourceEventHandlers[id] == handlers[id], "handler replaced " .. id)
+    end
+    zapdos_battle()
+    clear_progress()
+    assert(press_a(9, 20, VOLTORB, 9, 21, "up") == true, "voltorb after postgame")
+    confirm()
+    assert(started.species == "voltorb" and started.level == 40, "voltorb still 40")
+    clear_progress()
+    assert(press_a(7, 25, CARBOS, 7, 26, "up") == true, "carbos after postgame")
+    assert(session._items.carbos == 1, "carbos still once")
+end
+print("power-plant-" .. ORDER .. " ok")
+'''
+        def run(order):
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / 'probe.lua'
+                path.write_text('ROOT = ' + json.dumps(str(ROOT)) + '\nORDER = '
+                                + json.dumps(order) + '\n' + probe)
+                return subprocess.run([lua_binary(), str(path)], cwd=ROOT, check=False,
+                                      capture_output=True, text=True)
+
+        pre_hall = run('pre-hall')
+        self.assertEqual(pre_hall.returncode, 0, pre_hall.stderr or pre_hall.stdout)
+        self.assertIn('power-plant-pre-hall ok', pre_hall.stdout)
+        harness = run('harness')
+        self.assertEqual(harness.returncode, 0, harness.stderr or harness.stdout)
+        self.assertIn('power-plant-harness ok', harness.stdout)
+
 
 if __name__ == '__main__':
     unittest.main()
