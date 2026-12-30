@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":81,"text":"#MON up to L70"},{"op":"line","source_line":82,"text":"will obey you."},{"op":"para","source_line":84,"text":"Any higher, they"},{"op":"line","source_line":85,"text":"become unruly!"},{"op":"control","source":"prompt","source_line":86}],"source":"text/CeruleanBadgeHouse.asm"}

@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":21,"text":"I'm raising"},{"op":"line","source_line":22,"text":"#MON too!"},{"op":"para","source_line":24,"text":"When they get"},{"op":"line","source_line":25,"text":"strong, they can"},{"op":"cont","source_line":26,"text":"protect me!"},{"op":"control","source":"done","source_line":27}],"source":"text/PalletTown.asm"}

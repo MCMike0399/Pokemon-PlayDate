@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":33,"text":"#MON are living"},{"op":"line","source_line":34,"text":"things! If they"},{"op":"cont","source_line":35,"text":"get tired, give"},{"op":"cont","source_line":36,"text":"them a rest!"},{"op":"control","source":"done","source_line":37}],"source":"text/BluesHouse.asm"}

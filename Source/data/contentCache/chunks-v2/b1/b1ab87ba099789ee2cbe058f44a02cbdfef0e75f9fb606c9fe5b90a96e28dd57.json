@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":8,"text":"Grandpa asked you"},{"op":"line","source_line":9,"text":"to run an errand?"},{"op":"cont","source_line":10,"text":"Here, this will"},{"op":"cont","source_line":11,"text":"help you!"},{"op":"control","source":"prompt","source_line":12}],"source":"text/BluesHouse.asm"}

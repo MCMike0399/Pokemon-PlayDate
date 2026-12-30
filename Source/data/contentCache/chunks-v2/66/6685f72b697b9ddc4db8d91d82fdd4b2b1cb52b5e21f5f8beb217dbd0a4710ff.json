@@ -1,0 +1,1 @@
+{"recipe":[{"op":"text","source_line":8,"text":"<RIVAL>: Heh, I"},{"op":"line","source_line":9,"text":"don't need to be"},{"op":"cont","source_line":10,"text":"greedy like you!"},{"op":"para","source_line":12,"text":"Go ahead and"},{"op":"line","source_line":13,"text":"choose, <PLAYER>!"},{"op":"control","source":"done","source_line":14}],"source":"text/OaksLab.asm"}
