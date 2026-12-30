@@ -42,10 +42,9 @@ class ParcelPlannerTests(unittest.TestCase):
                     journey.flag("EVENT_GOT_POKEDEX")
 
     def test_parcel_commands_wait_through_a_slow_map_reload(self):
-        # A Viridian door reload returned in 57.6s, inside the 60s client budget.
-        # The next step was cancelled. A Pewter step later returned in 172.8s
-        # and the 180s budget cancelled the following step. Parcel commands
-        # wait through that. Other journeys stay at 60.
+        # A fresh process answers a step in a couple of seconds. The 172.8s
+        # Pewter step was measured while the host was out of memory. Parcel
+        # commands keep the 180s budget. Other journeys stay at 60.
         forwarded = []
 
         class Client:
@@ -56,7 +55,7 @@ class ParcelPlannerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir="/var/tmp") as directory:
             journey = ParcelJourney(Client(), directory, {"name": "parcel-natural"})
             journey.send("press a")
-        self.assertGreaterEqual(forwarded[0], 420)
+        self.assertEqual(forwarded[0], 180)
 
     def test_pause_item_and_save_follow_actual_option_names_after_dex_unlock(self):
         with tempfile.TemporaryDirectory() as directory:
