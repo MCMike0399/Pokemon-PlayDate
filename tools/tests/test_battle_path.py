@@ -366,6 +366,228 @@ class BattleResolutionTests(unittest.TestCase):
         self.assertIn("item-seam", self.output)
 
 
+CRASH_HOST = r"""
+-- Jump Kick and High Jump Kick crash on a failed hit.
+local ROOT = assert(arg[1], "repo path required")
+local SOURCE = ROOT .. "/Source/"
+
+local loaded = {}
+local function loadPlaydate(path)
+    local handle = assert(io.open(path, "r"))
+    local source = assert(handle:read("a"))
+    handle:close()
+    source = source:gsub("([%w_%.]+)%s*([%+%-])=%s*", "%1 = %1 %2 ")
+    return assert(load(source, "@" .. path))
+end
+function import(name)
+    if loaded[name] then return end
+    loaded[name] = true
+    local ok, problem = pcall(loadPlaydate, SOURCE .. name .. ".lua")
+    if not ok then loaded[name] = nil; error(problem) end
+    local chunk = problem
+    ok, problem = pcall(chunk)
+    if not ok then loaded[name] = nil; error(problem) end
+end
+
+playdate = {
+    kButtonA = 1,
+    buttonJustPressed = function() return false end,
+    buttonIsPressed = function() return false end,
+    datastore = { read = function() return nil end, write = function() return true end },
+}
+
+import "lib/oop"
+import "lib/rng"
+import "lib/statemachine"
+import "data/individualData"
+import "domain/individualStats"
+import "data/pokemon"
+import "domain/party"
+import "domain/storage"
+import "data/items"
+import "domain/inventory"
+import "domain/itemStorage"
+import "domain/worldMotion"
+import "domain/coinWallet"
+import "domain/safariGame"
+import "domain/fieldTravel"
+import "domain/decimalInteger"
+import "game/daycare"
+import "domain/gameSession"
+import "domain/npcTrades"
+import "domain/pokemonCodec"
+import "data/typechart"
+import "battle/dsl"
+import "battle/moves"
+import "domain/items"
+import "battle/battle"
+
+local function eq(actual, expected, label)
+    if actual ~= expected then
+        error(label .. " expected " .. tostring(expected) .. " got " .. tostring(actual))
+    end
+end
+
+local function drain(battle)
+    local lines = {}
+    local script = battle.machine:get("script")
+    local guard = 0
+    while battle:phase() == "script" do
+        guard = guard + 1
+        if guard > 80 then error("script did not finish: " .. tostring(battle.message)) end
+        lines[#lines + 1] = battle.message or ""
+        script.waiting = false
+        battle.presentationRequest = nil
+        script:advance()
+    end
+    return table.concat(lines, "\n")
+end
+
+local function own(mon, moves)
+    mon.moves = moves
+    mon.pp = {}
+    for _, key in ipairs(moves) do mon.pp[key] = moveData[key].maxPP end
+end
+
+local function attrs(slot)
+    return {natureId = 0, abilitySlot = slot or "first", heldItem = "none"}
+end
+
+local function battleOf(userSpecies, foeSpecies, userSlot, foeSlot)
+    local user = Pokemon(userSpecies, 50, attrs(userSlot))
+    local foe = Pokemon(foeSpecies, 50, attrs(foeSlot))
+    local battle = Battle(user, foe)
+    drain(battle)
+    user.spe, foe.spe = 400, 5
+    return battle, user, foe
+end
+
+local function use(battle, user, foe, move, foeMove, seed, index)
+    own(user, {move})
+    own(foe, {foeMove})
+    RulesRNG.seed(seed)
+    assert(battle:selectMove(index or 1))
+    return drain(battle)
+end
+
+-- Seed 2 misses both kicks after the foe's one-move choice roll.
+-- Level 50 Hitmonlee has 110 max HP, so crash damage is 55.
+do
+    for _, move in ipairs({"jumpKick", "highJumpKick"}) do
+        local battle, user, foe = battleOf("hitmonlee", "chansey")
+        eq(user.maxHP, 110, move .. " max HP")
+        local text = use(battle, user, foe, move, "splash", 2)
+        eq(text:find("attack missed!", 1, true) ~= nil, true, move .. " missed")
+        eq(text:find("kept going and crashed!", 1, true) ~= nil, true, move .. " crash line")
+        eq(user.hp, user.maxHP - user.maxHP // 2, move .. " crash HP")
+    end
+    print("crash-miss")
+end
+
+-- Protect and Ghost immunity fail the move before accuracy.
+do
+    for _, move in ipairs({"jumpKick", "highJumpKick"}) do
+        local battle, user, foe = battleOf("hitmonlee", "chansey")
+        local text = use(battle, user, foe, move, "protect", 2)
+        eq(text:find("CHANSEY protected itself!", 1, true) ~= nil, true, move .. " protect")
+        eq(text:find("kept going and crashed!", 1, true) ~= nil, true, move .. " protect crash")
+        eq(user.hp, 55, move .. " protect HP")
+        battle, user, foe = battleOf("hitmonlee", move == "jumpKick" and "gastly" or "gengar")
+        text = use(battle, user, foe, move, "splash", 2)
+        eq(text:find("It doesn't affect", 1, true) ~= nil, true, move .. " immune")
+        eq(text:find("kept going and crashed!", 1, true) ~= nil, true, move .. " immune crash")
+        eq(user.hp, 55, move .. " immune HP")
+    end
+    print("crash-blocked")
+end
+
+-- A hit does not crash. Magic Guard blocks the recoil cause.
+do
+    local battle, user, foe = battleOf("hitmonlee", "chansey")
+    local text = use(battle, user, foe, "jumpKick", "splash", 1)
+    eq(text:find("attack missed!", 1, true), nil, "seed 1 hit")
+    eq(text:find("kept going and crashed!", 1, true), nil, "hit crash line")
+    eq(user.hp, 110, "hit user HP")
+    battle, user, foe = battleOf("clefable", "chansey", "second")
+    eq(user:ability(), 98, "magic guard")
+    text = use(battle, user, foe, "jumpKick", "splash", 2)
+    eq(text:find("attack missed!", 1, true) ~= nil, true, "magic guard missed")
+    eq(text:find("kept going and crashed!", 1, true), nil, "magic guard crash line")
+    eq(user.hp, user.maxHP, "magic guard HP")
+    print("crash-exceptions")
+end
+
+-- Crash damage can faint the user.
+do
+    local battle, user, foe = battleOf("hitmonlee", "chansey")
+    user.hp = 1
+    local text = use(battle, user, foe, "jumpKick", "splash", 2)
+    eq(text:find("kept going and crashed!", 1, true) ~= nil, true, "faint crash line")
+    eq(text:find("HITMONLEE fainted!", 1, true) ~= nil, true, "faint line")
+    eq(user.hp, 0, "faint HP")
+    print("crash-faint")
+end
+
+-- An underground foe is the invulnerability miss, not an accuracy miss.
+do
+    local battle, user, foe = battleOf("hitmonlee", "sandshrew")
+    -- Dig still releases after the miss. Keep that hit at the 1 HP minimum
+    -- so the crash remainder stays visible.
+    foe.atk, user.def = 1, 10000
+    own(user, {"splash", "jumpKick"})
+    own(foe, {"dig"})
+    RulesRNG.seed(2)
+    assert(battle:selectMove(1))
+    local first = drain(battle)
+    eq(first:find("burrowed its way underground!", 1, true) ~= nil, true, "dig charge")
+    eq(battle:phase(), "command", "after dig")
+    assert(battle:selectMove(2))
+    local second = drain(battle)
+    eq(second:find("attack missed!", 1, true) ~= nil, true, "underground miss")
+    eq(second:find("kept going and crashed!", 1, true) ~= nil, true, "underground crash")
+    eq(user.hp, 54, "underground HP")
+    print("crash-underground")
+end
+
+print("crash-host ok")
+"""
+
+
+class JumpKickCrashTests(unittest.TestCase):
+    """Jump Kick and High Jump Kick crash for half max HP on a failed hit."""
+
+    @classmethod
+    def setUpClass(cls):
+        directory = tempfile.TemporaryDirectory()
+        path = Path(directory.name) / "crash.lua"
+        path.write_text(CRASH_HOST)
+        completed = subprocess.run(
+            [lua_binary(), str(path), str(ROOT)],
+            check=False, capture_output=True, text=True)
+        directory.cleanup()
+        cls.completed = completed
+        cls.output = completed.stdout
+
+    def test_host_completes(self):
+        self.assertEqual(
+            self.completed.returncode, 0,
+            self.completed.stderr or self.completed.stdout)
+        self.assertIn("crash-host ok", self.output)
+
+    def test_miss_costs_half_max_hp_for_both_kicks(self):
+        self.assertIn("crash-miss", self.output)
+
+    def test_protect_and_ghost_immunity_crash(self):
+        self.assertIn("crash-blocked", self.output)
+
+    def test_magic_guard_loses_none_and_a_hit_does_not_crash(self):
+        self.assertIn("crash-exceptions", self.output)
+
+    def test_crash_can_faint_the_user(self):
+        self.assertIn("crash-faint", self.output)
+
+    def test_underground_miss_crashes(self):
+        self.assertIn("crash-underground", self.output)
 
 
 if __name__ == '__main__':

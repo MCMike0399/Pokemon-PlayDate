@@ -1627,6 +1627,25 @@ function Battle:performMove(move)
     return self:performMoveTarget(move, handler)
 end
 
+-- Showdown 9b136a8 onMoveFail deals floor(max HP / 2), minimum 1, when Jump
+-- Kick or High Jump Kick fails. Miss, Protect's NOT_FAIL, type immunity, and
+-- an invulnerability miss all reach that event. Recoil provenance is what
+-- lets Magic Guard block it, matching data/text/moves.ts. The sim passes the
+-- move as the effect, and gen6-inherited Magic Guard does not cancel a Move.
+local crashMoves <const> = {jumpKick = true, highJumpKick = true}
+function Battle:crashDamage()
+    if not crashMoves[self.currentMoveKey] then return nil end
+    local attacker = self.attacker
+    if not attacker or not attacker:isAlive() then return nil end
+    local removed = self.effects:damage(attacker, math.max(1, attacker.maxHP // 2), "recoil")
+    if removed > 0 then self:say(attacker.name .. " kept going and crashed!") end
+    if not attacker:isAlive() then
+        self:setDirection(self.attackerSide == "player" and "enemy" or "player")
+        return self:handleFaint()
+    end
+    return nil
+end
+
 -- Shared target resolution; the self-KO caller alone defers its checkpoint.
 function Battle:performMoveTarget(move, handler, preparedSecondary)
     local attacker, defender = self.attacker, self.defender
@@ -1656,7 +1675,7 @@ function Battle:performMoveTarget(move, handler, preparedSecondary)
         resetFury()
         self:say(attacker.name .. "'s attack missed!")
         self.conditions:moveFinished(move, false)
-        return nil
+        return self:crashDamage()
     end
 
     -- Gen V C execution2097/PS hitStepTypeImmunity precedes accuracy.
@@ -1677,7 +1696,7 @@ function Battle:performMoveTarget(move, handler, preparedSecondary)
         resetFury()
         self:say("It doesn't affect " .. defender.name .. "...")
         self.conditions:moveFinished(move,false)
-        return nil
+        return self:crashDamage()
     end
 
     -- GenV TryHit protection follows type immunity, before move-specific
@@ -1686,7 +1705,7 @@ function Battle:performMoveTarget(move, handler, preparedSecondary)
         if move.rollout then self.conditions:of(attacker).rollout=nil end
         resetFury()
         self.conditions:moveFinished(move,false)
-        return nil
+        return self:crashDamage()
     end
 
     if opponentTargets[move.targetId or 10] and self.effects:absorbsMove(attacker,defender,move) then
@@ -1732,7 +1751,7 @@ function Battle:performMoveTarget(move, handler, preparedSecondary)
         resetFury()
         self:say(attacker.name .. "'s attack missed!")
         self.conditions:moveFinished(move,false)
-        return nil
+        return self:crashDamage()
     end
 
     if move.category == "status" and opponentTargets[move.targetId or 10]
