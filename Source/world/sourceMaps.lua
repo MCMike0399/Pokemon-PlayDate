@@ -296,6 +296,15 @@ end
 local tileMetadata
 
 function SourceMaps.tileRecord(key)
+    if recordOverrides or compact then
+        return tileMetadata(key)
+    end
+    if tileCache and tileCache[key] then
+        return tileCache[key]
+    end
+    if type(key) ~= "string" or not tileTextBody():find('"' .. key .. '":', 1, true) then
+        return nil
+    end
     return tileMetadata(key)
 end
 
