@@ -262,3 +262,108 @@ class JourneySnapshotPaths(unittest.TestCase):
             ("adapter", "result.json"), ("client", "result.json"),
             ("adapter", "result.json"), ("client", "result.json"),
         ])
+
+    def test_intro_uses_padded_house_and_imported_lab(self):
+        recorded = []
+
+        class Recording(Journey):
+            def reset(self, **kwargs):
+                recorded.append(("reset", kwargs))
+
+            def walk(self, direction, count=1, record=None, arrival=None, root="overworld"):
+                recorded.append(("walk", direction, count, record, arrival, root))
+
+            def face(self, direction):
+                recorded.append(("face", direction))
+
+            def require(self, **values):
+                recorded.append(("require", values))
+
+            def checkpoint(self, name):
+                recorded.append(("checkpoint", name))
+
+            def dialog(self):
+                recorded.append(("dialog",))
+
+            def await_value(self, path, value, frames=180):
+                recorded.append(("await", path, value))
+
+            def send(self, *commands):
+                recorded.append(("send", commands))
+
+            def battle(self, name, strategy="attack", expected=None):
+                return True, False
+
+        Recording(object(), Path("."), {"name": "intro", "starter": "squirtle"}).natural_intro()
+        walks = [item for item in recorded if item[0] == "walk"]
+        by_record = {item[3]: item for item in walks if item[3]}
+        self.assertEqual(by_record["stairs-down"][4], ("reds_house", 9, 1))
+        self.assertEqual(by_record["door-exterior"][4], ("pallet_town", 5, 6))
+        self.assertEqual(by_record["grass-oak-stop"][5], "dialog")
+        self.assertIn(("await", "zone", "kanto_oaks_lab"), recorded)
+        self.assertIn(("face", "up"), recorded)
+
+        root = Path(__file__).resolve().parents[2] / "Source/data/zRemainder"
+
+        def grid(filename, pad, width, opens=()):
+            rows = json.loads((root / filename).read_text(encoding="utf-8"))["collision"]
+            right = width - len(rows[0]) - pad
+            cells = [[1] * pad + list(row) + [1] * right for row in rows]
+            for x, y in opens:
+                cells[y][x] = 0
+            return cells
+
+        bedroom = grid("RedsHouse2F.json", 2, 13)
+        house = grid("RedsHouse1F.json", 2, 13, opens=((5, 5),))
+        pallet = grid("PalletTown.json", 0, 20, opens=((9, 0),))
+        lab = grid("OaksLab.json", 1, 13)
+
+        def step_on(cells, x, y, label):
+            self.assertEqual(cells[y][x], 0, f"{label} {(x, y)} is solid")
+            return x, y
+
+        x, y = 5, 3
+        self.assertEqual(bedroom[y - 2][x], 0)
+        self.assertEqual(bedroom[0][x], 1)
+        phase = "bedroom"
+        for _, direction, count, record, arrival, _root in walks:
+            dx, dy = DIRECTIONS[direction]
+            for step in range(count):
+                x, y = x + dx, y + dy
+                last = step == count - 1
+                if phase == "bedroom" and record == "stairs-down" and last:
+                    self.assertEqual((x, y), (9, 1))
+                    step_on(bedroom, x, y, "stairs")
+                    x, y = arrival[1], arrival[2]
+                    phase = "house"
+                    continue
+                if phase == "house" and record == "door-exterior" and last:
+                    # The mat is the cell the step leaves. Walking down off it warps.
+                    self.assertEqual((x - dx, y - dy), (5, 7))
+                    step_on(house, x - dx, y - dy, "exit mat")
+                    x, y = arrival[1], arrival[2]
+                    phase = "pallet"
+                    continue
+                if phase == "pallet" and record == "grass-oak-stop" and last:
+                    self.assertEqual((x, y), (8, 2))
+                    step_on(pallet, x, y, "oak stop")
+                    phase = "lab"
+                    break
+            if phase == "lab":
+                break
+                if phase == "bedroom":
+                    step_on(bedroom, x, y, "bedroom")
+                elif phase == "house":
+                    step_on(house, x, y, "house")
+                elif phase == "pallet":
+                    self.assertGreater(y, 2, f"oak trigger early at {(x, y)}")
+                    self.assertNotIn((x, y), {(5, 5), (13, 5), (12, 11)})
+                    step_on(pallet, x, y, "pallet")
+        self.assertEqual(phase, "lab")
+        self.assertEqual((x, y), (8, 2))
+        # Imported lab: land (6, 4), squirtle ball (8, 3), rival aisle x=6 down to y=8.
+        x, y = step_on(lab, 6, 4, "lab landing")
+        x, y = step_on(lab, 8, 4, "south of squirtle")
+        self.assertEqual(lab[3][8], 1)
+        for yy in range(5, 9):
+            step_on(lab, 6, yy, "rival aisle")

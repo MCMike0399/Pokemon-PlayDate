@@ -216,39 +216,43 @@ class Journey:
         self.checkpoint("opening")
         self.dialog()
         self.require(root="overworld", **{"player.x": 5, "player.y": 3})
-        self.face("up")  # TV collision; the player stays at (5,3).
+        # Padded Red's room: (5, 2) and (5, 1) are floor. The north wall is y=0.
+        self.walk("up", 2)
+        self.face("up")
         self.checkpoint("bedroom-collision")
-        self.walk("right", 4, record="walking-bedroom")
-        self.walk("up", arrival=("reds_house", 9, 2), record="stairs-down")
-        self.walk("down", 4)
-        self.walk("left", 6)
+        # Stairs are the padded door (9, 1). Step onto it from (8, 1).
+        self.walk("right", 3, record="walking-bedroom")
+        self.walk("right", arrival=("reds_house", 9, 1), record="stairs-down")
+        # Mom stands on the solid table. The exit mats are (4, 7) and (5, 7).
+        self.walk("down", 5)
+        self.walk("left", 4)
         self.walk("down")
         self.checkpoint("exit-mat")
-        self.walk("down", arrival=("pallet_town", 5, 5), record="door-exterior")
+        self.walk("down", arrival=("pallet_town", 5, 6), record="door-exterior")
         self.require(**{"player.facing": "down"})
-        self.walk("down")
-        self.walk("right", 4, record="camera-scroll")
-        self.walk("up", 4, record="grass-oak-stop", root="dialog")
-        self.require(zone="pallet_town", **{"story.stage": "pre_oak", "player.tile": 8})
+        # (5, 5) is the door back inside. Oak stops any Pallet tile with y <= 2.
+        self.walk("right", 3, record="camera-scroll")
+        self.walk("up", 3)
+        self.walk("up", record="grass-oak-stop", root="dialog")
+        self.require(zone="pallet_town", **{"story.stage": "pre_oak", "player.x": 8, "player.y": 2, "player.tile": 2})
         self.checkpoint("oak-stop")
         self.dialog()
-        self.await_value("zone", "oaks_lab")
+        # The escort warps to the imported lab, not the authored oaks_lab door.
+        self.await_value("zone", "kanto_oaks_lab")
         self.await_value("root", "dialog")
         self.require(**{"story.stage": "choose"})
         self.checkpoint("lab-greeting")
         self.dialog()
-        self.walk("up")
-        ball_x = {"charmander": 6, "squirtle": 7, "bulbasaur": 8}[starter]
-        self.walk("right", ball_x - 5)
-        self.walk("up")
+        # Landing is (6, 4). Balls are charmander (7, 3), squirtle (8, 3), bulbasaur (9, 3).
+        ball_x = {"charmander": 7, "squirtle": 8, "bulbasaur": 9}[starter]
+        self.walk("right", ball_x - 6)
         self.face("up")
         self.send("press a")
         self.require(root="dialog", **{"story.stage": "pre_rival", "story.starter": starter,
                                         "story.rivalStarter": COUNTERS[starter], "pokemon.species": starter})
         self.checkpoint("starter-" + starter)
         self.dialog()
-        self.walk("down")
-        self.walk("left", ball_x - 5)
+        self.walk("left", ball_x - 6)
         self.walk("down", 4, root="dialog")
         self.checkpoint("rival-challenge")
         self.dialog()
@@ -266,7 +270,7 @@ class Journey:
         # advances the goodbye gate. Finish that overlay before awaiting it.
         self.dialog()
         self.await_value("story.stage", "done")
-        self.require(zone="oaks_lab", **{"story.rivalOutcome": won})
+        self.require(zone="kanto_oaks_lab", **{"story.rivalOutcome": won})
         self.dialog()
         self.require(root="overworld", **{"story.stage": "done", "pokemon.present": True})
         if any(npc["name"] == "BLUE" for npc in self.state.get("npcs", [])):
