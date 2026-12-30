@@ -21,8 +21,54 @@ def evidence_bytes_match(project, proof):
         return False
     return hashlib.sha256(path.read_bytes()).hexdigest() == proof.get('sha256')
 
-def proof_qualifies(proof, row, facet_name, facet):
-    covers = proof.get('covers')
+PROSE_SUFFIXES = frozenset({'.md', '.markdown', '.txt', '.rst'})
+
+def registered_test_path(test_id):
+    parts = str(test_id).split('.')
+    if len(parts) < 3:
+        return None
+    return '.'.join(parts[:-2]).replace('.', '/') + '.py'
+
+def registered_test(project, test_id, rel):
+    expected = registered_test_path(test_id)
+    if expected is None or Path(rel).as_posix() != expected:
+        return False
+    path = Path(project) / 'tools/test_classes.json'
+    try:
+        tests = json.loads(path.read_text()).get('tests') or {}
+    except (OSError, json.JSONDecodeError):
+        return False
+    return test_id in tests
+
+def behavioral_covers(proof, project):
+    """Covers close a facet only from a hashed behavioral artifact.
+
+    A registered test id may name its covers beside the test file. Any other
+    artifact has to be a JSON evidence file that itself holds the covers.
+    Prose, and covers that exist only on the matrix record, do not qualify.
+    """
+    if project is None:
+        return []
+    rel = Path(str(proof.get('path') or ''))
+    if rel.suffix.lower() in PROSE_SUFFIXES:
+        return []
+    if not evidence_bytes_match(project, proof):
+        return []
+    test_id = proof.get('test_id')
+    if isinstance(test_id, str) and registered_test(project, test_id, rel):
+        covers = proof.get('covers')
+        return covers if isinstance(covers, list) else []
+    if rel.suffix.lower() != '.json':
+        return []
+    try:
+        body = json.loads((Path(project) / rel).read_text())
+    except (OSError, json.JSONDecodeError):
+        return []
+    covers = body.get('covers') if isinstance(body, dict) else None
+    return covers if isinstance(covers, list) else []
+
+def proof_qualifies(proof, row, facet_name, facet, project=None):
+    covers = behavioral_covers(proof, project)
     if not isinstance(covers, list):
         return False
     inventory = row.get('inventory_ids') or []
@@ -41,13 +87,31 @@ def proof_qualifies(proof, row, facet_name, facet):
 SPECIES_FRAGMENT = Path('docs/validation/pokedex-evidence/fragment.json')
 
 def load_species_fragment(project):
+    if project is None:
+        return None
     path = Path(project) / SPECIES_FRAGMENT
     if not path.is_file():
         return None
     return json.loads(path.read_text())
 
-def species_method_ids(project, proof):
-    path = Path(project) / proof['path']
+def evidence_root_for(project, matrix, evidence_root):
+    """Injected matrices do not read the working tree's fragments.
+
+    The committed matrix is the real release. Any other matrix reads a fragment
+    only from --evidence-root.
+    """
+    if evidence_root is not None:
+        return Path(evidence_root)
+    real = Path(project) / 'docs/validation/coverage-current.json'
+    try:
+        if Path(matrix).resolve() == real.resolve():
+            return Path(project)
+    except OSError:
+        return None
+    return None
+
+def species_method_ids(root, proof):
+    path = Path(root) / proof['path']
     if not path.is_file():
         return None
     methods = json.loads(path.read_text()).get('game')
@@ -69,8 +133,38 @@ def load_coverage_routing(project):
         raise ValueError('coverage_routing schema is not 1')
     return routing
 
-def apply_species_fragment(data, fragment, project):
+def unknown_fragment_findings(data, fragment):
+    rows = {row['id']: row for row in data.get('rows') or []}
+    found = []
+    seen = set()
+
+    def note(row_id, facet_name):
+        if not row_id or not facet_name:
+            return
+        key = (row_id, facet_name)
+        if key in seen:
+            return
+        row = rows.get(row_id)
+        if row is not None and facet_name in row:
+            return
+        seen.add(key)
+        found.append(finding(
+            'W0-3c', 'structural_assert', '%s %s' % (row_id, facet_name),
+            'Fragment names an unknown facet.',
+        ))
+
+    patch = fragment.get('system_update') or {}
+    if patch.get('id'):
+        note(patch['id'], 'campaign_path')
+    for update in fragment.get('row_updates') or []:
+        note(update.get('id'), update.get('facet') or 'campaign_path')
+    for item in fragment.get('pending_species_proofs') or []:
+        note(item.get('id'), item.get('facet'))
+    return found
+
+def apply_species_fragment(data, fragment, project, evidence_root=None):
     """Merge a dex evidence fragment. Campaign notes and the evidence catalog only. promote stays false."""
+    root = evidence_root or project
     routing = load_coverage_routing(project)
     owner = (routing.get('kind_owner') or {}).get('species') or 'M1-DEX-EVIDENCE'
     if fragment.get('lane') not in {owner, 'M1-DEX', 'M1-DEX-EVIDENCE'}:
@@ -91,7 +185,9 @@ def apply_species_fragment(data, fragment, project):
     for update in fragment.get('row_updates') or []:
         if update.get('facet') != 'campaign_path':
             raise ValueError('species fragment updates campaign_path only')
-        row = by_id[update['id']]
+        row = by_id.get(update['id'])
+        if row is None or update.get('facet') not in row:
+            continue
         if row.get('kind') != 'species':
             raise ValueError('species fragment row is not a species: %s' % update['id'])
         facet = row['campaign_path']
@@ -101,13 +197,14 @@ def apply_species_fragment(data, fragment, project):
             proof = evidence.get(evidence_id)
             if not proof:
                 continue
-            named = species_method_ids(project, proof)
+            named = species_method_ids(root, proof)
             if named:
                 row['inventory_ids'] = named
-    system = by_id[patch['id']]
-    facet = system['campaign_path']
-    _append_evidence(facet, patch.get('evidence_add') or [])
-    facet['notes'] = patch['notes']
+    system = by_id.get(patch.get('id')) if patch else None
+    if system is not None and 'campaign_path' in system:
+        facet = system['campaign_path']
+        _append_evidence(facet, patch.get('evidence_add') or [])
+        facet['notes'] = patch['notes']
     return data
 
 def validate(data,project,check_current=True):
@@ -137,7 +234,7 @@ def validate(data,project,check_current=True):
    if f['verification']=='accepted_milestone':
     assert row['id']in data.get('accepted_milestone_rows',[]),'no explicit current milestone acceptance'
     assert all(data['evidence'][e]['kind']not in('historical','private_verified','source','production')for e in f['evidence']),'private/source/history cannot qualify main milestone'
-    assert any(proof_qualifies(data['evidence'][e],row,key,f)for e in f['evidence']),'acceptance evidence does not name the row, behavior, implementation, and inventory ids'
+    assert any(proof_qualifies(data['evidence'][e],row,key,f,project)for e in f['evidence']),'acceptance evidence does not name the row, behavior, implementation, and inventory ids'
  # Dependencies are acceptance requirements, not bidirectional map connections.
  done=set();active=set();by={r['id']:r for r in rows}
  def visit(id):
@@ -506,7 +603,7 @@ def facet_accepted(data, project, row, facet_name):
             continue
         if not evidence_bytes_match(project, proof):
             continue
-        if proof_qualifies(proof, row, facet_name, facet):
+        if proof_qualifies(proof, row, facet_name, facet, project):
             return True
     return False
 
@@ -762,6 +859,7 @@ def main(argv=None):
     parser.add_argument('--world', type=Path)
     parser.add_argument('--mechanics', type=Path)
     parser.add_argument('--defect-register', type=Path)
+    parser.add_argument('--evidence-root', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args(argv)
     register_path = args.defect_register or (args.project / 'docs/validation/defect-register.md')
@@ -769,9 +867,12 @@ def main(argv=None):
     if args.write:
         publish_crosswalk(args.matrix, crosswalk_from_register(register_text or '', load_coverage_routing(args.project).get('recognize_lanes')))
     data = json.loads(args.matrix.read_text())
-    fragment = load_species_fragment(args.project)
+    evidence_root = evidence_root_for(args.project, args.matrix, args.evidence_root)
+    fragment = load_species_fragment(evidence_root)
+    fragment_gaps = []
     if fragment is not None:
-        data = apply_species_fragment(data, fragment, args.project)
+        fragment_gaps = unknown_fragment_findings(data, fragment)
+        data = apply_species_fragment(data, fragment, args.project, evidence_root)
     if not args.release:
         print(json.dumps(validate(data, args.project)))
         return 0
@@ -779,12 +880,17 @@ def main(argv=None):
     try:
         validate(data, args.project)
     except AssertionError as error:
-        structural = str(error)
+        message = str(error)
+        if not message.startswith(('evidence file changed:', 'acceptance evidence does not name')):
+            structural = message
     world_path = args.world or (args.project / 'docs/validation/inventory-world.json')
     mechanics_path = args.mechanics or (args.project / 'docs/validation/inventory-mechanics.json')
     found = collect_release(data, args.project, load_optional(world_path), load_optional(mechanics_path), register_text)
     if structural:
         found.append(finding('W0-3c', 'structural_assert', 'validate', structural))
+    if fragment_gaps:
+        found.extend(fragment_gaps)
+    if structural or fragment_gaps:
         lane_order = {lane: index for index, lane in enumerate(LANE_ORDER)}
         found.sort(key=lambda item: (lane_order.get(item['lane'], len(lane_order)), item['code'], item['subject']))
     text = render(found)
