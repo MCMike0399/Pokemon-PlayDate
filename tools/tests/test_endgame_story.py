@@ -56,6 +56,1108 @@ def lua_literal(value, level=0):
     raise TypeError(type(value))
 
 
+PLANT_FOLLOWUP = r'''-- Power Plant follow-up. ROOT and MODE are set by the runner.
+playdate = { file = { run = function() end }, graphics = {} }
+local SOURCE = ROOT .. "/Source/"
+json = {}
+function json.decode(text)
+    local i, n = 1, #text
+    local function peek() return text:sub(i, i) end
+    local function skip()
+        while i <= n and text:sub(i, i):match("%s") do i = i + 1 end
+    end
+    local parse
+    local function parse_string()
+        i = i + 1
+        local out = {}
+        while i <= n do
+            local c = text:sub(i, i)
+            if c == '"' then i = i + 1; return table.concat(out) end
+            if c == "\\" then
+                local esc = text:sub(i + 1, i + 1)
+                local simple = {['"']='"', ["\\"]="\\", ["/"]="/", b="\b", f="\f", n="\n", r="\r", t="\t"}
+                if esc == "u" then
+                    out[#out + 1] = utf8.char(assert(tonumber(text:sub(i + 2, i + 5), 16)))
+                    i = i + 6
+                else
+                    out[#out + 1] = assert(simple[esc], "bad string escape")
+                    i = i + 2
+                end
+            else
+                out[#out + 1] = c
+                i = i + 1
+            end
+        end
+        error("unterminated string")
+    end
+    local function parse_number()
+        local start = i
+        if peek() == "-" then i = i + 1 end
+        while text:sub(i, i):match("%d") do i = i + 1 end
+        if peek() == "." then
+            i = i + 1
+            while text:sub(i, i):match("%d") do i = i + 1 end
+        end
+        return math.tointeger(assert(tonumber(text:sub(start, i - 1)))) or tonumber(text:sub(start, i - 1))
+    end
+    function parse()
+        skip()
+        local c = peek()
+        if c == '"' then return parse_string() end
+        if c == "-" or c:match("%d") then return parse_number() end
+        if text:sub(i, i + 3) == "true" then i = i + 4; return true end
+        if text:sub(i, i + 4) == "false" then i = i + 5; return false end
+        if text:sub(i, i + 3) == "null" then i = i + 4; return nil end
+        if c == "[" then
+            i = i + 1
+            local array = {}
+            skip()
+            if peek() == "]" then i = i + 1; return array end
+            while true do
+                array[#array + 1] = parse()
+                skip()
+                local mark = peek()
+                if mark == "]" then i = i + 1; return array end
+                assert(mark == ",", "expected comma")
+                i = i + 1
+            end
+        end
+        if c == "{" then
+            i = i + 1
+            local object = {}
+            skip()
+            if peek() == "}" then i = i + 1; return object end
+            while true do
+                skip()
+                assert(peek() == '"', "expected key")
+                local key = parse_string()
+                skip()
+                assert(peek() == ":", "expected colon")
+                i = i + 1
+                object[key] = parse()
+                skip()
+                local mark = peek()
+                if mark == "}" then i = i + 1; return object end
+                assert(mark == ",", "expected comma")
+                i = i + 1
+            end
+        end
+        error("unexpected json at " .. i)
+    end
+    local value = parse()
+    skip()
+    assert(i > n, "trailing json")
+    return value
+end
+function json.decodeFile(path)
+    local handle = assert(io.open(SOURCE .. path, "r"))
+    local text = assert(handle:read("a"))
+    handle:close()
+    return json.decode(text)
+end
+local function integer(n, low, high)
+    return type(n) == "number" and n % 1 == 0 and n >= low and n <= high
+end
+local function primitive(value, visited)
+    local kind = type(value)
+    if kind == "boolean" or kind == "string" then return value end
+    if kind == "number" then return value end
+    assert(kind == "table" and getmetatable(value) == nil, "primitive table required")
+    visited = visited or {}
+    assert(not visited[value], "cyclic data")
+    visited[value] = true
+    local out = {}
+    for key, item in pairs(value) do
+        out[key] = primitive(item, visited)
+    end
+    visited[value] = nil
+    return out
+end
+local function array(value, limit)
+    if type(value) ~= "table" or getmetatable(value) ~= nil or #value > limit then return false end
+    local count = 0
+    for key in pairs(value) do
+        if not integer(key, 1, #value) then return false end
+        count = count + 1
+    end
+    return count == #value
+end
+Party = {}
+Party._integer, Party._primitive, Party._array = integer, primitive, array
+function Party._validPokemon(mon)
+    return type(mon) == "table" and type(mon.is) == "function" and mon:is("Pokemon")
+        and pokemonData[mon.species] ~= nil and mon.maxHP == 1 and mon.hp == 1
+end
+pokemonData = setmetatable({}, {__index = function() return true end})
+Inventory = { MONEY_LIMIT = 999999 }
+GameSession = { _copy = primitive, activeRNGSession = function() return session end }
+dofile(ROOT .. "/tools/tests/playdate_import_stub.lua")
+import "game/sourceEvents"
+import "data/items"
+import "domain/sourceEncounters"
+import "game/fieldBattle"
+import "world/sourceActors"
+import "game/kantoWorld"
+import "game/endgameStory"
+
+local cries = {}
+KantoAudio = {}
+function KantoAudio.playCry(species)
+    cries[#cries + 1] = species
+    return true
+end
+RulesRNG = {}
+function RulesRNG.snapshot() return { seed = 1 } end
+function RulesRNG.new()
+    return { restore = function() end, snapshot = function() return { seed = 1 } end }
+end
+Specimen = {}
+function Specimen.create(species, level, kind)
+    assert(kind == "wild", "wild specimen")
+    local enemy = { species = species, level = level, maxHP = 1, hp = 1 }
+    function enemy:is(name) return name == "Pokemon" end
+    function enemy:isAlive() return self.hp > 0 end
+    return enemy
+end
+HideoutTowerController = { advance = function() return false end }
+
+local lead = { species = "pikachu", maxHP = 1, hp = 1 }
+function lead:is(name) return name == "Pokemon" end
+function lead:isAlive() return self.hp > 0 end
+local party = {
+    firstUsable = function() return 1 end,
+    active = function() return lead end,
+    get = function() return lead end,
+}
+session = { _flags = {}, _items = {}, _pending = nil, _receipt = nil }
+function session:questFlag(id) return self._flags[id] == true end
+function session:flags() return { quest = self._flags } end
+function session:party() return party end
+function session:inventory() return { quantity = function() return 0 end } end
+function session:getIntro() return { stage = "done" } end
+function session:introStage() return "done" end
+function session:fieldWorldEpoch() return 1 end
+function session:prepareSourceEncounter(request, location)
+    if self._pending then return nil, "source-encounter-already-active" end
+    local ok, prepared = pcall(SourceEncounters.prepare, self, request, location)
+    if not ok then return nil, tostring(prepared) end
+    self._pending = prepared
+    return prepared.token, prepared.enemy
+end
+function session:sourceEncounterToken(enemy)
+    local prepared = self._pending
+    return prepared and prepared.enemy == enemy and prepared.token or nil
+end
+function session:cancelSourceEncounter() self._pending = nil end
+function session:takeSourceReceipt(id)
+    local receipt = self._receipt
+    if not receipt or receipt.id ~= id then return nil end
+    self._receipt = nil
+    return receipt
+end
+function session:transact(expected, changes)
+    for id, value in pairs(expected.flags or {}) do
+        if self:questFlag(id) ~= value then return false, "stale-flag" end
+    end
+    for id, quantity in pairs(expected.items or {}) do
+        if self._items[id] ~= quantity then return false, "stale-item" end
+    end
+    for id, value in pairs(changes.flags or {}) do self._flags[id] = value end
+    for _, step in ipairs(changes.items or {}) do
+        assert(step.op == "add", "item grant")
+        self._items[step.id] = (self._items[step.id] or 0) + step.quantity
+    end
+    return true
+end
+
+local function shown(id)
+    local meta = EndgameStory.actorMetadata(id)
+    for _, condition in ipairs(meta.visibility or {}) do
+        if (session:questFlag(condition.id) == true) ~= condition.equals then return false end
+    end
+    return true
+end
+local function snapshot()
+    return primitive({ flags = session._flags, items = session._items })
+end
+local function reload(blob)
+    session._flags = primitive(blob.flags)
+    session._items = primitive(blob.items)
+    session._pending = nil
+    session._receipt = nil
+end
+local fullOf = {}
+local function clear_progress()
+    session._flags = {}
+    session._items = {}
+    session._pending = nil
+    session._receipt = nil
+    lead.hp = 1
+    for key in pairs(fullOf) do fullOf[key] = nil end
+end
+
+EndgameStory.install()
+assert(PostgameStory == nil, "postgame chunk loaded before the Hall")
+
+local started = nil
+local event = { epoch = 0, active = false }
+currentName = "overworld"
+function event:valid() return self.active end
+function event:isTop() return currentName == "event" end
+function event:source(labels, callback)
+    self.openedLabel = labels[1]
+    self.onConfirm = callback
+end
+function event:advance()
+    HideoutTowerController.advance(self)
+end
+function event:fail(reason) error(reason, 0) end
+function event:finish()
+    self.active = false
+    currentName = "overworld"
+end
+function event:enter(id)
+    self.epoch = self.epoch + 1
+    self.active = true
+    self.id = id
+    self.session = session
+    self.game = game
+    self.player = game.player
+    self.openedLabel = nil
+    self.onConfirm = nil
+    self.endgameScene = nil
+    self.postgameScene = nil
+    local observation = {
+        flags = session._flags, items = session._items, intro = "done", trainers = {},
+        can_add = {
+            carbos = fullOf.carbos ~= true,
+            hpUp = fullOf.hpUp ~= true,
+            rareCandy = fullOf.rareCandy ~= true,
+            tm25 = fullOf.tm25 ~= true,
+            tm33 = fullOf.tm33 ~= true,
+        },
+        source_receipt = session:takeSourceReceipt(id),
+    }
+    self.plan = SourceEvents.plan(id, observation)
+    if self.plan.scene == "endgame" or self.plan.scene == "postgame" then
+        assert(HideoutTowerController.advance(self) == true, "scene did not take the talk")
+    elseif self.plan.expected then
+        local ok, reason = session:transact(self.plan.expected, self.plan.changes)
+        assert(ok, reason)
+        self.granted = true
+    end
+    self.status = self.plan.status
+end
+local machine = {}
+function machine:getCurrent() return currentName end
+function machine:depth() return 1 end
+function machine:get(name)
+    if name == "event" then return event end
+    if name == "battle" then return {} end
+    if name == "overworld" then
+        return { sub = { getCurrent = function() return "explore" end } }
+    end
+end
+function machine:push(name, id)
+    assert(currentName == "overworld" and name == "event", "push")
+    currentName = "event"
+    event:enter(id)
+end
+function machine:change(name, requested, enemy)
+    assert(name == "battle", "battle")
+    assert(requested == lead, "lead")
+    currentName = "battle"
+    started = { species = enemy.species, level = enemy.level }
+end
+currentZone = {
+    stableID = "pokered:POWER_PLANT", width = 50, height = 40,
+    isSliceReady = function() return false end,
+}
+PCTerminals = { tryInteract = function() return false end }
+local actor = { gridX = 4, gridY = 9, def = {}, faceTowards = function() end }
+local player = { gridX = 4, gridY = 10, facing = "up", isMoving = false }
+function player:getFacingTile()
+    if self.facing == "up" then return self.gridX, self.gridY - 1 end
+    if self.facing == "down" then return self.gridX, self.gridY + 1 end
+    if self.facing == "left" then return self.gridX - 1, self.gridY end
+    return self.gridX + 1, self.gridY
+end
+local npcManager = { motion = { requestInteraction = function() return false end } }
+function npcManager:getNPCAt(x, y)
+    if x == actor.gridX and y == actor.gridY then return actor end
+end
+game = {
+    player = player, session = session, machine = machine, npcManager = npcManager,
+    getPlayerPokemon = function() return lead end,
+}
+
+local function reset_battle()
+    currentName = "overworld"
+    started = nil
+    cries = {}
+    event.epoch = 0
+    event.active = false
+    event.onConfirm = nil
+    event.openedLabel = nil
+    event.plan = nil
+    event.endgameScene = nil
+    event.postgameScene = nil
+    event.granted = nil
+    event.status = nil
+    session._pending = nil
+    lead.hp = 1
+end
+local function press_a(id, x, y)
+    reset_battle()
+    currentZone.stableID = "pokered:POWER_PLANT"
+    actor.gridX, actor.gridY = x, y
+    actor.def.source_event_id = id
+    player.gridX, player.gridY, player.facing = x, y + 1, "up"
+    return KantoWorld.tryInteract(game)
+end
+local function confirm()
+    assert(type(event.onConfirm) == "function", "cry text was not opened")
+    event.onConfirm()
+end
+local function finish_battle(kind)
+    local prepared = assert(session._pending, "no pending encounter")
+    local enemy = prepared.enemy
+    local won = kind == "victory"
+    if kind == "victory" then enemy.hp = 0 end
+    if kind == "defeat" then lead.hp = 0 end
+    local battle = {
+        session = session, party = party, player = lead, enemy = enemy,
+        emittingEnd = true, endEmitted = true, outcome = kind,
+    }
+    function battle:hasUsablePlayer() return kind ~= "defeat" end
+    if kind == "caught" then
+        local result = {}
+        prepared.capture = { caught = true, enemy = enemy, result = result }
+        battle.caughtPokemon = enemy
+        battle.captureResult = result
+    end
+    prepared.phase = "active"
+    prepared.battle = battle
+    prepared.fieldEpoch = session:fieldWorldEpoch()
+    local terminal = SourceEncounters.terminal(session, prepared, battle, won, kind)
+    for flag, value in pairs(terminal.flags) do session._flags[flag] = value end
+    if kind ~= "defeat" and terminal.completed then
+        session._receipt = { id = prepared.id, zone_id = prepared.zone_id, confirmed = true,
+            kind = kind, completed = true }
+    end
+    session._pending = nil
+    return terminal
+end
+
+local function check(actual, expected, label)
+    if actual ~= expected then
+        error(label .. " got " .. tostring(actual) .. " expected " .. tostring(expected), 0)
+    end
+end
+
+-- pokered af519899 data/maps/objects/PowerPlant.asm objects 2-8.
+-- scripts/PowerPlant.asm hides each with its EVENT_BEAT_POWER_PLANT_VOLTORB flag.
+local remainingStatics = {
+    {id = "pokered:POWER_PLANT:objects:2", species = "voltorb", level = 40, x = 32, y = 18,
+        flag = "EVENT_BEAT_POWER_PLANT_VOLTORB_1", text = "_PowerPlantVoltorbBattleText"},
+    {id = "pokered:POWER_PLANT:objects:3", species = "voltorb", level = 40, x = 21, y = 25,
+        flag = "EVENT_BEAT_POWER_PLANT_VOLTORB_2", text = "_PowerPlantVoltorbBattleText"},
+    {id = "pokered:POWER_PLANT:objects:4", species = "electrode", level = 43, x = 25, y = 18,
+        flag = "EVENT_BEAT_POWER_PLANT_VOLTORB_3", text = "_PowerPlantVoltorbBattleText"},
+    {id = "pokered:POWER_PLANT:objects:5", species = "voltorb", level = 40, x = 23, y = 34,
+        flag = "EVENT_BEAT_POWER_PLANT_VOLTORB_4", text = "_PowerPlantVoltorbBattleText"},
+    {id = "pokered:POWER_PLANT:objects:6", species = "voltorb", level = 40, x = 26, y = 28,
+        flag = "EVENT_BEAT_POWER_PLANT_VOLTORB_5", text = "_PowerPlantVoltorbBattleText"},
+    {id = "pokered:POWER_PLANT:objects:7", species = "electrode", level = 43, x = 21, y = 14,
+        flag = "EVENT_BEAT_POWER_PLANT_VOLTORB_6", text = "_PowerPlantVoltorbBattleText"},
+    {id = "pokered:POWER_PLANT:objects:8", species = "voltorb", level = 40, x = 37, y = 32,
+        flag = "EVENT_BEAT_POWER_PLANT_VOLTORB_7", text = "_PowerPlantVoltorbBattleText"},
+}
+local allStatics = {
+    {id = "pokered:POWER_PLANT:objects:1", species = "voltorb", level = 40, x = 9, y = 20,
+        flag = "EVENT_BEAT_POWER_PLANT_VOLTORB_0", text = "_PowerPlantVoltorbBattleText"},
+}
+for _, row in ipairs(remainingStatics) do allStatics[#allStatics + 1] = row end
+allStatics[#allStatics + 1] = {id = "pokered:POWER_PLANT:objects:9", species = "zapdos", level = 50, x = 4, y = 9,
+    flag = "EVENT_BEAT_ZAPDOS", text = "_PowerPlantZapdosBattleText", cry = "zapdos"}
+-- objects 11-14. TM_THUNDER is tm25 and TM_REFLECT is tm33.
+local remainingItems = {
+    {id = "pokered:POWER_PLANT:objects:11", item = "hpUp"},
+    {id = "pokered:POWER_PLANT:objects:12", item = "rareCandy"},
+    {id = "pokered:POWER_PLANT:objects:13", item = "tm25"},
+    {id = "pokered:POWER_PLANT:objects:14", item = "tm33"},
+}
+local allItems = {
+    {id = "pokered:POWER_PLANT:objects:10", item = "carbos"},
+}
+for _, row in ipairs(remainingItems) do allItems[#allItems + 1] = row end
+
+local function start_static(row)
+    clear_progress()
+    check(press_a(row.id, row.x, row.y), true, row.id .. " talk")
+    check(event.openedLabel, row.text, row.id .. " text")
+    if row.cry then
+        check(#cries, 1, row.id .. " cry count")
+        check(cries[1], row.cry, row.id .. " cry")
+    else
+        check(#cries, 0, row.id .. " does not cry")
+    end
+    confirm()
+    check(started.species, row.species, row.id .. " species")
+    check(started.level, row.level, row.id .. " level")
+end
+
+local function outcome(row, kind)
+    start_static(row)
+    local terminal = finish_battle(kind)
+    local completed = kind ~= "defeat"
+    check(terminal.completed == true, completed, row.id .. " " .. kind .. " completed")
+    check(session:questFlag(row.flag), completed, row.id .. " " .. kind .. " flag")
+    check(shown(row.id), not completed, row.id .. " " .. kind .. " visibility")
+    local saved = snapshot()
+    clear_progress()
+    reload(saved)
+    check(session:questFlag(row.flag), completed, row.id .. " " .. kind .. " flag after reload")
+    check(shown(row.id), not completed, row.id .. " " .. kind .. " visibility after reload")
+    if completed then
+        check(press_a(row.id, row.x, row.y), true, row.id .. " talk after " .. kind)
+        check(started, nil, row.id .. " " .. kind .. " does not battle again")
+    end
+end
+
+local function grant_item(row)
+    clear_progress()
+    session._items[row.item] = 1
+    fullOf[row.item] = true
+    check(press_a(row.id, 7, 25), true, row.id .. " full talk")
+    check(event.plan.status, "pickup-full", row.id .. " full status")
+    check(event.plan.steps[1].labels[1], "_NoMoreRoomForItemText", row.id .. " full text")
+    check(event.granted == true, false, row.id .. " full does not grant")
+    check(session._items[row.item], 1, row.id .. " full keeps the stack")
+    check(session:questFlag("PICKUP:" .. row.id), false, row.id .. " full leaves the ball")
+    fullOf[row.item] = nil
+    session._items[row.item] = nil
+    check(press_a(row.id, 7, 25), true, row.id .. " grant talk")
+    check(event.granted, true, row.id .. " granted")
+    check(session._items[row.item], 1, row.id .. " one")
+    check(session:questFlag("PICKUP:" .. row.id), true, row.id .. " flag")
+    check(event.plan.steps[1].labels[1], "_FoundItemText", row.id .. " found text")
+    local saved = snapshot()
+    clear_progress()
+    reload(saved)
+    check(session._items[row.item], 1, row.id .. " survives reload")
+    check(session:questFlag("PICKUP:" .. row.id), true, row.id .. " flag survives reload")
+    check(press_a(row.id, 7, 25), true, row.id .. " second talk")
+    check(event.granted == true, false, row.id .. " is not granted twice")
+    check(event.plan.status, "already-complete", row.id .. " stays taken")
+    check(session._items[row.item], 1, row.id .. " stays one")
+end
+
+if MODE == "statics" then
+    for _, row in ipairs(remainingStatics) do
+        for _, kind in ipairs({"victory", "caught", "run", "defeat"}) do
+            outcome(row, kind)
+        end
+    end
+    print("power-plant-statics ok")
+elseif MODE == "items" then
+    for _, row in ipairs(remainingItems) do
+        grant_item(row)
+    end
+    print("power-plant-items ok")
+elseif MODE == "release" then
+    local ids = {}
+    for index = 1, 14 do ids[index] = "pokered:POWER_PLANT:objects:" .. index end
+    local handlers, contents = {}, {}
+    for _, id in ipairs(ids) do
+        assert(SourceEvents.has(id), "missing " .. id)
+        handlers[id] = SourceEventHandlers[id]
+        contents[id] = SourceEvents.descriptor(id).content
+    end
+    dofile(SOURCE .. "game/postgameStory.lua")
+    PostgameStory.ensureRuntime()
+    PostgameStory.ensureRuntime()
+    local function same_registration(where)
+        for _, id in ipairs(ids) do
+            assert(SourceEvents.has(id), where .. " dropped " .. id)
+            assert(SourceEvents.descriptor(id).content == contents[id], where .. " reregistered " .. id)
+            assert(SourceEventHandlers[id] == handlers[id], where .. " handler replaced " .. id)
+        end
+    end
+    same_registration("loaded")
+    local function exercise(where)
+        for _, row in ipairs(allStatics) do
+            start_static(row)
+        end
+        for _, row in ipairs(allItems) do
+            clear_progress()
+            check(press_a(row.id, 7, 25), true, where .. " " .. row.id)
+            check(session._items[row.item], 1, where .. " " .. row.item)
+            check(session:questFlag("PICKUP:" .. row.id), true, where .. " " .. row.id .. " flag")
+        end
+    end
+    exercise("loaded")
+    local released = PostgameStory.releaseContinueData()
+    check(released, true, "postgame data was held")
+    same_registration("released")
+    exercise("released")
+    print("power-plant-release ok")
+else
+    error("unknown mode " .. tostring(MODE))
+end
+'''
+
+LEAGUE_FOLLOWUP = r'''-- League follow-up. ROOT and MODE are set by the runner.
+playdate = { file = { run = function() end }, graphics = {} }
+local SOURCE = ROOT .. "/Source/"
+json = {}
+function json.decode(text)
+    local i, n = 1, #text
+    local function peek() return text:sub(i, i) end
+    local function skip()
+        while i <= n and text:sub(i, i):match("%s") do i = i + 1 end
+    end
+    local parse
+    local function parse_string()
+        i = i + 1
+        local out = {}
+        while i <= n do
+            local c = text:sub(i, i)
+            if c == '"' then i = i + 1; return table.concat(out) end
+            if c == "\\" then
+                local esc = text:sub(i + 1, i + 1)
+                local simple = {['"']='"', ["\\"]="\\", ["/"]="/", b="\b", f="\f", n="\n", r="\r", t="\t"}
+                if esc == "u" then
+                    out[#out + 1] = utf8.char(assert(tonumber(text:sub(i + 2, i + 5), 16)))
+                    i = i + 6
+                else
+                    out[#out + 1] = assert(simple[esc], "bad string escape")
+                    i = i + 2
+                end
+            else
+                out[#out + 1] = c
+                i = i + 1
+            end
+        end
+        error("unterminated string")
+    end
+    local function parse_number()
+        local start = i
+        if peek() == "-" then i = i + 1 end
+        while text:sub(i, i):match("%d") do i = i + 1 end
+        if peek() == "." then
+            i = i + 1
+            while text:sub(i, i):match("%d") do i = i + 1 end
+        end
+        return math.tointeger(assert(tonumber(text:sub(start, i - 1)))) or tonumber(text:sub(start, i - 1))
+    end
+    function parse()
+        skip()
+        local c = peek()
+        if c == '"' then return parse_string() end
+        if c == "-" or c:match("%d") then return parse_number() end
+        if text:sub(i, i + 3) == "true" then i = i + 4; return true end
+        if text:sub(i, i + 4) == "false" then i = i + 5; return false end
+        if text:sub(i, i + 3) == "null" then i = i + 4; return nil end
+        if c == "[" then
+            i = i + 1
+            local array = {}
+            skip()
+            if peek() == "]" then i = i + 1; return array end
+            while true do
+                array[#array + 1] = parse()
+                skip()
+                local mark = peek()
+                if mark == "]" then i = i + 1; return array end
+                assert(mark == ",", "expected comma")
+                i = i + 1
+            end
+        end
+        if c == "{" then
+            i = i + 1
+            local object = {}
+            skip()
+            if peek() == "}" then i = i + 1; return object end
+            while true do
+                skip()
+                assert(peek() == '"', "expected key")
+                local key = parse_string()
+                skip()
+                assert(peek() == ":", "expected colon")
+                i = i + 1
+                object[key] = parse()
+                skip()
+                local mark = peek()
+                if mark == "}" then i = i + 1; return object end
+                assert(mark == ",", "expected comma")
+                i = i + 1
+            end
+        end
+        error("unexpected json at " .. i)
+    end
+    local value = parse()
+    skip()
+    assert(i > n, "trailing json")
+    return value
+end
+function json.decodeFile(path)
+    local handle = assert(io.open(SOURCE .. path, "r"))
+    local text = assert(handle:read("a"))
+    handle:close()
+    return json.decode(text)
+end
+local function integer(n, low, high)
+    return type(n) == "number" and n % 1 == 0 and n >= low and n <= high
+end
+local function primitive(value, visited)
+    local kind = type(value)
+    if kind == "boolean" or kind == "string" or kind == "number" then return value end
+    assert(kind == "table" and getmetatable(value) == nil, "primitive table required")
+    visited = visited or {}
+    assert(not visited[value], "cyclic data")
+    visited[value] = true
+    local out = {}
+    for key, item in pairs(value) do
+        out[key] = primitive(item, visited)
+    end
+    visited[value] = nil
+    return out
+end
+local function array(value, limit)
+    if type(value) ~= "table" or getmetatable(value) ~= nil or #value > limit then return false end
+    local count = 0
+    for key in pairs(value) do
+        if not integer(key, 1, #value) then return false end
+        count = count + 1
+    end
+    return count == #value
+end
+Party = {}
+Party._integer, Party._primitive, Party._array = integer, primitive, array
+function Party._validPokemon() return false end
+pokemonData = setmetatable({}, {__index = function() return true end})
+Inventory = { MONEY_LIMIT = 999999 }
+local starter = "charmander"
+session = { _flags = {}, _items = {}, _trainers = {}, _can_add = { tm27 = true } }
+function session:questFlag(id) return self._flags[id] == true end
+function session:setQuestFlag(id, value) self._flags[id] = value == true end
+function session:flags() return { quest = self._flags } end
+function session:trainerDefeated(id) return self._trainers[id] == true end
+function session:setTrainerDefeated(id, value) self._trainers[id] = value == true end
+function session:hasBadge(name)
+    if name == "boulder" then return self:questFlag("BADGE_BOULDER") end
+    return false
+end
+function session:getIntro() return { stage = "done", starter = starter } end
+function session:introStage() return "done" end
+function session:inventory()
+    return { money = function() return 3000 end, quantity = function() return 0 end }
+end
+function session:halveMoneyOnBlackout() return true end
+function session:resolvePickupBattle() return true end
+function session:resolveSourceEncounter() return true end
+function session:transact(expected, changes)
+    for id, value in pairs(expected.flags or {}) do
+        if self:questFlag(id) ~= value then return false, "stale-flag " .. tostring(id) end
+    end
+    for id, quantity in pairs(expected.items or {}) do
+        if (self._items[id] or 0) ~= quantity then return false, "stale-item " .. tostring(id) end
+    end
+    for id, value in pairs(expected.trainers or {}) do
+        if self:trainerDefeated(id) ~= value then return false, "stale-trainer " .. tostring(id) end
+    end
+    for id, value in pairs(changes.flags or {}) do self._flags[id] = value end
+    for _, step in ipairs(changes.items or {}) do
+        assert(step.op == "add", "item grant")
+        self._items[step.id] = (self._items[step.id] or 0) + step.quantity
+    end
+    for id, value in pairs(changes.trainers or {}) do self._trainers[id] = value end
+    return true
+end
+local party = {}
+function party:count() return 1 end
+function party:get() return { species = "pikachu", level = 42, name = "SPARK" } end
+function party:allFainted() return fainted == true end
+function party:healAll() end
+function party:switch() return true end
+function party:firstUsable() return 1 end
+function session:party() return party end
+GameSession = { _copy = primitive, activeRNGSession = function() return session end }
+ShippedDataPolicy = {
+    immutableContent = function() return false end,
+    regionDeclarations = function() return false end,
+    maps = function() return false end,
+}
+dofile(ROOT .. "/tools/tests/playdate_import_stub.lua")
+import "game/sourceEvents"
+import "world/sourceMaps"
+import "world/sourceActors"
+import "game/kantoWorld"
+import "game/endgameStory"
+import "data/ceruleanContent"
+import "game/ceruleanRoutes"
+function Class(name)
+    local cls = {}
+    cls.__index = cls
+    cls.__name = name
+    function cls:extends() return self end
+    setmetatable(cls, {__call = function(_, ...)
+        local instance = setmetatable({}, cls)
+        if instance.init then instance:init(...) end
+        return instance
+    end})
+    _G[name] = cls
+    return cls
+end
+State = Class("State")
+import "game/trainerEvents"
+dofile(SOURCE .. "game/battleState.lua")
+FieldBattle = FieldBattle or {}
+function FieldBattle.resolveSourceEncounter() return true, nil end
+Story = {
+    get = function() return { stage = "done" } end,
+    notifyBattleEnd = function() end,
+}
+
+local function check(actual, expected, label)
+    if actual ~= expected then
+        error(label .. " got " .. tostring(actual) .. " expected " .. tostring(expected), 0)
+    end
+end
+
+EndgameStory.install()
+assert(PostgameStory == nil, "postgame chunk loaded before the Hall")
+local THIEF = "pokered:CERULEAN_CITY:objects:2"
+local NUGGET = "pokered:ROUTE_24:objects:1"
+if not SourceEvents.trainerDefinition(THIEF) then
+    local function rocket(id, species, level, payout)
+        return {id = id, map_id = "pokered:" .. id:match("^pokered:([^:]+):"), name = "ROCKET",
+            sprite_source = "SPRITE_ROCKET", sight_range_cells = 0, talk_only = true,
+            party = {{species = species, level = level}}, payout = payout}
+    end
+    SourceEvents.registerTrainerSource("league-probe-rockets", function()
+        return {
+            [THIEF] = rocket(THIEF, "machop", 17, 510),
+            [NUGGET] = rocket(NUGGET, "ekans", 15, 450),
+        }
+    end)
+end
+CeruleanRoutes.install({reconcileActors = function() end})
+SourceEvents.registerWorldHooks(CeruleanRoutes.ROUTE, {explore = CeruleanRoutes.check})
+
+local GIOVANNI = "pokered:VIRIDIAN_GYM:objects:1"
+local RIVAL = "pokered:ROUTE_22:objects:2"
+local FIRST = "pokered:ROUTE_22:objects:1"
+local LORELEI = "pokered:LORELEIS_ROOM:objects:1"
+local CHAMP = "pokered:CHAMPIONS_ROOM:objects:1"
+session:setTrainerDefeated(FIRST, true)
+
+currentName = "overworld"
+local event = {}
+local dialogs = 0
+local blackouts = 0
+fainted = false
+local machine = {}
+function machine:getCurrent() return currentName end
+function machine:depth() return 1 end
+function machine:get(name)
+    if name == "event" then return event end
+    if name == "overworld" then
+        return { sub = { getCurrent = function() return "explore" end } }
+    end
+    return {}
+end
+function machine:push(name, id, options)
+    if name == "dialog" then
+        dialogs = dialogs + 1
+        return
+    end
+    assert(currentName == "overworld" and name == "event", "push " .. tostring(name))
+    currentName = "event"
+    event.id = id
+    event.options = options
+    local trainersSeen = {}
+    if session:trainerDefeated(id) then trainersSeen[id] = true end
+    event.plan = SourceEvents.plan(id, {
+        flags = session._flags, items = session._items, intro = "done", trainers = trainersSeen,
+        can_add = session._can_add, starter = starter, mode = options and options.mode,
+        receipt = options and options.receipt,
+    })
+end
+function machine:change() end
+currentZone = { isSliceReady = function() return false end }
+PCTerminals = { tryInteract = function() return false end }
+local actor = { def = {}, faceTowards = function() end }
+local player = { facing = "up", isMoving = false }
+function player:getFacingTile()
+    if self.facing == "up" then return self.gridX, self.gridY - 1 end
+    if self.facing == "down" then return self.gridX, self.gridY + 1 end
+    if self.facing == "left" then return self.gridX - 1, self.gridY end
+    return self.gridX + 1, self.gridY
+end
+local npcManager = { npcs = { actor }, motion = { requestInteraction = function() return false end } }
+function npcManager:getNPCAt(x, y)
+    if x == actor.gridX and y == actor.gridY then return actor end
+end
+local lead = { hp = 1, isAlive = function(self) return self.hp > 0 end, resetStages = function() end }
+local game = { player = player, session = session, machine = machine, npcManager = npcManager }
+function game:getPlayerPokemon() return lead end
+function game:returnToCheckpoint() blackouts = blackouts + 1 end
+function game:offerPartyLearning(callback) callback() end
+local trainers = TrainerEvents(game)
+
+local function use(name)
+    local entry = SourceMaps.entry(name)
+    currentZone.stableID = entry.id
+    currentZone.width = entry.width
+    currentZone.height = entry.height
+    currentZone.padding = entry.padding
+    local rows = {}
+    for y = 1, entry.height do
+        local row = {}
+        for x = 1, entry.width do row[x] = 0 end
+        rows[y] = row
+    end
+    currentZone.collision = rows
+    return entry
+end
+local function place(sourceX, sourceY)
+    player.gridX = sourceX + currentZone.padding
+    player.gridY = sourceY
+    player.isMoving = false
+    player.facing = "up"
+    currentName = "overworld"
+    event.plan, event.id, event.options = nil, nil, nil
+end
+local function explore()
+    currentName = "overworld"
+    player.isMoving = false
+    event.plan, event.id, event.options = nil, nil, nil
+    SourceEvents.worldHook("explore", game)
+    return event.id, event.plan, event.options
+end
+local function enter_room()
+    currentName = "overworld"
+    SourceEvents.worldHook("onEnter", game)
+end
+local function talk_at(sourceX, sourceY, id)
+    actor.gridX = sourceX + currentZone.padding
+    actor.gridY = sourceY
+    actor.def.source_event_id = id
+    player.gridX = actor.gridX
+    player.gridY = actor.gridY + 1
+    player.facing = "up"
+    player.isMoving = false
+    currentName = "overworld"
+    event.plan, event.id = nil, nil
+    local talked = KantoWorld.tryInteract(game)
+    return talked, event.id, event.plan
+end
+local function later(id, extra)
+    local trainersSeen = {}
+    if session:trainerDefeated(id) then trainersSeen[id] = true end
+    local observation = {
+        flags = session._flags, items = session._items, intro = "done", trainers = trainersSeen,
+        can_add = session._can_add, starter = starter,
+    }
+    if extra then
+        for key, value in pairs(extra) do observation[key] = value end
+    end
+    return SourceEvents.plan(id, observation)
+end
+local function win(id)
+    local expected = {flags = {}, items = {}, trainers = {[id] = session:trainerDefeated(id)}}
+    local changes = {flags = {}, items = {}, trainers = {[id] = true}}
+    SourceEvents.victoryChanges(id, session, expected, changes)
+    local ok, reason = session:transact(expected, changes)
+    assert(ok, reason or "victory transact")
+end
+local function party_line(id)
+    local row = trainers:definition(id)
+    local parts = {}
+    for index, mon in ipairs(row.party) do
+        parts[index] = mon.species .. ":" .. tostring(mon.level)
+    end
+    return table.concat(parts, ",")
+end
+local function snapshot()
+    return primitive({ flags = session._flags, trainers = session._trainers, items = session._items })
+end
+local function reload(blob)
+    session._flags = primitive(blob.flags)
+    session._trainers = primitive(blob.trainers)
+    session._items = primitive(blob.items)
+end
+local function roundtrip(trueFlags, falseFlags, falseTrainers)
+    local saved = snapshot()
+    for _, name in ipairs(trueFlags or {}) do session:setQuestFlag(name, false) end
+    for _, name in ipairs(falseFlags or {}) do session:setQuestFlag(name, true) end
+    for _, id in ipairs(falseTrainers or {}) do session:setTrainerDefeated(id, true) end
+    reload(saved)
+    for _, name in ipairs(trueFlags or {}) do
+        check(session:questFlag(name), true, "reloaded " .. name)
+    end
+    for _, name in ipairs(falseFlags or {}) do
+        check(session:questFlag(name), false, "reloaded clear " .. name)
+    end
+    for _, id in ipairs(falseTrainers or {}) do
+        check(session:trainerDefeated(id), false, "reloaded trainer " .. id)
+    end
+end
+
+local function beat_giovanni()
+    use("ViridianGym")
+    local talked, id, plan = talk_at(2, 1, GIOVANNI)
+    check(talked, true, "giovanni talk")
+    check(id, GIOVANNI, "giovanni dispatch")
+    check(plan.status, "trainer-battle", "giovanni battle")
+    win(GIOVANNI)
+end
+
+if MODE == "flags" then
+    beat_giovanni()
+    roundtrip({
+        "EVENT_BEAT_VIRIDIAN_GYM_GIOVANNI", "BADGE_EARTH",
+        "EVENT_2ND_ROUTE22_RIVAL_BATTLE", "EVENT_ROUTE22_RIVAL_WANTS_BATTLE",
+    })
+
+    use("Route23")
+    place(10, 35)
+    local id, plan = explore()
+    check(id, "pokered:ROUTE_23:objects:1", "earth guard")
+    check(plan.status, "ready", "earth guard accepts")
+    local ok, reason = session:transact(plan.expected, plan.changes)
+    assert(ok, reason or "earth pass")
+    roundtrip({"EVENT_PASSED_EARTHBADGE_CHECK"})
+
+    local lorelei
+    for _, room in ipairs(EndgameStory.story().elite_four) do
+        if room.id == LORELEI then lorelei = room end
+    end
+    use("LoreleisRoom")
+    place(4, 11)
+    enter_room()
+    check(session:questFlag("EVENT_STARTED_ELITE_4"), true, "league started")
+    local talked, id, plan = talk_at(lorelei.x, lorelei.y, LORELEI)
+    check(talked, true, "lorelei talk")
+    check(plan.status, "trainer-battle", "lorelei battle")
+    win(LORELEI)
+    check(session:questFlag("EVENT_BEAT_LORELEIS_ROOM_TRAINER_0"), true, "lorelei beat")
+    check(session:questFlag("EVENT_BEAT_BRUNOS_ROOM_TRAINER_0"), false, "bruno not yet")
+    check(session:questFlag("EVENT_BEAT_AGATHAS_ROOM_TRAINER_0"), false, "agatha not yet")
+    check(session:questFlag("EVENT_BEAT_LANCES_ROOM_TRAINER_0"), false, "lance not yet")
+    roundtrip(
+        {"EVENT_STARTED_ELITE_4", "EVENT_BEAT_LORELEIS_ROOM_TRAINER_0"},
+        {"EVENT_BEAT_BRUNOS_ROOM_TRAINER_0", "EVENT_BEAT_AGATHAS_ROOM_TRAINER_0",
+            "EVENT_BEAT_LANCES_ROOM_TRAINER_0"})
+
+    local cleared = {
+        "EVENT_BEAT_LORELEIS_ROOM_TRAINER_0", "EVENT_AUTOWALKED_INTO_LORELEIS_ROOM",
+        "EVENT_BEAT_BRUNOS_ROOM_TRAINER_0", "EVENT_AUTOWALKED_INTO_BRUNOS_ROOM",
+        "EVENT_BEAT_AGATHAS_ROOM_TRAINER_0", "EVENT_AUTOWALKED_INTO_AGATHAS_ROOM",
+        "EVENT_BEAT_LANCES_ROOM_TRAINER_0", "EVENT_BEAT_LANCE", "EVENT_LANCES_ROOM_LOCK_DOOR",
+        "EVENT_STARTED_ELITE_4",
+    }
+    local rooms = {LORELEI, "pokered:BRUNOS_ROOM:objects:1", "pokered:AGATHAS_ROOM:objects:1",
+        "pokered:LANCES_ROOM:objects:1"}
+    use("IndigoPlateauLobby")
+    place(7, 6)
+    for _, name in ipairs(cleared) do session:setQuestFlag(name, true) end
+    for _, id in ipairs(rooms) do session:setTrainerDefeated(id, true) end
+    enter_room()
+    for _, name in ipairs(cleared) do
+        check(session:questFlag(name), false, "lobby clears " .. name)
+    end
+    for _, id in ipairs(rooms) do
+        check(session:trainerDefeated(id), false, "lobby clears " .. id)
+    end
+    roundtrip({}, cleared, rooms)
+
+    use("ChampionsRoom")
+    place(4, 2)
+    session:setTrainerDefeated(CHAMP, true)
+    id, plan = explore()
+    check(id, "pokered:CHAMPIONS_ROOM:script:entrance", "champion entrance")
+    id, plan = explore()
+    check(id, CHAMP, "champion battle")
+    check(plan.status, "trainer-battle", "champion status")
+    win(CHAMP)
+    check(session:questFlag("EVENT_BEAT_CHAMPION_RIVAL"), true, "champion beat")
+    roundtrip({"EVENT_BEAT_CHAMPION_RIVAL"})
+    print("league-flags ok")
+elseif MODE == "loss" then
+    beat_giovanni()
+    check(session:questFlag("EVENT_2ND_ROUTE22_RIVAL_BATTLE"), true, "rival armed")
+    check(session:questFlag("EVENT_ROUTE22_RIVAL_WANTS_BATTLE"), true, "rival wants battle")
+    -- pokered data/trainers/parties.asm Rival2Data Route 22, trainers 10/11/12.
+    local expected = {
+        charmander = "pidgeot:47,rhyhorn:45,growlithe:45,exeggcute:47,alakazam:50,blastoise:53",
+        squirtle = "pidgeot:47,rhyhorn:45,gyarados:45,growlithe:47,alakazam:50,venusaur:53",
+        bulbasaur = "pidgeot:47,rhyhorn:45,exeggcute:45,gyarados:47,alakazam:50,charizard:53",
+    }
+    check(expected.charmander ~= expected.squirtle, true, "charmander party differs")
+    check(expected.squirtle ~= expected.bulbasaur, true, "squirtle party differs")
+    check(expected.bulbasaur ~= expected.charmander, true, "bulbasaur party differs")
+    use("Route22")
+    for _, name in ipairs({"charmander", "squirtle", "bulbasaur"}) do
+        starter = name
+        place(29, 4)
+        local id, plan = explore()
+        check(id, RIVAL, name .. " dispatch")
+        check(plan.steps[#plan.steps].op, "trainer", name .. " battle")
+        check(party_line(RIVAL), expected[name], name .. " party")
+        local lost = later(RIVAL, {receipt = {won = false, payout = 0}})
+        check(lost.status, "lost", name .. " loss")
+        check(#lost.steps, 0, name .. " loss does not resume")
+        local resumed = false
+        for _, step in ipairs(lost.steps) do
+            for _, label in ipairs(step.labels or {}) do
+                if label == "_Route22Rival2VictoryText" then resumed = true end
+            end
+        end
+        check(resumed, false, name .. " victory line stays off the map")
+        check(session:questFlag("EVENT_BEAT_ROUTE22_RIVAL_2ND_BATTLE"), false, name .. " beat stays clear")
+        check(session:questFlag("EVENT_2ND_ROUTE22_RIVAL_BATTLE"), true, name .. " show flag stays")
+        check(session:questFlag("EVENT_ROUTE22_RIVAL_WANTS_BATTLE"), true, name .. " want flag stays")
+        check(session:trainerDefeated(RIVAL), false, name .. " rival is not beaten")
+        dialogs = 0
+        blackouts = 0
+        fainted = true
+        lead.hp = 0
+        local previous = game.trainers
+        game.trainers = {
+            resolve = function()
+                return true, {id = RIVAL, won = false, payout = 0}
+            end,
+            restoreReturnedTrainer = function() end,
+        }
+        local state = setmetatable({
+            game = game, finished = false, trainerToken = {}, machine = machine,
+            battle = {
+                flushRewards = function() return true end,
+                emittingEnd = true, outcome = "defeat", payDayCoins = 0,
+                enemy = {hp = 1, resetStages = function() end},
+            },
+        }, BattleState)
+        state:finish(false, "defeat")
+        game.trainers = previous
+        check(blackouts, 1, name .. " blacks out")
+        check(game.lastBattleOutcome.blackout, true, name .. " blackout outcome")
+        check(dialogs, 0, name .. " blackout skips the victory line")
+        check(session:questFlag("EVENT_BEAT_ROUTE22_RIVAL_2ND_BATTLE"), false, name .. " beat still clear")
+        place(29, 5)
+        id, plan = explore()
+        check(id, RIVAL, name .. " rival returns")
+        check(plan.steps[#plan.steps].op, "trainer", name .. " return battle")
+        check(party_line(RIVAL), expected[name], name .. " party on return")
+        check(session:questFlag("EVENT_BEAT_ROUTE22_RIVAL_2ND_BATTLE"), false, name .. " still unbeaten")
+    end
+    print("route22-loss ok")
+else
+    error("unknown mode " .. tostring(MODE))
+end
+'''
+
 class EndgameStoryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -1446,6 +2548,60 @@ print("league-behavior ok")
                 capture_output=True, text=True)
         self.assertEqual(completed.returncode, 0, completed.stderr or completed.stdout)
         self.assertIn('league-behavior ok', completed.stdout)
+
+
+    def _run_followup(self, script, mode, marker):
+        with tempfile.TemporaryDirectory(dir="/var/tmp") as directory:
+            path = Path(directory) / "probe.lua"
+            path.write_text("ROOT = " + json.dumps(str(ROOT)) + "\nMODE = "
+                            + json.dumps(mode) + "\n" + script)
+            completed = subprocess.run(
+                [lua_binary(), str(path)], cwd=ROOT, check=False,
+                capture_output=True, text=True)
+        self.assertEqual(completed.returncode, 0, completed.stderr or completed.stdout)
+        self.assertIn(marker, completed.stdout)
+
+    def test_league_flags_survive_save_and_reload(self):
+        """Route 22 after Giovanni, one Route 23 guard, partial Elite Four, the lobby, the Champion.
+
+        Explore and talk are the real dispatch. Reload restores the quest flags
+        and trainer bits from that snapshot. It is not a save file or Continue.
+        """
+        self._run_followup(LEAGUE_FOLLOWUP, "flags", "league-flags ok")
+
+    def test_power_plant_items_grant_once_and_survive_a_full_bag(self):
+        """HP Up, Rare Candy, TM25, and TM33 are granted once and stay taken.
+
+        A full bag keeps the stack and leaves the ball. The A press is
+        KantoWorld.tryInteract. Reload is the item snapshot.
+        """
+        self._run_followup(PLANT_FOLLOWUP, "items", "power-plant-items ok")
+
+    def test_power_plant_registration_survives_postgame_release(self):
+        """Every Power Plant static and item still works after the postgame tables drop.
+
+        PostgameStory.releaseContinueData clears the postgame cache. The boot
+        registration stays the only handler.
+        """
+        self._run_followup(PLANT_FOLLOWUP, "release", "power-plant-release ok")
+
+    def test_power_plant_statics_survive_each_outcome(self):
+        """The seven Power Plant statics other than Zapdos and Voltorb objects:1.
+
+        A press is KantoWorld.tryInteract. Win, catch, run, and loss go through
+        SourceEncounters.terminal. Reload is the quest-flag snapshot. The battle
+        scene is not executed.
+        """
+        self._run_followup(PLANT_FOLLOWUP, "statics", "power-plant-statics ok")
+
+    def test_route22_rival_loss_blacks_out_by_starter(self):
+        """A loss to the Route 22 rival blacks the player out and leaves the rival.
+
+        Each starter has the pokered Route 22 party. Explore is the real
+        dispatch. BattleState:finish is the blackout. The fight itself is not
+        executed.
+        """
+        self._run_followup(LEAGUE_FOLLOWUP, "loss", "route22-loss ok")
 
 if __name__ == '__main__':
     unittest.main()

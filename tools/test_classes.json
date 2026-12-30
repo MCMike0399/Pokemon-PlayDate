@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1746,
+    "pure-host": 1751,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -530,7 +530,12 @@
     "tools.tests.test_endgame_story.EndgameStoryTests.test_decisions_follow_the_story": "pure-host",
     "tools.tests.test_endgame_story.EndgameStoryTests.test_generated_story_matches_the_pinned_sources": "pure-host",
     "tools.tests.test_endgame_story.EndgameStoryTests.test_league_behavior_through_dispatch": "pure-host",
+    "tools.tests.test_endgame_story.EndgameStoryTests.test_league_flags_survive_save_and_reload": "pure-host",
     "tools.tests.test_endgame_story.EndgameStoryTests.test_power_plant_before_the_hall": "pure-host",
+    "tools.tests.test_endgame_story.EndgameStoryTests.test_power_plant_items_grant_once_and_survive_a_full_bag": "pure-host",
+    "tools.tests.test_endgame_story.EndgameStoryTests.test_power_plant_registration_survives_postgame_release": "pure-host",
+    "tools.tests.test_endgame_story.EndgameStoryTests.test_power_plant_statics_survive_each_outcome": "pure-host",
+    "tools.tests.test_endgame_story.EndgameStoryTests.test_route22_rival_loss_blacks_out_by_starter": "pure-host",
     "tools.tests.test_entry_ability_witness_math.EntryAbilityWitnessMath.test_primary_critical_guard_and_gen5_formula": "pure-host",
     "tools.tests.test_entry_ability_witness_math.EntryAbilityWitnessMath.test_seed1_endpoints_and_stage_bypass_discriminators": "pure-host",
     "tools.tests.test_event_catalog.EventInventoryTests.test_exact_extension_leaves_old_inventory_default_unchanged": "pure-host",
