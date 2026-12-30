@@ -2,8 +2,7 @@
 
 The sprite check loads a tree staged by tools.build.stage_production and
 resolves key, strip, and every published pose. The file check scans that
-tree for static Lua reads. data/zCoast/dialogue.json is a named exception
-only while CoastStory.articunoText still has its exact decodeFile call.
+tree for static Lua reads and fails when a required path is not staged.
 """
 import os
 import subprocess
@@ -308,10 +307,6 @@ end
 if #failures > 0 then os.exit(1) end
 '''
 
-# Removal condition: delete this once game/coastStory.lua no longer contains it.
-# PR #57 is the change that removes the read.
-COAST_READ = 'json.decodeFile("data/zCoast/dialogue.json")'
-COAST_PATH = "data/zCoast/dialogue.json"
 FILE_SUFFIXES = (
     "", ".png", ".gif", ".wav", ".pda", ".aiff", ".json",
     ".pdi", ".pdt", ".pdv", ".bin", ".imd",
@@ -711,22 +706,13 @@ class ShippedActorSpriteTests(unittest.TestCase):
         self.assertIn("GAMBLER_ASLEEP key ", result.stdout)
 
     def test_staged_lua_reads_name_files_that_ship(self):
-        coast = (self.source / "game/coastStory.lua").read_text(encoding="utf-8")
-        self.assertIn(
-            COAST_READ,
-            coast,
-            "temporary exception for data/zCoast/dialogue.json is stale; "
-            "coastStory.lua no longer has that read, so remove the exception",
-        )
         hits = scan_source(self.source)
-        self.assertIn(COAST_PATH, {hit["path"] for hit in hits})
         required, optional = unshipped(self.source, hits)
         if optional:
             print("optional unshipped reads: " + ", ".join(
                 sorted({hit["path"] for hit in optional})))
-        unexpected = [hit for hit in required if hit["path"] != COAST_PATH]
         lines = [
-            "{path} ({file}:{line})".format(**hit) for hit in unexpected
+            "{path} ({file}:{line})".format(**hit) for hit in required
         ]
         self.assertEqual(
             lines,
