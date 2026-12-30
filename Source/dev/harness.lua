@@ -6,15 +6,77 @@ if not playdate.isSimulator or not HarnessBuild.enabled then return end
 
 -- The SDK file table stays full when a closed handle is still waiting on
 -- collection. One more open then fails with "Too many open files".
+-- data/sourceMapCache/tiles.json is about 199 KiB. readSourcePrefix asks
+-- file:read for 262144 bytes, and the simulator takes that request as one
+-- block. On pool 16645684 that hole is sometimes gone when kanto-scenes
+-- starts, before createZone. Read 8 KiB at a time and concatenate once.
+-- The string kept afterwards is still the file. Do not raise MallocPoolSize
+-- to make the 256 KiB read fit. Remove the split when the catalogue read
+-- no longer asks for more bytes than the file.
 local rawFileOpen <const> = playdate.file.open
+local CATALOGUE_READ <const> = 8192
+
+local function readInChunks(file, nbytes)
+    if type(nbytes) ~= "number" or nbytes <= CATALOGUE_READ then
+        return file:read(nbytes)
+    end
+    local parts = {}
+    local total = 0
+    local left = nbytes
+    while left > 0 do
+        local n = left > CATALOGUE_READ and CATALOGUE_READ or left
+        local chunk, info = file:read(n)
+        if type(chunk) ~= "string" or #chunk == 0 then
+            if total == 0 then return nil, info end
+            break
+        end
+        parts[#parts + 1] = chunk
+        total = total + #chunk
+        left = left - #chunk
+        if #chunk < n then break end
+    end
+    local text = table.concat(parts)
+    for i = 1, #parts do parts[i] = nil end
+    collectgarbage("collect")
+    return text, total
+end
+
+local function chunkedCatalogue(file)
+    local proxy = {}
+    function proxy:read(nbytes)
+        return readInChunks(file, nbytes)
+    end
+    function proxy:close()
+        return file:close()
+    end
+    function proxy:readline()
+        return file:readline()
+    end
+    function proxy:seek(offset, whence)
+        return file:seek(offset, whence)
+    end
+    function proxy:tell()
+        return file:tell()
+    end
+    function proxy:write(...)
+        return file:write(...)
+    end
+    return proxy
+end
+
 playdate.file.open = function(path, mode)
     local file, err = rawFileOpen(path, mode)
-    if file then return file end
-    local message = tostring(err):lower()
-    if message:find("open file", 1, true) or message:find("too many", 1, true) then
-        collectgarbage("collect")
-        return rawFileOpen(path, mode)
+    if not file then
+        local message = tostring(err):lower()
+        if message:find("open file", 1, true) or message:find("too many", 1, true) then
+            collectgarbage("collect")
+            file, err = rawFileOpen(path, mode)
+        end
     end
+    if file and type(path) == "string" and path:find("sourceMapCache/tiles.json", 1, true) then
+        return chunkedCatalogue(file)
+    end
+    if file then return file end
     return nil, err
 end
 

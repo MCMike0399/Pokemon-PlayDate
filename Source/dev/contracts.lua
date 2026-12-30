@@ -154,11 +154,14 @@ end
 -- keep releaseTileCatalogue from dropping it until the scene returns.
 -- On head 2b8786ad five fresh processes were 3/5. The failures never reach
 -- map.BillsHouse.definition.begin: after the battle rows there is no
--- contiguous hole for the 199 KiB read. Pin the text when the suite starts,
+-- contiguous hole for the catalogue read. Pin the text when the suite starts,
 -- before those rows, and leave releaseTileCatalogue suppressed for the rest
--- of the process. Ninety-six source-event chunks and two field maps from a
+-- of the process. The read asks for 262144 bytes of a 199 KiB file. Harness
+-- file.open splits that request into 8 KiB reads so the large block is the
+-- file itself. Ninety-six source-event chunks and two field maps from a
 -- map already left are released with the floor. Do not decode extra palettes
--- before the art; that warm ran out of memory before createZone.
+-- before the art; that warm ran out of memory before createZone. Do not call
+-- release() immediately before this pin; that order was 3/5.
 -- Departed atlas imagetables are C allocations outside that counter. Drop
 -- them with the floor so the text read has one contiguous block.
 local streamedScenes = {}

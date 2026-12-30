@@ -225,6 +225,19 @@ class HarnessMemoryTests(unittest.TestCase):
         run = text[text.index("function Contracts.run"):text.index("function Contracts.failures")]
         self.assertLess(run.index("Contracts.streamSceneTables()"), run.index("suite.run"))
 
+    def test_tile_catalogue_read_is_chunked(self):
+        text = (STAGE / "Source/dev/harness.lua").read_text(encoding="utf-8")
+        start = text.index("local CATALOGUE_READ")
+        body = text[start:text.index("local config = HarnessBuild")]
+        self.assertIn("CATALOGUE_READ <const> = 8192", body)
+        self.assertIn("sourceMapCache/tiles.json", body)
+        self.assertIn("table.concat", body)
+        self.assertIn("collectgarbage(\"collect\")", body)
+        self.assertNotIn("262144", body)
+        self.assertLess(body.index("readInChunks"), body.index("local function chunkedCatalogue"))
+        opener = body[body.index("playdate.file.open = function"):]
+        self.assertLess(opener.index("return chunkedCatalogue(file)"), opener.index("return file"))
+
     def test_simulator_log_is_not_block_buffered(self):
         runner = (STAGE / "tools/harness/run.py").read_text(encoding="utf-8")
         self.assertIn("stdbuf", runner)
