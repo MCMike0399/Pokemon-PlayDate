@@ -223,9 +223,9 @@ class PinnedParcelPlannerTests(unittest.TestCase):
 
     def test_source_header_offsets_custom_pallet_seam_and_invalid_exits(self):
         route, city = NAMES["Route1"], NAMES["ViridianCity"]
-        for x in (9, 10):
+        for x in (10, 11):
             target, point = project_connection(self.models, "pallet_town", (x, 0), "up")
-            self.assertEqual((target, point), (route, (x + 1, 35)))
+            self.assertEqual((target, point), (route, (x, 35)))
             self.assertEqual(project_connection(self.models, target, point, "down"), ("pallet_town", (x, 0)))
         self.assertEqual(project_connection(self.models, route, (10, 0), "up"), (city, (20, 35)))
         self.assertEqual(
@@ -233,9 +233,11 @@ class PinnedParcelPlannerTests(unittest.TestCase):
             ("pallet_town", PALLET_OUTSIDE_LAB),
         )
         self.assertEqual(
-            project_connection(self.models, PALLET_ZONE_ID, (9, 0), "up"),
+            project_connection(self.models, PALLET_ZONE_ID, (10, 0), "up"),
             (route, (10, 35)),
         )
+        with self.assertRaises(ProtocolError):
+            project_connection(self.models, "pallet_town", (9, 0), "up")
         self.assertEqual(project_connection(self.models, city, (20, 35), "down"), (route, (10, 0)))
         with self.assertRaises(ProtocolError):
             project_connection(self.models, city, (19, 0), "up")
@@ -271,7 +273,8 @@ class PinnedParcelPlannerTests(unittest.TestCase):
         self.assertEqual(lab.collision[LAB_EXIT[1]][LAB_EXIT[0]], 0)
         self.assertEqual((PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"]), (12, 11))
         self.assertEqual(pallet.collision[PALLET_LAB_DOOR["y"]][PALLET_LAB_DOOR["x"]], 0)
-        self.assertEqual(pallet.collision[0][9], 0)
+        self.assertEqual(pallet.collision[0][9], 1)
+        self.assertEqual(pallet.collision[0][10], 0)
         plan = offline_plan(self.evidence)
         origins = [(segment["zone_id"], segment["origin"]) for segment in plan["segments"]]
         self.assertIn(("oaks_lab", LAB_EXIT), origins)

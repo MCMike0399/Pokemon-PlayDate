@@ -40,7 +40,8 @@ DEPENDENCIES = {
     "natural_constraints": "one initial new-game seed reset; no inventory/HP/position/encounter/outcome fixtures afterward",
 }
 # Source/data/maps.lua registerPalletZones. The lab is padded by 1 to width 13.
-# Pallet stays pad 0, width 20, and (9, 0) is opened for the Route 1 seam.
+# Pallet stays pad 0, width 20. Source collision leaves (9, 0) blocked.
+# The north gap the story map walks is (10, 0) and (11, 0).
 PALLET_PAD, PALLET_WIDTH = 0, 20
 LAB_PAD, LAB_WIDTH = 1, 13
 PALLET_DOORS = (
@@ -58,7 +59,7 @@ PALLET_LAB_DOOR = next(door for door in PALLET_DOORS if door["to"] == "oaks_lab"
 LAB_ENTRY = (PALLET_LAB_DOOR["toX"], PALLET_LAB_DOOR["toY"])
 _STARTUP_SPECS = (
     {"key": "pallet_town", "relative": "data/zRemainder/PalletTown.json",
-     "pad": PALLET_PAD, "width": PALLET_WIDTH, "open": ((9, 0),), "doors": PALLET_DOORS},
+     "pad": PALLET_PAD, "width": PALLET_WIDTH, "open": (), "doors": PALLET_DOORS},
     {"key": "oaks_lab", "relative": "data/zRemainder/OaksLab.json",
      "pad": LAB_PAD, "width": LAB_WIDTH, "open": (), "doors": LAB_DOORS},
 )
@@ -395,23 +396,17 @@ def connection_zone_id(label):
 
 
 def project_connection(models, zone, point, direction):
-    """Project only source headers, authored edge doors, or the reviewed Pallet seam."""
+    """Project source headers and authored edge doors.
+
+    The story Pallet map follows the source header, adjustment 0. The
+    review-candidate seam shifts that gap by one cell and is not walked.
+    """
     model = models[geometry_key(zone)]
     if not model.inside(point) or model.collision[point[1]][point[0]]:
         raise ProtocolError("connection origin is not passable source geometry")
     for door in model.doors:
         if (door["x"], door["y"]) == point and door.get("edge") == direction:
             return door["to"], (door["toX"], door["toY"])
-    pin = json.loads((Path(__file__).resolve().parents[1] / "references/map-pilot.json").read_text())
-    if pin.get("revision") != REVISION:
-        raise ProtocolError("wrong Pallet seam reference revision")
-    seam = pin["adapter_proposals"]["pallet_route1"]
-    authored = [tuple(p) for p in seam["authored_pallet_north_cells"]]
-    imported = [tuple(p) for p in seam["imported_route1_south_cells"]]
-    if geometry_key(zone) == "pallet_town" and direction == "up" and point in authored:
-        return NAMES["Route1"], imported[authored.index(point)]
-    if zone == NAMES["Route1"] and direction == "down" and point in imported:
-        return "pallet_town", authored[imported.index(point)]
     cardinal = {"up": "north", "down": "south", "left": "west", "right": "east"}
     edge = {"up": point[1] == 0, "down": point[1] == model.height - 1,
             "left": point[0] == 0, "right": point[0] == model.width - 1}
@@ -419,9 +414,15 @@ def project_connection(models, zone, point, direction):
         raise ProtocolError("connection input is not on source map edge")
     source = getattr(model, "source_data", {})
     header = next((c for c in source.get("connections", []) if c["direction"] == cardinal[direction]), None)
-    if header is None or header["target_header"] not in NAMES:
+    if header is None:
         raise ProtocolError("source connection is outside the supported parcel slice")
-    target_id = NAMES[header["target_header"]]
+    name = header["target_header"]
+    if name == "PalletTown":
+        target_id = "pallet_town"
+    elif name in NAMES:
+        target_id = NAMES[name]
+    else:
+        raise ProtocolError("source connection is outside the supported parcel slice")
     target = models[target_id]
     adjustment = header["entry_lateral_adjustment_cells"]
     if direction in {"up", "down"}:
@@ -736,7 +737,7 @@ class ParcelJourney(Journey):
         self.cross("down", "pallet_town", PALLET_OUTSIDE_LAB)
 
     def north_to_city(self):
-        self.navigate((9, 0))
+        self.navigate((10, 0))
         self.cross("up", NAMES["Route1"], (10, 35))
         self.navigate((10, 0))
         self.cross("up", NAMES["ViridianCity"], (20, 35))
@@ -757,7 +758,7 @@ class ParcelJourney(Journey):
         self.navigate((20, 35))
         self.cross("down", NAMES["Route1"], (10, 0))
         self.navigate((10, 35))
-        self.cross("down", "pallet_town", (9, 0))
+        self.cross("down", "pallet_town", (10, 0))
         self.navigate((PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"]), transition=LAB_ZONE_ID)
         self.require(zone_id=LAB_ZONE_ID)
         self.interact(name="OAK")
@@ -987,13 +988,13 @@ def offline_plan(evidence):
     # is solved from the collision/ledge graph, not a pretyped movement shortcut.
     segments = [
         ("oaks_lab", LAB_EXIT, LAB_EXIT),
-        ("pallet_town", PALLET_OUTSIDE_LAB, (9, 0)),
+        ("pallet_town", PALLET_OUTSIDE_LAB, (10, 0)),
         (NAMES["Route1"], (10, 35), (10, 0)),
         (NAMES["ViridianCity"], (20, 35), (29, 19)),
         (NAMES["ViridianMart"], (4, 5), (5, 7)),
         (NAMES["ViridianCity"], (29, 20), (20, 35)),
         (NAMES["Route1"], (10, 0), (10, 35)),
-        ("pallet_town", (9, 0), (PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"])),
+        ("pallet_town", (10, 0), (PALLET_LAB_DOOR["x"], PALLET_LAB_DOOR["y"])),
         ("oaks_lab", LAB_ENTRY, (5, 4)),
         (NAMES["ViridianCity"], (29, 20), (23, 25)),
         (NAMES["ViridianPokecenter"], (3, 6), (3, 3)),
