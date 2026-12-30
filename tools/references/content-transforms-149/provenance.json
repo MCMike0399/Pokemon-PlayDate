@@ -20,7 +20,7 @@
     "game/silphStory.lua": "fbb84ffcc15b3fe6ca005a6ebd5af7c21f80619a4abe2a7d4843ef318cc2ec80",
     "data/silphStory/scenes.json": "1c62fd66ccfe4b54507043ed6806ad43737725b3ab4ffd144a26f6830d12be1b"
   },
-  "content_pins_sha256": "c70ea6ca98c64f151c0c45caa1190e236f553e35fad336d5f2d5925e09d233e1",
+  "content_pins_sha256": "1c0f548feadfe8d16bd68fd32a7b193cfd3e8a0be67bbeb25a00661a81b43270",
   "exports": {
     "midgameEast": "b5bfe2a2fcff51220870c157f4c0cf06c5d838d45d7c32917fee708013b71f1e",
     "midgameSouth": "9a71f4222c212de7ac501187ef18d2e45ee1ae013769cd0b0c81d4a2c55af3e5",
