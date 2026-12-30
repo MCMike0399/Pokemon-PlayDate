@@ -68,6 +68,13 @@ function OrdinaryAbilities:absorb(source, target, move)
         effects.battle:say(target.name .. " absorbed the fire with Flash Fire!")
         return true
     end
+    -- Volt Absorb: the Electric move fails and the holder heals 1/4 max HP.
+    -- At full HP the heal does nothing and the move still fails.
+    if move.type == "electric" and ability == 10 then
+        target:heal(max(1, target.maxHP // 4))
+        effects.battle:say(target.name .. " absorbed the electricity with Volt Absorb!")
+        return true
+    end
     -- Lightning Rod: Electric immunity plus one Special Attack stage.
     -- A stage already at +6 still absorbs the move and says so.
     if move.type == "electric" and ability == 31 then
