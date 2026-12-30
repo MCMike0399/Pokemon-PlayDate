@@ -13,8 +13,12 @@ These checks fail until the registration releases the compact and a lazy
 load prefers the active compact.
 """
 
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
+
+from tools.tests import _env as host_env
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -85,6 +89,172 @@ class SourceMapContractMemoryTests(unittest.TestCase):
         self.assertIn("string.dump", body)
         self.assertIn("suite.run = nil", body)
         self.assertIn("_G[key] = nil", body)
+
+    def test_absent_catalogue_key_falls_through_to_the_base_store(self):
+        with tempfile.TemporaryDirectory() as directory:
+            host = Path(directory) / "tile_record_host.lua"
+            host.write_text(TILE_RECORD_HOST, encoding="utf-8")
+            completed = subprocess.run(
+                [host_env.lua_binary(), str(host), str(ROOT)],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+        self.assertEqual(completed.returncode, 0, completed.stderr or completed.stdout)
+        self.assertEqual(completed.stdout, "ok\n")
+
+
+TILE_RECORD_HOST = r"""
+local ROOT = assert(arg[1], "repo path required")
+local SOURCE = ROOT .. "/Source/"
+
+json = {}
+local function decodeJson(text)
+    local i, n = 1, #text
+    local function peek()
+        return text:sub(i, i)
+    end
+    local function skip()
+        while i <= n and text:sub(i, i):match("%s") do i = i + 1 end
+    end
+    local parse
+    local function parseString()
+        i = i + 1
+        local out = {}
+        while i <= n do
+            local c = text:sub(i, i)
+            if c == '"' then
+                i = i + 1
+                return table.concat(out)
+            end
+            if c == "\\" then
+                local esc = text:sub(i + 1, i + 1)
+                local simple = {['"'] = '"', ["\\"] = "\\", ["/"] = "/", b = "\b", f = "\f", n = "\n", r = "\r", t = "\t"}
+                if esc == "u" then
+                    local hex = text:sub(i + 2, i + 5)
+                    out[#out + 1] = utf8.char(assert(tonumber(hex, 16), "bad unicode escape"))
+                    i = i + 6
+                else
+                    out[#out + 1] = assert(simple[esc], "bad string escape")
+                    i = i + 2
+                end
+            else
+                out[#out + 1] = c
+                i = i + 1
+            end
+        end
+        error("unterminated string")
+    end
+    local function parseNumber()
+        local start = i
+        if peek() == "-" then i = i + 1 end
+        while text:sub(i, i):match("%d") do i = i + 1 end
+        if peek() == "." then
+            i = i + 1
+            while text:sub(i, i):match("%d") do i = i + 1 end
+        end
+        if text:sub(i, i):match("[eE]") then
+            i = i + 1
+            if text:sub(i, i):match("[+-]") then i = i + 1 end
+            while text:sub(i, i):match("%d") do i = i + 1 end
+        end
+        local value = assert(tonumber(text:sub(start, i - 1)), "bad number")
+        return math.tointeger(value) or value
+    end
+    function parse()
+        skip()
+        local c = peek()
+        if c == '"' then return parseString() end
+        if c == "-" or c:match("%d") then return parseNumber() end
+        if text:sub(i, i + 3) == "true" then i = i + 4; return true end
+        if text:sub(i, i + 4) == "false" then i = i + 5; return false end
+        if text:sub(i, i + 3) == "null" then i = i + 4; return nil end
+        if c == "[" then
+            i = i + 1
+            local array = {}
+            skip()
+            if peek() == "]" then i = i + 1; return array end
+            while true do
+                array[#array + 1] = parse()
+                skip()
+                local mark = peek()
+                if mark == "]" then i = i + 1; return array end
+                assert(mark == ",", "expected comma in array")
+                i = i + 1
+            end
+        end
+        if c == "{" then
+            i = i + 1
+            local object = {}
+            skip()
+            if peek() == "}" then i = i + 1; return object end
+            while true do
+                skip()
+                assert(peek() == '"', "expected object key")
+                local key = parseString()
+                skip()
+                assert(peek() == ":", "expected colon")
+                i = i + 1
+                object[key] = parse()
+                skip()
+                local mark = peek()
+                if mark == "}" then i = i + 1; return object end
+                assert(mark == ",", "expected comma in object")
+                i = i + 1
+            end
+        end
+        error("unexpected json at " .. i .. ": " .. text:sub(i, i + 20))
+    end
+    local value = parse()
+    skip()
+    assert(i > n, "trailing json")
+    return value
+end
+
+function json.decode(text)
+    return decodeJson(text)
+end
+
+playdate = {
+    file = {
+        open = function(path)
+            local handle = assert(io.open(SOURCE .. path, "r"))
+            return {
+                read = function(_, limit)
+                    return handle:read(limit)
+                end,
+                close = function()
+                    handle:close()
+                end,
+            }
+        end,
+    },
+}
+
+local chunk = assert(loadfile(SOURCE .. "world/sourceMaps.lua"))
+chunk()
+
+assert(SourceMaps.tileRecord("base:2") == nil, "base:2 is not in tiles.json and must not raise")
+assert(SourceMaps.tileRecord(nil) == nil)
+assert(SourceMaps.tileRecord(2) == nil)
+
+local present = SourceMaps.tileRecord("adapter:pewter:void")
+assert(type(present) == "table" and present.key == "adapter:pewter:void", "catalogue key was dropped")
+assert(present.collision == 1)
+
+local baseStore = {["base:2"] = {key = "base:2", collision = 0}}
+local resolved = SourceMaps.tileRecord("base:2") or baseStore["base:2"]
+assert(resolved.key == "base:2" and resolved.collision == 0, "lazy lookup did not use the base store")
+
+local missingOk, missingErr = pcall(function()
+    local value = SourceMaps.tileRecord("not-a-tile") or nil
+    assert(value, "unknown persistent imported tile key: not-a-tile")
+end)
+assert(not missingOk, "a key in neither catalogue nor base store was accepted")
+assert(tostring(missingErr):find("unknown persistent imported tile key", 1, true), tostring(missingErr))
+
+io.write("ok\n")
+"""
 
 
 if __name__ == "__main__":
