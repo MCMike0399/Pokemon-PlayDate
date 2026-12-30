@@ -60,6 +60,24 @@ class DialogJourneyTests(unittest.TestCase):
         driver.send = send
         return driver, page
 
+    def test_nickname_decline_returns_to_the_received_dialog(self):
+        driver = object.__new__(Journey)
+        driver.state = {"root": "naming"}
+        seen = []
+
+        def send(*commands):
+            seen.append(commands)
+            if commands == ("press b",):
+                driver.state = dialog(2, ready=True)
+            elif commands[0] == "wait 12":
+                driver.state = {"root": "overworld"}
+            return driver.state
+
+        driver.send = send
+        driver.dismiss_nickname()
+        self.assertEqual(seen[0], ("press b",))
+        self.assertEqual(driver.state["root"], "overworld")
+
     def test_oak_opening_length_dialog_finishes(self):
         # Story.oakSteps text is 36 authored lines, pushed as one dialog.
         driver, page = self._page_driver(36)

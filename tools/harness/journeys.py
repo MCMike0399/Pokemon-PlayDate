@@ -122,6 +122,14 @@ class Journey:
             stalls = 0
         raise ProtocolError("dialog exceeded 96 semantic presses")
 
+    def dismiss_nickname(self):
+        # Declining the yes/no keeps the species name and opens the received text.
+        if self.state.get("root") != "naming":
+            return
+        self.send("press b")
+        self.await_value("root", "dialog")
+        self.dialog()
+
     def walk(self, direction, count=1, record=None, arrival=None, root="overworld"):
         self.require(root="overworld", **{"overworld": "explore", "player.settled": True})
         old = self.state["player"]
@@ -254,6 +262,7 @@ class Journey:
                                         "story.rivalStarter": COUNTERS[starter], "pokemon.species": starter})
         self.checkpoint("starter-" + starter)
         self.dialog()
+        self.dismiss_nickname()
         self.walk("left", ball_x - 6)
         self.walk("down", 4, root="dialog")
         self.checkpoint("rival-challenge")
