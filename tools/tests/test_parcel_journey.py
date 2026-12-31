@@ -1713,6 +1713,91 @@ class BrockSegmentTests(unittest.TestCase):
             self.assertEqual(outcome['slice_current'], 16)
             self.assertEqual(outcome['slice_max'], 17)
 
+    def test_talked_to_trainer_keeps_the_facing_toward_the_player(self):
+        import shutil
+        from PIL import Image
+        from tools.harness.motion_journey import shade_raster, verify_rendered_poses
+        repo = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            manifest = json.loads((repo / 'Source/data/sourceMaps.json').read_text())
+            entry = manifest['maps']['PewterGym']
+            paths = ['data/sourceMaps.json', entry['path'], 'data/pewterSlice/sprites.json']
+            hashes = {}
+            for relative in paths:
+                target = root / 'Source' / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(repo / 'Source' / relative, target)
+                hashes[relative] = hashlib.sha256(target.read_bytes()).hexdigest()
+            (root / 'source-manifest.json').write_text(json.dumps(hashes))
+            definition = json.loads((root / 'Source' / entry['path']).read_text())
+            event = next(item for item in definition['events']['objects'] if item['id'].endswith(':objects:1'))
+            sprites = json.loads((root / 'Source' / 'data/pewterSlice/sprites.json').read_text())
+            strip = sprites['sprites'][sprites['mapping'][event['sprite']]['name']]
+            frame = strip['standing']['down']
+            state = {
+                'zone_id': entry['id'], 'zone': entry['key'], 'camera': {'x': 0, 'y': 0},
+                'npcs': [{
+                    'source_event_id': event['id'], 'pixel_x': 160, 'pixel_y': 24,
+                    'facing': 'down', 'interacted': True,
+                    'motion': {'phase': 'static', 'tick': 0},
+                }],
+            }
+            png = root / 'world.png'
+            sprite = shade_raster(strip['frames'][str(frame)])
+            image = Image.new('RGBA', (400, 240), 'white')
+            image.alpha_composite(sprite, (160, 24))
+            image.save(png)
+            proof = verify_rendered_poses(root, png, state)['actors'][0]
+            self.assertEqual(proof['source_frame'], frame)
+            self.assertEqual(proof['pose'], 'stand')
+            self.assertFalse(proof['flip_x'])
+            self.assertEqual(proof['dither'], 'shade-phase-0')
+            self.assertGreater(proof['opaque_pixels_checked'], 32)
+            turned = shade_raster(strip['frames'][str(strip['standing']['up'])])
+            other = Image.new('RGBA', (400, 240), 'white')
+            other.alpha_composite(turned, (160, 24))
+            other.save(png)
+            with self.assertRaisesRegex(ProtocolError, 'source pose mismatch'):
+                verify_rendered_poses(root, png, state)
+            state['npcs'][0]['interacted'] = False
+            image.save(png)
+            with self.assertRaisesRegex(ProtocolError, 'source pose mismatch'):
+                verify_rendered_poses(root, png, state)
+
+    def test_rate_drops_a_collapsed_teardown_sample_and_never_publishes_zero(self):
+        from tools.harness.restarting import bytes_per_minute
+        grown = [
+            {'t': 0, 'simulator_bytes': 1000000},
+            {'t': 60, 'simulator_bytes': 1000000 + 60 * 1000000},
+            {'t': 61, 'simulator_bytes': 12000},
+        ]
+        original = [dict(row) for row in grown]
+        self.assertEqual(bytes_per_minute(grown), 60 * 1000000)
+        self.assertEqual(grown, original)
+        steady = [
+            {'t': 0, 'simulator_bytes': 1000000},
+            {'t': 60, 'simulator_bytes': 1000000 + 30 * 1000000},
+        ]
+        self.assertEqual(bytes_per_minute(steady), 30 * 1000000)
+        flat = [
+            {'t': 0, 'simulator_bytes': 5000000},
+            {'t': 45, 'simulator_bytes': 5000000},
+        ]
+        self.assertIsNone(bytes_per_minute(flat))
+        declined = [
+            {'t': 0, 'simulator_bytes': 9000000},
+            {'t': 40, 'simulator_bytes': 8000000},
+            {'t': 41, 'simulator_bytes': 100},
+        ]
+        self.assertIsNone(bytes_per_minute(declined))
+        short_tail = [
+            {'t': 0, 'simulator_bytes': 1000},
+            {'t': 10, 'simulator_bytes': 50000},
+            {'t': 11, 'simulator_bytes': 1},
+        ]
+        self.assertIsNone(bytes_per_minute(short_tail))
+
 
 if __name__ == "__main__":
     unittest.main()

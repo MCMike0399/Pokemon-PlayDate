@@ -1641,7 +1641,12 @@ def game_reported_error(data, evidence):
 
 
 def bytes_per_minute(samples):
-    """Container growth per minute across one segment's samples. None if too short."""
+    """Container growth per minute across one segment's samples. None if too short.
+
+    The sample list is unchanged. A last sample that fell is the container
+    collapsing during teardown, so that one point is not the endpoint.
+    A window that does not grow is not published as 0.
+    """
     points = []
     for row in samples or ():
         if not isinstance(row, dict):
@@ -1652,14 +1657,16 @@ def bytes_per_minute(samples):
         if type(used) is not int or isinstance(used, bool):
             continue
         points.append((stamp, used))
+    if len(points) >= 3 and points[-1][1] < points[-2][1]:
+        points.pop()
     if len(points) < 2:
         return None
     elapsed = points[-1][0] - points[0][0]
     if elapsed < 30:
         return None
     growth = points[-1][1] - points[0][1]
-    if growth < 0:
-        growth = 0
+    if growth <= 0:
+        return None
     return int(growth * 60 / elapsed)
 
 
