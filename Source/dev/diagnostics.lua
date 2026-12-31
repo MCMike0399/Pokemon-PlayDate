@@ -1,136 +1,238 @@
 -- Read-only, JSON-safe semantic state. Never retain sprites or callbacks.
 HarnessDiagnostics = {}
 
-local function shownVitals(battle,mon)
-    local level,hp,maxHP=battle:presentationVitals(mon)
-    return {level=level,hp=hp,maxHP=maxHP}
+-- entries keeps one return and cancel keeps a second across the final call.
+-- Three slots are filled on the first call so a later call does not allocate.
+local SLOT_COUNT <const> = 3
+local activePool = nil
+local owned = setmetatable({}, {__mode = "k"})
+local function T()
+    if not activePool then return {} end
+    local reused = activePool[#activePool]
+    if reused then
+        activePool[#activePool] = nil
+        return reused
+    end
+    local created = {}
+    owned[created] = true
+    return created
+end
+local function closedPhase()
+    local value = T()
+    value.phase = "closed"
+    return value
+end
+local function orClosed(value)
+    if value then return value end
+    return closedPhase()
+end
+
+local STAT_NAMES <const> = {"atk", "def", "spa", "spd", "spe", "acc", "eva"}
+
+local function shownVitals(battle, mon)
+    local level, hp, maxHP = battle:presentationVitals(mon)
+    local vitals = T()
+    vitals.level, vitals.hp, vitals.maxHP = level, hp, maxHP
+    return vitals
 end
 
 local function pokemon(mon)
-    if not mon then return { present = false } end
-    local pp, maxPP, moves, stages = {}, {}, {}, {}
+    if not mon then
+        local absent = T()
+        absent.present = false
+        return absent
+    end
+    local pp, maxPP, moves, stages = T(), T(), T(), T()
     for i, key in ipairs(mon.moves or {}) do
         moves[i] = key
         maxPP[key] = moveData[key].maxPP
     end
     for key, value in pairs(mon.pp or {}) do pp[key] = value end
-    for _, stat in ipairs({"atk","def","spa","spd","spe","acc","eva"}) do
-        stages[stat] = mon.statStages[stat]
-    end
-    return { present = true, species = mon.species, level = mon.level,
-        nature_id=mon.natureId, ability_slot=mon.abilitySlot, ability_id=mon:ability(), held_item=mon.heldItem,
-        sex=mon:getSex(),sex_provenance=mon:attributes().sexProvenance,
-        individuals=mon:individuals(),canonical_stats=mon:calculatedStats(),
-        actual_stats={maxHP=mon.maxHP,atk=mon.atk,def=mon.def,spa=mon.spa,spd=mon.spd,spe=mon.spe},
-        hp = mon.hp, maxHP = mon.maxHP, xp = mon.xp, status = mon.status or "none",
-        types={mon.type,mon.type2},
-        statusTurns = mon.statusTurns, sleepDuration = mon.sleepDuration or 0, confusion = mon.confusion or 0,
-        flinched = mon.flinched or false, pp = pp, maxPP = maxPP, moves = moves, stat_stages = stages,
-        pending_evolution = mon.pendingEvolution ~= nil,
-        pending_evolution_level = mon.pendingEvolution and mon.pendingEvolution.level or 0,
-        pending_moves = #mon:getPendingMoveChoices(), pending_choices = mon:getPendingMoveChoices() }
+    for _, stat in ipairs(STAT_NAMES) do stages[stat] = mon.statStages[stat] end
+    local actual = T()
+    actual.maxHP, actual.atk, actual.def = mon.maxHP, mon.atk, mon.def
+    actual.spa, actual.spd, actual.spe = mon.spa, mon.spd, mon.spe
+    local types = T()
+    types[1], types[2] = mon.type, mon.type2
+    local result = T()
+    result.present = true
+    result.species = mon.species
+    result.level = mon.level
+    result.nature_id = mon.natureId
+    result.ability_slot = mon.abilitySlot
+    result.ability_id = mon:ability()
+    result.held_item = mon.heldItem
+    result.sex = mon:getSex()
+    result.sex_provenance = mon:attributes().sexProvenance
+    result.individuals = mon:individuals()
+    result.canonical_stats = mon:calculatedStats()
+    result.actual_stats = actual
+    result.hp = mon.hp
+    result.maxHP = mon.maxHP
+    result.xp = mon.xp
+    result.status = mon.status or "none"
+    result.types = types
+    result.statusTurns = mon.statusTurns
+    result.sleepDuration = mon.sleepDuration or 0
+    result.confusion = mon.confusion or 0
+    result.flinched = mon.flinched or false
+    result.pp = pp
+    result.maxPP = maxPP
+    result.moves = moves
+    result.stat_stages = stages
+    result.pending_evolution = mon.pendingEvolution ~= nil
+    result.pending_evolution_level = mon.pendingEvolution and mon.pendingEvolution.level or 0
+    result.pending_moves = #mon:getPendingMoveChoices()
+    result.pending_choices = mon:getPendingMoveChoices()
+    return result
 end
-local function moveInfo(key,index,mon,enemy,effects,battle)
-    local move=assert(moveData[key],"unknown observed move")
-    local result={key=key,index=index,type=move.type,category=move.category,power=move.power,
-        accuracy=move.accuracy,priority=move.priority,pp=mon and mon.pp[key] or nil,
-        power_rule=move.powerRule,damage_rule=move.damageRule,attempt_rule=move.attemptRule,charge_rule=move.chargeRule,lock_rule=move.lockRule}
+local function moveInfo(key, index, mon, enemy, effects, battle)
+    local move = assert(moveData[key], "unknown observed move")
+    local result = T()
+    result.key = key
+    result.index = index
+    result.type = move.type
+    result.category = move.category
+    result.power = move.power
+    result.accuracy = move.accuracy
+    result.priority = move.priority
+    result.pp = mon and mon.pp[key] or nil
+    result.power_rule = move.powerRule
+    result.damage_rule = move.damageRule
+    result.attempt_rule = move.attemptRule
+    result.charge_rule = move.chargeRule
+    result.lock_rule = move.lockRule
     if mon and enemy then
-        local offense,defense=move.category=="special" and "spa" or "atk",move.category=="special" and "spd" or "def"
-        result.attack=applyStageMod(mon[offense],mon.statStages[offense])
-        result.defense=applyStageMod(enemy[defense],enemy.statStages[defense])
+        local offense, defense = move.category == "special" and "spa" or "atk", move.category == "special" and "spd" or "def"
+        result.attack = applyStageMod(mon[offense], mon.statStages[offense])
+        result.defense = applyStageMod(enemy[defense], enemy.statStages[defense])
         if effects then
-            result.attack=effects:attackStat(mon,move,result.attack)
-            result.defense=effects:defenseStat(enemy,move,result.defense)
+            result.attack = effects:attackStat(mon, move, result.attack)
+            result.defense = effects:defenseStat(enemy, move, result.defense)
         end
-        if move.category=="physical" and mon.status=="burn" and not (effects and effects:ignoresBurn(mon)) then
-            result.attack=result.attack/2
+        if move.category == "physical" and mon.status == "burn" and not (effects and effects:ignoresBurn(mon)) then
+            result.attack = result.attack / 2
         end
-        local threshold,mode=accuracyThreshold(move,mon,enemy,effects)
-        result.effective_accuracy=threshold
-        result.accuracy_mode=mode or (move.accuracy==0 and "always" or "ordinary")
-        result.ohko=move.ohko==true
+        local threshold, mode = accuracyThreshold(move, mon, enemy, effects)
+        result.effective_accuracy = threshold
+        result.accuracy_mode = mode or (move.accuracy == 0 and "always" or "ordinary")
+        result.ohko = move.ohko == true
         if battle then
-            result.effective_power=battle:effectiveMovePower(move,mon,enemy)
-            local fixed=effects:fixedDamage(move,mon,enemy)
-            if fixed then result.fixed_damage=math.max(0,fixed) end
-            if result.effective_power>0 and move.category~="status" then result.crit_stage=effects:criticalStage(mon,move) end
+            result.effective_power = battle:effectiveMovePower(move, mon, enemy)
+            local fixed = effects:fixedDamage(move, mon, enemy)
+            if fixed then result.fixed_damage = math.max(0, fixed) end
+            if result.effective_power > 0 and move.category ~= "status" then result.crit_stage = effects:criticalStage(mon, move) end
         end
         local sameType
         if battle then
-            result.effectiveness=move.typeless and 1 or battle:typeMatchup(move.type,enemy)
-            sameType=battle:hasType(mon,move.type)
+            result.effectiveness = move.typeless and 1 or battle:typeMatchup(move.type, enemy)
+            sameType = battle:hasType(mon, move.type)
         else
-            result.effectiveness=move.typeless and 1 or TypeChart.getMatchup(move.type,enemy.type,enemy.type2)
-            sameType=mon.type==move.type or mon.type2==move.type
+            result.effectiveness = move.typeless and 1 or TypeChart.getMatchup(move.type, enemy.type, enemy.type2)
+            sameType = mon.type == move.type or mon.type2 == move.type
         end
-        result.stab=not move.typeless and sameType and 1.5 or 1
+        result.stab = not move.typeless and sameType and 1.5 or 1
     end
     return result
 end
 local function legalMoves(battle)
-    local result={}
-    for _,choice in ipairs(battle:availableMoves(battle.player)) do result[#result+1]=moveInfo(choice.key,choice.index,battle.player,battle.enemy,battle.effects,battle) end
+    local result = T()
+    for _, choice in ipairs(battle:availableMoves(battle.player)) do
+        result[#result + 1] = moveInfo(choice.key, choice.index, battle.player, battle.enemy, battle.effects, battle)
+    end
     return result
 end
 local function learningSnapshot(state)
-    if not state then return {phase="closed"} end
-    local result=state:getSnapshot()
+    if not state then return closedPhase() end
+    local incoming = state:getSnapshot()
+    local result = T()
+    for key, value in pairs(incoming) do result[key] = value end
     if state.active and state.pokemon then
-        if state.pendingMove then result.move_info=moveInfo(state.pendingMove) end
-        result.known_moves={}
-        for index, key in ipairs(state.pokemon.moves) do
-            local info <const> = moveInfo(key, index, state.pokemon)
-            info.protected_hm = Teaching.protectedMove(key)
-            result.known_moves[index] = info
+        if state.pendingMove then result.move_info = moveInfo(state.pendingMove) end
+        local known = T()
+        for index, moveKey in ipairs(state.pokemon.moves) do
+            local info <const> = moveInfo(moveKey, index, state.pokemon)
+            info.protected_hm = Teaching.protectedMove(moveKey)
+            known[index] = info
         end
+        result.known_moves = known
     end
     return result
 end
 local function menu(value)
-    return value and {active = value.isActive, selected = value.selectedIndex, options = value.options, columns = value.columns} or nil
+    if not value then return nil end
+    local result = T()
+    result.active = value.isActive
+    result.selected = value.selectedIndex
+    result.options = value.options
+    result.columns = value.columns
+    return result
 end
 local function ui(state)
-    return state and {phase = state.phase or "closed", selected = state.selected or (state.menu and state.menu.selectedIndex),
-        menu = menu(state.menu), lastSave = state.lastSave, message = state.message, lastResult = state.lastResult} or {phase = "closed"}
+    if not state then return closedPhase() end
+    local result = T()
+    result.phase = state.phase or "closed"
+    result.selected = state.selected or (state.menu and state.menu.selectedIndex)
+    result.menu = menu(state.menu)
+    result.lastSave = state.lastSave
+    result.message = state.message
+    result.lastResult = state.lastResult
+    return result
 end
 
 local remembered = setmetatable({}, {__mode = "k"})
 function HarnessDiagnostics.releaseRetainedViews()
     for key in pairs(remembered) do remembered[key] = nil end
 end
+local stampPending, stampPP, stampStages, stampFields, stampParts = {}, {}, {}, {}, {}
+local function clearList(list)
+    for index = #list, 1, -1 do list[index] = nil end
+end
 local function pendingStamp(mon)
-    local pending = {}
+    clearList(stampPending)
     for _, choice in ipairs(mon.pendingMoveChoices or {}) do
-        pending[#pending + 1] = tostring(choice.id) .. ":" .. tostring(choice.move) .. ":" .. tostring(choice.level)
+        stampPending[#stampPending + 1] = tostring(choice.id) .. ":" .. tostring(choice.move) .. ":" .. tostring(choice.level)
     end
-    return table.concat(pending, ",")
+    return table.concat(stampPending, ",")
 end
 local function partyStamp(members, active)
-    local parts = {}
+    clearList(stampParts)
     for index, mon in ipairs(members) do
-        local pp = {}
+        clearList(stampPP)
         for _, key in ipairs(mon.moves or {}) do
-            pp[#pp + 1] = key .. ":" .. tostring(mon.pp and mon.pp[key])
+            stampPP[#stampPP + 1] = key .. ":" .. tostring(mon.pp and mon.pp[key])
         end
-        local stages = {}
-        for _, stat in ipairs({"atk", "def", "spa", "spd", "spe", "acc", "eva"}) do
-            stages[#stages + 1] = tostring(mon.statStages and mon.statStages[stat])
+        clearList(stampStages)
+        for _, stat in ipairs(STAT_NAMES) do
+            stampStages[#stampStages + 1] = tostring(mon.statStages and mon.statStages[stat])
         end
-        parts[index] = table.concat({
-            tostring(mon.hp), tostring(mon.maxHP), tostring(mon.xp), tostring(mon.level),
-            mon.status or "", tostring(mon.statusTurns), tostring(mon.sleepDuration or 0),
-            tostring(mon.confusion or 0), tostring(mon.flinched or false), mon.heldItem or "",
-            tostring(mon.pendingEvolution ~= nil), pendingStamp(mon),
-            table.concat(pp, ","), table.concat(stages, ","),
-        }, "/")
+        clearList(stampFields)
+        stampFields[1] = tostring(mon.hp)
+        stampFields[2] = tostring(mon.maxHP)
+        stampFields[3] = tostring(mon.xp)
+        stampFields[4] = tostring(mon.level)
+        stampFields[5] = mon.status or ""
+        stampFields[6] = tostring(mon.statusTurns)
+        stampFields[7] = tostring(mon.sleepDuration or 0)
+        stampFields[8] = tostring(mon.confusion or 0)
+        stampFields[9] = tostring(mon.flinched or false)
+        stampFields[10] = mon.heldItem or ""
+        stampFields[11] = tostring(mon.pendingEvolution ~= nil)
+        stampFields[12] = pendingStamp(mon)
+        stampFields[13] = table.concat(stampPP, ",")
+        stampFields[14] = table.concat(stampStages, ",")
+        stampParts[index] = table.concat(stampFields, "/")
     end
-    parts[#parts + 1] = "active:" .. tostring(active)
-    return table.concat(parts, ";")
+    stampParts[#stampParts + 1] = "active:" .. tostring(active)
+    return table.concat(stampParts, ";")
 end
 local function leadView(game, party)
     local lead = game:getPlayerPokemon()
-    if not lead then return {present = false} end
+    if not lead then
+        local absent = T()
+        absent.present = false
+        return absent
+    end
     local members = game.session:party():members()
     for index, mon in ipairs(members) do
         if mon == lead and party.members[index] then return party.members[index] end
@@ -161,7 +263,72 @@ local function reusedViews(game)
         party = party, inventory = inventory, flags = flags, pokedex = pokedex}
     return party, inventory, flags, pokedex
 end
-function HarnessDiagnostics.snapshot(game)
+
+local function fillBattle(battle, battleState)
+    if not battle then
+        local absent = T()
+        absent.present = false
+        return absent
+    end
+    local view = T()
+    local presentation = T()
+    presentation.player = shownVitals(battle, battle.player)
+    presentation.enemy = shownVitals(battle, battle.enemy)
+    presentation.xp_gauge = "authoritative-model"
+    view.presentation = presentation
+    view.rewards = battle:getRewardSnapshot()
+    view.phase = battle:phase()
+    view.message = battle.message
+    view.lastDamage = battle.lastDamage
+    view.conditions = battle:getConditionsSnapshot()
+    view.effects = battle.effects:snapshot()
+    view.force_switch = battle:getForceSwitchSnapshot()
+    view.move_gaps = battle:getMoveGaps()
+    local abilities = T()
+    abilities.player = battle.effects:effectiveAbility(battle.player)
+    abilities.enemy = battle.effects:effectiveAbility(battle.enemy)
+    view.effective_abilities = abilities
+    view.learning = battle:getLearningSnapshot()
+    view.forced_switch = battle:needsForcedSwitch()
+    view.selection_kind = battle.selectionKind or "none"
+    local capture = battle.captureResult
+    if not capture then
+        capture = T()
+        capture.caught = false
+        capture.checks = 0
+    end
+    view.capture_result = capture
+    view.capture_animation = battleState.scene:getCaptureSnapshot()
+    view.attackerSide = battle.attackerSide
+    view.trainerName = battle.trainerName
+    view.outcome = battle.outcome or "ongoing"
+    view.current_move = battle.currentMoveKey or "none"
+    view.available_player_moves = #battle:availableMoves(battle.player)
+    view.legal_moves = legalMoves(battle)
+    view.needs_struggle = battle:needsStruggle()
+    view.introPhase = battleState.scene.introPhase
+    view.introTimer = battleState.scene.introTimer
+    view.introDrawing = battleState.scene.introDrawing
+    view.irisRadius = battleState.scene.irisRadius
+    view.flashTimer = battle.flashTimer
+    view.isFlashing = battle.isFlashing
+    view.flashHide = battleState.scene.flashHide
+    view.shakeTimer = battle.shakeTimer
+    view.shakeIntensity = battle.shakeIntensity
+    view.shakeX = battleState.scene.shakeX or 0
+    view.shakeY = battleState.scene.shakeY or 0
+    view.inMoveSelect = battleState.scene.inMoveSelect
+    view.enemy = pokemon(battle.enemy)
+    view.player = pokemon(battle.player)
+    view.waiting = battle.machine:current().waiting
+    view.runAttempts = battle.runAttempts
+    view.shift_choice = battle.shiftChoice ~= nil
+    view.menu = menu(battleState.scene.mainMenu)
+    view.moveMenu = menu(battleState.scene.moveMenu)
+    return view
+end
+
+local function buildSnapshot(game)
     local root = game.machine
     local top = root:current()
     local world = root:get("overworld")
@@ -171,94 +338,218 @@ function HarnessDiagnostics.snapshot(game)
     local dialogState = root:get("dialog")
     local dialog = dialogState.dialog
     local tile = player and currentZone.tiles[player.gridY + 1]
-    local npcs = {}
+    local npcs = T()
     for _, npc in ipairs(game.npcManager.npcs) do
-        npcs[#npcs + 1] = { name = npc.name, x = npc.gridX, y = npc.gridY,
-            source_event_id = npc.def and npc.def.source_event_id,
-            pixel_x=npc.x,pixel_y=npc.y,facing=npc.facing,
-            interacted = npc.hasInteracted and npc:hasInteracted() or npc.interacted,
-            motion=game.npcManager.motion:actor(npc) }
+        local row = T()
+        row.name = npc.name
+        row.x = npc.gridX
+        row.y = npc.gridY
+        row.source_event_id = npc.def and npc.def.source_event_id
+        row.pixel_x = npc.x
+        row.pixel_y = npc.y
+        row.facing = npc.facing
+        row.interacted = npc.hasInteracted and npc:hasInteracted() or npc.interacted
+        row.motion = game.npcManager.motion:actor(npc)
+        npcs[#npcs + 1] = row
     end
+    local savedPool = activePool
+    activePool = nil
     local party, inventory, sessionFlags, sessionDex = reusedViews(game)
-    return {
-        display = HarnessCapture.display(),
-        field_encounter=game.lastEncounterSession==game.session and game.lastEncounterAttempt or {kind="none",reason="not-attempted"},
-        performance={heap_kib=collectgarbage("count"),elapsed_ms=playdate.getCurrentTimeMilliseconds()},
-        world_motion={rng=game.session:worldRngData(),live=game.npcManager.motion:snapshot(),captured=game.session:actorData(),
-            paused=root:getCurrent()~="overworld"or root:depth()~=1 or world.sub:getCurrent()~="explore"},
-        item_pc=root:get("itemPC") and root:get("itemPC"):getSnapshot() or {phase="closed"},
-        home_rest=root:get("homeRest") and root:get("homeRest"):getSnapshot() or {phase="closed"},
-        town_map=root:get("townMap") and root:get("townMap"):getSnapshot() or {phase="closed"},
-        field_item=game.lastFieldItem or {kind="none"},
-        pc = root:get("pc"):getSnapshot(),
-        evolution = root:get("evolution"):getSnapshot(),
-        frame = { tick = HarnessCapture.tick, phase = HarnessCapture.phase },
-        root = root:getCurrent(), stack = root:stackNames(),
-        overworld = world.sub:getCurrent(), zone = getCurrentZoneKey(),
-        zone_id = currentZone and currentZone.stableID,
-        session = {item_storage=game.session:itemStorage():toData(),party = party, inventory = inventory, flags = sessionFlags, checkpoint = game.session:checkpoint(),
-            pokedex = sessionDex},
-        party = party, inventory = inventory,
-        pause = ui(root:get("pause")), title = ui(root:get("title")),
-        title_metadata = root:get("title") and root:get("title").metadata or nil,
-        field_move = ui(root:get("fieldMove")),
-        party_ui = ui(root:get("party")), bag = ui(root:get("bag")),
-        party_info = root:get("party"):getInfoSnapshot(),bag_held = root:get("bag"):getHeldSnapshot(),
-        shop = root:get("shop") and root:get("shop"):getSnapshot() or {phase="closed"},
-        event = root:get("event") and root:get("event"):getSnapshot() or {phase="closed"},
-        pokedex = root:get("pokedex") and root:get("pokedex"):getSnapshot() or {phase="closed"},
-        story = { stage = Story.get(game).stage, starter = Story.get(game).starter or "none",
-            rivalStarter = Story.get(game).rivalStarter or "none", rivalOutcome = Story.get(game).rivalOutcome },
-        player = player and { x = player.gridX, y = player.gridY, pixelX = player.x, pixelY = player.y,
-            facing = player.facing, moving = player.isMoving, settled = not player.isMoving,
-            isJumping = player.isJumping, jumpOffset = player.jumpOffset, moveFrames = player.moveFrames,
-            groundPixelX = player.groundPixelX, groundPixelY = player.groundPixelY,
-            lastTraversalBlock = player.lastTraversalBlock,
-            pendingEdgeDoor = player.pendingEdgeDoor ~= nil, tile = tile and tile[player.gridX + 1] } or { present = false },
-        pokemon = leadView(game, party),
-        battle = battle and { presentation={player=shownVitals(battle,battle.player),enemy=shownVitals(battle,battle.enemy),xp_gauge="authoritative-model"},
-            rewards=battle:getRewardSnapshot(), phase = battle:phase(), message = battle.message, lastDamage = battle.lastDamage,
-            conditions = battle:getConditionsSnapshot(),
-            effects = battle.effects:snapshot(),
-            force_switch = battle:getForceSwitchSnapshot(), move_gaps = battle:getMoveGaps(),
-            effective_abilities = {player=battle.effects:effectiveAbility(battle.player),enemy=battle.effects:effectiveAbility(battle.enemy)},
-            learning = battle:getLearningSnapshot(),
-            forced_switch = battle:needsForcedSwitch(), selection_kind = battle.selectionKind or "none",
-            capture_result = battle.captureResult or {caught = false, checks = 0},
-            capture_animation = battleState.scene:getCaptureSnapshot(),
-            attackerSide = battle.attackerSide, trainerName = battle.trainerName,
-            outcome = battle.outcome or "ongoing",
-            current_move = battle.currentMoveKey or "none",
-            available_player_moves = #battle:availableMoves(battle.player),
-            legal_moves=legalMoves(battle),
-            needs_struggle = battle:needsStruggle(),
-            introPhase = battleState.scene.introPhase, introTimer = battleState.scene.introTimer,
-            introDrawing = battleState.scene.introDrawing, irisRadius = battleState.scene.irisRadius,
-            flashTimer = battle.flashTimer, isFlashing = battle.isFlashing, flashHide = battleState.scene.flashHide,
-            shakeTimer = battle.shakeTimer, shakeIntensity = battle.shakeIntensity,
-            shakeX = battleState.scene.shakeX or 0, shakeY = battleState.scene.shakeY or 0,
-            inMoveSelect = battleState.scene.inMoveSelect,
-            enemy = pokemon(battle.enemy), player = pokemon(battle.player),
-            waiting = battle.machine:current().waiting, runAttempts = battle.runAttempts,
-            shift_choice = battle.shiftChoice ~= nil,
-            menu = menu(battleState.scene.mainMenu),
-            moveMenu = menu(battleState.scene.moveMenu) } or { present = false },
-        dialog = { active = root:is("dialog") and dialog.isActive, line = dialog.currentLine,
-            instance = dialogState.generation,
-            ready = root:is("dialog") and dialog.isActive and dialog.charIndex >= #(dialog.lines[dialog.currentLine] or "") },
-        camera = { x = game.camera.x, y = game.camera.y }, npcs = npcs,
-        sprites = playdate.graphics.sprite.spriteCount(),
-        learning = learningSnapshot(root:get("learning")),
-        last_battle_outcome = game.lastBattleOutcome and {
-            trainer_id = game.lastBattleOutcome.trainer_id,
-            kind = game.lastBattleOutcome.kind, won = game.lastBattleOutcome.won,
-            blackout = game.lastBattleOutcome.blackout, player_hp = game.lastBattleOutcome.player_hp,
-            enemy_hp = game.lastBattleOutcome.enemy_hp,
-            payout=game.lastBattleOutcome.payout or 0,money_delta=game.lastBattleOutcome.money_delta or 0,
-        } or {kind = "none"},
-        flags = { noEncounters = DEBUG_FLAGS.noEncounters, showGrid = DEBUG_FLAGS.showGrid, showFPS = DEBUG_FLAGS.showFPS },
-        rng = RulesRNG and RulesRNG.snapshot() or {}, transitions = game:recentTransitions(),
-    }
+    activePool = savedPool
+    local snap = T()
+    snap.display = HarnessCapture.display()
+    local fieldEncounter = game.lastEncounterSession == game.session and game.lastEncounterAttempt or nil
+    if not fieldEncounter then
+        fieldEncounter = T()
+        fieldEncounter.kind = "none"
+        fieldEncounter.reason = "not-attempted"
+    end
+    snap.field_encounter = fieldEncounter
+    local performance = T()
+    performance.heap_kib = collectgarbage("count")
+    performance.elapsed_ms = playdate.getCurrentTimeMilliseconds()
+    snap.performance = performance
+    local motion = T()
+    motion.rng = game.session:worldRngData()
+    motion.live = game.npcManager.motion:snapshot()
+    motion.captured = game.session:actorData()
+    motion.paused = root:getCurrent() ~= "overworld" or root:depth() ~= 1 or world.sub:getCurrent() ~= "explore"
+    snap.world_motion = motion
+    snap.item_pc = orClosed(root:get("itemPC") and root:get("itemPC"):getSnapshot())
+    snap.home_rest = orClosed(root:get("homeRest") and root:get("homeRest"):getSnapshot())
+    snap.town_map = orClosed(root:get("townMap") and root:get("townMap"):getSnapshot())
+    local fieldItem = game.lastFieldItem
+    if not fieldItem then
+        fieldItem = T()
+        fieldItem.kind = "none"
+    end
+    snap.field_item = fieldItem
+    snap.pc = root:get("pc"):getSnapshot()
+    snap.evolution = root:get("evolution"):getSnapshot()
+    local frame = T()
+    frame.tick = HarnessCapture.tick
+    frame.phase = HarnessCapture.phase
+    snap.frame = frame
+    snap.root = root:getCurrent()
+    snap.stack = root:stackNames()
+    snap.overworld = world.sub:getCurrent()
+    snap.zone = getCurrentZoneKey()
+    snap.zone_id = currentZone and currentZone.stableID
+    local sessionView = T()
+    sessionView.item_storage = game.session:itemStorage():toData()
+    sessionView.party = party
+    sessionView.inventory = inventory
+    sessionView.flags = sessionFlags
+    sessionView.checkpoint = game.session:checkpoint()
+    sessionView.pokedex = sessionDex
+    snap.session = sessionView
+    snap.party = party
+    snap.inventory = inventory
+    snap.pause = ui(root:get("pause"))
+    snap.title = ui(root:get("title"))
+    snap.title_metadata = root:get("title") and root:get("title").metadata or nil
+    snap.field_move = ui(root:get("fieldMove"))
+    snap.party_ui = ui(root:get("party"))
+    snap.bag = ui(root:get("bag"))
+    snap.party_info = root:get("party"):getInfoSnapshot()
+    snap.bag_held = root:get("bag"):getHeldSnapshot()
+    snap.shop = orClosed(root:get("shop") and root:get("shop"):getSnapshot())
+    snap.event = orClosed(root:get("event") and root:get("event"):getSnapshot())
+    snap.pokedex = orClosed(root:get("pokedex") and root:get("pokedex"):getSnapshot())
+    local story = T()
+    story.stage = Story.get(game).stage
+    story.starter = Story.get(game).starter or "none"
+    story.rivalStarter = Story.get(game).rivalStarter or "none"
+    story.rivalOutcome = Story.get(game).rivalOutcome
+    snap.story = story
+    local playerView
+    if not player then
+        playerView = T()
+        playerView.present = false
+    else
+        playerView = T()
+        playerView.x = player.gridX
+        playerView.y = player.gridY
+        playerView.pixelX = player.x
+        playerView.pixelY = player.y
+        playerView.facing = player.facing
+        playerView.moving = player.isMoving
+        playerView.settled = not player.isMoving
+        playerView.isJumping = player.isJumping
+        playerView.jumpOffset = player.jumpOffset
+        playerView.moveFrames = player.moveFrames
+        playerView.groundPixelX = player.groundPixelX
+        playerView.groundPixelY = player.groundPixelY
+        playerView.lastTraversalBlock = player.lastTraversalBlock
+        playerView.pendingEdgeDoor = player.pendingEdgeDoor ~= nil
+        playerView.tile = tile and tile[player.gridX + 1]
+    end
+    snap.player = playerView
+    snap.pokemon = leadView(game, party)
+    snap.battle = fillBattle(battle, battleState)
+    local dialogView = T()
+    dialogView.active = root:is("dialog") and dialog.isActive
+    dialogView.line = dialog.currentLine
+    dialogView.instance = dialogState.generation
+    dialogView.ready = root:is("dialog") and dialog.isActive and dialog.charIndex >= #(dialog.lines[dialog.currentLine] or "")
+    snap.dialog = dialogView
+    local camera = T()
+    camera.x = game.camera.x
+    camera.y = game.camera.y
+    snap.camera = camera
+    snap.npcs = npcs
+    snap.sprites = playdate.graphics.sprite.spriteCount()
+    snap.learning = learningSnapshot(root:get("learning"))
+    local outcome = game.lastBattleOutcome
+    local outcomeView = T()
+    if outcome then
+        outcomeView.trainer_id = outcome.trainer_id
+        outcomeView.kind = outcome.kind
+        outcomeView.won = outcome.won
+        outcomeView.blackout = outcome.blackout
+        outcomeView.player_hp = outcome.player_hp
+        outcomeView.enemy_hp = outcome.enemy_hp
+        outcomeView.payout = outcome.payout or 0
+        outcomeView.money_delta = outcome.money_delta or 0
+    else
+        outcomeView.kind = "none"
+    end
+    snap.last_battle_outcome = outcomeView
+    local flagView = T()
+    flagView.noEncounters = DEBUG_FLAGS.noEncounters
+    flagView.showGrid = DEBUG_FLAGS.showGrid
+    flagView.showFPS = DEBUG_FLAGS.showFPS
+    snap.flags = flagView
+    local rng = RulesRNG and RulesRNG.snapshot() or nil
+    if not rng then rng = T() end
+    snap.rng = rng
+    snap.transitions = game:recentTransitions()
+    return snap, top
+end
+
+local snapshotSlots = {}
+for slotIndex = 1, SLOT_COUNT do snapshotSlots[slotIndex] = {root = nil, pool = {}} end
+local snapshotSlotIndex = 1
+local snapshotWarmed = false
+
+local function reclaimSlot(slot)
+    local pool = {}
+    local seen = {}
+    local function walk(value)
+        if type(value) ~= "table" or seen[value] or not owned[value] then return end
+        seen[value] = true
+        for key, child in pairs(value) do
+            walk(key)
+            walk(child)
+        end
+        pool[#pool + 1] = value
+        for key in pairs(value) do value[key] = nil end
+    end
+    walk(slot.root)
+    slot.pool = pool
+    slot.root = nil
+end
+
+local function cloneOwned(value, seen)
+    if type(value) ~= "table" then return value end
+    local found = seen[value]
+    if found ~= nil then return found end
+    if not owned[value] then
+        seen[value] = value
+        return value
+    end
+    local copy = {}
+    owned[copy] = true
+    seen[value] = copy
+    for key, child in pairs(value) do
+        copy[cloneOwned(key, seen)] = cloneOwned(child, seen)
+    end
+    return copy
+end
+
+function HarnessDiagnostics.snapshot(game)
+    if not snapshotWarmed then
+        snapshotWarmed = true
+        activePool = snapshotSlots[1].pool
+        local ok, root = pcall(buildSnapshot, game)
+        activePool = nil
+        if not ok then error(root, 0) end
+        snapshotSlots[1].root = root
+        for index = 2, SLOT_COUNT do
+            snapshotSlots[index].root = cloneOwned(root, {})
+        end
+        snapshotSlotIndex = 2
+        return root
+    end
+    local slot = snapshotSlots[snapshotSlotIndex]
+    snapshotSlotIndex = snapshotSlotIndex % SLOT_COUNT + 1
+    reclaimSlot(slot)
+    activePool = slot.pool
+    local ok, root = pcall(buildSnapshot, game)
+    activePool = nil
+    if not ok then error(root, 0) end
+    slot.root = root
+    return root
 end
 
 function HarnessDiagnostics.lookup(snapshot, path)
