@@ -60,9 +60,10 @@ def validate(scenario, qualification=False):
         raise ProtocolError('unknown process scenario fields')
     if 'resume_from' in scenario:
         _resume_shape(scenario['resume_from'])
+    from tools.harness.brock_journey import MAX_PROCESS_GROUPS
     groups = scenario['processes']
-    if not isinstance(groups, list) or not 2 <= len(groups) <= 16:
-        raise ProtocolError('processes requires 2..16 process groups')
+    if not isinstance(groups, list) or not 2 <= len(groups) <= MAX_PROCESS_GROUPS:
+        raise ProtocolError('processes requires 2..%d process groups' % MAX_PROCESS_GROUPS)
     first = groups[0].get('journey', {}) if isinstance(groups[0], dict) else {}
     resume = scenario.get('resume_from')
     if resume is not None and (first.get('name') != 'brock-continue' or first.get('segment') != 'brock'):

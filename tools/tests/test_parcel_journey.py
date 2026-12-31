@@ -756,13 +756,15 @@ class EarlyHouseVisitTests(unittest.TestCase):
 
 
 class BrockSegmentTests(unittest.TestCase):
-    def test_sixteen_segment_groups_validate_and_seventeen_do_not(self):
-        from tools.harness.brock_journey import brock_segment_scenario
+    def test_forty_segment_groups_validate_and_forty_one_do_not(self):
+        from tools.harness.brock_journey import MAX_PROCESS_GROUPS, brock_segment_scenario
         from tools.harness.restarting import validate
+        self.assertEqual(MAX_PROCESS_GROUPS, 40)
         validate(brock_segment_scenario())
+        validate(brock_segment_scenario(40))
         groups = [{'journey': {'name': 'brock-natural', 'segment': 'brock'}}]
-        groups += [{'restart': True, 'journey': {'name': 'brock-continue', 'segment': 'brock'}} for _ in range(16)]
-        with self.assertRaisesRegex(ProtocolError, '2..16'):
+        groups += [{'restart': True, 'journey': {'name': 'brock-continue', 'segment': 'brock'}} for _ in range(40)]
+        with self.assertRaisesRegex(ProtocolError, '2..40'):
             validate({'processes': groups})
 
     def test_segment_is_refused_off_the_brock_route_and_the_old_pair_still_validates(self):

@@ -36,6 +36,8 @@ MAX_SEGMENT_SECONDS=20 * 60
 # Bubble 2HKOs Brock's Onix from level 15, before Bide can release. Levels 13
 # and 14 leave Onix alive for that release. Wartortle at 16 is not required.
 TRAINING_LEVEL=15
+# Continue is proven, so one campaign may use forty menu-save processes.
+MAX_PROCESS_GROUPS=40
 LAB_RIVAL_ID='authored:oaks_lab:npc:2'
 PRIZE_TEXT='RED got ¥175\nfor winning!'
 # objects:2 is the south Bug Catcher. His sight covers the path to the Potion,
@@ -116,18 +118,18 @@ def _segment_journey(name):
     return {'name': name, 'segment': 'brock', 'training_level': TRAINING_LEVEL}
 
 
-def brock_segment_scenario(count=16):
-    if type(count) is not int or not 2 <= count <= 16:
-        raise ProtocolError('Brock segments require 2..16 process groups')
+def brock_segment_scenario(count=MAX_PROCESS_GROUPS):
+    if type(count) is not int or not 2 <= count <= MAX_PROCESS_GROUPS:
+        raise ProtocolError('Brock segments require 2..%d process groups' % MAX_PROCESS_GROUPS)
     groups=[{'journey': _segment_journey('brock-natural')}]
     groups.extend({'restart': True, 'journey': _segment_journey('brock-continue')} for _ in range(count - 1))
     return {'processes': groups}
 
 
-def brock_resume_scenario(count=16):
+def brock_resume_scenario(count=MAX_PROCESS_GROUPS):
     """Continue a menu save. The caller adds resume_from after the build id matches."""
-    if type(count) is not int or not 2 <= count <= 16:
-        raise ProtocolError('Brock segments require 2..16 process groups')
+    if type(count) is not int or not 2 <= count <= MAX_PROCESS_GROUPS:
+        raise ProtocolError('Brock segments require 2..%d process groups' % MAX_PROCESS_GROUPS)
     groups=[{'journey': _segment_journey('brock-continue')}]
     groups.extend({'restart': True, 'journey': _segment_journey('brock-continue')} for _ in range(count - 1))
     return {'processes': groups}
@@ -419,6 +421,7 @@ class BrockJourney(ParcelJourney):
         self.build_evidence=Path(build_evidence or evidence);self.frames_dir=Path(capture_dir)if capture_dir else self.evidence/"frames";self.doors={};self.source_trainers={};self.learning_slot=None;self.allow_blackout=False;self.observed_moves={}
         self.training_mode=None;self.capture_pending=False;self.switch_back=False;self.switch_reset_attempts=set();self.blackouts=0;self.training_target=None
         self.summary.update(acceptance='pending',battles=[],learning=[],recoveries=[],natural=True,captures=[],party_changes=[],evolutions=[],training=[],blackouts=[])
+        self.summary['process_limit']=MAX_PROCESS_GROUPS
         self.summary['preparation_policy']={
             'training_level':config.get('training_level',TRAINING_LEVEL),
             'purpose':'deliberately trained evolution witness' if config.get('training_level',TRAINING_LEVEL)>=16 else 'bounded campaign-path preparation',
