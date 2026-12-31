@@ -1106,9 +1106,10 @@ class BrockSegmentTests(unittest.TestCase):
             journey.checkpoint = lambda label: calls.append(('checkpoint', label))
             journey._phase_gym_jr()
             self.assertEqual(calls, [
-                'buy', ('warp', MAPS['PewterGym']), ('fight', JR), ('repeat', JR),
+                ('warp', MAPS['PewterGym']), ('fight', JR), ('repeat', JR),
                 ('warp', MAPS['PewterCity']), ('center', MAPS['PewterCity']),
             ])
+            self.assertNotIn('buy', calls)
             calls.clear()
             journey.state['zone_id'] = MAPS['PewterCity']
             journey._phase_brock()
@@ -1562,6 +1563,155 @@ class BrockSegmentTests(unittest.TestCase):
                 restarting.stop_owned(process, owner, data)
         self.assertEqual(process.events, ['terminate', 'kill'])
         self.assertEqual(process.waits, [SIMULATOR_SHUTDOWN_SECONDS, 3])
+
+    def test_pewter_center_saves_after_the_heal_and_before_the_houses(self):
+        from unittest.mock import patch
+        from tools.harness.brock_journey import MAPS, BrockJourney, SegmentYield
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            journey = BrockJourney(FakeClient(), directory, {'name': 'brock-continue', 'segment': 'brock'})
+            calls = []
+            journey.follow_route = lambda zone, goals=None: calls.append(('follow', zone)) or journey.state.update(zone_id=zone)
+            journey._heal_at = lambda city, leave: calls.append(('heal', city, leave)) or journey.state.update(zone_id=MAPS['PewterPokecenter'])
+            journey.state = {'zone_id': MAPS['Route2'], 'root': 'overworld', 'overworld': 'explore'}
+            with patch('tools.harness.brock_journey.visit_early_houses', side_effect=AssertionError('houses before the center save')):
+                with self.assertRaises(SegmentYield):
+                    journey._phase_pewter_houses()
+            self.assertEqual(calls, [
+                ('follow', MAPS['PewterCity']),
+                ('heal', MAPS['PewterCity'], False),
+            ])
+            self.assertEqual(journey.state['zone_id'], MAPS['PewterPokecenter'])
+
+            calls.clear()
+            journey.warp = lambda zone: calls.append(('warp', zone)) or journey.state.update(zone_id=zone)
+            journey._buy_pewter_potions = lambda: calls.append('buy')
+            journey.state['zone_id'] = MAPS['PewterPokecenter']
+            with patch('tools.harness.brock_journey.visit_early_houses', side_effect=lambda journey, city: calls.append(('houses', city))):
+                journey._phase_pewter_houses()
+            self.assertEqual(calls, [
+                ('warp', MAPS['PewterCity']),
+                ('houses', MAPS['PewterCity']),
+                'buy',
+            ])
+
+    def test_slice_stop_wakes_the_blocked_step_with_the_same_interruption(self):
+        import time
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from tools.harness.protocol import Client, OwnerLock, ProtocolError
+        from tools.harness import restarting
+
+        guard = SimpleNamespace(budget=None, error=None)
+        watch = restarting.MemoryStopWatch(guard)
+        polls = {'n': 0}
+        real_check = watch.check
+
+        def check(command_deadline=None):
+            polls['n'] += 1
+            if polls['n'] >= 2:
+                guard.budget = 'SLICE_MEMORY'
+                guard.error = 'SLICE_MEMORY'
+            real_check(command_deadline)
+
+        watch.check = check
+        data = Path(tempfile.mkdtemp())
+        evidence = data / 'evidence'
+        evidence.mkdir()
+        started = time.monotonic()
+        with OwnerLock(data / 'owner.lock') as owner:
+            client = Client(data, 'build', 'session', evidence, owner=owner)
+            client.history = watch
+            with self.assertRaisesRegex(ProtocolError, '^SLICE_MEMORY$'):
+                client.send(['wait 1'], timeout=30)
+        elapsed = time.monotonic() - started
+        self.assertLess(elapsed, 2)
+        self.assertGreaterEqual(polls['n'], 2)
+
+        class Proc:
+            def __init__(self):
+                self.pid = 4242
+                self.returncode = None
+            def poll(self):
+                return self.returncode
+            def terminate(self):
+                self.returncode = -15
+            def kill(self):
+                self.returncode = -9
+            def wait(self, timeout=None):
+                return self.returncode
+
+        def popen(*args, **kwargs):
+            return Proc()
+
+        def send(self, commands, timeout=60, max_frames=1800):
+            self.client.history.guard.budget = 'SLICE_MEMORY'
+            self.client.history.guard.error = 'SLICE_MEMORY'
+            self.client.history.guard.peak_bytes = 100
+            self.client.history.guard.slice_current = 16
+            self.client.history.guard.slice_max = 17
+            self.client.history.guard.available_kib = 8000000
+            self.client.history.guard.simulator_bytes = 100
+            self.client.history.check()
+
+        class DummyGuard:
+            def __init__(self, process, output, slice_dir=None, headroom_bytes=None):
+                self.error = None
+                self.budget = None
+                self.peak_bytes = 0
+                self.simulator_bytes = None
+                self.slice_current = None
+                self.slice_max = None
+                self.available_kib = None
+                self.samples = []
+                self.headroom_bytes = headroom_bytes
+            def close(self):
+                pass
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            root = Path(directory)
+            output, private = root / 'run', root / 'data'
+            output.mkdir()
+            private.mkdir()
+            owner = OwnerLock(private / 'owner.lock')
+            owner.__enter__()
+            self.addCleanup(owner.__exit__, None, None, None)
+            args = SimpleNamespace(ready_timeout=1, timeout=180, max_frames=30)
+            metadata = {
+                'build_id': 'build', 'session_id': 'session',
+                'simulator': 'simulator', 'bundle': 'bundle',
+            }
+            scenario = {'processes': [{'requests': [['snapshot']]}, {'requests': [['snapshot']]}]}
+            runner = SimpleNamespace(
+                simulator_preflight=lambda: None,
+                verify_request_outputs=lambda *a: None,
+                finalize_captures=lambda *a: None,
+                qualify_catalog=lambda *a: None,
+                qualify_field_items=lambda *a: None,
+                verify_png=lambda *a: None,
+            )
+            begun = time.monotonic()
+            with patch.object(restarting.subprocess, 'Popen', popen), \
+                 patch.object(restarting, 'wait_ready', return_value={'tick': 1}), \
+                 patch.object(restarting, 'wait_for_simulator_turn', lambda output: None), \
+                 patch.object(restarting, 'simulator_container_busy', lambda: False), \
+                 patch.object(restarting, 'heavy_lock_busy', lambda path=None: False), \
+                 patch.object(restarting, 'LinuxResidentGuard', DummyGuard), \
+                 patch.object(restarting.time, 'sleep', lambda *a, **k: None), \
+                 patch.object(restarting.shutil, 'disk_usage', return_value=SimpleNamespace(free=40 * 1024 ** 3)), \
+                 patch.object(restarting.JourneyClient, 'send', send), \
+                 patch('tools.harness.sim_container.read_slice_memory', return_value=(17 * 1024 ** 3, 11 * 1024 ** 3)), \
+                 patch('tools.harness.sim_container.read_available_kib', return_value=20 * 1024 * 1024):
+                code = restarting.run(args, scenario, metadata, output, private, owner, runner)
+            self.assertLess(time.monotonic() - begun, 5)
+            self.assertEqual(code, 2)
+            outcome = json.loads((output / 'outcome.json').read_text())
+            self.assertEqual(outcome['interruption'], 'SLICE_MEMORY')
+            self.assertFalse(outcome['game_failure'])
+            self.assertEqual(outcome['error'], 'SLICE_MEMORY')
+            self.assertEqual(outcome['session_id'], 'session')
+            self.assertEqual(outcome['memory_bytes'], 100)
+            self.assertEqual(outcome['slice_current'], 16)
+            self.assertEqual(outcome['slice_max'], 17)
 
 
 if __name__ == "__main__":

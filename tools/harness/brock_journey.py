@@ -1116,6 +1116,9 @@ class BrockJourney(ParcelJourney):
         self.require(zone_id=target_id,**{'player.x':projection[1][0],'player.y':projection[1][1]})
 
     def center(self,city):
+        self._heal_at(city,leave=True)
+
+    def _heal_at(self,city,leave):
         center=MAPS['PewterPokecenter']if city==MAPS['PewterCity']else PARCEL_NAMES['ViridianPokecenter']
         if self.state['zone_id']==city:self.warp(center)
         self.interact(source_id=center+':objects:1',stop_phase='heal-confirm')
@@ -1123,7 +1126,7 @@ class BrockJourney(ParcelJourney):
         for member in self.party():
             if member['hp']!=member['maxHP']or member['status']not in {'none',None}or member['pp']!=member['maxPP']:raise ProtocolError('real Center healing failed')
         self.summary['recoveries'].append({'kind':'Center','zone':center,'checkpoint':lookup(self.state,'session.checkpoint')})
-        self.warp(city)
+        if leave:self.warp(city)
 
     def require_shop_stock(self,clerk,item):
         require_shop_stock(clerk,item)
@@ -1855,16 +1858,38 @@ class BrockJourney(ParcelJourney):
             self._enter_forest()
         self.train_to(level)
 
+    def _save_after_pewter_heal(self):
+        """Heal in the Pewter Center and end the slice there.
+
+        The menu save is the next thing after the nurse. Houses and the Gym
+        are later slices, so a memory stop costs this walk rather than the
+        whole leg back from Route 2.
+        """
+        city = MAPS['PewterCity']
+        center = MAPS['PewterPokecenter']
+        if self.state.get('zone_id') != city:
+            self.follow_route(city)
+        if self.state.get('zone_id') != city:
+            raise ProtocolError('Pewter Center heal is not in Pewter')
+        self._heal_at(city, leave=False)
+        if self.state.get('zone_id') != center:
+            raise ProtocolError('Pewter Center heal did not stay in the Center')
+        raise SegmentYield()
+
     def _phase_pewter_houses(self):
         zone = self.state.get('zone_id')
-        houses = [house['zone'] for house in VISITS if house['city'] == MAPS['PewterCity']]
-        if zone in houses or zone in {MAPS['PewterMart'], MAPS['PewterPokecenter'], MAPS['PewterGym']}:
-            self.warp(MAPS['PewterCity'])
-        elif zone != MAPS['PewterCity']:
-            self.return_to_pewter()
+        city = MAPS['PewterCity']
+        houses = [house['zone'] for house in VISITS if house['city'] == city]
+        # A resume that is already inside the Center has the post-heal save.
+        # Leave, see the houses, buy potions, then the phase return saves
+        # again before the Gym door.
+        if zone == MAPS['PewterPokecenter'] or zone in houses or zone in {MAPS['PewterMart'], MAPS['PewterGym']}:
+            self.warp(city)
         else:
-            self.center(MAPS['PewterCity'])
-        visit_early_houses(self, MAPS['PewterCity'])
+            self._save_after_pewter_heal()
+            return
+        visit_early_houses(self, city)
+        self._buy_pewter_potions()
 
     def _buy_pewter_potions(self):
         count = max(0, min(3 - self.quantity('potion'), self.inventory()['money'] // 300))
@@ -1877,7 +1902,8 @@ class BrockJourney(ParcelJourney):
         self.warp(MAPS['PewterCity'])
 
     def _phase_gym_jr(self):
-        self._buy_pewter_potions()
+        # Potions were bought in the previous slice, which menu-saved in
+        # Pewter before this warp. Enter the Gym and fight.
         if not self.defeated(JR):
             if self.state.get('zone_id') != MAPS['PewterGym']:
                 if self.state.get('zone_id') != MAPS['PewterCity']:

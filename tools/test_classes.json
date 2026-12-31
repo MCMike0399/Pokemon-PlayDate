@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1856,
+    "pure-host": 1858,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1271,6 +1271,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_loaded_pewter_house_opens_its_overlay_door_and_the_museum_stays_shut": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_missing_container_sample_waits_through_create_and_one_boot_retry": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_missing_forest_leg_names_the_gate_it_cannot_leave": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_pewter_center_saves_after_the_heal_and_before_the_houses": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_planned_yield_waits_for_simulator_shutdown_before_sigkill": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_preparation_and_each_trainer_save_in_separate_slices": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_route2_south_plans_through_the_forest_gates_to_pewter": "pure-host",
@@ -1278,6 +1279,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_segment_is_refused_off_the_brock_route_and_the_old_pair_still_validates": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_shutdown_timeout_kills_only_after_that_wait": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_slice_clock_holds_a_new_battle_before_the_six_minute_yield": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_slice_stop_wakes_the_blocked_step_with_the_same_interruption": "pure-host",
     "tools.tests.test_parcel_journey.EarlyHouseVisitTests.test_a_missing_cry_fails_and_a_present_cry_is_kept": "pure-host",
     "tools.tests.test_parcel_journey.EarlyHouseVisitTests.test_authored_pages_and_cries_match_the_visit": "pure-host",
     "tools.tests.test_parcel_journey.EarlyHouseVisitTests.test_house_geometry_comes_from_the_city_door_data": "pure-host",

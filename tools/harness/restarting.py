@@ -1110,6 +1110,31 @@ def sample_miss_counts(simulator_bytes, container_seen, age_seconds):
     return type(age_seconds) in (int, float) and age_seconds >= CONTAINER_BOOT_GRACE
 
 
+class MemoryStopWatch:
+    """Tell a blocked step that a memory stop has already fired.
+
+    Client.send polls history.check while it waits for a result. The guard
+    sets budget and signals the Simulator. This raises that same budget on
+    the next poll, so the driver records the interruption instead of sitting
+    through the rest of a step that can no longer return.
+    """
+
+    def __init__(self, guard):
+        self.guard = guard
+        self.failed = False
+
+    def before_send(self):
+        self.check()
+
+    def check(self, command_deadline=None):
+        budget = getattr(self.guard, 'budget', None)
+        if budget in CLEAN_MEMORY_STOPS:
+            raise ProtocolError(budget)
+
+    def completed(self, result, deadline):
+        return None
+
+
 class LinuxResidentGuard:
     """Stop at the first of 9 GiB in this container, 1 GiB below the slice max, or host MemAvailable under 2 GiB.
 
@@ -1875,6 +1900,8 @@ def run(args, scenario, metadata, output, data, owner, runner):
                             raise ProtocolError('boot changed durable files across restart')
                         record.update(status='ready', fresh_ready=True, ready_tick=ready.get('tick'), ready_observed_ns=time.time_ns())
                         atomic_json(evidence / 'process.json', record); publish()
+                        if guard is not None and client.history is None:
+                            client.history = MemoryStopWatch(guard)
                         limit = configured_segment_seconds(output, record.get('slice_headroom'))
                         if limit is not None and isinstance(group.get('journey'), dict):
                             group['journey']['segment_seconds'] = limit
