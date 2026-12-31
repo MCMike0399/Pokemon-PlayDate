@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1838,
+    "pure-host": 1841,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1261,7 +1261,10 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_identity_problems_names_the_saved_fields": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_interruptions_are_not_passes_or_game_failures": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_lab_witness_accepts_the_won_lab_and_rejects_each_miss": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_loaded_pewter_house_opens_its_overlay_door_and_the_museum_stays_shut": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_missing_container_sample_waits_through_create_and_one_boot_retry": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_preparation_and_each_trainer_save_in_separate_slices": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_same_build_continue_accepts_a_new_session_and_refuses_a_different_build": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_segment_is_refused_off_the_brock_route_and_the_old_pair_still_validates": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_sixteen_segment_groups_validate_and_seventeen_do_not": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_slice_clock_holds_a_new_battle_before_the_six_minute_yield": "pure-host",

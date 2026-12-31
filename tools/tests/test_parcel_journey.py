@@ -1088,6 +1088,120 @@ class BrockSegmentTests(unittest.TestCase):
                 ('checkpoint', 'brock-badge-tm34'),
             ])
 
+    def test_same_build_continue_accepts_a_new_session_and_refuses_a_different_build(self):
+        from tools.harness.brock_journey import brock_resume_scenario, continuation_parent
+        from tools.harness.restarting import install_resume_saves, packet_keys_ok, read_receipt, validate
+        head = 'ae4e666c21b840b8af15ecee1ccd941ef6436af7'
+        source = 'ba304b07e5f40e746bb749c31884d2f26c77ad3cc281cdcc0bc20c8264884332'
+        build = head + ':' + source
+        parent = 'dc1b655860474814a4869b6a14c6649f'
+        child = 'newsession'
+        other_head = ('ffff' * 10) + ':' + source
+        other_source = head + ':' + ('ab' * 32)
+        packet = {
+            'schema': 1, 'kind': 'brock-saved', 'build_id': build, 'session_id': parent,
+            'state': {'zone_id': 'pokered:VIRIDIAN_FOREST'}, 'segment': 'prepared',
+            'segment_complete': False,
+            'witnesses': {'capture': True, 'preparation_switch': True, 'forest_potion': True},
+        }
+        child_identity = {'build_id': build, 'session_id': child}
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            root = Path(directory)
+            receipt = root / 'journey-receipt.json'
+            receipt.write_text(json.dumps(packet))
+            reference = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            self.assertEqual(read_receipt(reference, child_identity), packet)
+            self.assertEqual(continuation_parent(packet, child_identity), parent)
+            carried = dict(packet, session_id=child, parent_session_id=parent)
+            self.assertTrue(packet_keys_ok(carried))
+            self.assertEqual(continuation_parent(carried, child_identity), parent)
+            saves = root / 'saves'
+            saves.mkdir()
+            (saves / 'adventure.a.json').write_bytes(b'{"slot":"a"}\n')
+            (saves / 'adventure.b.json').write_bytes(b'{"slot":"b"}\n')
+            (saves / 'adventure.a.json.sha256').write_text('not-copied')
+            resume = {'build_id': build, 'session_id': parent, 'receipt': reference, 'saves': str(saves)}
+            for wrong in (other_head, other_source):
+                receipt.write_text(json.dumps(dict(packet, build_id=wrong)))
+                changed = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+                with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                    read_receipt(changed, child_identity)
+                with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                    continuation_parent(dict(packet, build_id=wrong), child_identity)
+                data = root / ('data-' + wrong[:8])
+                data.mkdir()
+                with self.assertRaisesRegex(ProtocolError, 'resume build id does not match'):
+                    install_resume_saves(
+                        {'resume_from': dict(resume, build_id=wrong, receipt=changed)},
+                        child_identity, data, root)
+                self.assertEqual(list(data.iterdir()), [])
+            cerulean = {'schema': 1, 'kind': 'cerulean-saved', 'build_id': build,
+                        'session_id': parent, 'state': {'zone_id': 'pokered:CERULEAN_CITY'}}
+            receipt.write_text(json.dumps(cerulean))
+            cerulean_ref = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(cerulean_ref, child_identity)
+            receipt.write_text(json.dumps(packet))
+            reference = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            resume['receipt'] = reference
+            data = root / 'data'
+            data.mkdir()
+            copied = install_resume_saves({'resume_from': resume}, child_identity, data, root)
+            self.assertEqual(copied, reference)
+            self.assertEqual((data / 'adventure.a.json').read_bytes(), b'{"slot":"a"}\n')
+            self.assertEqual((data / 'adventure.b.json').read_bytes(), b'{"slot":"b"}\n')
+            self.assertFalse((data / 'adventure.a.json.sha256').exists())
+            self.assertEqual(child_identity['parent_session_id'], parent)
+            scenario = brock_resume_scenario(2)
+            scenario['resume_from'] = resume
+            validate(scenario)
+            with self.assertRaisesRegex(ProtocolError, 'prior saved journey receipt'):
+                validate(brock_resume_scenario(2))
+
+    def test_missing_container_sample_waits_through_create_and_one_boot_retry(self):
+        from tools.harness.restarting import CONTAINER_BOOT_GRACE, boot_retry_allowed, sample_miss_counts
+        self.assertFalse(sample_miss_counts(None, False, 1))
+        self.assertFalse(sample_miss_counts(None, False, CONTAINER_BOOT_GRACE - 0.1))
+        self.assertTrue(sample_miss_counts(None, False, CONTAINER_BOOT_GRACE))
+        self.assertTrue(sample_miss_counts(None, True, 0))
+        self.assertFalse(sample_miss_counts(100, True, 0))
+        self.assertTrue(boot_retry_allowed('simulator memory unsamplable', False, False, False, 1, True))
+        self.assertFalse(boot_retry_allowed('simulator memory unsamplable', False, False, False, 2, True))
+        self.assertFalse(boot_retry_allowed('simulator memory unsamplable', True, False, False, 1, True))
+        self.assertFalse(boot_retry_allowed('simulator memory unsamplable', False, True, False, 1, True))
+        self.assertFalse(boot_retry_allowed('simulator memory unsamplable', False, False, True, 1, True))
+        self.assertFalse(boot_retry_allowed('MEMORY_BUDGET', False, False, False, 1, True))
+        self.assertFalse(boot_retry_allowed('simulator memory unsamplable', False, False, False, 1, False))
+
+    def test_loaded_pewter_house_opens_its_overlay_door_and_the_museum_stays_shut(self):
+        from tools.harness.brock_journey import MAPS
+        from tools.harness.early_house_journey import attach_house_models
+        from tools.harness.parcel_journey import parcel_bundle_source
+        from tools.harness.protocol import ProtocolError
+        from tools.tests.test_brock_warp_reentry import WarpReentryTests
+        host = WarpReentryTests('test_actual_recovery_arrival_requires_a_real_step_before_return')
+        journey, visits = host.fixture()
+        journey.build_evidence = parcel_bundle_source()
+        attach_house_models(journey)
+        city = journey.models[MAPS['PewterCity']]
+        self.assertEqual(city.collision[13][29], 1)
+        self.assertIn((29, 13), city.overlay_blocked)
+        self.assertEqual(city.collision[29][7], 1)
+        self.assertIn((7, 29), city.overlay_blocked)
+        self.assertEqual(city.collision[7][14], 1)
+        self.assertIn((14, 7), city.overlay_blocked)
+        journey.state = {'zone_id': MAPS['PewterCity'], 'player': {'x': 29, 'y': 14, 'facing': 'up'}, 'npcs': []}
+        with self.assertRaisesRegex(ProtocolError, 'no supported source warp'):
+            journey.warp('pokered:MUSEUM_1F')
+        self.assertEqual(city.collision[7][14], 1)
+        self.assertEqual(city.collision[13][29], 1)
+        journey.warp('pokered:PEWTER_NIDORAN_HOUSE')
+        self.assertEqual(city.collision[13][29], 0)
+        self.assertEqual(journey.state['zone_id'], 'pokered:PEWTER_NIDORAN_HOUSE')
+        self.assertEqual(journey.position(), (4, 7))
+        self.assertEqual(visits[-1][0], (29, 13))
+        self.assertEqual(city.collision[7][14], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

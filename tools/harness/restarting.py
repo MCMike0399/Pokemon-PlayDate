@@ -26,17 +26,46 @@ class UnconfirmedExit(ProtocolError):
     """Keep private Data when its owned producer cannot be confirmed dead."""
 
 
+class _BootRetry(Exception):
+    """The launcher died before ready.json. The menu save can be tried once more."""
+
+    def __init__(self, error):
+        self.error = error
+
+
+def _resume_shape(resume):
+    receipt = resume.get('receipt') if isinstance(resume, dict) else None
+    digest = receipt.get('sha256') if isinstance(receipt, dict) else ''
+    saves = resume.get('saves') if isinstance(resume, dict) else None
+    build = resume.get('build_id') if isinstance(resume, dict) else None
+    session = resume.get('session_id') if isinstance(resume, dict) else None
+    if (not isinstance(resume, dict) or set(resume) != {'build_id', 'session_id', 'receipt', 'saves'}
+            or not isinstance(build, str) or not build or any(char.isspace() for char in build)
+            or not isinstance(session, str) or not session or any(char.isspace() for char in session)
+            or not isinstance(receipt, dict) or set(receipt) != {'path', 'sha256'}
+            or not isinstance(receipt.get('path'), str) or not receipt['path']
+            or not isinstance(digest, str) or len(digest) != 64
+            or any(char not in '0123456789abcdef' for char in digest)
+            or not isinstance(saves, str) or not saves):
+        raise ProtocolError('resume_from requires the menu-save build, session, receipt, and save directory')
+
+
 def validate(scenario, qualification=False):
     if 'processes' not in scenario:
         return
     if qualification or any(key in scenario for key in ('commands', 'requests', 'journey', 'outputs')):
         raise ProtocolError('processes cannot mix with commands/requests/journey/outputs/qualification')
-    if set(scenario) - {'processes', 'initial_save'}:
+    if set(scenario) - {'processes', 'initial_save', 'resume_from'}:
         raise ProtocolError('unknown process scenario fields')
+    if 'resume_from' in scenario:
+        _resume_shape(scenario['resume_from'])
     groups = scenario['processes']
     if not isinstance(groups, list) or not 2 <= len(groups) <= 16:
         raise ProtocolError('processes requires 2..16 process groups')
     first = groups[0].get('journey', {}) if isinstance(groups[0], dict) else {}
+    resume = scenario.get('resume_from')
+    if resume is not None and (first.get('name') != 'brock-continue' or first.get('segment') != 'brock'):
+        raise ProtocolError('Brock resume must start from the menu save')
     if first.get('name') == 'midgame-natural':
         from tools.harness.midgame_journey import validate_scenario
         validate_scenario(scenario)
@@ -91,7 +120,9 @@ def validate(scenario, qualification=False):
                 if journey.get('evolution_policy','accept')not in {'accept','cancel'}:raise ProtocolError('invalid Brock evolution policy')
                 if name=='brock-natural' and index!=0:
                     raise ProtocolError('new-game journey must be first process')
-                if name=='brock-continue' and (index==0 or groups[index-1].get('journey',{}).get('name') not in {'brock-natural','brock-continue'}):
+                if name=='brock-continue' and index==0 and resume is None:
+                    raise ProtocolError('Continue journey requires prior saved journey receipt')
+                if name=='brock-continue' and index>0 and groups[index-1].get('journey',{}).get('name') not in {'brock-natural','brock-continue'}:
                     raise ProtocolError('Continue journey requires prior saved journey receipt')
                 for name,low,high in [('seed',-2147483648,2147483647),('max_actions',1,20000),('max_steps',1,5000),('max_encounters',1,64),('training_level',8,20),('max_training_battles',1,256),('max_capture_attempts',1,24),('max_blackouts',0,2)]:
                     if name in journey and (type(journey[name]) is not int or not low<=journey[name]<=high):
@@ -119,12 +150,16 @@ def packet_keys_ok(packet):
     extra = set(packet) - base
     if not extra:
         return True
-    if packet.get('kind') != 'brock-saved' or extra - {'segment', 'segment_complete', 'witnesses'}:
+    if packet.get('kind') != 'brock-saved' or extra - {'segment', 'segment_complete', 'witnesses', 'parent_session_id'}:
         return False
     if 'segment' in packet and packet['segment'] not in _brock_phase_names():
         return False
     if 'segment_complete' in packet and type(packet['segment_complete']) is not bool:
         return False
+    if 'parent_session_id' in packet:
+        parent = packet['parent_session_id']
+        if not isinstance(parent, str) or not parent or any(char.isspace() for char in parent):
+            return False
     if 'witnesses' in packet:
         witnesses = packet['witnesses']
         names = {'capture', 'preparation_switch', 'forest_potion'}
@@ -132,6 +167,15 @@ def packet_keys_ok(packet):
                 or any(type(value) is not bool for value in witnesses.values())):
             return False
     return True
+
+
+def _same_build(packet, metadata):
+    """Same HEAD and Source hash. A new session continues only a Brock menu save."""
+    if not isinstance(packet, dict) or packet.get('build_id') != metadata.get('build_id'):
+        return False
+    if packet.get('session_id') == metadata.get('session_id'):
+        return True
+    return packet.get('kind') == 'brock-saved'
 
 
 def read_receipt(reference, metadata):
@@ -143,7 +187,7 @@ def read_receipt(reference, metadata):
     if hashlib.sha256(raw).hexdigest()!=reference['sha256']:raise ProtocolError('prior journey receipt changed')
     try:packet=json.loads(raw)
     except (UnicodeDecodeError,ValueError) as error:raise ProtocolError('malformed prior journey receipt')from error
-    if not packet_keys_ok(packet) or packet['schema']!=1 or packet['kind'] not in {'brock-saved','npc-motion-saved','cerulean-saved','vermilion-saved','midgame-saved'} or packet['build_id']!=metadata['build_id']or packet['session_id']!=metadata['session_id']:
+    if not packet_keys_ok(packet) or packet['schema']!=1 or packet['kind'] not in {'brock-saved','npc-motion-saved','cerulean-saved','vermilion-saved','midgame-saved'} or not _same_build(packet, metadata):
         raise ProtocolError('wrong-build or malformed prior journey receipt')
     if packet["kind"] == "midgame-saved":
         from tools.harness.midgame_journey import validate_receipt_state
@@ -730,6 +774,10 @@ def linux_vmhwm_bytes(pid):
 
 # The launcher pid is the docker client. Battle growth is inside the container.
 MEMORY_BUDGET_BYTES = 9 * 1024**3
+# docker create can block before any container exists. Those misses are not a
+# dead sampler. Once the container is visible, unread samples still count.
+CONTAINER_BOOT_GRACE = 45.0
+SAMPLE_MISS_LIMIT = 20
 _MEM_UNITS = {
     'b': 1, 'kb': 1000, 'kib': 1024, 'mb': 1000**2, 'mib': 1024**2,
     'gb': 1000**3, 'gib': 1024**3, 'tb': 1000**4, 'tib': 1024**4,
@@ -844,11 +892,21 @@ def last_checkpoint_name(evidence):
     return None
 
 
+def sample_miss_counts(simulator_bytes, container_seen, age_seconds):
+    """Count a missing sample after the container exists, or after boot grace."""
+    if simulator_bytes is not None:
+        return False
+    if container_seen:
+        return True
+    return type(age_seconds) in (int, float) and age_seconds >= CONTAINER_BOOT_GRACE
+
+
 class LinuxResidentGuard:
     """Stop the Simulator container at 9 GiB. The launcher pid is not the game.
 
-    Samples are the container cgroup, about once a second. A missing sample
-    during docker create is allowed. Twenty misses is a harness error.
+    Samples are the container cgroup, about once a second. Misses before the
+    container exists wait through the boot grace. Twenty misses after the
+    container is visible, or after that grace, are a harness error.
     Host VmHWM of the docker client is recorded and is not the tripwire.
     """
     def __init__(self, process, output):
@@ -860,6 +918,8 @@ class LinuxResidentGuard:
         self.simulator_bytes = None
         self.samples = []
         self.missing = 0
+        self.started = time.monotonic()
+        self.container_seen = False
         self.cgroup = None
         self.container = None
         self.stop = threading.Event()
@@ -891,6 +951,7 @@ class LinuxResidentGuard:
         ids = [line.strip() for line in (proc.stdout or '').splitlines() if line.strip()]
         if len(ids) == 1 and all(char in '0123456789abcdef' for char in ids[0]):
             self.container = ids[0]
+            self.container_seen = True
         return self.container
 
     def _container_bytes(self):
@@ -929,13 +990,15 @@ class LinuxResidentGuard:
             except Exception:
                 simulator = None
             self._sample(status, simulator)
-            if simulator is None:
+            if simulator is not None:
+                self.container_seen = True
+            if sample_miss_counts(simulator, self.container_seen, time.monotonic() - self.started):
                 self.missing += 1
-                if self.missing >= 20:
+                if self.missing >= SAMPLE_MISS_LIMIT:
                     self.error = 'simulator memory unsamplable'
                     self._stop()
                     return
-            else:
+            elif simulator is not None:
                 self.missing = 0
                 if simulator > self.peak_bytes:
                     self.peak_bytes = simulator
@@ -1231,6 +1294,89 @@ def wait_for_simulator_turn(output):
         time.sleep(0.2)
 
 
+SAVE_NAMES = ('adventure.a.json', 'adventure.b.json', 'adventure.candidate.json')
+CONTINUE_NAMES = {'brock-continue', 'npc-motion-continue', 'cerulean-continue', 'vermilion-continue',
+                  'vermilion-supplementary-continue', 'midgame-continue'}
+
+
+def boot_retry_allowed(error, ready_present, container_busy, lock_busy, attempt, durable_same):
+    """One retry when the container never became readable and the menu save is intact."""
+    return (error == 'simulator memory unsamplable' and ready_present is False
+            and container_busy is False and lock_busy is False and attempt == 1
+            and durable_same is True)
+
+
+def launcher_logs(evidence):
+    """Tail of the failed launch and its one retry. Symlinks are not read."""
+    logs = {}
+    root = Path(evidence) if evidence is not None else None
+    if root is None:
+        return logs
+    for name in ('simulator-attempt-1.log', 'simulator.log'):
+        path = root / name
+        if path.is_symlink() or not path.is_file():
+            continue
+        logs[name] = path.read_text(errors='replace')[-4000:]
+    return logs
+
+
+def wait_ready(client, process, guard, timeout):
+    """Poll ready.json. An unsamplable container stops the wait immediately."""
+    deadline = time.monotonic() + timeout
+    while True:
+        if guard is not None and guard.error == 'simulator memory unsamplable':
+            raise ProtocolError('simulator memory unsamplable')
+        if process.poll() is not None:
+            raise ProtocolError('Simulator exited during fresh ready handshake')
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise ProtocolError('ready handshake timed out')
+        try:
+            return JourneyClient(client).ready(min(1.0, remaining))
+        except ProtocolError as error:
+            if str(error) != 'ready handshake timed out':
+                raise
+
+
+def install_resume_saves(scenario, metadata, data, output):
+    """Copy an unmodified menu save when the full build id matches.
+
+    A different HEAD or Source hash raises before any save byte is written.
+    The copied files are the two slots and the candidate only. Checksums,
+    handshake files, and traces stay behind.
+    """
+    resume = scenario.get('resume_from')
+    if resume is None:
+        return None
+    if resume.get('build_id') != metadata.get('build_id'):
+        raise ProtocolError('resume build id does not match this process')
+    packet = read_receipt(resume['receipt'], metadata)
+    if packet.get('kind') != 'brock-saved' or packet.get('session_id') != resume.get('session_id'):
+        raise ProtocolError('resume receipt is not the named menu save')
+    source = Path(resume['saves'])
+    if source.is_symlink() or not source.is_dir():
+        raise ProtocolError('resume save directory has no menu save')
+    copied = False
+    for name in SAVE_NAMES:
+        src = source / name
+        if not src.exists() and not src.is_symlink():
+            continue
+        if src.is_symlink() or not src.is_file():
+            raise ProtocolError('resume save directory has no menu save')
+        dest = Path(data) / name
+        if dest.is_symlink() or dest.exists():
+            raise ProtocolError('resume refuses to overwrite a save')
+        raw = src.read_bytes()
+        dest.write_bytes(raw)
+        if dest.read_bytes() != raw:
+            raise ProtocolError('resume save copy differs from the menu save')
+        copied = True
+    if not copied:
+        raise ProtocolError('resume save directory has no menu save')
+    metadata['parent_session_id'] = packet['session_id']
+    return {'path': resume['receipt']['path'], 'sha256': resume['receipt']['sha256']}
+
+
 def run(args, scenario, metadata, output, data, owner, runner):
     """Run approved groups under the caller's uninterrupted global/private locks."""
     processes = []
@@ -1240,6 +1386,8 @@ def run(args, scenario, metadata, output, data, owner, runner):
     prior_pid = None
     expected_durable = None
     prior_receipt = None
+    resume_reference = None
+    boot_stopped = None
     route_done = False
     segmented = any(isinstance(group, dict) and isinstance(group.get('journey'), dict) and 'segment' in group['journey']
                     for group in scenario.get('processes', []))
@@ -1248,6 +1396,7 @@ def run(args, scenario, metadata, output, data, owner, runner):
         atomic_json(output / 'run.json', dict(metadata, processes=processes))
 
     try:
+        resume_reference = install_resume_saves(scenario, metadata, data, output)
         for generation, group in enumerate(scenario['processes'], 1):
             check_owner(owner, data)
             evidence = output / 'processes' / f'{generation:04d}'
@@ -1267,100 +1416,150 @@ def run(args, scenario, metadata, output, data, owner, runner):
             processes.append(record); publish()
             from tools.harness import catalog_qualification
             catalog_qualification.prepare(output)
-            with (evidence / 'simulator.log').open('w') as log:
-                runner.simulator_preflight()
-                if (metadata.get('history_clear') or sys.platform != 'darwin') and shutil.disk_usage(output).free < 31 * 1024**3:
-                    raise ProtocolError('journey admission requires 31 GiB disk headroom')
-                if sys.platform != 'darwin':
-                    wait_for_simulator_turn(output)
-                if guard is not None:
-                    guard.close()
-                    if guard.budget == 'MEMORY_BUDGET':
-                        raise ProtocolError('MEMORY_BUDGET')
-                    if guard.error:
-                        raise ProtocolError(guard.error)
-                    guard = None
-                startup = None
-                if metadata.get('history_clear'):
-                    if metadata.get('history_startup_version') != 1:
-                        raise ProtocolError('journey startup feature missing from actual build')
-                    import uuid
-                    startup = dict(protocol=1, build_id=metadata['build_id'], session_id=metadata['session_id'],
-                        id='startup-' + uuid.uuid4().hex, generation=generation, history_startup_version=1)
-                    atomic_json(data / 'journey-startup-request.json', startup)
-                process = subprocess.Popen([metadata['simulator'], metadata['bundle']], stdout=log, stderr=subprocess.STDOUT)
-                if sys.platform != 'darwin' and not metadata.get('history_clear'):
-                    guard = LinuxResidentGuard(process, output)
-                record['pid'] = process.pid
-                if process.pid == prior_pid:
-                    raise ProtocolError('restart did not produce a new PID')
-                record['launched_ns'] = time.time_ns(); publish()
-                if metadata.get('history_clear'):
-                    record.update(native_process_identity(process.pid), build_id=metadata['build_id'],
-                        session_id=metadata['session_id'], history_identity='JOURNEY',
-                        simulator_sha256=file_sha(metadata['simulator']))
-                    if record['simulator_sha256'] != SIMULATOR_SHA256:
-                        raise ProtocolError('journey Simulator executable pin differs')
-                client = Client(data, metadata['build_id'], metadata['session_id'], evidence, owner=owner)
-                client.sequence = sequence
-                if metadata.get('history_clear'):
-                    record.update(startup_id=startup['id'], history_startup_version=1, fresh_ready=False,
-                                  simulator=metadata['simulator'])
-                    atomic_json(evidence / 'process.json', record); publish()
-                    client.history = JourneyHistory(args, metadata, output, evidence, process, client, startup)
-                # No prior ready exists, and the old publisher is confirmed dead.
-                ready = JourneyClient(client).ready(args.ready_timeout)
-                if process.poll() is not None:
-                    raise ProtocolError('Simulator exited during fresh ready handshake')
-                if generation > 1 and durable_hashes(data) != expected_durable:
-                    raise ProtocolError('boot changed durable files across restart')
-                record.update(status='ready', fresh_ready=True, ready_tick=ready.get('tick'), ready_observed_ns=time.time_ns())
-                atomic_json(evidence / 'process.json', record); publish()
-                if 'journey' in group:
-                    from tools.harness import journeys
-                    prior=read_receipt(prior_receipt,metadata) if group['journey']['name'] in {'brock-continue','npc-motion-continue','cerulean-continue','vermilion-continue','vermilion-supplementary-continue','midgame-continue'} else None
-                    summary=journeys.run(client,{'journey':group['journey']},evidence,
-                        build_evidence=output,prior_receipt=prior,capture_dir=output/'frames')
-                    if not isinstance(summary,dict)or summary.get('ok') is not True:raise ProtocolError('process journey failed')
-                    if summary.get('segment'):
-                        record['segment'] = summary['segment']
-                    if summary.get('segment_seconds') is not None:
-                        record['segment_seconds'] = summary['segment_seconds']
-                    if summary.get('route_complete') is True:
-                        route_done = True
-                        record['route_complete'] = True
-                    receipt=summary.get('receipt')
-                    if not isinstance(receipt,dict)or set(receipt)!={'path','sha256'}or receipt['path']!='journey-receipt.json':raise ProtocolError('successful journey missing immutable receipt')
-                    prior_receipt={'path':str(evidence/'journey-receipt.json'),'sha256':receipt['sha256']}
-                    read_receipt(prior_receipt,metadata)
-                    record['journey_receipt']={'path':str((evidence/'journey-receipt.json').relative_to(output)),'sha256':receipt['sha256']}
-                    record['journey_summary']='journey-summary.json'
-                else:
-                    for commands in group['requests']:
-                        result = JourneyClient(client).send(commands, args.timeout, args.max_frames)
-                        runner.verify_request_outputs(commands, result, output)
-                    prior_receipt=None
-                for path in group.get('outputs', []):
-                    runner.verify_png(output / 'frames' / path)
-                runner.finalize_captures(client, data, output)
-                finalized = True
-                runner.qualify_catalog(client, data, output)
-                runner.qualify_field_items(client, data, output)
-                sequence = client.sequence
-                record['last_sequence'] = sequence
-                record['status'] = 'quiescent'; publish()
-                record['returncode'] = stop_owned(process, owner, data)
-                record['status'] = 'exited'
-                prior_pid = process.pid
-                process = None
-                trace_start = archive_generation(data, output, evidence, trace_start)
-                archived = True
-                record['durable_after'] = durable_hashes(data)
-                if guard is not None and guard.peak_bytes:
-                    record['simulator_memory_bytes'] = guard.peak_bytes
-                atomic_json(evidence / 'process.json', record); publish()
-                if route_done:
-                    break
+            launched = False
+            boot_attempt = 0
+            while not launched:
+                boot_attempt += 1
+                record['boot_attempt'] = boot_attempt
+                try:
+                    with (evidence / 'simulator.log').open('w') as log:
+                        runner.simulator_preflight()
+                        if (metadata.get('history_clear') or sys.platform != 'darwin') and shutil.disk_usage(output).free < 31 * 1024**3:
+                            raise ProtocolError('journey admission requires 31 GiB disk headroom')
+                        if sys.platform != 'darwin':
+                            wait_for_simulator_turn(output)
+                        if guard is not None:
+                            guard.close()
+                            if guard.budget == 'MEMORY_BUDGET':
+                                raise ProtocolError('MEMORY_BUDGET')
+                            if guard.error:
+                                raise ProtocolError(guard.error)
+                            guard = None
+                        startup = None
+                        if metadata.get('history_clear'):
+                            if metadata.get('history_startup_version') != 1:
+                                raise ProtocolError('journey startup feature missing from actual build')
+                            import uuid
+                            startup = dict(protocol=1, build_id=metadata['build_id'], session_id=metadata['session_id'],
+                                id='startup-' + uuid.uuid4().hex, generation=generation, history_startup_version=1)
+                            atomic_json(data / 'journey-startup-request.json', startup)
+                        process = subprocess.Popen([metadata['simulator'], metadata['bundle']], stdout=log, stderr=subprocess.STDOUT)
+                        if sys.platform != 'darwin' and not metadata.get('history_clear'):
+                            guard = LinuxResidentGuard(process, output)
+                        record['pid'] = process.pid
+                        if process.pid == prior_pid:
+                            raise ProtocolError('restart did not produce a new PID')
+                        record['launched_ns'] = time.time_ns(); publish()
+                        if metadata.get('history_clear'):
+                            record.update(native_process_identity(process.pid), build_id=metadata['build_id'],
+                                session_id=metadata['session_id'], history_identity='JOURNEY',
+                                simulator_sha256=file_sha(metadata['simulator']))
+                            if record['simulator_sha256'] != SIMULATOR_SHA256:
+                                raise ProtocolError('journey Simulator executable pin differs')
+                        client = Client(data, metadata['build_id'], metadata['session_id'], evidence, owner=owner)
+                        client.sequence = sequence
+                        if metadata.get('history_clear'):
+                            record.update(startup_id=startup['id'], history_startup_version=1, fresh_ready=False,
+                                          simulator=metadata['simulator'])
+                            atomic_json(evidence / 'process.json', record); publish()
+                            client.history = JourneyHistory(args, metadata, output, evidence, process, client, startup)
+                        # No prior ready exists, and the old publisher is confirmed dead.
+                        try:
+                            ready = wait_ready(client, process, guard, args.ready_timeout)
+                        except ProtocolError as ready_error:
+                            if guard is not None and guard.error == 'simulator memory unsamplable':
+                                raise _BootRetry(ProtocolError('simulator memory unsamplable')) from ready_error
+                            raise
+                        if process.poll() is not None:
+                            raise ProtocolError('Simulator exited during fresh ready handshake')
+                        if generation > 1 and durable_hashes(data) != expected_durable:
+                            raise ProtocolError('boot changed durable files across restart')
+                        record.update(status='ready', fresh_ready=True, ready_tick=ready.get('tick'), ready_observed_ns=time.time_ns())
+                        atomic_json(evidence / 'process.json', record); publish()
+                        if 'journey' in group:
+                            from tools.harness import journeys
+                            prior = None
+                            if group['journey']['name'] in CONTINUE_NAMES:
+                                reference = resume_reference if generation == 1 else prior_receipt
+                                prior = read_receipt(reference, metadata)
+                            summary=journeys.run(client,{'journey':group['journey']},evidence,
+                                build_evidence=output,prior_receipt=prior,capture_dir=output/'frames')
+                            if not isinstance(summary,dict)or summary.get('ok') is not True:raise ProtocolError('process journey failed')
+                            if summary.get('segment'):
+                                record['segment'] = summary['segment']
+                            if summary.get('segment_seconds') is not None:
+                                record['segment_seconds'] = summary['segment_seconds']
+                            if summary.get('route_complete') is True:
+                                route_done = True
+                                record['route_complete'] = True
+                            receipt=summary.get('receipt')
+                            if not isinstance(receipt,dict)or set(receipt)!={'path','sha256'}or receipt['path']!='journey-receipt.json':raise ProtocolError('successful journey missing immutable receipt')
+                            prior_receipt={'path':str(evidence/'journey-receipt.json'),'sha256':receipt['sha256']}
+                            read_receipt(prior_receipt,metadata)
+                            record['journey_receipt']={'path':str((evidence/'journey-receipt.json').relative_to(output)),'sha256':receipt['sha256']}
+                            record['journey_summary']='journey-summary.json'
+                        else:
+                            for commands in group['requests']:
+                                result = JourneyClient(client).send(commands, args.timeout, args.max_frames)
+                                runner.verify_request_outputs(commands, result, output)
+                            prior_receipt=None
+                        for path in group.get('outputs', []):
+                            runner.verify_png(output / 'frames' / path)
+                        runner.finalize_captures(client, data, output)
+                        finalized = True
+                        runner.qualify_catalog(client, data, output)
+                        runner.qualify_field_items(client, data, output)
+                        sequence = client.sequence
+                        record['last_sequence'] = sequence
+                        record['status'] = 'quiescent'; publish()
+                        record['returncode'] = stop_owned(process, owner, data)
+                        record['status'] = 'exited'
+                        prior_pid = process.pid
+                        process = None
+                        trace_start = archive_generation(data, output, evidence, trace_start)
+                        archived = True
+                        record['durable_after'] = durable_hashes(data)
+                        if guard is not None and guard.peak_bytes:
+                            record['simulator_memory_bytes'] = guard.peak_bytes
+                        atomic_json(evidence / 'process.json', record); publish()
+                        if route_done:
+                            launched = True
+                            break
+                    launched = True
+                except _BootRetry as retry:
+                    if process is not None:
+                        record['returncode'] = stop_owned(process, owner, data)
+                        process = None
+                    reason = guard.error if guard is not None and guard.error else str(retry.error)
+                    ready_present = (data / 'ready.json').exists()
+                    container_busy = simulator_container_busy()
+                    lock_busy = heavy_lock_busy()
+                    # docker create can finish after the launcher is killed. Give
+                    # that container a moment to appear before starting another.
+                    if not ready_present and not container_busy and not lock_busy:
+                        time.sleep(2)
+                        container_busy = simulator_container_busy()
+                        lock_busy = heavy_lock_busy()
+                    allowed = boot_retry_allowed(
+                        reason, ready_present, container_busy, lock_busy, boot_attempt,
+                        durable_hashes(data) == expected_durable)
+                    if not allowed:
+                        boot_stopped = reason
+                        raise retry.error
+                    if guard is not None:
+                        guard.close()
+                        guard = None
+                    attempt_log = evidence / 'simulator-attempt-1.log'
+                    current_log = evidence / 'simulator.log'
+                    if current_log.is_file() and not current_log.is_symlink() and not attempt_log.exists():
+                        current_log.rename(attempt_log)
+                    clear_handshake(data, owner)
+                    if durable_hashes(data) != expected_durable:
+                        boot_stopped = reason
+                        raise ProtocolError('restart cleanup changed durable files')
+                    client = None
+            if route_done:
+                break
         if segmented and not route_done:
             outcome = interruption_result('SEGMENT_BUDGET', metadata['session_id'],
                 last_checkpoint=last_checkpoint_name(evidence))
@@ -1375,7 +1574,8 @@ def run(args, scenario, metadata, output, data, owner, runner):
         return 0
     except BaseException as error:
         budget = guard.budget if guard is not None else None
-        unsamplable = guard is not None and guard.error == 'simulator memory unsamplable'
+        unsamplable = (boot_stopped == 'simulator memory unsamplable'
+                       or (guard is not None and guard.error == 'simulator memory unsamplable'))
         if budget != 'MEMORY_BUDGET' and not unsamplable and guard is not None and guard.error:
             error = ProtocolError(guard.error)
         if processes:
@@ -1399,7 +1599,8 @@ def run(args, scenario, metadata, output, data, owner, runner):
             else:
                 outcome = {'ok': False, 'game_failure': False, 'error': 'simulator memory unsamplable',
                            'session_id': metadata['session_id'],
-                           'last_checkpoint': last_checkpoint_name(evidence)}
+                           'last_checkpoint': last_checkpoint_name(evidence),
+                           'launcher_logs': launcher_logs(evidence)}
             outcome['process_generations'] = len(processes)
             outcome['captures_finalized'] = finalized
             atomic_json(output / 'outcome.json', outcome)

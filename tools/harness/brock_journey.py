@@ -30,6 +30,9 @@ FIXED_DAMAGE={'dragonRage':40,'sonicBoom':20}
 # so the menu save and shutdown fit inside eight minutes of simulator uptime.
 SLICE_SECONDS=360
 BATTLE_HOLD=300
+# Bubble 2HKOs Brock's Onix from level 15, before Bide can release. Levels 13
+# and 14 leave Onix alive for that release. Wartortle at 16 is not required.
+TRAINING_LEVEL=15
 LAB_RIVAL_ID='authored:oaks_lab:npc:2'
 PRIZE_TEXT='RED got ¥175\nfor winning!'
 # objects:2 is the south Bug Catcher. His sight covers the path to the Potion,
@@ -42,7 +45,7 @@ PHASE_NAMES=(
     'prepared','pewter-houses','gym-jr','brock',
 )
 # When one of these phases returns, menu-save before the next phase. The clock
-# yield still splits a long phase such as train-to-16. A fight is never in the
+# yield still splits a long phase such as the level grind. A fight is never in the
 # same slice as level-8 preparation.
 SLICE_ENDS=frozenset({
     'route2-capture','forest-approach',*FOREST_BY_PHASE,
@@ -62,12 +65,47 @@ def should_yield(age, battle=False):
     return age >= (BATTLE_HOLD if battle else SLICE_SECONDS)
 
 
+def _segment_journey(name):
+    return {'name': name, 'segment': 'brock', 'training_level': TRAINING_LEVEL}
+
+
 def brock_segment_scenario(count=16):
     if type(count) is not int or not 2 <= count <= 16:
         raise ProtocolError('Brock segments require 2..16 process groups')
-    groups=[{'journey': {'name': 'brock-natural', 'segment': 'brock'}}]
-    groups.extend({'restart': True, 'journey': {'name': 'brock-continue', 'segment': 'brock'}} for _ in range(count - 1))
+    groups=[{'journey': _segment_journey('brock-natural')}]
+    groups.extend({'restart': True, 'journey': _segment_journey('brock-continue')} for _ in range(count - 1))
     return {'processes': groups}
+
+
+def brock_resume_scenario(count=16):
+    """Continue a menu save. The caller adds resume_from after the build id matches."""
+    if type(count) is not int or not 2 <= count <= 16:
+        raise ProtocolError('Brock segments require 2..16 process groups')
+    groups=[{'journey': _segment_journey('brock-continue')}]
+    groups.extend({'restart': True, 'journey': _segment_journey('brock-continue')} for _ in range(count - 1))
+    return {'processes': groups}
+
+
+def continuation_parent(prior, identity):
+    """Earlier session id when the same build continues under a new session.
+
+    A different HEAD or Source hash is a different build id and is refused.
+    The same session keeps the parent already stored on the receipt.
+    """
+    if (not isinstance(prior, dict) or prior.get('schema') != 1 or prior.get('kind') != 'brock-saved'
+            or prior.get('build_id') != identity.get('build_id')):
+        raise ProtocolError('missing or wrong-build Brock continuation receipt')
+    session = prior.get('session_id')
+    if not isinstance(session, str) or not session:
+        raise ProtocolError('missing or wrong-build Brock continuation receipt')
+    if session == identity.get('session_id'):
+        parent = prior.get('parent_session_id')
+        if parent is None:
+            return None
+        if not isinstance(parent, str) or not parent:
+            raise ProtocolError('missing or wrong-build Brock continuation receipt')
+        return parent
+    return session
 
 
 def _party_members(party):
@@ -255,17 +293,21 @@ class SourceGeometry(Geometry):
         width,height=data['dimensions']['cells'];runtime_width=max(13,width);pad=(runtime_width-width)//2
         if len(data['collision'])!=height or len(data['tile_ids'])!=height:raise ProtocolError('source dimensions mismatch')
         collision=[[1]*runtime_width for _ in range(height)];grass=[[False]*runtime_width for _ in range(height)];feet=[[None]*runtime_width for _ in range(height)]
+        overlay=set();blocked=compact['blocked']
         for y in range(height):
             if len(data['collision'][y])!=width or len(data['tile_ids'][y])!=width:raise ProtocolError('source row mismatch')
             for x,identity in enumerate(data['tile_ids'][y]):
                 if type(identity)is not int or not 1<=identity<=len(data['grids']):raise ProtocolError('invalid source tile reference')
                 terrain=data['grids'][identity-1]['terrain'];value=data['collision'][y][x]
                 if type(value)is not int or value!=int(not terrain['land_passable']):raise ProtocolError('source collision disagreement')
-                collision[y][x+pad]=1 if str(y*runtime_width+x+pad+1)in compact['blocked']else value
+                cell=str(y*runtime_width+x+pad+1)
+                if cell in blocked:
+                    collision[y][x+pad]=1;overlay.add((x+pad,y))
+                else:collision[y][x+pad]=value
                 grass[y][x+pad],feet[y][x+pad]=terrain['grass'],terrain['foot_tile']
         events={kind:[dict(e,x=e['x']+pad)for e in entries]for kind,entries in data['events'].items()}
         model=cls(data['id'],collision,grass,feet,data['directional_rules']['ledges'],data['directional_rules']['forbidden_tile_pairs'],events)
-        model.source_data=data;model.padding=pad;model.counter_feet=tuple(data['tileset']['counter_tiles'])
+        model.source_data=data;model.padding=pad;model.counter_feet=tuple(data['tileset']['counter_tiles']);model.overlay_blocked=overlay
         return model
 
     def path(self,origin,goals,occupied=(),allow_warps=()):
@@ -315,8 +357,8 @@ class BrockJourney(ParcelJourney):
         self.training_mode=None;self.capture_pending=False;self.switch_back=False;self.switch_reset_attempts=set();self.blackouts=0;self.training_target=None
         self.summary.update(acceptance='pending',battles=[],learning=[],recoveries=[],natural=True,captures=[],party_changes=[],evolutions=[],training=[],blackouts=[])
         self.summary['preparation_policy']={
-            'training_level':config.get('training_level',16),
-            'purpose':'deliberately trained evolution witness' if config.get('training_level',16)>=16 else 'bounded campaign-path preparation',
+            'training_level':config.get('training_level',TRAINING_LEVEL),
+            'purpose':'deliberately trained evolution witness' if config.get('training_level',TRAINING_LEVEL)>=16 else 'bounded campaign-path preparation',
             'normal_pacing_or_balance_certified':False,
         }
 
@@ -737,11 +779,19 @@ class BrockJourney(ParcelJourney):
 
     def warp(self,target_id,event_id=None):
         candidates=[]
-        for event in self.model().events['warps']:
+        model=self.model()
+        for event in model.events['warps']:
             if event_id is not None and event['id']!=event_id:continue
             try:projection=self.warp_projection(event)
             except ProtocolError:continue
-            if projection[0]==target_id and not self.model().collision[event['y']][event['x']]:candidates.append((event,projection))
+            x,y=event['x'],event['y']
+            if projection[0]!=target_id:continue
+            if model.collision[y][x]:
+                # The slice overlay shuts a door whose map was not loaded.
+                # A projected destination is the source door, which is passable.
+                if (x,y) not in getattr(model,'overlay_blocked',()):continue
+                model.collision[y][x]=0
+            candidates.append((event,projection))
         if not candidates:raise ProtocolError('no supported source warp to '+target_id)
         # Adjacent warp cells can have different reachable approaches. A sign
         # below one Forest exit makes its Manhattan-nearest cell reachable only
@@ -1107,7 +1157,7 @@ class BrockJourney(ParcelJourney):
                 elif target==MAPS['PewterGym']:
                     # Reprepare through real south connection/gates; no teleport,
                     # HP adjustment, fake party or predicted XP is used.
-                    self.reach_training_zone(MAPS['ViridianForest']);self.train_to(min(20,self.config.get('training_level',16)+2))
+                    self.reach_training_zone(MAPS['ViridianForest']);self.train_to(min(20,self.config.get('training_level',TRAINING_LEVEL)+2))
                     self.return_to_pewter();self.warp(target)
                 else:raise ProtocolError('no reviewed natural trainer blackout recovery route')
         raise ProtocolError('source trainer recovery attempt bound exhausted')
@@ -1179,7 +1229,7 @@ class BrockJourney(ParcelJourney):
         if not witnesses['preparation_switch']:
             raise ProtocolError('natural acceptance requires actual party change')
         primary = self.party()[self.starter_index() - 1]
-        if self.config.get('training_level', 16) >= 16 and self.config.get('evolution_policy', 'accept') == 'accept' and (primary['level'] < 16 or primary['species'] == self.starter):
+        if self.config.get('training_level', TRAINING_LEVEL) >= 16 and self.config.get('evolution_policy', 'accept') == 'accept' and (primary['level'] < 16 or primary['species'] == self.starter):
             raise ProtocolError('prepared starter evolution missing')
 
     def _finish_slice(self, segment, complete):
@@ -1454,7 +1504,7 @@ class BrockJourney(ParcelJourney):
         return True
 
     def _phase_prepared(self):
-        level = self.config.get('training_level', 16)
+        level = self.config.get('training_level', TRAINING_LEVEL)
         self._take_forest_potion()
         if self._prepared_done(level):
             return
@@ -1542,7 +1592,7 @@ class BrockJourney(ParcelJourney):
             if not self.defeated(id):self.defeat_source(id)
             if not self.defeated(id):raise ProtocolError('source Forest trainer was not actually defeated: '+id)
             self.repeat_trainer(id);self.checkpoint('forest-defeated-'+id.rsplit(':',1)[1])
-        self.train_to(self.config.get('training_level',16))
+        self.train_to(self.config.get('training_level',TRAINING_LEVEL))
         self.return_to_pewter()
         visit_early_houses(self, MAPS['PewterCity'])
         count=max(0,min(3-self.quantity('potion'),self.inventory()['money']//300))
@@ -1556,7 +1606,7 @@ class BrockJourney(ParcelJourney):
         if not any(row['result'].get('caught')for row in self.summary['captures']):raise ProtocolError('natural acceptance requires actual capture')
         if not any(row.get('reason')=='preparation-switch'and row['kind']=='battle-switch'for row in self.summary['party_changes']):raise ProtocolError('natural acceptance requires actual party change')
         primary=self.party()[self.starter_index()-1]
-        if self.config.get('training_level',16)>=16 and self.config.get('evolution_policy','accept')=='accept'and (primary['level']<16 or primary['species']==self.starter):raise ProtocolError('prepared starter evolution missing')
+        if self.config.get('training_level',TRAINING_LEVEL)>=16 and self.config.get('evolution_policy','accept')=='accept'and (primary['level']<16 or primary['species']==self.starter):raise ProtocolError('prepared starter evolution missing')
         self.save();self.write_receipt();self.summary.update(acceptance='Brock path completed and saved; restart acceptance pending',natural=True,forbidden_shortcuts=False)
 
     def save(self, label=None):
@@ -1588,6 +1638,9 @@ class BrockJourney(ParcelJourney):
 
     def write_receipt(self):
         packet={'schema':1,'kind':'brock-saved','build_id':self.client.identity['build_id'],'session_id':self.client.identity['session_id'],'state':self.receipt_state()}
+        parent = getattr(self, '_parent_session_id', None)
+        if isinstance(parent, str) and parent:
+            packet['parent_session_id'] = parent
         if self.config.get('segment') == 'brock':
             packet['segment'] = getattr(self, '_stored_segment', self.summary.get('segment'))
             packet['segment_complete'] = bool(getattr(self, '_stored_complete', self.summary.get('route_complete')))
@@ -1616,7 +1669,7 @@ class BrockJourney(ParcelJourney):
         self.await_value('root', 'overworld', frames=900)
 
     def continue_saved(self,prior):
-        if not isinstance(prior,dict)or prior.get('schema')!=1 or prior.get('kind')!='brock-saved'or prior.get('build_id')!=self.client.identity['build_id']or prior.get('session_id')!=self.client.identity['session_id']:raise ProtocolError('missing or wrong-build Brock continuation receipt')
+        self._parent_session_id = continuation_parent(prior, self.client.identity)
         self.starter=prior['state'].get('starter')
         if self.starter not in FAMILIES:raise ProtocolError('saved starter identity missing')
         self.dependencies()
