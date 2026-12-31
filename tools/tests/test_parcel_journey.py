@@ -1030,20 +1030,29 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertEqual(PHASE_NAMES[route + 1], 'forest-approach')
         self.assertEqual(LEGACY_SEGMENTS['forest'], 'forest-approach')
         self.assertNotIn('forest', PHASE_NAMES)
-        for name in ('route2-capture', 'forest-approach', 'forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr'):
-            self.assertIn(name, SLICE_ENDS)
-        self.assertNotIn('brock', SLICE_ENDS)
+        for name in ('route2-capture', 'forest-approach', 'forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr', 'brock', 'route3-2', 'misty'):
+            if name == 'misty':
+                self.assertNotIn(name, SLICE_ENDS)
+            else:
+                self.assertIn(name, SLICE_ENDS)
         self.assertNotIn('parcel-received', SLICE_ENDS)
+        self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('brock') + 1], 'route3-2')
+        self.assertEqual(PHASE_NAMES[-1], 'misty')
         base = {'schema': 1, 'kind': 'brock-saved', 'build_id': 'b', 'session_id': 's', 'state': {'zone_id': 'x'}}
         self.assertTrue(packet_keys_ok({**base, 'segment': 'route2-capture', 'segment_complete': False}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'forest'}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'forest-2'}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'misty', 'dev_sha256': 'ab' * 32}))
         self.assertFalse(packet_keys_ok({**base, 'segment': 'not-a-phase'}))
+        self.assertFalse(packet_keys_ok({**base, 'dev_sha256': 'zz' * 32}))
 
         with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
             journey = BrockJourney(FakeClient(), directory, {'name': 'brock-continue', 'segment': 'brock'})
             self.assertEqual(journey._resume_index({'segment': 'forest', 'segment_complete': False}), PHASE_NAMES.index('forest-approach'))
             self.assertEqual(journey._resume_index({'segment': 'route2-capture', 'segment_complete': False}), route)
+            self.assertEqual(journey._resume_index({'segment': 'brock', 'segment_complete': True}), PHASE_NAMES.index('route3-2'))
+            self.assertEqual(journey._resume_index({'segment': 'route3-2', 'segment_complete': False}), PHASE_NAMES.index('route3-2'))
+            self.assertEqual(journey._resume_index({'segment': 'misty', 'segment_complete': True}), len(PHASE_NAMES))
             ran = []
             saved = {}
             journey._resume_at = 0
@@ -1081,7 +1090,7 @@ class BrockSegmentTests(unittest.TestCase):
             journey._accept_witnesses = lambda: None
             journey.segment_run(new_game=False, booted=True)
             self.assertEqual(ran, ['brock'])
-            self.assertEqual(saved, {'segment': 'brock', 'complete': True})
+            self.assertEqual(saved, {'segment': 'route3-2', 'complete': False})
 
             journey.state = {'root': 'battle', 'overworld': 'explore'}
             with self.assertRaisesRegex(ProtocolError, 'menu save requires the field'):
@@ -1306,6 +1315,123 @@ class BrockSegmentTests(unittest.TestCase):
             metadata['build_id'] = other + ':' + ('ff' * 32)
             with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
                 read_receipt(reference, metadata)
+
+    def test_shipped_identity_accepts_dev_only_and_refuses_a_game_byte(self):
+        import struct
+        import zlib
+        from tools.harness.brock_journey import continuation_parent
+        from tools.harness.restarting import (
+            dev_source_digest, install_resume_saves, pdx_digest, read_receipt, saved_shipped_game,
+            shipped_source_digest,
+        )
+
+        def pdz(entries):
+            out = bytearray(b'Playdate PDZ\0\0\0\0')
+            for name, body in entries:
+                out += struct.pack('<I', 1)
+                out += name.encode() + b'\0'
+                while len(out) % 4:
+                    out += b'\0'
+                raw = body if isinstance(body, bytes) else body.encode()
+                out += struct.pack('<I', len(raw))
+                out += zlib.compress(raw)
+            return bytes(out)
+
+        def write_tree(root, game, dev):
+            source = root / 'Source'
+            (source / 'dev').mkdir(parents=True)
+            (source / 'pdxinfo').write_text('name=Test\nbundleID=com.example.game\n')
+            (source / 'main.lua').write_text(game)
+            (source / 'dev' / 'harness.lua').write_text(dev)
+            bundle = root / 'Harness.pdx'
+            bundle.mkdir()
+            (bundle / 'pdxinfo').write_text('bundleID=session\n')
+            (bundle / 'main.pdz').write_bytes(pdz([
+                ('dev/harness_build', 'stamp'),
+                ('dev/harness', dev),
+                ('main', game),
+            ]))
+            (bundle / 'dev' / 'note.txt').parent.mkdir()
+            (bundle / 'dev' / 'note.txt').write_text(dev)
+
+        full = 'aa' * 32
+        other_full = 'bb' * 32
+        head = 'ab' * 20
+        new_head = 'cd' * 20
+        sdk = '3.1.2'
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            root = Path(directory)
+            producer = root / 'producer'
+            write_tree(producer, 'GAME', 'dev-old')
+            project = root / 'project'
+            write_tree(project, 'GAME', 'dev-new')
+            legacy_pdx = pdx_digest(producer / 'Harness.pdx')
+            shipped_pdx = pdx_digest(producer / 'Harness.pdx', shipped=True)
+            self.assertEqual(shipped_pdx, pdx_digest(project / 'Harness.pdx', shipped=True))
+            self.assertNotEqual(legacy_pdx, pdx_digest(project / 'Harness.pdx'))
+            shipped_source = shipped_source_digest(producer / 'Source')
+            self.assertEqual(shipped_source, shipped_source_digest(project / 'Source'))
+            self.assertNotEqual(dev_source_digest(producer / 'Source'), dev_source_digest(project / 'Source'))
+            (producer / 'build.json').write_text(json.dumps({
+                'source_sha256': full, 'sdk_version': sdk, 'original_pdxinfo': (producer / 'Source' / 'pdxinfo').read_text(),
+            }))
+            proc = producer / 'processes' / '0001'
+            proc.mkdir(parents=True)
+            packet = {
+                'schema': 1, 'kind': 'brock-saved', 'build_id': head + ':' + full, 'session_id': 'oldsession',
+                'state': {'zone_id': 'pokered:PEWTER_GYM'}, 'segment': 'brock', 'segment_complete': True,
+                'source_sha256': full, 'pdx_sha256': legacy_pdx, 'sdk_version': sdk,
+            }
+            receipt = proc / 'journey-receipt.json'
+            receipt.write_text(json.dumps(packet))
+            reference = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            metadata = {
+                'build_id': new_head + ':' + other_full, 'session_id': 'newsession',
+                'source_sha256': other_full, 'sdk_version': sdk,
+                'bundle': str(project / 'Harness.pdx'), 'project': str(project),
+            }
+            self.assertEqual(read_receipt(reference, metadata), packet)
+            self.assertEqual(saved_shipped_game(packet, receipt)['source_sha256'], shipped_source)
+            self.assertEqual(saved_shipped_game(packet, receipt)['pdx_sha256'], shipped_pdx)
+            identity = dict(metadata, shipped_game=saved_shipped_game(packet, receipt))
+            self.assertEqual(continuation_parent(packet, identity, str(receipt)), 'oldsession')
+            # dev_sha256 is recorded and is not what the compare uses.
+            stamped = dict(packet, dev_sha256='cd' * 32, source_sha256=shipped_source, pdx_sha256=shipped_pdx)
+            receipt.write_text(json.dumps(stamped))
+            reference = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            self.assertEqual(read_receipt(reference, metadata)['dev_sha256'], 'cd' * 32)
+            swapped = dict(stamped, dev_sha256='ef' * 32)
+            receipt.write_text(json.dumps(swapped))
+            reference = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            self.assertEqual(read_receipt(reference, metadata)['dev_sha256'], 'ef' * 32)
+
+            (project / 'Source' / 'main.lua').write_text('GAME-CHANGED')
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(reference, metadata)
+            (project / 'Source' / 'main.lua').write_text('GAME')
+            (project / 'Harness.pdx' / 'main.pdz').write_bytes(pdz([
+                ('dev/harness', 'dev-new'),
+                ('main', 'GAME-CHANGED'),
+            ]))
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(reference, metadata)
+
+            bare = root / 'bare-receipt.json'
+            bare.write_text(json.dumps(packet))
+            bare_ref = {'path': str(bare), 'sha256': hashlib.sha256(bare.read_bytes()).hexdigest()}
+            saves = root / 'saves'
+            saves.mkdir()
+            (saves / 'adventure.a.json').write_bytes(b'{}\n')
+            refused = root / 'data'
+            refused.mkdir()
+            with self.assertRaisesRegex(ProtocolError, 'resume build id does not match this process'):
+                install_resume_saves(
+                    {'resume_from': {
+                        'build_id': head + ':' + full, 'session_id': 'oldsession',
+                        'receipt': bare_ref, 'saves': str(saves),
+                    }},
+                    metadata, refused, root)
+            self.assertEqual(list(refused.iterdir()), [])
 
     def test_missing_container_sample_waits_through_create_and_one_boot_retry(self):
         from tools.harness.restarting import CONTAINER_BOOT_GRACE, boot_retry_allowed, sample_miss_counts

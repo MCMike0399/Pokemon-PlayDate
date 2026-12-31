@@ -11,7 +11,10 @@ import json
 import re
 from pathlib import Path
 
-from tools.harness.brock_journey import BrockJourney, FAMILIES, NaturalBlackout, SourceGeometry, boolean_map
+from tools.harness.brock_journey import (
+    BrockJourney, CERULEAN_PHASES, FAMILIES, LEGACY_SEGMENTS, NaturalBlackout, PHASE_NAMES,
+    SourceGeometry, boolean_map,
+)
 from tools.harness.journeys import DIRECTIONS, lookup
 from tools.harness.parcel_journey import load_geometry, sequence, REVISION
 from tools.harness.journey_client import JourneyClient
@@ -49,6 +52,23 @@ FULL_BAG = ("potion", "superPotion", "hyperPotion", "maxPotion", "fullRestore",
             "revive", "maxRevive", "antidote", "burnHeal", "iceHeal", "awakening",
             "parlyzHeal", "fullHeal", "ether", "maxEther", "elixir", "maxElixir",
             "pokeBall", "greatBall", "ultraBall")
+
+
+def cerulean_resume(prior):
+    """True when a brock-saved receipt's next phase is on the Cerulean road.
+
+    A completed Brock save starts at route3-2. An earlier incomplete phase
+    stays on BrockJourney. The journey name remains brock-continue.
+    """
+    if not isinstance(prior, dict) or prior.get('kind') != 'brock-saved':
+        return False
+    name = LEGACY_SEGMENTS.get(prior.get('segment'), prior.get('segment'))
+    if name not in PHASE_NAMES:
+        return False
+    index = PHASE_NAMES.index(name)
+    if prior.get('segment_complete') is True:
+        index += 1
+    return index >= PHASE_NAMES.index(CERULEAN_PHASES[0])
 
 
 def validate_config(config):
@@ -394,7 +414,20 @@ class CeruleanJourney(BrockJourney):
         self.summary.update(driver_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                             milestone="5.3", source_receipts=[], rewards=[], transitions=[])
 
+    @classmethod
+    def for_segment(cls, client, evidence, config, build_evidence=None, capture_dir=None):
+        """A brock-continue config. Skip Cerulean validate_config, which rejects segment."""
+        journey = cls.__new__(cls)
+        BrockJourney.__init__(journey, client, evidence, config, build_evidence, capture_dir)
+        journey.stage = "brock"
+        journey.summary.update(driver_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                               milestone="5.3", source_receipts=[], rewards=[], transitions=[])
+        return journey
+
     def dependencies(self):
+        if self.config.get("segment") == "brock" and not getattr(self, "_load_cerulean_now", False):
+            BrockJourney.dependencies(self)
+            return
         if not hasattr(BrockJourney, "advance_event") or not hasattr(BrockJourney, "require_shop_stock"):
             raise ProtocolError("missing root host API integration: apply cerulean/root-registration.patch")
         super().dependencies()
@@ -474,7 +507,87 @@ class CeruleanJourney(BrockJourney):
             raise ProtocolError("fresh validation must be canonical")
         return None
 
-    def save(self):
+    def _ensure_cerulean(self):
+        if getattr(self, "_cerulean_ready", False):
+            return
+        self._load_cerulean_now = True
+        self.dependencies()
+        self.stage = "cerulean"
+        self._cerulean_ready = True
+
+    def _run_phase(self, name):
+        if name not in CERULEAN_PHASES:
+            return BrockJourney._run_phase(self, name)
+        self._ensure_cerulean()
+        if name.startswith("route3-"):
+            self._phase_route3(int(name.rsplit("-", 1)[1]))
+            return
+        method = {
+            "pewter-side-center": self._phase_pewter_side_center,
+            "moon-rocket": self._phase_moon_rocket,
+            "moon-fossil": self._phase_moon_fossil,
+            "cerulean-center": self._phase_cerulean_center,
+            "nugget-rival": self._phase_nugget_rival,
+            "misty": self._phase_misty,
+        }.get(name)
+        if method is None:
+            raise ProtocolError("unknown Brock segment phase: " + str(name))
+        method()
+
+    def _phase_route3(self, index):
+        trainer_id = sid("ROUTE_3", index)
+        if self.defeated(trainer_id):
+            return
+        self.fight(trainer_id)
+
+    def _phase_pewter_side_center(self):
+        # The Center between Pewter and Mt Moon, not Pewter City's own Center.
+        self.heal_here("MtMoonPokecenter")
+
+    def _phase_moon_rocket(self):
+        stone = sid("MT_MOON_1F", 9)
+        if not self.flag("PICKUP:" + stone):
+            self.travel(self.zone("MtMoon1F"))
+            self.reward(stone, "moonStone", "PICKUP:" + stone)
+        rocket = sid("MT_MOON_B2F", 2)
+        if not self.defeated(rocket):
+            self.fight(rocket)
+
+    def _phase_moon_fossil(self):
+        if not self.defeated(NERD):
+            trigger = self.scenes["fossil_trigger"]
+            zone = self.zone("MtMoonB2F")
+            model = self.models[zone]
+            self.travel(zone, (trigger["x"] + model.padding, trigger["y"]))
+            if not self.defeated(NERD) or not any(
+                    row.get("trainer_id") == NERD and row.get("won") for row in self.summary["source_receipts"]):
+                raise ProtocolError("Super Nerd victory receipt missing")
+        chosen = FOSSILS[self.config.get("fossil", "dome")]
+        if not self.flag(chosen[2]):
+            self.reward(*chosen)
+        self.fossil_exclusion()
+        self.checkpoint("cerulean-fossil-choice")
+
+    def _phase_cerulean_center(self):
+        self.travel(self.zone("CeruleanCity"))
+        self.heal_here("CeruleanPokecenter")
+        self.stock_up("CeruleanMart")
+
+    def _phase_nugget_rival(self):
+        if not self.defeated(BRIDGE_RIVAL):
+            self.fight(BRIDGE_RIVAL)
+
+    def _phase_misty(self):
+        if not self.defeated(MISTY):
+            self.fight(MISTY)
+        if not all(self.flag(flag) for flag in ("BADGE_CASCADE", "EVENT_BEAT_MISTY", "EVENT_GOT_TM11")) or self.quantity("tm11") != 1:
+            raise ProtocolError("Misty source badge/TM11 transaction incomplete")
+        self.repeat_trainer(MISTY)
+        self.checkpoint("cerulean-misty-badge-tm11")
+
+    def save(self, label=None):
+        if self.config.get("segment") == "brock":
+            return BrockJourney.save(self, label)
         self.save_number = getattr(self, 'save_number', 0) + 1
         self.saving = True
         try:
@@ -738,6 +851,8 @@ class CeruleanJourney(BrockJourney):
                     self.buy_item(clerk, item, count, price)
 
     def capture_presentation(self, label, kind):
+        if self.config.get("segment") == "brock":
+            return BrockJourney.capture_presentation(self, label, kind)
         if self.stage == "cerulean":
             label = "cerulean-" + label
         if getattr(self, 'saving', False):
@@ -880,6 +995,8 @@ class CeruleanJourney(BrockJourney):
                             forbidden_shortcuts=False)
 
     def receipt_state(self):
+        if self.config.get("segment") == "brock":
+            return BrockJourney.receipt_state(self)
         payload = getattr(self, "boundary_payload", None)
         if not isinstance(payload, dict) or not payload:
             raise ProtocolError("receipt requires an explicitly observed actual Save/Continue")
@@ -888,6 +1005,8 @@ class CeruleanJourney(BrockJourney):
         return state
 
     def write_receipt(self):
+        if self.config.get("segment") == "brock":
+            return BrockJourney.write_receipt(self)
         # Brock invokes this once too; only final complete Cerulean receipts
         # are eligible for the next process.
         if self.stage != "cerulean":
@@ -1008,6 +1127,25 @@ class CeruleanJourney(BrockJourney):
         self.codec_guard()
         self.checkpoint("cerulean-supplementary-" + case)
         self.summary["acceptance"] = "supplementary reward retry; not natural campaign acceptance"
+
+
+def run_segment(client, scenario, evidence, build_evidence=None, prior_receipt=None, capture_dir=None):
+    """Continue the Brock menu-save route once the next phase is Cerulean."""
+    config = scenario["journey"]
+    journey = CeruleanJourney.for_segment(client, evidence, config, build_evidence, capture_dir)
+    try:
+        if config.get("name") != "brock-continue":
+            raise ProtocolError("Cerulean segment resume requires brock-continue")
+        journey.continue_saved(prior_receipt)
+    except BaseException as error:
+        journey.summary.update(ok=False, intro_outcome=journey.summary.get("outcome"), journey_outcome="failed",
+                               error=str(error), last_snapshot=journey.state)
+        atomic_json(Path(evidence) / "journey-summary.json", journey.summary)
+        raise
+    journey.summary.update(ok=True, intro_outcome=journey.summary.get("outcome"), journey_outcome="complete",
+                           last_snapshot=journey.state)
+    atomic_json(Path(evidence) / "journey-summary.json", journey.summary)
+    return journey.summary
 
 
 def run(client, scenario, evidence, build_evidence=None, prior_receipt=None, capture_dir=None):

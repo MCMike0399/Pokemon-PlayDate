@@ -29,10 +29,10 @@ FIXED_DAMAGE={'dragonRage':40,'sonicBoom':20}
 # A fresh battle grew about 1 GB a minute. Yield before six minutes of play
 # so the menu save and shutdown fit inside eight minutes of simulator uptime.
 # After the first segment measures a rate, later slices use that rate so they
-# end at or below 70% of the headroom recorded at launch, and never past 20 minutes.
+# end at or below 70% of the headroom recorded at launch, and never past 30 minutes.
 SLICE_SECONDS=360
 BATTLE_HOLD=300
-MAX_SEGMENT_SECONDS=20 * 60
+MAX_SEGMENT_SECONDS=30 * 60
 # Bubble 2HKOs Brock's Onix from level 15, before Bide can release. Levels 13
 # and 14 leave Onix alive for that release. Wartortle at 16 is not required.
 TRAINING_LEVEL=15
@@ -44,17 +44,26 @@ PRIZE_TEXT='RED got ¥175\nfor winning!'
 # so the forest approach only enters and menu-saves. Each trainer is its own
 # later slice. 'forest' remains a legacy receipt name for that approach.
 FOREST_BY_PHASE={'forest-'+trainer.rsplit(':',1)[1]: trainer for trainer in FOREST}
+# Route 3 objects 2..9, then the Pewter-side Center, Mt Moon, Cerulean, the
+# Nugget Bridge rival, and Misty. Each one menu-saves except Misty, who saves
+# once the Cascade Badge is in the menu.
+ROUTE3_PHASES=tuple('route3-%d'%index for index in range(2,10))
+CERULEAN_PHASES=ROUTE3_PHASES+(
+    'pewter-side-center','moon-rocket','moon-fossil','cerulean-center','nugget-rival','misty',
+)
 PHASE_NAMES=(
     'parcel-received','parcel-delivered','parcel-ready','viridian-houses','route2-capture',
     'forest-approach',*FOREST_BY_PHASE,
     'prepared','pewter-houses','gym-jr','brock',
+    *CERULEAN_PHASES,
 )
 # When one of these phases returns, menu-save before the next phase. The clock
 # yield still splits a long phase such as the level grind. A fight is never in the
-# same slice as level-8 preparation.
+# same slice as level-8 preparation. Brock's own save is the menu save before Route 3.
 SLICE_ENDS=frozenset({
     'route2-capture','forest-approach',*FOREST_BY_PHASE,
-    'prepared','pewter-houses','gym-jr',
+    'prepared','pewter-houses','gym-jr','brock',
+    *(name for name in CERULEAN_PHASES if name!='misty'),
 })
 LEGACY_SEGMENTS={'forest':'forest-approach'}
 WITNESS_NAMES=('capture','preparation_switch','forest_potion')
@@ -82,9 +91,9 @@ def growth_reaches_headroom(baseline, current, headroom):
 
 
 def segment_limit_seconds(headroom_bytes, bytes_per_minute):
-    """Play time that stays within 70% of launch headroom, at most 20 minutes.
+    """Play time that stays within 70% of launch headroom, at most 30 minutes.
 
-    A measured rate of zero has no growth to budget, so the cap is 20 minutes.
+    A measured rate of zero has no growth to budget, so the cap is 30 minutes.
     The live 70% check still ends a slice that starts growing later.
     """
     if segment_growth_budget(headroom_bytes) is None:
@@ -135,31 +144,54 @@ def brock_resume_scenario(count=MAX_PROCESS_GROUPS):
     return {'processes': groups}
 
 
-def continuation_parent(prior, identity):
-    """Earlier session id when the same game continues under a new session.
+def _continuation_game_matches(prior, identity, receipt_path):
+    """True when this process is the same shipped game as the receipt.
 
-    The game is the Source hash. HEAD is lineage only. A compiled-pdx hash
-    or an SDK version is compared when both sides carry it. The same session
-    keeps the parent already stored on the receipt.
+    A legacy receipt stores the full fingerprint, and that stamp has to equal
+    the build id. A receipt with dev_sha256 stores the shipped triple instead.
+    The dev hash is lineage and is not compared. HEAD is lineage only.
     """
-    from tools.harness.restarting import source_hash_of
-    if (not isinstance(prior, dict) or not isinstance(identity, dict)
-            or prior.get('schema') != 1 or prior.get('kind') != 'brock-saved'):
-        raise ProtocolError('missing or wrong-build Brock continuation receipt')
+    from tools.harness.restarting import current_shipped_game, saved_shipped_game, source_hash_of
     prior_source = source_hash_of(prior.get('build_id'))
     recorded = prior.get('source_sha256')
-    if recorded is not None and recorded != prior_source:
-        raise ProtocolError('missing or wrong-build Brock continuation receipt')
+    legacy = 'dev_sha256' not in prior
     ident_source = identity.get('source_sha256') or source_hash_of(identity.get('build_id'))
     claimed = source_hash_of(identity.get('build_id'))
     if identity.get('source_sha256') and claimed and identity.get('source_sha256') != claimed:
-        raise ProtocolError('missing or wrong-build Brock continuation receipt')
+        return False
+    exact = True
+    if legacy and recorded is not None and recorded != prior_source:
+        exact = False
     if not prior_source or prior_source != ident_source:
-        raise ProtocolError('missing or wrong-build Brock continuation receipt')
+        exact = False
     for key in ('pdx_sha256', 'sdk_version'):
         left, right = prior.get(key), identity.get(key)
         if left and right and left != right:
-            raise ProtocolError('missing or wrong-build Brock continuation receipt')
+            exact = False
+    path = receipt_path or prior.get('_receipt_path')
+    if exact and identity.get('shipped_game') is None:
+        return True
+    saved = saved_shipped_game(prior, path)
+    current = identity.get('shipped_game')
+    if current is None and identity.get('bundle'):
+        current = current_shipped_game(identity)
+    if exact:
+        return bool(saved and current and saved == current) if identity.get('shipped_game') is not None else True
+    return bool(saved and current and saved == current)
+
+
+def continuation_parent(prior, identity, receipt_path=None):
+    """Earlier session id when the same game continues under a new session.
+
+    The game is the shipped Source, the shipped pdx, and the SDK. A legacy
+    receipt still stores the full fingerprint. HEAD and Source/dev are lineage
+    only. The same session keeps the parent already stored on the receipt.
+    """
+    if (not isinstance(prior, dict) or not isinstance(identity, dict)
+            or prior.get('schema') != 1 or prior.get('kind') != 'brock-saved'):
+        raise ProtocolError('missing or wrong-build Brock continuation receipt')
+    if not _continuation_game_matches(prior, identity, receipt_path):
+        raise ProtocolError('missing or wrong-build Brock continuation receipt')
     session = prior.get('session_id')
     if not isinstance(session, str) or not session:
         raise ProtocolError('missing or wrong-build Brock continuation receipt')
@@ -1543,12 +1575,13 @@ class BrockJourney(ParcelJourney):
         return {'capture': capture, 'preparation_switch': switch, 'forest_potion': potion}
 
     def _resume_index(self, prior):
-        if prior.get('segment_complete') is True:
-            return len(PHASE_NAMES)
         name = LEGACY_SEGMENTS.get(prior.get('segment'), prior.get('segment'))
         if name not in PHASE_NAMES:
             raise ProtocolError('Brock segment receipt has no resume phase')
-        return PHASE_NAMES.index(name)
+        index = PHASE_NAMES.index(name)
+        if prior.get('segment_complete') is True:
+            return index + 1
+        return index
 
     def _require_menu_save_field(self):
         if self.state.get('root') != 'overworld' or self.state.get('overworld') != 'explore':
@@ -1611,7 +1644,7 @@ class BrockJourney(ParcelJourney):
             index = getattr(self, '_resume_at', None)
             if type(index) is not int:
                 raise ProtocolError('Brock segment resume index missing')
-        resume = PHASE_NAMES[index] if index < len(PHASE_NAMES) else 'brock'
+        resume = PHASE_NAMES[index] if index < len(PHASE_NAMES) else PHASE_NAMES[-1]
         complete = index >= len(PHASE_NAMES)
         try:
             while index < len(PHASE_NAMES):
@@ -1622,14 +1655,14 @@ class BrockJourney(ParcelJourney):
                 index += 1
                 if resume == 'brock':
                     self._accept_witnesses()
+                if index >= len(PHASE_NAMES):
                     complete = True
-                    resume = 'brock'
                     break
-                if resume in SLICE_ENDS or (index < len(PHASE_NAMES) and self._slice_due()):
-                    resume = PHASE_NAMES[index] if index < len(PHASE_NAMES) else 'brock'
+                if resume in SLICE_ENDS or self._slice_due():
+                    resume = PHASE_NAMES[index]
                     complete = False
                     break
-                resume = PHASE_NAMES[index] if index < len(PHASE_NAMES) else 'brock'
+                resume = PHASE_NAMES[index]
         except SegmentYield:
             complete = False
             resume = getattr(self, '_phase', resume)
@@ -2010,27 +2043,46 @@ class BrockJourney(ParcelJourney):
             packet['segment'] = getattr(self, '_stored_segment', self.summary.get('segment'))
             packet['segment_complete'] = bool(getattr(self, '_stored_complete', self.summary.get('route_complete')))
             packet['witnesses'] = self._merged_witnesses()
-        from tools.harness.restarting import lineage_head_of, pdx_digest, source_hash_of
+        from tools.harness.restarting import (
+            dev_source_digest, lineage_head_of, pdx_digest, shipped_source_digest, source_hash_of,
+        )
         head = lineage_head_of(identity.get('build_id'))
-        source = source_hash_of(identity.get('build_id'))
         if head:
             packet['lineage_head'] = head
-        if source:
-            packet['source_sha256'] = source
         evidence = self.build_evidence
         build_path = evidence / 'build.json'
+        meta = None
         if build_path.is_file() and not build_path.is_symlink():
             try:
                 meta = json.loads(build_path.read_text())
             except (OSError, UnicodeError, ValueError):
                 meta = None
-            sdk = meta.get('sdk_version') if isinstance(meta, dict) else None
+        if isinstance(meta, dict):
+            sdk = meta.get('sdk_version')
             if isinstance(sdk, str) and sdk and not any(char.isspace() for char in sdk) and len(sdk) <= 32:
                 packet['sdk_version'] = sdk
+            staged = evidence / 'Source'
+            project = meta.get('project')
+            try:
+                if staged.is_dir() and not staged.is_symlink():
+                    packet['source_sha256'] = shipped_source_digest(staged, meta.get('original_pdxinfo'))
+                elif isinstance(project, str) and (Path(project) / 'Source').is_dir():
+                    packet['source_sha256'] = shipped_source_digest(Path(project) / 'Source')
+            except ProtocolError:
+                pass
+            dev_root = Path(project) / 'Source' if isinstance(project, str) else None
+            if dev_root is not None and dev_root.is_dir() and not dev_root.is_symlink():
+                dev_hash = dev_source_digest(dev_root)
+                if dev_hash:
+                    packet['dev_sha256'] = dev_hash
+        if 'source_sha256' not in packet:
+            source = source_hash_of(identity.get('build_id'))
+            if source:
+                packet['source_sha256'] = source
         bundle = evidence / 'Harness.pdx'
         if bundle.is_dir() and not bundle.is_symlink():
             try:
-                packet['pdx_sha256'] = pdx_digest(bundle)
+                packet['pdx_sha256'] = pdx_digest(bundle, shipped=True)
             except ProtocolError:
                 pass
         path=self.evidence/'journey-receipt.json';atomic_json(path,packet)
@@ -2057,7 +2109,23 @@ class BrockJourney(ParcelJourney):
         self.await_value('root', 'overworld', frames=900)
 
     def continue_saved(self,prior):
-        self._parent_session_id = continuation_parent(prior, self.client.identity)
+        from tools.harness.restarting import current_shipped_game
+        identity = dict(self.client.identity)
+        evidence = self.build_evidence
+        build_path = evidence / 'build.json'
+        if build_path.is_file() and not build_path.is_symlink():
+            try:
+                meta = json.loads(build_path.read_text())
+            except (OSError, UnicodeError, ValueError):
+                meta = None
+            if isinstance(meta, dict):
+                meta = dict(meta)
+                meta['bundle'] = str(evidence / 'Harness.pdx')
+                shipped = current_shipped_game(meta)
+                if shipped:
+                    identity['shipped_game'] = shipped
+        path = prior.get('_receipt_path') if isinstance(prior, dict) else None
+        self._parent_session_id = continuation_parent(prior, identity, path)
         self.starter=prior['state'].get('starter')
         if self.starter not in FAMILIES:raise ProtocolError('saved starter identity missing')
         self.dependencies()
@@ -2071,9 +2139,9 @@ class BrockJourney(ParcelJourney):
             self._prior_witnesses = prior.get('witnesses') or {}
             self._resume_at = self._resume_index(prior)
             if self._resume_at >= len(PHASE_NAMES):
-                self._stored_segment = 'brock'
+                self._stored_segment = PHASE_NAMES[-1]
                 self._stored_complete = True
-                self.summary.update(route_complete=True, segment='brock', acceptance='Brock saved state continued across actual owned process restart')
+                self.summary.update(route_complete=True, segment=PHASE_NAMES[-1], acceptance='Brock saved state continued across actual owned process restart')
                 self.write_receipt()
                 return
             self.segment_run(new_game=False, booted=True)
