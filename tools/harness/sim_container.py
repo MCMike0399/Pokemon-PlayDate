@@ -17,7 +17,10 @@ read back. The payload is released only when both are exactly 12 GiB
 exits before the payload runs.
 
 A running simulator container or process, or MemAvailable below 14 GiB, is
-printed and left alone. Ancestors are not treated as another simulator.
+printed and left alone. The shared agent-containers.slice is read from its
+cgroup files. Less than 8 GiB of slice headroom, or an unreadable slice,
+refuses the start and prints the numbers. There is no fallback that starts
+without that reading. Ancestors are not treated as another simulator.
 This process stops and removes only the container it created, including on
 failure, timeout, SIGTERM, SIGINT, and SIGHUP. OOMKilled, or an exit of 137
 that this process did not request, is SIMULATOR_OOM rather than a payload
@@ -52,6 +55,12 @@ from pathlib import Path
 MEMORY_BYTES = 12 * 1024 ** 3
 MEMORY_SPEC = "12g"
 MIN_AVAILABLE_KIB = 14 * 1024 * 1024
+# The slice is shared. Start only with 8 GiB free there. Stop a run at 9 GiB
+# inside this container, or when the slice is within 1 GiB of memory.max.
+SLICE_HEADROOM_BYTES = 8 * 1024 ** 3
+SLICE_MARGIN_BYTES = 1 * 1024 ** 3
+CONTAINER_STOP_BYTES = 9 * 1024 ** 3
+DEFAULT_SLICE_CGROUP = "/sys/fs/cgroup/agent.slice/agent-containers.slice"
 LOCK_PATH = "/var/tmp/pokemon-heavy.lock"
 DEFAULT_IMAGE = "m1-playdate-sim:local"
 DEFAULT_HOME = "/var/tmp/playdate-sim-home"
@@ -215,6 +224,30 @@ def read_available_kib(meminfo_path):
         if line.startswith("MemAvailable:"):
             return int(line.split()[1])
     raise ValueError("MemAvailable missing")
+
+
+def read_slice_memory(slice_dir):
+    """Byte counts from a cgroup directory. Missing or non-numeric files raise."""
+    root = Path(slice_dir)
+    try:
+        max_text = (root / "memory.max").read_text(encoding="utf-8").strip()
+        current_text = (root / "memory.current").read_text(encoding="utf-8").strip()
+    except OSError:
+        raise
+    if not max_text.isdigit() or not current_text.isdigit():
+        raise ValueError("slice memory is not a byte count")
+    return int(max_text), int(current_text)
+
+
+def resident_stop_reason(container_bytes, slice_max, slice_current, container_limit=CONTAINER_STOP_BYTES):
+    """Which clean stop fired, or None. The shared slice is checked first."""
+    if type(slice_max) is not int or type(slice_current) is not int:
+        raise ValueError("slice memory is not a byte count")
+    if slice_current >= slice_max - SLICE_MARGIN_BYTES:
+        return "SLICE_MEMORY"
+    if type(container_bytes) is int and container_bytes >= container_limit:
+        return "MEMORY_BUDGET"
+    return None
 
 
 def ensure_fake_home(fake_home, real_home):
@@ -415,7 +448,7 @@ def inspect_container(docker, name):
         return None, result
 
 
-def preflight(docker, proc_root, meminfo_path, stderr):
+def preflight(docker, proc_root, meminfo_path, stderr, slice_path=DEFAULT_SLICE_CGROUP):
     problems = []
     busy = False
     for pid, command in simulator_processes(proc_root, os.getpid()):
@@ -456,11 +489,25 @@ def preflight(docker, proc_root, meminfo_path, stderr):
         problems.append(
             "SIMULATOR_MEMORY available_kib=%d required_kib=%d" % (
                 available, MIN_AVAILABLE_KIB))
+    slice_max = slice_current = None
+    try:
+        slice_max, slice_current = read_slice_memory(slice_path)
+    except (OSError, ValueError) as error:
+        problems.append(
+            "SIMULATOR_MEMORY slice_unreadable path=%s (%s)" % (slice_path, error))
+    else:
+        headroom = slice_max - slice_current
+        if headroom < SLICE_HEADROOM_BYTES:
+            problems.append(
+                "SIMULATOR_MEMORY slice_max=%d slice_current=%d slice_headroom=%d required_headroom=%d" % (
+                    slice_max, slice_current, headroom, SLICE_HEADROOM_BYTES))
     for line in problems:
         say(stderr, line)
     if busy:
         return EXIT_BUSY
     if available is None or available < MIN_AVAILABLE_KIB:
+        return EXIT_MEMORY
+    if slice_max is None or slice_max - slice_current < SLICE_HEADROOM_BYTES:
         return EXIT_MEMORY
     return None
 
@@ -526,8 +573,8 @@ def release_payload(docker, name):
     return False
 
 
-def execute(launch, docker, command, env, cwd, fake_home, timeout, proc_root, meminfo_path, stderr):
-    refused = preflight(docker, proc_root, meminfo_path, stderr)
+def execute(launch, docker, command, env, cwd, fake_home, timeout, proc_root, meminfo_path, stderr, slice_path):
+    refused = preflight(docker, proc_root, meminfo_path, stderr, slice_path)
     if refused is not None:
         return refused
     if launch.reason == "signal":
@@ -683,7 +730,8 @@ def release_lock(fd):
 
 
 def run(argv, docker=None, lock_path=LOCK_PATH, meminfo_path="/proc/meminfo",
-        proc_root="/proc", environ=None, cwd=None, stderr=None, locks_path="/proc/locks"):
+        proc_root="/proc", environ=None, cwd=None, stderr=None, locks_path="/proc/locks",
+        slice_path=DEFAULT_SLICE_CGROUP):
     timeout, command = parse_args(argv)
     stderr = stderr or sys.stderr
     env = dict(os.environ if environ is None else environ)
@@ -714,7 +762,7 @@ def run(argv, docker=None, lock_path=LOCK_PATH, meminfo_path="/proc/meminfo",
             return signal_exit(launch, stderr)
         return execute(
             launch, docker, command, env, cwd, fake_home, timeout,
-            proc_root, meminfo_path, stderr)
+            proc_root, meminfo_path, stderr, slice_path)
     finally:
         if held and fd is not None:
             release_lock(fd)

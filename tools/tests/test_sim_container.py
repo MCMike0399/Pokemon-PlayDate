@@ -107,6 +107,8 @@ class SimContainerTests(unittest.TestCase):
         Path(self.home).mkdir()
         Path(self.cwd).mkdir()
         Path(self.sdk, "bin").mkdir(parents=True)
+        self.slice = str(root / "agent-containers.slice")
+        self.write_slice(16 * 1024 ** 3, 1024 ** 3)
         binary = Path(self.sdk) / "bin" / sim_container.SIMULATOR_BIN_NAME
         binary.write_text("", encoding="utf-8")
         self.env = {
@@ -121,13 +123,20 @@ class SimContainerTests(unittest.TestCase):
     def write_mem(self, kib):
         Path(self.meminfo).write_text("MemAvailable: %d kB\n" % kib, encoding="utf-8")
 
+    def write_slice(self, maximum, current):
+        root = Path(self.slice)
+        root.mkdir(parents=True, exist_ok=True)
+        (root / "memory.max").write_text("%d\n" % maximum, encoding="utf-8")
+        (root / "memory.current").write_text("%d\n" % current, encoding="utf-8")
+
     def launch(self, docker, argv=None):
         if argv is None:
             argv = ["--", "/bin/sleep", "5"]
         err = io.StringIO()
         code = sim_container.run(
             argv, docker=docker, lock_path=self.lock_path, meminfo_path=self.meminfo,
-            proc_root=self.proc, environ=self.env, cwd=self.cwd, stderr=err)
+            proc_root=self.proc, environ=self.env, cwd=self.cwd, stderr=err,
+            slice_path=self.slice)
         return code, err.getvalue()
 
     def lock_is_free(self):
@@ -461,6 +470,80 @@ class SimContainerTests(unittest.TestCase):
         self.assertTrue(any(item.split(":", 1)[0] == os.path.realpath(self.cwd) for item in mounts))
         self.assertNotIn(os.path.realpath(inside) + ":" + os.path.realpath(inside), mounts)
         self.assert_only_our_container_was_stopped(docker)
+
+    def test_slice_headroom_of_eight_gigabytes_allows_a_start(self):
+        maximum = 12 * 1024 ** 3
+        self.write_slice(maximum, maximum - sim_container.SLICE_HEADROOM_BYTES)
+        docker = FakeDocker()
+        code, err = self.launch(docker)
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("SIMULATOR_MEMORY", err)
+        self.assertIn("create", [call[0] for call in docker.calls])
+
+    def test_slice_headroom_under_eight_gigabytes_refuses_and_reports_the_numbers(self):
+        maximum = 12 * 1024 ** 3
+        current = maximum - sim_container.SLICE_HEADROOM_BYTES + 1
+        self.write_slice(maximum, current)
+        docker = FakeDocker()
+        code, err = self.launch(docker)
+        self.assertEqual(code, sim_container.EXIT_MEMORY)
+        self.assertEqual([call[0] for call in docker.calls], ["ps"])
+        self.assertIn("slice_max=%d" % maximum, err)
+        self.assertIn("slice_current=%d" % current, err)
+        self.assertIn("slice_headroom=%d" % (maximum - current), err)
+        self.assertIn("required_headroom=%d" % sim_container.SLICE_HEADROOM_BYTES, err)
+        self.assertTrue(self.lock_is_free())
+
+    def test_an_unreadable_slice_refuses_to_start(self):
+        docker = FakeDocker()
+        Path(self.slice, "memory.max").unlink()
+        code, err = self.launch(docker)
+        self.assertEqual(code, sim_container.EXIT_MEMORY)
+        self.assertEqual([call[0] for call in docker.calls], ["ps"])
+        self.assertIn("slice_unreadable", err)
+        self.assertNotIn("create", [call[0] for call in docker.calls])
+
+        self.write_slice(12 * 1024 ** 3, 1024 ** 3)
+        (Path(self.slice) / "memory.max").write_text("max\n", encoding="utf-8")
+        docker = FakeDocker()
+        code, err = self.launch(docker)
+        self.assertEqual(code, sim_container.EXIT_MEMORY)
+        self.assertIn("slice_unreadable", err)
+        self.assertEqual([call[0] for call in docker.calls], ["ps"])
+
+        self.write_slice(12 * 1024 ** 3, 1024 ** 3)
+        (Path(self.slice) / "memory.current").unlink()
+        docker = FakeDocker()
+        code, err = self.launch(docker)
+        self.assertEqual(code, sim_container.EXIT_MEMORY)
+        self.assertIn("slice_unreadable", err)
+        self.assertNotIn("create", [call[0] for call in docker.calls])
+        missing = str(Path(self.tmp.name) / "no-such-slice")
+        self.slice = missing
+        docker = FakeDocker()
+        code, err = self.launch(docker)
+        self.assertEqual(code, sim_container.EXIT_MEMORY)
+        self.assertIn("slice_unreadable", err)
+        self.assertEqual([call[0] for call in docker.calls], ["ps"])
+
+    def test_slice_stop_fires_before_the_nine_gigabyte_container_stop(self):
+        from tools.harness.restarting import MEMORY_BUDGET_BYTES
+        maximum = 12 * 1024 ** 3
+        self.assertEqual(sim_container.CONTAINER_STOP_BYTES, 9 * 1024 ** 3)
+        self.assertEqual(MEMORY_BUDGET_BYTES, sim_container.CONTAINER_STOP_BYTES)
+        self.write_slice(maximum, maximum - sim_container.SLICE_MARGIN_BYTES)
+        slice_max, slice_current = sim_container.read_slice_memory(self.slice)
+        under = sim_container.CONTAINER_STOP_BYTES - 1
+        self.assertEqual(
+            sim_container.resident_stop_reason(under, slice_max, slice_current),
+            "SLICE_MEMORY")
+        self.write_slice(maximum, maximum - sim_container.SLICE_MARGIN_BYTES - 1)
+        slice_max, slice_current = sim_container.read_slice_memory(self.slice)
+        self.assertIsNone(sim_container.resident_stop_reason(under, slice_max, slice_current))
+        self.assertEqual(
+            sim_container.resident_stop_reason(
+                sim_container.CONTAINER_STOP_BYTES, slice_max, slice_current),
+            "MEMORY_BUDGET")
 
     def test_default_create_omits_network_and_video_driver(self):
         docker = FakeDocker()

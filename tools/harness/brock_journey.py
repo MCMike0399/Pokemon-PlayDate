@@ -87,14 +87,30 @@ def brock_resume_scenario(count=16):
 
 
 def continuation_parent(prior, identity):
-    """Earlier session id when the same build continues under a new session.
+    """Earlier session id when the same game continues under a new session.
 
-    A different HEAD or Source hash is a different build id and is refused.
-    The same session keeps the parent already stored on the receipt.
+    The game is the Source hash. HEAD is lineage only. A compiled-pdx hash
+    or an SDK version is compared when both sides carry it. The same session
+    keeps the parent already stored on the receipt.
     """
-    if (not isinstance(prior, dict) or prior.get('schema') != 1 or prior.get('kind') != 'brock-saved'
-            or prior.get('build_id') != identity.get('build_id')):
+    from tools.harness.restarting import source_hash_of
+    if (not isinstance(prior, dict) or not isinstance(identity, dict)
+            or prior.get('schema') != 1 or prior.get('kind') != 'brock-saved'):
         raise ProtocolError('missing or wrong-build Brock continuation receipt')
+    prior_source = source_hash_of(prior.get('build_id'))
+    recorded = prior.get('source_sha256')
+    if recorded is not None and recorded != prior_source:
+        raise ProtocolError('missing or wrong-build Brock continuation receipt')
+    ident_source = identity.get('source_sha256') or source_hash_of(identity.get('build_id'))
+    claimed = source_hash_of(identity.get('build_id'))
+    if identity.get('source_sha256') and claimed and identity.get('source_sha256') != claimed:
+        raise ProtocolError('missing or wrong-build Brock continuation receipt')
+    if not prior_source or prior_source != ident_source:
+        raise ProtocolError('missing or wrong-build Brock continuation receipt')
+    for key in ('pdx_sha256', 'sdk_version'):
+        left, right = prior.get(key), identity.get(key)
+        if left and right and left != right:
+            raise ProtocolError('missing or wrong-build Brock continuation receipt')
     session = prior.get('session_id')
     if not isinstance(session, str) or not session:
         raise ProtocolError('missing or wrong-build Brock continuation receipt')
@@ -1637,7 +1653,8 @@ class BrockJourney(ParcelJourney):
                 'inventory':self.inventory(),'party':lookup(self.state,'session.party'),'checkpoint':lookup(self.state,'session.checkpoint')}
 
     def write_receipt(self):
-        packet={'schema':1,'kind':'brock-saved','build_id':self.client.identity['build_id'],'session_id':self.client.identity['session_id'],'state':self.receipt_state()}
+        identity = self.client.identity
+        packet={'schema':1,'kind':'brock-saved','build_id':identity['build_id'],'session_id':identity['session_id'],'state':self.receipt_state()}
         parent = getattr(self, '_parent_session_id', None)
         if isinstance(parent, str) and parent:
             packet['parent_session_id'] = parent
@@ -1645,6 +1662,29 @@ class BrockJourney(ParcelJourney):
             packet['segment'] = getattr(self, '_stored_segment', self.summary.get('segment'))
             packet['segment_complete'] = bool(getattr(self, '_stored_complete', self.summary.get('route_complete')))
             packet['witnesses'] = self._merged_witnesses()
+        from tools.harness.restarting import lineage_head_of, pdx_digest, source_hash_of
+        head = lineage_head_of(identity.get('build_id'))
+        source = source_hash_of(identity.get('build_id'))
+        if head:
+            packet['lineage_head'] = head
+        if source:
+            packet['source_sha256'] = source
+        evidence = self.build_evidence
+        build_path = evidence / 'build.json'
+        if build_path.is_file() and not build_path.is_symlink():
+            try:
+                meta = json.loads(build_path.read_text())
+            except (OSError, UnicodeError, ValueError):
+                meta = None
+            sdk = meta.get('sdk_version') if isinstance(meta, dict) else None
+            if isinstance(sdk, str) and sdk and not any(char.isspace() for char in sdk) and len(sdk) <= 32:
+                packet['sdk_version'] = sdk
+        bundle = evidence / 'Harness.pdx'
+        if bundle.is_dir() and not bundle.is_symlink():
+            try:
+                packet['pdx_sha256'] = pdx_digest(bundle)
+            except ProtocolError:
+                pass
         path=self.evidence/'journey-receipt.json';atomic_json(path,packet)
         self.summary['receipt']={'path':'journey-receipt.json','sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
 

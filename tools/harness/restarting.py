@@ -11,6 +11,7 @@ import subprocess
 import sys
 import threading
 import time
+import zlib
 
 from tools.harness.journey_client import JourneyClient
 from tools.harness.protocol import Client, ProtocolError, atomic_json
@@ -142,6 +143,11 @@ def _brock_phase_names():
     return set(PHASE_NAMES).union(LEGACY_SEGMENTS)
 
 
+def _hex_token(value, length):
+    return (isinstance(value, str) and len(value) == length
+            and all(char in '0123456789abcdef' for char in value))
+
+
 def packet_keys_ok(packet):
     """Base receipt keys stay required. Brock may add resume fields beside state."""
     base = {'schema', 'kind', 'build_id', 'session_id', 'state'}
@@ -150,7 +156,9 @@ def packet_keys_ok(packet):
     extra = set(packet) - base
     if not extra:
         return True
-    if packet.get('kind') != 'brock-saved' or extra - {'segment', 'segment_complete', 'witnesses', 'parent_session_id'}:
+    allowed = {'segment', 'segment_complete', 'witnesses', 'parent_session_id',
+               'lineage_head', 'source_sha256', 'pdx_sha256', 'sdk_version'}
+    if packet.get('kind') != 'brock-saved' or extra - allowed:
         return False
     if 'segment' in packet and packet['segment'] not in _brock_phase_names():
         return False
@@ -159,6 +167,16 @@ def packet_keys_ok(packet):
     if 'parent_session_id' in packet:
         parent = packet['parent_session_id']
         if not isinstance(parent, str) or not parent or any(char.isspace() for char in parent):
+            return False
+    if 'lineage_head' in packet and not _hex_token(packet['lineage_head'], 40):
+        return False
+    if 'source_sha256' in packet and not _hex_token(packet['source_sha256'], 64):
+        return False
+    if 'pdx_sha256' in packet and not _hex_token(packet['pdx_sha256'], 64):
+        return False
+    if 'sdk_version' in packet:
+        sdk = packet['sdk_version']
+        if not isinstance(sdk, str) or not sdk or any(char.isspace() for char in sdk) or len(sdk) > 32:
             return False
     if 'witnesses' in packet:
         witnesses = packet['witnesses']
@@ -169,13 +187,189 @@ def packet_keys_ok(packet):
     return True
 
 
-def _same_build(packet, metadata):
-    """Same HEAD and Source hash. A new session continues only a Brock menu save."""
-    if not isinstance(packet, dict) or packet.get('build_id') != metadata.get('build_id'):
+def source_hash_of(build_id):
+    """Source half of revision:source. HEAD is not part of the game identity."""
+    if not isinstance(build_id, str) or build_id.count(':') != 1:
+        return None
+    _head, source = build_id.split(':')
+    if not _hex_token(source, 64):
+        return None
+    return source
+
+
+def lineage_head_of(build_id):
+    if not isinstance(build_id, str) or build_id.count(':') != 1:
+        return None
+    head, _source = build_id.split(':')
+    if not _hex_token(head, 40):
+        return None
+    return head
+
+
+def _sdk_text(value):
+    return isinstance(value, str) and bool(value) and not any(char.isspace() for char in value) and len(value) <= 32
+
+
+# pdxinfo carries the session bundle id and the compiler clock. The imported
+# harness_build module carries HEAD, the session, and the output path. Neither
+# is the game the save ran.
+_PDX_SKIP = {'pdxinfo'}
+_PDZ_SKIP = {'dev/harness_build'}
+
+
+def _pdz_entries(data):
+    if not data.startswith(b'Playdate PDZ'):
+        raise ValueError('not a pdz')
+    pos = 16
+    entries = []
+    while pos < len(data):
+        if pos + 4 > len(data):
+            raise ValueError('truncated pdz')
+        pos += 4
+        end = data.find(b'\0', pos)
+        if end < 0:
+            raise ValueError('truncated pdz name')
+        name = data[pos:end].decode('utf-8')
+        pos = end + 1
+        if pos % 4:
+            pos += 4 - (pos % 4)
+        if pos + 4 > len(data):
+            raise ValueError('truncated pdz size')
+        size = int.from_bytes(data[pos:pos + 4], 'little')
+        pos += 4
+        inflater = zlib.decompressobj()
+        body = inflater.decompress(data[pos:])
+        inflater.flush()
+        consumed = len(data) - pos - len(inflater.unused_data)
+        if consumed <= 0 or len(body) != size:
+            raise ValueError('pdz inflate mismatch')
+        entries.append((name, body))
+        pos += consumed
+    if pos != len(data):
+        raise ValueError('pdz trailing bytes')
+    return entries
+
+
+def pdx_digest(bundle):
+    """Hash the compiled game. Identity stamps are omitted so HEAD can move."""
+    root = Path(bundle)
+    if root.is_symlink() or not root.is_dir():
+        raise ProtocolError('compiled pdx is missing')
+    digest = hashlib.sha256()
+    files = [path for path in root.rglob('*') if path.is_file() and not path.is_symlink()]
+    for path in sorted(files, key=lambda item: item.relative_to(root).as_posix()):
+        relative = path.relative_to(root).as_posix()
+        if relative in _PDX_SKIP:
+            continue
+        raw = path.read_bytes()
+        if raw.startswith(b'Playdate PDZ'):
+            try:
+                entries = _pdz_entries(raw)
+            except (ValueError, UnicodeError) as error:
+                raise ProtocolError('compiled pdx is unreadable') from error
+            for name, body in entries:
+                if name in _PDZ_SKIP:
+                    continue
+                digest.update(relative.encode())
+                digest.update(b'\0')
+                digest.update(name.encode())
+                digest.update(b'\0')
+                digest.update(body)
+                digest.update(b'\0')
+        else:
+            digest.update(relative.encode())
+            digest.update(b'\0')
+            digest.update(raw)
+            digest.update(b'\0')
+    return digest.hexdigest()
+
+
+def _explicit_game(packet):
+    """Identity stored on a receipt. Incomplete records fall through to the pdx."""
+    if not isinstance(packet, dict):
+        return None
+    source = packet.get('source_sha256') or source_hash_of(packet.get('build_id'))
+    pdx = packet.get('pdx_sha256')
+    sdk = packet.get('sdk_version')
+    if not (_hex_token(source, 64) and _hex_token(pdx, 64) and _sdk_text(sdk)):
+        return None
+    claimed = source_hash_of(packet.get('build_id'))
+    if claimed and claimed != source:
+        return None
+    return {'source_sha256': source, 'pdx_sha256': pdx, 'sdk_version': sdk}
+
+
+def _producer_game(receipt_path, packet):
+    """Old Brock receipts name only HEAD:source. The pdx and SDK sit beside it."""
+    path = Path(receipt_path) if receipt_path is not None else None
+    if path is None:
+        return None
+    process_dir = path.parent
+    processes = process_dir.parent
+    run_root = processes.parent
+    if processes.name != 'processes' or not process_dir.name.isdigit():
+        return None
+    build_path = run_root / 'build.json'
+    bundle = run_root / 'Harness.pdx'
+    if build_path.is_symlink() or not build_path.is_file() or bundle.is_symlink() or not bundle.is_dir():
+        return None
+    try:
+        meta = json.loads(build_path.read_text())
+    except (OSError, UnicodeError, ValueError):
+        return None
+    source = source_hash_of(packet.get('build_id'))
+    recorded = meta.get('source_sha256')
+    if not source or (recorded is not None and recorded != source):
+        return None
+    sdk = meta.get('sdk_version')
+    if not _sdk_text(sdk):
+        return None
+    try:
+        pdx = pdx_digest(bundle)
+    except ProtocolError:
+        return None
+    return {'source_sha256': source, 'pdx_sha256': pdx, 'sdk_version': sdk}
+
+
+def current_game(metadata):
+    """What this process compiled: Source hash, pdx hash, SDK version."""
+    if not isinstance(metadata, dict):
+        return None
+    source = metadata.get('source_sha256') or source_hash_of(metadata.get('build_id'))
+    sdk = metadata.get('sdk_version')
+    if not _hex_token(source, 64) or not _sdk_text(sdk):
+        return None
+    claimed = source_hash_of(metadata.get('build_id'))
+    if claimed and claimed != source:
+        return None
+    pdx = metadata.get('pdx_sha256')
+    if not _hex_token(pdx, 64):
+        bundle = metadata.get('bundle')
+        if not bundle:
+            return None
+        try:
+            pdx = pdx_digest(bundle)
+        except ProtocolError:
+            return None
+        metadata['pdx_sha256'] = pdx
+    return {'source_sha256': source, 'pdx_sha256': pdx, 'sdk_version': sdk}
+
+
+def saved_game(packet, receipt_path):
+    return _explicit_game(packet) or _producer_game(receipt_path, packet)
+
+
+def _same_build(packet, metadata, receipt_path=None):
+    """Brock continues on the same Source, pdx, and SDK. Other journeys keep HEAD and the session."""
+    if not isinstance(packet, dict):
         return False
-    if packet.get('session_id') == metadata.get('session_id'):
-        return True
-    return packet.get('kind') == 'brock-saved'
+    if packet.get('kind') != 'brock-saved':
+        if packet.get('build_id') != metadata.get('build_id'):
+            return False
+        return packet.get('session_id') == metadata.get('session_id')
+    saved = saved_game(packet, receipt_path)
+    current = current_game(metadata)
+    return bool(saved and current and saved == current)
 
 
 def read_receipt(reference, metadata):
@@ -187,7 +381,7 @@ def read_receipt(reference, metadata):
     if hashlib.sha256(raw).hexdigest()!=reference['sha256']:raise ProtocolError('prior journey receipt changed')
     try:packet=json.loads(raw)
     except (UnicodeDecodeError,ValueError) as error:raise ProtocolError('malformed prior journey receipt')from error
-    if not packet_keys_ok(packet) or packet['schema']!=1 or packet['kind'] not in {'brock-saved','npc-motion-saved','cerulean-saved','vermilion-saved','midgame-saved'} or not _same_build(packet, metadata):
+    if not packet_keys_ok(packet) or packet['schema']!=1 or packet['kind'] not in {'brock-saved','npc-motion-saved','cerulean-saved','vermilion-saved','midgame-saved'} or not _same_build(packet, metadata, path):
         raise ProtocolError('wrong-build or malformed prior journey receipt')
     if packet["kind"] == "midgame-saved":
         from tools.harness.midgame_journey import validate_receipt_state
@@ -788,10 +982,10 @@ def memory_budget_tripped(simulator_bytes):
     return type(simulator_bytes) is int and simulator_bytes >= MEMORY_BUDGET_BYTES
 
 
-def interruption_result(kind, session_id, memory_bytes=None, last_checkpoint=None):
-    if kind not in {'MEMORY_BUDGET', 'SEGMENT_BUDGET'}:
+def interruption_result(kind, session_id, memory_bytes=None, last_checkpoint=None, slice_current=None, slice_max=None):
+    if kind not in {'MEMORY_BUDGET', 'SLICE_MEMORY', 'SEGMENT_BUDGET'}:
         raise ProtocolError('unknown journey interruption')
-    return {
+    row = {
         'ok': False,
         'interruption': kind,
         'game_failure': False,
@@ -800,6 +994,11 @@ def interruption_result(kind, session_id, memory_bytes=None, last_checkpoint=Non
         'memory_bytes': memory_bytes,
         'last_checkpoint': last_checkpoint,
     }
+    if slice_current is not None:
+        row['slice_current'] = slice_current
+    if slice_max is not None:
+        row['slice_max'] = slice_max
+    return row
 
 
 def parse_docker_mem(text):
@@ -902,14 +1101,16 @@ def sample_miss_counts(simulator_bytes, container_seen, age_seconds):
 
 
 class LinuxResidentGuard:
-    """Stop the Simulator container at 9 GiB. The launcher pid is not the game.
+    """Stop at 9 GiB in this container, or 1 GiB below the shared slice max.
+
+    The launcher pid is not the game. An unreadable slice is the same stop.
 
     Samples are the container cgroup, about once a second. Misses before the
     container exists wait through the boot grace. Twenty misses after the
     container is visible, or after that grace, are a harness error.
     Host VmHWM of the docker client is recorded and is not the tripwire.
     """
-    def __init__(self, process, output):
+    def __init__(self, process, output, slice_dir=None):
         self.process = process
         self.output = output
         self.error = None
@@ -922,6 +1123,10 @@ class LinuxResidentGuard:
         self.container_seen = False
         self.cgroup = None
         self.container = None
+        self.slice_dir = slice_dir
+        self.slice_current = None
+        self.slice_max = None
+        self.detail = None
         self.stop = threading.Event()
         self.thread = threading.Thread(target=self._run, name='linux-resident-guard', daemon=True)
         self.thread.start()
@@ -1002,9 +1207,22 @@ class LinuxResidentGuard:
                 self.missing = 0
                 if simulator > self.peak_bytes:
                     self.peak_bytes = simulator
-                if memory_budget_tripped(simulator):
-                    self.budget = 'MEMORY_BUDGET'
-                    self.error = 'MEMORY_BUDGET'
+                from tools.harness.sim_container import DEFAULT_SLICE_CGROUP, read_slice_memory, resident_stop_reason
+                slice_dir = self.slice_dir or DEFAULT_SLICE_CGROUP
+                try:
+                    self.slice_max, self.slice_current = read_slice_memory(slice_dir)
+                except (OSError, ValueError) as error:
+                    self.budget = 'SLICE_MEMORY'
+                    self.error = 'SLICE_MEMORY'
+                    self.detail = 'slice memory unreadable: %s' % error
+                    self._stop()
+                    return
+                reason = resident_stop_reason(
+                    simulator, self.slice_max, self.slice_current, MEMORY_BUDGET_BYTES)
+                if reason:
+                    self.budget = reason
+                    self.error = reason
+                    self.detail = reason
                     self._stop()
                     return
             if shutil.disk_usage(self.output).free < 30 * 1024**3:
@@ -1021,6 +1239,10 @@ class LinuxResidentGuard:
             'peak_bytes': self.peak_bytes,
             'limit_bytes': MEMORY_BUDGET_BYTES,
             'error': self.error,
+            'stop': self.budget,
+            'detail': self.detail,
+            'slice_current': self.slice_current,
+            'slice_max': self.slice_max,
             'samples': len(self.samples),
         })
 
@@ -1339,16 +1561,20 @@ def wait_ready(client, process, guard, timeout):
 
 
 def install_resume_saves(scenario, metadata, data, output):
-    """Copy an unmodified menu save when the full build id matches.
+    """Copy an unmodified menu save when the game that runs is the same.
 
-    A different HEAD or Source hash raises before any save byte is written.
-    The copied files are the two slots and the candidate only. Checksums,
-    handshake files, and traces stay behind.
+    The game is the Source hash, the compiled pdx, and the SDK version.
+    HEAD is recorded on the receipt and is not compared. A different Source
+    or pdx raises before any save byte is written. The copied files are the
+    two slots and the candidate only. Checksums, handshake files, and traces
+    stay behind.
     """
     resume = scenario.get('resume_from')
     if resume is None:
         return None
-    if resume.get('build_id') != metadata.get('build_id'):
+    current = current_game(metadata)
+    resume_source = source_hash_of(resume.get('build_id'))
+    if current is None or resume_source != current['source_sha256']:
         raise ProtocolError('resume build id does not match this process')
     packet = read_receipt(resume['receipt'], metadata)
     if packet.get('kind') != 'brock-saved' or packet.get('session_id') != resume.get('session_id'):
@@ -1430,8 +1656,8 @@ def run(args, scenario, metadata, output, data, owner, runner):
                             wait_for_simulator_turn(output)
                         if guard is not None:
                             guard.close()
-                            if guard.budget == 'MEMORY_BUDGET':
-                                raise ProtocolError('MEMORY_BUDGET')
+                            if guard.budget in {'MEMORY_BUDGET', 'SLICE_MEMORY'}:
+                                raise ProtocolError(guard.budget)
                             if guard.error:
                                 raise ProtocolError(guard.error)
                             guard = None
@@ -1576,7 +1802,7 @@ def run(args, scenario, metadata, output, data, owner, runner):
         budget = guard.budget if guard is not None else None
         unsamplable = (boot_stopped == 'simulator memory unsamplable'
                        or (guard is not None and guard.error == 'simulator memory unsamplable'))
-        if budget != 'MEMORY_BUDGET' and not unsamplable and guard is not None and guard.error:
+        if budget not in {'MEMORY_BUDGET', 'SLICE_MEMORY'} and not unsamplable and guard is not None and guard.error:
             error = ProtocolError(guard.error)
         if processes:
             processes[-1].update(status='failed', error=str(error))
@@ -1591,11 +1817,12 @@ def run(args, scenario, metadata, output, data, owner, runner):
                 finalized = True
             except BaseException as capture_error:
                 atomic_json(output / 'artifact-finalization.json', {'quiescent': False, 'error': str(capture_error)})
-        if budget == 'MEMORY_BUDGET' or unsamplable:
-            if budget == 'MEMORY_BUDGET':
-                outcome = interruption_result('MEMORY_BUDGET', metadata['session_id'],
+        if budget in {'MEMORY_BUDGET', 'SLICE_MEMORY'} or unsamplable:
+            if budget in {'MEMORY_BUDGET', 'SLICE_MEMORY'}:
+                outcome = interruption_result(budget, metadata['session_id'],
                     memory_bytes=guard.peak_bytes or guard.simulator_bytes,
-                    last_checkpoint=last_checkpoint_name(evidence))
+                    last_checkpoint=last_checkpoint_name(evidence),
+                    slice_current=guard.slice_current, slice_max=guard.slice_max)
             else:
                 outcome = {'ok': False, 'game_failure': False, 'error': 'simulator memory unsamplable',
                            'session_id': metadata['session_id'],

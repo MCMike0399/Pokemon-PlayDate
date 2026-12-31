@@ -834,12 +834,17 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertFalse(memory_budget_tripped(limit - 1))
         self.assertTrue(memory_budget_tripped(limit))
         self.assertFalse(memory_budget_tripped(None))
-        for kind in ('MEMORY_BUDGET', 'SEGMENT_BUDGET'):
+        for kind in ('MEMORY_BUDGET', 'SLICE_MEMORY', 'SEGMENT_BUDGET'):
             row = interruption_result(kind, 'session')
             self.assertIs(row['ok'], False)
             self.assertIs(row['game_failure'], False)
             self.assertEqual(row['error'], kind)
             self.assertEqual(row['interruption'], kind)
+            self.assertNotIn('slice_current', row)
+        stopped = interruption_result('SLICE_MEMORY', 'session', slice_current=1, slice_max=2)
+        self.assertIs(stopped['game_failure'], False)
+        self.assertEqual(stopped['slice_current'], 1)
+        self.assertEqual(stopped['slice_max'], 2)
 
     def test_continue_waits_out_the_intro_movie_before_loading_the_save(self):
         from tools.harness.brock_journey import BrockJourney
@@ -1096,15 +1101,23 @@ class BrockSegmentTests(unittest.TestCase):
         build = head + ':' + source
         parent = 'dc1b655860474814a4869b6a14c6649f'
         child = 'newsession'
+        pdx = 'c' * 64
+        sdk = '3.1.2'
         other_head = ('ffff' * 10) + ':' + source
         other_source = head + ':' + ('ab' * 32)
+        other_pdx = 'd' * 64
         packet = {
             'schema': 1, 'kind': 'brock-saved', 'build_id': build, 'session_id': parent,
             'state': {'zone_id': 'pokered:VIRIDIAN_FOREST'}, 'segment': 'prepared',
             'segment_complete': False,
             'witnesses': {'capture': True, 'preparation_switch': True, 'forest_potion': True},
+            'lineage_head': head, 'source_sha256': source, 'pdx_sha256': pdx, 'sdk_version': sdk,
         }
-        child_identity = {'build_id': build, 'session_id': child}
+        # A driver commit changes HEAD only. The game on the receipt is unchanged.
+        child_identity = {
+            'build_id': other_head, 'session_id': child,
+            'source_sha256': source, 'pdx_sha256': pdx, 'sdk_version': sdk,
+        }
         with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
             root = Path(directory)
             receipt = root / 'journey-receipt.json'
@@ -1112,7 +1125,8 @@ class BrockSegmentTests(unittest.TestCase):
             reference = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
             self.assertEqual(read_receipt(reference, child_identity), packet)
             self.assertEqual(continuation_parent(packet, child_identity), parent)
-            carried = dict(packet, session_id=child, parent_session_id=parent)
+            carried = dict(packet, session_id=child, parent_session_id=parent,
+                           build_id=other_head, lineage_head='f' * 40)
             self.assertTrue(packet_keys_ok(carried))
             self.assertEqual(continuation_parent(carried, child_identity), parent)
             saves = root / 'saves'
@@ -1121,29 +1135,6 @@ class BrockSegmentTests(unittest.TestCase):
             (saves / 'adventure.b.json').write_bytes(b'{"slot":"b"}\n')
             (saves / 'adventure.a.json.sha256').write_text('not-copied')
             resume = {'build_id': build, 'session_id': parent, 'receipt': reference, 'saves': str(saves)}
-            for wrong in (other_head, other_source):
-                receipt.write_text(json.dumps(dict(packet, build_id=wrong)))
-                changed = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
-                with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
-                    read_receipt(changed, child_identity)
-                with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
-                    continuation_parent(dict(packet, build_id=wrong), child_identity)
-                data = root / ('data-' + wrong[:8])
-                data.mkdir()
-                with self.assertRaisesRegex(ProtocolError, 'resume build id does not match'):
-                    install_resume_saves(
-                        {'resume_from': dict(resume, build_id=wrong, receipt=changed)},
-                        child_identity, data, root)
-                self.assertEqual(list(data.iterdir()), [])
-            cerulean = {'schema': 1, 'kind': 'cerulean-saved', 'build_id': build,
-                        'session_id': parent, 'state': {'zone_id': 'pokered:CERULEAN_CITY'}}
-            receipt.write_text(json.dumps(cerulean))
-            cerulean_ref = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
-            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
-                read_receipt(cerulean_ref, child_identity)
-            receipt.write_text(json.dumps(packet))
-            reference = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
-            resume['receipt'] = reference
             data = root / 'data'
             data.mkdir()
             copied = install_resume_saves({'resume_from': resume}, child_identity, data, root)
@@ -1152,11 +1143,144 @@ class BrockSegmentTests(unittest.TestCase):
             self.assertEqual((data / 'adventure.b.json').read_bytes(), b'{"slot":"b"}\n')
             self.assertFalse((data / 'adventure.a.json.sha256').exists())
             self.assertEqual(child_identity['parent_session_id'], parent)
+
+            receipt.write_text(json.dumps(dict(packet, build_id=other_source, source_sha256='ab' * 32)))
+            changed = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(changed, child_identity)
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                continuation_parent(dict(packet, build_id=other_source, source_sha256='ab' * 32), child_identity)
+            refused = root / 'data-source'
+            refused.mkdir()
+            with self.assertRaisesRegex(ProtocolError, 'resume build id does not match'):
+                install_resume_saves(
+                    {'resume_from': dict(resume, build_id=other_source, receipt=changed)},
+                    child_identity, refused, root)
+            self.assertEqual(list(refused.iterdir()), [])
+
+            receipt.write_text(json.dumps(dict(packet, pdx_sha256=other_pdx)))
+            changed = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(changed, child_identity)
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                continuation_parent(dict(packet, pdx_sha256=other_pdx), child_identity)
+            refused = root / 'data-pdx'
+            refused.mkdir()
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                install_resume_saves(
+                    {'resume_from': dict(resume, receipt=changed)},
+                    child_identity, refused, root)
+            self.assertEqual(list(refused.iterdir()), [])
+
+            receipt.write_text(json.dumps(dict(packet, sdk_version='9.9.9')))
+            changed = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(changed, child_identity)
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                continuation_parent(dict(packet, sdk_version='9.9.9'), child_identity)
+
+            cerulean = {'schema': 1, 'kind': 'cerulean-saved', 'build_id': other_head,
+                        'session_id': parent, 'state': {'zone_id': 'pokered:CERULEAN_CITY'}}
+            receipt.write_text(json.dumps(cerulean))
+            cerulean_ref = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(cerulean_ref, child_identity)
+            receipt.write_text(json.dumps(packet))
+            reference = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            resume['receipt'] = reference
             scenario = brock_resume_scenario(2)
             scenario['resume_from'] = resume
             validate(scenario)
             with self.assertRaisesRegex(ProtocolError, 'prior saved journey receipt'):
                 validate(brock_resume_scenario(2))
+
+    def test_identity_stripped_pdx_ignores_stamps_and_an_old_receipt_follows_it(self):
+        import struct
+        import zlib
+        from tools.harness.restarting import pdx_digest, read_receipt
+
+        def pdz(entries):
+            out = bytearray(b'Playdate PDZ\0\0\0\0')
+            for name, body in entries:
+                out += struct.pack('<I', 1)
+                out += name.encode() + b'\0'
+                while len(out) % 4:
+                    out += b'\0'
+                raw = body.encode()
+                out += struct.pack('<I', len(raw))
+                out += zlib.compress(raw)
+            return bytes(out)
+
+        def bundle(path, stamp, game):
+            path.mkdir()
+            (path / 'pdxinfo').write_text('bundleID=%s\n' % stamp)
+            (path / 'main.pdz').write_bytes(pdz([
+                ('dev/harness_build', stamp),
+                ('main', game),
+            ]))
+            (path / 'note.txt').write_text('same')
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            root = Path(directory)
+            left = root / 'left.pdx'
+            right = root / 'right.pdx'
+            bundle(left, 'session-a', 'GAME')
+            bundle(right, 'session-b', 'GAME')
+            self.assertEqual(pdx_digest(left), pdx_digest(right))
+            changed = root / 'changed.pdx'
+            bundle(changed, 'session-a', 'GAME2')
+            self.assertNotEqual(pdx_digest(left), pdx_digest(changed))
+            broken = root / 'broken.pdx'
+            broken.mkdir()
+            (broken / 'main.pdz').write_bytes(b'Playdate PDZ\0\0\0\0junk')
+            with self.assertRaisesRegex(ProtocolError, 'unreadable'):
+                pdx_digest(broken)
+
+            source = 'ba' * 32
+            head = 'ab' * 20
+            other = 'cd' * 20
+            sdk = '3.1.2'
+            run = root / 'run'
+            proc = run / 'processes' / '0005'
+            proc.mkdir(parents=True)
+            (run / 'build.json').write_text(json.dumps({
+                'source_sha256': source, 'sdk_version': sdk, 'revision': head,
+            }))
+            saved = run / 'Harness.pdx'
+            bundle(saved, 'old-session', 'GAME')
+            digest = pdx_digest(saved)
+            packet = {
+                'schema': 1, 'kind': 'brock-saved',
+                'build_id': head + ':' + source, 'session_id': 'oldsession',
+                'state': {'zone_id': 'pokered:VIRIDIAN_FOREST'},
+            }
+            receipt = proc / 'journey-receipt.json'
+            receipt.write_text(json.dumps(packet))
+            reference = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            metadata = {
+                'build_id': other + ':' + source,
+                'session_id': 'newsession',
+                'source_sha256': source,
+                'sdk_version': sdk,
+                'bundle': str(saved),
+            }
+            self.assertEqual(read_receipt(reference, metadata), packet)
+            self.assertEqual(metadata['pdx_sha256'], digest)
+            metadata.pop('pdx_sha256')
+            metadata['bundle'] = str(changed)
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(reference, metadata)
+            metadata['bundle'] = str(saved)
+            metadata.pop('pdx_sha256', None)
+            metadata['sdk_version'] = '9.9.9'
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(reference, metadata)
+            metadata['sdk_version'] = sdk
+            metadata.pop('pdx_sha256', None)
+            metadata['source_sha256'] = 'ff' * 32
+            metadata['build_id'] = other + ':' + ('ff' * 32)
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(reference, metadata)
 
     def test_missing_container_sample_waits_through_create_and_one_boot_retry(self):
         from tools.harness.restarting import CONTAINER_BOOT_GRACE, boot_retry_allowed, sample_miss_counts
