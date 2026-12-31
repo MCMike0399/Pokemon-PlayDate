@@ -2389,6 +2389,54 @@ class BrockSegmentTests(unittest.TestCase):
                      if event["id"] == "pokered:MT_MOON_1F:objects:9")
         self.assertNotIn((stone["x"], stone["y"]), walking._route_blocks["pokered:MT_MOON_1F"])
 
+    def test_fossil_room_heals_at_cerulean_when_the_nerd_closes_the_cave(self):
+        import json
+        from pathlib import Path
+        from tools.harness.protocol import ProtocolError
+        from tools.harness.cerulean_journey import CeruleanJourney
+        repo = Path(__file__).resolve().parents[2]
+        models, manifest, compact = self._kanto_models()
+        export = json.loads((repo / "Source/dev/ceruleanJourney.json").read_text())
+        defeated = {trainer_id for trainer_id in export["trainers"]
+                    if trainer_id.startswith("pokered:MT_MOON_") or "ROUTE_3" in trainer_id}
+        journey = CeruleanJourney.for_segment(None, __import__("tempfile").mkdtemp(),
+                                              {"name": "brock-continue", "segment": "brock"})
+        journey.models = models
+        journey.map_manifest = manifest
+        journey.doors = compact["door_tiles"]
+        journey.source_trainers = export["trainers"]
+        journey.state = {
+            "zone_id": "pokered:MT_MOON_B2F",
+            "player": {"x": 12, "y": 7, "facing": "up"},
+            "npcs": [{"x": 13, "y": 7, "source_event_id": "pokered:MT_MOON_B2F:objects:1"}],
+            "session": {"flags": {
+                "trainers": {trainer_id: True for trainer_id in defeated},
+                "quest": {
+                    "EVENT_GOT_DOME_FOSSIL": True,
+                    "PICKUP:pokered:MT_MOON_1F:objects:9": True,
+                },
+            }},
+        }
+        journey._block_trainers()
+        with self.assertRaisesRegex(ProtocolError, "no bounded staged source route"):
+            journey.route_portal(journey.zone("MtMoonPokecenter"))
+        self.assertIsNotNone(journey.route_portal(journey.zone("CeruleanPokecenter")))
+        self.assertEqual(journey._reachable_center_name(), "CeruleanPokecenter")
+        journey.party = lambda: [{"hp": 44, "maxHP": 64, "species": "wartortle"}]
+        journey.quantity = lambda item: 0
+        healed = []
+        journey.heal_here = lambda name: healed.append(name)
+        self.assertTrue(journey.prepare_lead())
+        self.assertEqual(healed, ["CeruleanPokecenter"])
+        self.assertFalse(journey._healing)
+        # The south stairwell and the west 1F still use the Mt. Moon Center.
+        journey.state["player"] = {"x": 15, "y": 26, "facing": "up"}
+        self.assertEqual(journey._reachable_center_name(), "MtMoonPokecenter")
+        journey.state["zone_id"] = "pokered:MT_MOON_1F"
+        journey.state["player"] = {"x": 7, "y": 24, "facing": "left"}
+        journey.state["npcs"] = []
+        self.assertEqual(journey._reachable_center_name(), "MtMoonPokecenter")
+
     def test_cross_map_plan_keeps_only_the_route_maps(self):
         from tools.harness.cerulean_journey import route_sight_trainers
         moon = {

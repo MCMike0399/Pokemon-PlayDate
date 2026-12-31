@@ -1387,7 +1387,13 @@ class CeruleanJourney(BrockJourney):
             # leg from terrain, then replan with live occupancy on entering it.
             # A brock slice keeps later maps' sight blocked too, or the plan
             # walks into a trainer it meant to save for the next fight.
-            if self.config.get("segment") == "brock" and node != start:
+            # A later cell of the map we are already on still has the live
+            # actors. The Super Nerd's tile after the fossil is not his
+            # authored object cell, so route blocks alone walk through him.
+            brock = self.config.get("segment") == "brock"
+            if brock and zone == start[0]:
+                occupied = self.occupied()
+            elif brock:
                 occupied = set((getattr(self, "_route_blocks", None) or {}).get(zone, ()))
             else:
                 occupied = self.occupied() if node == start else set()
@@ -1651,10 +1657,36 @@ class CeruleanJourney(BrockJourney):
             return False
         self._healing = True
         try:
-            self.heal_here(nearest_center_name(self.state.get("zone_id")))
+            self.heal_here(self._reachable_center_name())
         finally:
             self._healing = False
         return True
+
+    def _reachable_center_name(self):
+        """The zone's Center when a route exists, otherwise the other one.
+
+        East of the Mt. Moon ledge the fossil room leaves toward Cerulean.
+        The Super Nerd, standing off his map tile, closes the walk back to
+        the west Center. The zone table still names Mt. Moon.
+        """
+        preferred = nearest_center_name(self.state.get("zone_id"))
+        if not getattr(self, "models", None):
+            return preferred
+        if getattr(self, "_route_blocks", None) is None and getattr(self, "source_trainers", None):
+            self._block_trainers()
+        names = (preferred,) + tuple(
+            name for name in ("MtMoonPokecenter", "CeruleanPokecenter") if name != preferred)
+        failure = None
+        for name in names:
+            try:
+                self.route_portal(self.zone(name))
+            except ProtocolError as error:
+                if not str(error).startswith("no bounded staged source route"):
+                    raise
+                failure = error
+                continue
+            return name
+        raise failure
 
     def heal_here(self, name):
         center = self.zone(name)
