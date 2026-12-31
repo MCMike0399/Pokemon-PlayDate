@@ -1736,18 +1736,22 @@ class CeruleanJourney(BrockJourney):
             try:
                 return BrockJourney.capture_presentation(self, label, kind)
             except ProtocolError as error:
-                # Blue's protected greyhair dither has no pose witness. The
-                # checker still reports that. A menu save in Cerulean is the
-                # non-blank panel, not a pass of that sprite.
-                if kind != "world" or not str(error).startswith(
-                        "unqualified source pose policy: SPRITE_BLUE "):
+                # Blue's protected greyhair dither has no pose witness, and a
+                # save on an empty street has no actor inside the frame. The
+                # checker still reports both. The menu save is the panel.
+                text = str(error)
+                blue = text.startswith("unqualified source pose policy: SPRITE_BLUE ")
+                empty = text == "Brock world capture lacks visible source actors"
+                if kind != "world" or not (blue or empty):
                     raise
                 from tools.harness.brock_capture import identify, qualify
                 path = self.frames_dir / (label + ".png")
                 proof = qualify(self.build_evidence, path, self.state, "world-basic")
                 proof.update(identify(self.client, self.state, label))
                 proof["path"] = path.name
-                proof["pose_unqualified"] = str(error)
+                proof["world_proof"] = text
+                if blue:
+                    proof["pose_unqualified"] = text
                 self.summary.setdefault("presentation_evidence", []).append(proof)
                 atomic_json(self.evidence / "journey-progress.json", self.summary)
                 return proof

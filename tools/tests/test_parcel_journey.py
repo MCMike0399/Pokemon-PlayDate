@@ -974,9 +974,11 @@ class BrockSegmentTests(unittest.TestCase):
             "unqualified source pose policy: SPRITE_BLUE stand down "
             "(protected greyhair/legacy-omitted) in pokered:CERULEAN_CITY:objects:1"
         )
+        empty = "Brock world capture lacks visible source actors"
+        messages = []
 
         def parent(self, label, kind):
-            raise ProtocolError(message)
+            raise ProtocolError(messages[-1])
 
         def qualify(build, png, state, kind):
             return {"kind": kind}
@@ -990,10 +992,16 @@ class BrockSegmentTests(unittest.TestCase):
             with patch.object(BrockJourney, "capture_presentation", parent), \
                     patch("tools.harness.brock_capture.qualify", qualify), \
                     patch("tools.harness.brock_capture.identify", identify):
+                messages.append(message)
                 proof = journey.capture_presentation("brock-game-saved", "world")
+                messages.append(empty)
+                quiet = journey.capture_presentation("brock-game-saved-empty", "world")
             self.assertEqual(proof["kind"], "world-basic")
             self.assertEqual(proof["pose_unqualified"], message)
-            self.assertEqual(journey.summary["presentation_evidence"], [proof])
+            self.assertEqual(quiet["kind"], "world-basic")
+            self.assertEqual(quiet["world_proof"], empty)
+            self.assertNotIn("pose_unqualified", quiet)
+            self.assertEqual(journey.summary["presentation_evidence"], [proof, quiet])
 
             def mismatch(self, label, kind):
                 raise ProtocolError("first-world PNG source pose mismatch: blue")
