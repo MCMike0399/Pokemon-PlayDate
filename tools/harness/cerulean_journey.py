@@ -569,6 +569,13 @@ def validate_export(export, source):
     return export
 
 
+def route_sight_trainers(trainers, zones):
+    """Trainers who stand on the maps a sight-free route actually crosses."""
+    zones = set(zones or ())
+    return [row for row in trainers or ()
+            if isinstance(row, dict) and row.get("map_id") in zones]
+
+
 def connection_projection(models, model, point, direction):
     cardinal = {"up": "north", "down": "south", "left": "west", "right": "east"}
     headers = [h for h in model.source_data["connections"] if h["direction"] == cardinal[direction]]
@@ -840,14 +847,24 @@ class CeruleanJourney(BrockJourney):
             trainers = [row for row in self.source_trainers.values() if row.get("map_id") == target_id]
             defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
             return plan_required_fights(model, self.position(), goal, trainers, defeated)
-        trainers = [row for row in self.source_trainers.values()
-                    if isinstance(row, dict) and isinstance(row.get("id"), str)]
+        roster = [row for row in self.source_trainers.values()
+                  if isinstance(row, dict) and isinstance(row.get("id"), str)]
         defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
         fought = []
         try:
+            # One sight-free route names the maps that can block it. Searching
+            # every Kanto trainer spends the slice clock before the first Rocket.
+            # Blocks still include every other sight line, so the walk does not.
+            sight_free = {row["id"] for row in roster}
+            self._route_zones = None
+            self._route_blocks = route_blocks(self.models, roster, sight_free)
+            if self._reach_cost(target_id, goal) is None:
+                raise ProtocolError("no trainer opens a path to the required goal")
+            zones = self._route_zones or {self.state.get("zone_id"), target_id}
+            trainers = route_sight_trainers(roster, zones)
             for _ in range(len(trainers) + 1):
                 done = defeated | set(fought)
-                self._route_blocks = route_blocks(self.models, trainers, done)
+                self._route_blocks = route_blocks(self.models, roster, done)
                 if self._reach_cost(target_id, goal) is not None:
                     return fought
                 best = None
@@ -860,7 +877,7 @@ class CeruleanJourney(BrockJourney):
                     sight = trainer_sight_cells(model, trainer)
                     if not sight:
                         continue
-                    self._route_blocks = route_blocks(self.models, trainers, done | {trainer["id"]})
+                    self._route_blocks = route_blocks(self.models, roster, done | {trainer["id"]})
                     cost = self._reach_cost(model.name, set(sight))
                     if cost is None:
                         continue
@@ -1227,6 +1244,12 @@ class CeruleanJourney(BrockJourney):
                 try:
                     extra = len(model.path(origin, goal, occupied)) if goal is not None else 0
                     self._route_steps = cost + extra
+                    zones = {start[0], target_id}
+                    for leg in itinerary:
+                        arrived = leg[3]
+                        if isinstance(arrived, tuple) and arrived and isinstance(arrived[0], str):
+                            zones.add(arrived[0])
+                    self._route_zones = zones
                     return itinerary[0] if itinerary else None
                 except ProtocolError:
                     pass

@@ -2139,6 +2139,19 @@ class BrockSegmentTests(unittest.TestCase):
         trainers25 = [row for row in export['trainers'].values() if row.get('map_id') == route25.name]
         self.assertEqual(plan_required_fights(route25, (0, 4), reciprocal_grass(route25), trainers25), [])
 
+    def test_cross_map_plan_keeps_only_the_route_maps(self):
+        from tools.harness.cerulean_journey import route_sight_trainers
+        moon = {
+            "pokered:MT_MOON_1F", "pokered:MT_MOON_B1F", "pokered:MT_MOON_B2F",
+        }
+        trainers = [
+            {"id": "pokered:MT_MOON_B2F:objects:2", "map_id": "pokered:MT_MOON_B2F"},
+            {"id": "pokered:ROUTE_24:objects:3", "map_id": "pokered:ROUTE_24"},
+            {"id": "pokered:CERULEAN_GYM:objects:2", "map_id": "pokered:CERULEAN_GYM"},
+        ]
+        chosen = route_sight_trainers(trainers, moon)
+        self.assertEqual([row["id"] for row in chosen], ["pokered:MT_MOON_B2F:objects:2"])
+
     def test_route_blocks_skip_rival_rows_without_a_tile(self):
         from tools.harness.brock_journey import route_blocks
         repo = Path(__file__).resolve().parents[2]
