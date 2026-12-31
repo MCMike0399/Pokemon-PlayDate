@@ -848,6 +848,137 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertFalse(growth_reaches_headroom(0, 699, 1000))
         self.assertTrue(growth_reaches_headroom(0, 700, 1000))
 
+    def test_segment_fight_cap_stops_at_six_or_sixty_percent(self):
+        from tools.harness.brock_journey import (
+            CATCH_SAVE_BYTES, FIGHT_STEP_BYTES, FIRST_INTRO_BYTES, SEGMENT_FIGHT_CAP,
+            BrockJourney, SegmentYield, segment_fight_cost, segment_fight_limit, segment_room_bytes,
+        )
+        # a1575d21 fight 8 and its catch-through-dialog, and the higher first intro.
+        self.assertEqual(FIGHT_STEP_BYTES, 4226247819 - 3804267282)
+        self.assertEqual(FIRST_INTRO_BYTES, 2195802030)
+        self.assertEqual(CATCH_SAVE_BYTES, 6039797760 - 4924180004)
+        self.assertGreaterEqual(FIGHT_STEP_BYTES, 4248796397 - 3835405795)
+        headroom = 7158722560
+        room = segment_room_bytes(headroom)
+        self.assertEqual(room, headroom * 60 // 100)
+        self.assertLessEqual(segment_fight_cost(3), room)
+        self.assertGreater(segment_fight_cost(4), room)
+        self.assertEqual(segment_fight_limit(headroom), 3)
+        self.assertLess(segment_fight_limit(headroom), SEGMENT_FIGHT_CAP)
+        wide = (segment_fight_cost(SEGMENT_FIGHT_CAP) * 100 + 59) // 60
+        self.assertEqual(segment_fight_limit(wide), SEGMENT_FIGHT_CAP)
+        tight = (segment_fight_cost(1) * 100 // 60) - 1
+        self.assertEqual(segment_fight_limit(tight), 0)
+        self.assertEqual(segment_fight_limit(None), SEGMENT_FIGHT_CAP)
+        self.assertIsNone(segment_fight_limit(True))
+        self.assertIsNone(segment_fight_limit(0))
+        self.assertIsNone(segment_fight_limit(-1))
+        self.assertIsNone(segment_fight_cost(True))
+        journey = BrockJourney.__new__(BrockJourney)
+        journey.config = {'segment': 'brock', 'segment_headroom': None}
+        journey.state = {'root': 'overworld'}
+        journey._slice_started = 0
+        journey._segment_fights = 0
+        journey._segment_yield_pending = False
+        journey._slice_due = lambda battle=False: False
+        journey.segment_gate()
+        journey._segment_fights = SEGMENT_FIGHT_CAP
+        with self.assertRaises(SegmentYield):
+            journey.segment_gate()
+        journey._segment_fights = 0
+        journey._segment_yield_pending = True
+        with self.assertRaises(SegmentYield):
+            journey.segment_gate()
+        journey.state = {'root': 'battle'}
+        journey.segment_gate()
+        journey._note_segment_fight({'kind': 'caught', 'won': True, 'blackout': False}, None)
+        self.assertTrue(journey._segment_yield_pending)
+        journey._segment_yield_pending = False
+        journey._segment_fights = 0
+        journey._note_segment_fight({'kind': 'victory', 'won': True, 'blackout': False}, 'BUG CATCHER')
+        self.assertTrue(journey._segment_yield_pending)
+        journey._segment_yield_pending = False
+        before = journey._segment_fights
+        journey._note_segment_fight({'kind': 'loss', 'won': False, 'blackout': True}, 'BUG CATCHER')
+        self.assertEqual(journey._segment_fights, before)
+        self.assertFalse(journey._segment_yield_pending)
+
+    def _run_acceptor(self):
+        from tools.harness.brock_journey import BrockJourney
+        journey = BrockJourney.__new__(BrockJourney)
+        journey.config = {'segment': 'brock', 'segment_headroom': None}
+        journey.summary = {'battles': []}
+        journey._segment_fights = 0
+        journey._segment_yield_pending = False
+        journey.capture_escape = False
+        journey.state = {}
+        return journey
+
+    def test_abra_teleport_is_an_enemy_left_run(self):
+        journey = self._run_acceptor()
+        journey.state = {
+            'root': 'overworld',
+            'last_battle_outcome': {
+                'kind': 'run', 'won': False, 'blackout': False,
+                'enemy_hp': 22, 'player_hp': 37, 'money_delta': 0, 'payout': 0,
+            },
+            'field_encounter': {'species': 'abra'},
+        }
+        self.assertEqual(
+            journey._accept_battle_run('preparation-1', None, None, 6596, []),
+            (False, False))
+        row = journey.summary['battles'][-1]
+        self.assertEqual(row['terminal'], {'kind': 'run', 'evidence': 'enemy left', 'species': 'abra'})
+        self.assertIs(row['outcome']['won'], False)
+        self.assertEqual(journey._segment_fights, 1)
+        self.assertFalse(journey._segment_yield_pending)
+        journey.state = {'root': 'dialog', 'last_battle_outcome': {'kind': 'run', 'won': False, 'blackout': False}}
+        self.assertIsNone(journey._accept_battle_run('preparation-1', None, None, 6596, []))
+        self.assertEqual(len(journey.summary['battles']), 1)
+        journey.state = {'root': 'overworld', 'last_battle_outcome': {'kind': 'run', 'won': True, 'blackout': False}}
+        self.assertIsNone(journey._accept_battle_run('preparation-1', None, None, 6596, []))
+        journey.state = {'root': 'overworld', 'last_battle_outcome': {'kind': 'run', 'won': False, 'blackout': True}}
+        self.assertIsNone(journey._accept_battle_run('preparation-1', None, None, 6596, []))
+        journey.state = {'root': 'overworld'}
+        self.assertIsNone(journey._accept_battle_run('preparation-1', None, None, 6596, []))
+        self.assertEqual(journey._segment_fights, 1)
+
+    def test_enemy_flee_counts_toward_the_cap_and_does_not_save_early(self):
+        from tools.harness.brock_journey import SEGMENT_FIGHT_CAP
+        journey = self._run_acceptor()
+        journey.state = {
+            'root': 'overworld',
+            'last_battle_outcome': {'kind': 'run', 'won': False, 'blackout': False, 'enemy_hp': 18, 'player_hp': 37},
+            'field_encounter': {'species': 'rattata'},
+        }
+        self.assertEqual(journey._accept_battle_run('preparation-2', None, None, 6596, []), (False, False))
+        self.assertEqual(journey.summary['battles'][-1]['terminal']['evidence'], 'enemy left')
+        self.assertEqual(journey.summary['battles'][-1]['terminal']['species'], 'rattata')
+        self.assertFalse(journey._segment_yield_pending)
+        for _ in range(SEGMENT_FIGHT_CAP - 2):
+            journey._accept_battle_run('preparation-2', None, None, 6596, [])
+            self.assertFalse(journey._segment_yield_pending)
+        journey._accept_battle_run('preparation-2', None, None, 6596, [])
+        self.assertEqual(journey._segment_fights, SEGMENT_FIGHT_CAP)
+        self.assertTrue(journey._segment_yield_pending)
+
+    def test_our_own_run_stays_the_capture_escape_record(self):
+        journey = self._run_acceptor()
+        journey.capture_escape = True
+        journey.state = {
+            'root': 'dialog',
+            'last_battle_outcome': {'kind': 'run', 'won': False, 'blackout': False},
+            'field_encounter': {'species': 'pidgey'},
+        }
+        choices = [{'move': 'run'}]
+        self.assertEqual(journey._accept_battle_run('preparation-3', None, None, 6596, choices), (False, False))
+        row = journey.summary['battles'][-1]
+        self.assertEqual(row['terminal'], {'kind': 'run', 'evidence': 'actual RUN input returned from battle'})
+        self.assertEqual(row['choices'], choices)
+        self.assertNotIn('species', row['terminal'])
+        self.assertEqual(journey._segment_fights, 1)
+        self.assertFalse(journey._segment_yield_pending)
+
     def test_interruptions_are_not_passes_or_game_failures(self):
         from tools.harness.restarting import interruption_result, memory_budget_tripped
         limit = 9 * 1024 ** 3
@@ -920,6 +1051,119 @@ class BrockSegmentTests(unittest.TestCase):
             [(item['path'], item['equals']) for item in awaited],
             [('title.phase', 'menu'), ('title.phase', 'continue-info'), ('root', 'overworld')],
         )
+
+    def test_continue_accepts_the_info_page_when_the_intro_already_finished(self):
+        from tools.harness.brock_journey import BrockJourney
+
+        class Client:
+            def __init__(self):
+                self.commands = []
+
+            def send(self, commands, timeout=60, max_frames=1800):
+                self.commands.extend(commands)
+
+                def awaited(path, value):
+                    return any(isinstance(item, dict) and item.get('op') == 'await'
+                               and item.get('path') == path and item.get('equals') == value
+                               for item in self.commands)
+
+                phase, root = 'continue-info', 'title'
+                if awaited('root', 'overworld'):
+                    phase, root = 'closed', 'overworld'
+                return {'snapshot': {
+                    'root': root,
+                    'title': {
+                        'phase': phase,
+                        'selected': 1,
+                        'menu': {'options': ['CONTINUE', 'NEW GAME', 'OPTION'], 'active': True},
+                    },
+                }}
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            client = Client()
+            journey = BrockJourney(client, directory, {'name': 'brock-continue', 'segment': 'brock'})
+            journey.present_title_menu()
+            self.assertEqual(journey.state['title']['phase'], 'continue-info')
+            journey.confirm_saved_continue()
+            self.assertEqual(journey.state['root'], 'overworld')
+        strings = [item for item in client.commands if isinstance(item, str)]
+        self.assertEqual(strings, [
+            'wait 260', 'press a', 'wait 30', 'press a', 'wait 45', 'press a',
+        ])
+        awaited = [item for item in client.commands if isinstance(item, dict)]
+        self.assertEqual(
+            [(item['path'], item['equals']) for item in awaited],
+            [('root', 'overworld')],
+        )
+
+    def test_blue_pose_policy_does_not_stop_the_cerulean_save(self):
+        from unittest.mock import patch
+        from tools.harness.brock_journey import BrockJourney
+        from tools.harness.cerulean_journey import CeruleanJourney
+        from tools.harness.protocol import ProtocolError
+        message = (
+            "unqualified source pose policy: SPRITE_BLUE stand down "
+            "(protected greyhair/legacy-omitted) in pokered:CERULEAN_CITY:objects:1"
+        )
+        empty = "Brock world capture lacks visible source actors"
+        messages = []
+
+        def parent(self, label, kind):
+            raise ProtocolError(messages[-1])
+
+        def qualify(build, png, state, kind):
+            return {"kind": kind}
+
+        def identify(client, state, label):
+            return {"request_id": "shot"}
+
+        with tempfile.TemporaryDirectory(dir="/var/tmp") as directory:
+            journey = CeruleanJourney.for_segment(
+                None, directory, {"name": "brock-continue", "segment": "brock"})
+            with patch.object(BrockJourney, "capture_presentation", parent), \
+                    patch("tools.harness.brock_capture.qualify", qualify), \
+                    patch("tools.harness.brock_capture.identify", identify):
+                messages.append(message)
+                proof = journey.capture_presentation("brock-game-saved", "world")
+                messages.append(empty)
+                quiet = journey.capture_presentation("brock-game-saved-empty", "world")
+            self.assertEqual(proof["kind"], "world-basic")
+            self.assertEqual(proof["pose_unqualified"], message)
+            self.assertEqual(quiet["kind"], "world-basic")
+            self.assertEqual(quiet["world_proof"], empty)
+            self.assertNotIn("pose_unqualified", quiet)
+            self.assertEqual(journey.summary["presentation_evidence"], [proof, quiet])
+
+            def mismatch(self, label, kind):
+                raise ProtocolError("first-world PNG source pose mismatch: blue")
+
+            with patch.object(BrockJourney, "capture_presentation", mismatch):
+                with self.assertRaisesRegex(ProtocolError, "pose mismatch"):
+                    journey.capture_presentation("brock-game-saved", "world")
+
+    def test_easing_camera_matches_the_rounded_draw_offset(self):
+        import tempfile
+        from PIL import Image
+        from tools.harness.motion_journey import rendered_camera_origin, verify_rendered_poses
+        from tools.harness.protocol import ProtocolError
+        from tools.tests.test_motion_source_render import SourcePoseTests
+        from tools.visual.event_art import raster
+        self.assertEqual(rendered_camera_origin({'x': 0, 'y': 464.58563232422}), (0, 465))
+        self.assertEqual(rendered_camera_origin({'x': 0, 'y': 464}), (0, 464))
+        self.assertEqual(rendered_camera_origin({'x': 16.5, 'y': -0.5}), (17, -1))
+        with tempfile.TemporaryDirectory() as folder:
+            root, png, state, strip = SourcePoseTests().stage(folder)
+            sprite = raster(strip['frames'][str(strip['standing']['down'])])
+            # Camera 16.585 draws one pixel above the integer-16 origin.
+            image = Image.new('RGBA', (400, 240), 'white')
+            image.alpha_composite(sprite, (160, 87))
+            image.save(png)
+            state['camera'] = {'x': 0, 'y': 16.58563232422}
+            proof = verify_rendered_poses(root, png, state)['actors'][0]
+            self.assertGreater(proof['opaque_pixels_checked'], 32)
+            state['camera'] = {'x': 0, 'y': 16}
+            with self.assertRaisesRegex(ProtocolError, 'source pose mismatch'):
+                verify_rendered_poses(root, png, state)
 
     def test_durable_hashes_keep_the_save_and_ignore_handshake_checksums(self):
         # Boot may rewrite handshake files. It may not rewrite a save.
@@ -1030,20 +1274,29 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertEqual(PHASE_NAMES[route + 1], 'forest-approach')
         self.assertEqual(LEGACY_SEGMENTS['forest'], 'forest-approach')
         self.assertNotIn('forest', PHASE_NAMES)
-        for name in ('route2-capture', 'forest-approach', 'forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr'):
-            self.assertIn(name, SLICE_ENDS)
-        self.assertNotIn('brock', SLICE_ENDS)
+        for name in ('route2-capture', 'forest-approach', 'forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr', 'brock', 'route3-2', 'misty'):
+            if name == 'misty':
+                self.assertNotIn(name, SLICE_ENDS)
+            else:
+                self.assertIn(name, SLICE_ENDS)
         self.assertNotIn('parcel-received', SLICE_ENDS)
+        self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('brock') + 1], 'route3-2')
+        self.assertEqual(PHASE_NAMES[-1], 'misty')
         base = {'schema': 1, 'kind': 'brock-saved', 'build_id': 'b', 'session_id': 's', 'state': {'zone_id': 'x'}}
         self.assertTrue(packet_keys_ok({**base, 'segment': 'route2-capture', 'segment_complete': False}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'forest'}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'forest-2'}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'misty', 'dev_sha256': 'ab' * 32}))
         self.assertFalse(packet_keys_ok({**base, 'segment': 'not-a-phase'}))
+        self.assertFalse(packet_keys_ok({**base, 'dev_sha256': 'zz' * 32}))
 
         with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
             journey = BrockJourney(FakeClient(), directory, {'name': 'brock-continue', 'segment': 'brock'})
             self.assertEqual(journey._resume_index({'segment': 'forest', 'segment_complete': False}), PHASE_NAMES.index('forest-approach'))
             self.assertEqual(journey._resume_index({'segment': 'route2-capture', 'segment_complete': False}), route)
+            self.assertEqual(journey._resume_index({'segment': 'brock', 'segment_complete': True}), PHASE_NAMES.index('route3-2'))
+            self.assertEqual(journey._resume_index({'segment': 'route3-2', 'segment_complete': False}), PHASE_NAMES.index('route3-2'))
+            self.assertEqual(journey._resume_index({'segment': 'misty', 'segment_complete': True}), len(PHASE_NAMES))
             ran = []
             saved = {}
             journey._resume_at = 0
@@ -1081,7 +1334,7 @@ class BrockSegmentTests(unittest.TestCase):
             journey._accept_witnesses = lambda: None
             journey.segment_run(new_game=False, booted=True)
             self.assertEqual(ran, ['brock'])
-            self.assertEqual(saved, {'segment': 'brock', 'complete': True})
+            self.assertEqual(saved, {'segment': 'route3-2', 'complete': False})
 
             journey.state = {'root': 'battle', 'overworld': 'explore'}
             with self.assertRaisesRegex(ProtocolError, 'menu save requires the field'):
@@ -1306,6 +1559,146 @@ class BrockSegmentTests(unittest.TestCase):
             metadata['build_id'] = other + ':' + ('ff' * 32)
             with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
                 read_receipt(reference, metadata)
+
+    def test_brock_segment_continue_uses_the_brock_receipt(self):
+        from tools.harness.brock_journey import BrockJourney
+        from tools.harness.cerulean_journey import CeruleanJourney
+        journey = CeruleanJourney.__new__(CeruleanJourney)
+        journey.config = {'name': 'brock-continue', 'segment': 'brock'}
+        seen = {}
+
+        def fake(self, prior):
+            seen['kind'] = prior.get('kind')
+            return 'brock-route'
+
+        original = BrockJourney.continue_saved
+        BrockJourney.continue_saved = fake
+        try:
+            self.assertEqual(journey.continue_saved({'schema': 1, 'kind': 'brock-saved'}), 'brock-route')
+        finally:
+            BrockJourney.continue_saved = original
+        self.assertEqual(seen['kind'], 'brock-saved')
+        journey.config = {'name': 'cerulean-continue'}
+        journey.client = type('Client', (), {'identity': {'build_id': 'head:source', 'session_id': 'session'}})()
+        with self.assertRaisesRegex(ProtocolError, 'Cerulean continuation'):
+            journey.continue_saved({'schema': 1, 'kind': 'brock-saved', 'build_id': 'other', 'session_id': 'nope'})
+
+    def test_shipped_identity_accepts_dev_only_and_refuses_a_game_byte(self):
+        import struct
+        import zlib
+        from tools.harness.brock_journey import continuation_parent
+        from tools.harness.restarting import (
+            dev_source_digest, install_resume_saves, pdx_digest, read_receipt, saved_shipped_game,
+            shipped_source_digest,
+        )
+
+        def pdz(entries):
+            out = bytearray(b'Playdate PDZ\0\0\0\0')
+            for name, body in entries:
+                out += struct.pack('<I', 1)
+                out += name.encode() + b'\0'
+                while len(out) % 4:
+                    out += b'\0'
+                raw = body if isinstance(body, bytes) else body.encode()
+                out += struct.pack('<I', len(raw))
+                out += zlib.compress(raw)
+            return bytes(out)
+
+        def write_tree(root, game, dev):
+            source = root / 'Source'
+            (source / 'dev').mkdir(parents=True)
+            (source / 'pdxinfo').write_text('name=Test\nbundleID=com.example.game\n')
+            (source / 'main.lua').write_text(game)
+            (source / 'dev' / 'harness.lua').write_text(dev)
+            bundle = root / 'Harness.pdx'
+            bundle.mkdir()
+            (bundle / 'pdxinfo').write_text('bundleID=session\n')
+            (bundle / 'main.pdz').write_bytes(pdz([
+                ('dev/harness_build', 'stamp'),
+                ('dev/harness', dev),
+                ('main', game),
+            ]))
+            (bundle / 'dev' / 'note.txt').parent.mkdir()
+            (bundle / 'dev' / 'note.txt').write_text(dev)
+
+        full = 'aa' * 32
+        other_full = 'bb' * 32
+        head = 'ab' * 20
+        new_head = 'cd' * 20
+        sdk = '3.1.2'
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            root = Path(directory)
+            producer = root / 'producer'
+            write_tree(producer, 'GAME', 'dev-old')
+            project = root / 'project'
+            write_tree(project, 'GAME', 'dev-new')
+            legacy_pdx = pdx_digest(producer / 'Harness.pdx')
+            shipped_pdx = pdx_digest(producer / 'Harness.pdx', shipped=True)
+            self.assertEqual(shipped_pdx, pdx_digest(project / 'Harness.pdx', shipped=True))
+            self.assertNotEqual(legacy_pdx, pdx_digest(project / 'Harness.pdx'))
+            shipped_source = shipped_source_digest(producer / 'Source')
+            self.assertEqual(shipped_source, shipped_source_digest(project / 'Source'))
+            self.assertNotEqual(dev_source_digest(producer / 'Source'), dev_source_digest(project / 'Source'))
+            (producer / 'build.json').write_text(json.dumps({
+                'source_sha256': full, 'sdk_version': sdk, 'original_pdxinfo': (producer / 'Source' / 'pdxinfo').read_text(),
+            }))
+            proc = producer / 'processes' / '0001'
+            proc.mkdir(parents=True)
+            packet = {
+                'schema': 1, 'kind': 'brock-saved', 'build_id': head + ':' + full, 'session_id': 'oldsession',
+                'state': {'zone_id': 'pokered:PEWTER_GYM'}, 'segment': 'brock', 'segment_complete': True,
+                'source_sha256': full, 'pdx_sha256': legacy_pdx, 'sdk_version': sdk,
+            }
+            receipt = proc / 'journey-receipt.json'
+            receipt.write_text(json.dumps(packet))
+            reference = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            metadata = {
+                'build_id': new_head + ':' + other_full, 'session_id': 'newsession',
+                'source_sha256': other_full, 'sdk_version': sdk,
+                'bundle': str(project / 'Harness.pdx'), 'project': str(project),
+            }
+            self.assertEqual(read_receipt(reference, metadata), packet)
+            self.assertEqual(saved_shipped_game(packet, receipt)['source_sha256'], shipped_source)
+            self.assertEqual(saved_shipped_game(packet, receipt)['pdx_sha256'], shipped_pdx)
+            identity = dict(metadata, shipped_game=saved_shipped_game(packet, receipt))
+            self.assertEqual(continuation_parent(packet, identity, str(receipt)), 'oldsession')
+            # dev_sha256 is recorded and is not what the compare uses.
+            stamped = dict(packet, dev_sha256='cd' * 32, source_sha256=shipped_source, pdx_sha256=shipped_pdx)
+            receipt.write_text(json.dumps(stamped))
+            reference = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            self.assertEqual(read_receipt(reference, metadata)['dev_sha256'], 'cd' * 32)
+            swapped = dict(stamped, dev_sha256='ef' * 32)
+            receipt.write_text(json.dumps(swapped))
+            reference = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            self.assertEqual(read_receipt(reference, metadata)['dev_sha256'], 'ef' * 32)
+
+            (project / 'Source' / 'main.lua').write_text('GAME-CHANGED')
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(reference, metadata)
+            (project / 'Source' / 'main.lua').write_text('GAME')
+            (project / 'Harness.pdx' / 'main.pdz').write_bytes(pdz([
+                ('dev/harness', 'dev-new'),
+                ('main', 'GAME-CHANGED'),
+            ]))
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(reference, metadata)
+
+            bare = root / 'bare-receipt.json'
+            bare.write_text(json.dumps(packet))
+            bare_ref = {'path': str(bare), 'sha256': hashlib.sha256(bare.read_bytes()).hexdigest()}
+            saves = root / 'saves'
+            saves.mkdir()
+            (saves / 'adventure.a.json').write_bytes(b'{}\n')
+            refused = root / 'data'
+            refused.mkdir()
+            with self.assertRaisesRegex(ProtocolError, 'resume build id does not match this process'):
+                install_resume_saves(
+                    {'resume_from': {
+                        'build_id': head + ':' + full, 'session_id': 'oldsession',
+                        'receipt': bare_ref, 'saves': str(saves),
+                    }},
+                    metadata, refused, root)
+            self.assertEqual(list(refused.iterdir()), [])
 
     def test_missing_container_sample_waits_through_create_and_one_boot_retry(self):
         from tools.harness.restarting import CONTAINER_BOOT_GRACE, boot_retry_allowed, sample_miss_counts
@@ -1765,6 +2158,751 @@ class BrockSegmentTests(unittest.TestCase):
             with self.assertRaisesRegex(ProtocolError, 'source pose mismatch'):
                 verify_rendered_poses(root, png, state)
 
+    def _stage_pose(self, root, relatives):
+        import shutil
+        repo = Path(__file__).resolve().parents[2]
+        hashes = {}
+        for relative in relatives:
+            target = root / 'Source' / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(repo / 'Source' / relative, target)
+            hashes[relative] = hashlib.sha256(target.read_bytes()).hexdigest()
+        (root / 'source-manifest.json').write_text(json.dumps(hashes))
+        return repo
+
+    def test_untalked_route3_youngster_uses_the_content_owner_shade(self):
+        from PIL import Image
+        from tools.harness.motion_journey import shade_raster, verify_rendered_poses
+        from tools.visual.event_art import raster
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            repo = Path(__file__).resolve().parents[2]
+            manifest = json.loads((repo / 'Source/data/sourceMaps.json').read_text())
+            entry = manifest['maps']['Route3']
+            relatives = [
+                'data/sourceMaps.json', entry['path'], 'data/sourceSlice/sprites.json',
+                'data/vermilionPreparation/packages.json',
+            ]
+            self._stage_pose(root, relatives)
+            definition = json.loads((root / 'Source' / entry['path']).read_text())
+            event = next(item for item in definition['events']['objects'] if item['id'].endswith(':objects:3'))
+            self.assertEqual(event['sprite'], 'SPRITE_YOUNGSTER')
+            sprites = json.loads((root / 'Source/data/sourceSlice/sprites.json').read_text())
+            strip = sprites['sprites'][event['sprite']]
+            frame = strip['standing']['down']
+            state = {
+                'zone_id': entry['id'], 'zone': entry['key'], 'camera': {'x': 0, 'y': 0},
+                'npcs': [{
+                    'source_event_id': event['id'], 'pixel_x': 160, 'pixel_y': 24,
+                    'facing': 'down', 'interacted': False,
+                    'motion': {'phase': 'static', 'tick': 0},
+                }],
+            }
+            png = root / 'world.png'
+            grid = strip['frames'][str(frame)]
+            image = Image.new('RGBA', (400, 240), 'white')
+            image.alpha_composite(shade_raster(grid), (160, 24))
+            image.save(png)
+            proof = verify_rendered_poses(root, png, state)['actors'][0]
+            self.assertEqual(proof['dither'], 'shade-phase-0')
+            self.assertEqual(proof['source_frame'], frame)
+            self.assertEqual(proof['opaque_pixels_checked'], 704)
+            event_art = Image.new('RGBA', (400, 240), 'white')
+            event_art.alpha_composite(raster(grid), (160, 24))
+            event_art.save(png)
+            with self.assertRaisesRegex(ProtocolError, 'source pose mismatch'):
+                verify_rendered_poses(root, png, state)
+            turned = Image.new('RGBA', (400, 240), 'white')
+            turned.alpha_composite(shade_raster(strip['frames'][str(strip['standing']['up'])]), (160, 24))
+            turned.save(png)
+            with self.assertRaisesRegex(ProtocolError, 'source pose mismatch'):
+                verify_rendered_poses(root, png, state)
+
+    def test_packages_record_keeps_untalked_pewter_on_event_art(self):
+        from PIL import Image
+        from tools.harness.motion_journey import shade_raster, verify_rendered_poses
+        from tools.visual.event_art import raster
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            repo = Path(__file__).resolve().parents[2]
+            manifest = json.loads((repo / 'Source/data/sourceMaps.json').read_text())
+            entry = manifest['maps']['PewterGym']
+            relatives = [
+                'data/sourceMaps.json', entry['path'], 'data/pewterSlice/sprites.json',
+                'data/vermilionPreparation/packages.json',
+            ]
+            self._stage_pose(root, relatives)
+            definition = json.loads((root / 'Source' / entry['path']).read_text())
+            event = next(item for item in definition['events']['objects'] if item['id'].endswith(':objects:1'))
+            sprites = json.loads((root / 'Source/data/pewterSlice/sprites.json').read_text())
+            strip = sprites['sprites'][sprites['mapping'][event['sprite']]['name']]
+            frame = strip['standing']['down']
+            state = {
+                'zone_id': entry['id'], 'zone': entry['key'], 'camera': {'x': 0, 'y': 0},
+                'npcs': [{
+                    'source_event_id': event['id'], 'pixel_x': 160, 'pixel_y': 24,
+                    'facing': 'down', 'interacted': False,
+                    'motion': {'phase': 'static', 'tick': 0},
+                }],
+            }
+            png = root / 'world.png'
+            grid = strip['frames'][str(frame)]
+            image = Image.new('RGBA', (400, 240), 'white')
+            image.alpha_composite(raster(grid), (160, 24))
+            image.save(png)
+            proof = verify_rendered_poses(root, png, state)['actors'][0]
+            self.assertEqual(proof['dither'], 'event-art')
+            self.assertGreater(proof['opaque_pixels_checked'], 32)
+            shade = Image.new('RGBA', (400, 240), 'white')
+            shade.alpha_composite(shade_raster(grid), (160, 24))
+            shade.save(png)
+            with self.assertRaisesRegex(ProtocolError, 'source pose mismatch'):
+                verify_rendered_poses(root, png, state)
+
+    def test_bellsprout_plan_uses_tackle_and_the_real_wartortle_line(self):
+        import time
+        from tools.harness.cerulean_journey import (
+            SPECIES_BASES, bellsprout_plan, calc_stats, gen5_damage, misty_margin,
+        )
+        ivs = {'hp': 22, 'atk': 9, 'def': 24, 'spa': 16, 'spd': 7, 'spe': 25}
+        evs = {'hp': 25, 'atk': 0, 'def': 53, 'spa': 1, 'spd': 0, 'spe': 28}
+        stats = calc_stats(SPECIES_BASES['wartortle'], 16, ivs, evs, 22)
+        self.assertEqual(stats, {'maxHP': 49, 'atk': 26, 'def': 36, 'spa': 28, 'spd': 34, 'spe': 25})
+        tackles = {gen5_damage(16, 50, 26, 44, roll, False, 1.0) for roll in range(85, 101)}
+        self.assertEqual(tackles, {5, 6})
+        beams = {gen5_damage(21, 65, 50, 34, roll, True, 0.5) for roll in range(85, 101)}
+        self.assertEqual(min(beams), 12)
+        self.assertEqual(max(beams), 15)
+        neutral = {key: 15 for key in ivs}
+        zeros = {key: 0 for key in ivs}
+        margin = misty_margin('bellsprout', 20, neutral, zeros, 0)
+        self.assertEqual(margin['foes'][0]['species'], 'staryu')
+        self.assertEqual(margin['foes'][0]['chosen_move'], 'tackle')
+        self.assertEqual(margin['foes'][0]['hp'], 41)
+        self.assertEqual(margin['foes'][0]['player_damage'], [26, 32])
+        self.assertLess(margin['minimum_rate'], 0.9)
+        self.assertIn('Bubble Beam', margin['harden'])
+        begun = time.perf_counter()
+        plan = bellsprout_plan({
+            'species': 'bellsprout', 'level': 12, 'nature_id': 0,
+            'individuals': {'ivs': neutral, 'evs': zeros},
+        })
+        self.assertLess(time.perf_counter() - begun, 2)
+        self.assertEqual(plan['level'], 23)
+        self.assertEqual(plan['species'], 'weepinbell')
+        self.assertEqual(plan['move'], 'vineWhip')
+        self.assertGreaterEqual(plan['minimum_rate'], 0.9)
+        self.assertEqual(plan['foes'][0]['chosen_move'], 'tackle')
+        strong = bellsprout_plan({
+            'species': 'bellsprout', 'level': 30, 'nature_id': 3,
+            'individuals': {'ivs': {key: 31 for key in ivs}, 'evs': zeros},
+        })
+        self.assertEqual(strong['level'], 30)
+        self.assertLessEqual(strong['level'], 33)
+        self.assertEqual(strong['move'], 'vineWhip')
+        self.assertGreaterEqual(strong['minimum_rate'], 0.9)
+
+    def _receipt_party(self):
+        def mon(species, level, nature, ivs, evs, moves):
+            return {
+                'species': species, 'level': level, 'nature_id': nature, 'moves': moves,
+                'individuals': {'ivs': ivs, 'evs': evs},
+            }
+        return [
+            mon('bellsprout', 13, 22,
+                {'hp': 12, 'atk': 26, 'def': 29, 'spa': 24, 'spd': 27, 'spe': 29},
+                {'hp': 1, 'atk': 1, 'def': 0, 'spa': 0, 'spd': 0, 'spe': 0},
+                ['vineWhip', 'growth', 'wrap']),
+            mon('rattata', 8, 11,
+                {'hp': 16, 'atk': 4, 'def': 16, 'spa': 18, 'spd': 11, 'spe': 23},
+                {'hp': 0, 'atk': 0, 'def': 0, 'spa': 1, 'spd': 0, 'spe': 2},
+                ['tackle', 'tailWhip', 'quickAttack']),
+            mon('wartortle', 26, 22,
+                {'hp': 22, 'atk': 9, 'def': 24, 'spa': 16, 'spd': 7, 'spe': 25},
+                {'hp': 37, 'atk': 49, 'def': 68, 'spa': 5, 'spd': 0, 'spe': 57},
+                ['tackle', 'bite', 'bubble', 'waterGun']),
+        ]
+
+    def test_receipt_party_clears_the_gym_without_a_grind(self):
+        from tools.harness.cerulean_journey import (
+            GYM_BASES, SPECIES_BASES, _line_at, calc_stats, party_gym_plan,
+        )
+        party = self._receipt_party()
+        wartortle = party[2]['individuals']
+        self.assertEqual(
+            calc_stats(SPECIES_BASES['wartortle'], 26, wartortle['ivs'], wartortle['evs'], 22),
+            {'maxHP': 74, 'atk': 43, 'def': 57, 'spa': 43, 'spd': 52, 'spe': 40})
+        bellsprout = party[0]['individuals']
+        self.assertEqual(
+            calc_stats(SPECIES_BASES['bellsprout'], 13, bellsprout['ivs'], bellsprout['evs'], 22)['maxHP'],
+            37)
+        rattata = party[1]['individuals']
+        self.assertEqual(
+            calc_stats(GYM_BASES['rattata'], 8, rattata['ivs'], rattata['evs'], 11)['maxHP'],
+            24)
+        plan = party_gym_plan(party)
+        self.assertTrue(plan['ready'])
+        self.assertEqual(plan['lead'], 'wartortle')
+        self.assertEqual(plan['level'], 26)
+        self.assertEqual(plan['minimum_rate'], 1.0)
+        self.assertIs(plan['potions'], False)
+        self.assertNotIn('grind_level', plan)
+        lines = {line['species']: line for line in plan['lines']}
+        self.assertLess(lines['bellsprout']['minimum_rate'], 0.9)
+        self.assertLess(lines['rattata']['minimum_rate'], 0.9)
+        self.assertEqual(lines['wartortle']['party_index'], 3)
+        battles = {battle['name']: battle for battle in lines['wartortle']['battles']}
+        self.assertEqual(battles['jr']['foes'], [{
+            'species': 'goldeen', 'level': 19, 'hp': 49,
+            'player_move': 'bite', 'chosen_move': 'peck',
+            'player_damage': [18, 22], 'foe_damage': [4, 5],
+        }])
+        self.assertEqual(battles['swimmer']['foes'], [
+            {'species': 'horsea', 'level': 16, 'hp': 38,
+             'player_move': 'bite', 'chosen_move': 'bubble',
+             'player_damage': [19, 23], 'foe_damage': [1, 2]},
+            {'species': 'shellder', 'level': 16, 'hp': 38,
+             'player_move': 'waterGun', 'chosen_move': 'tackle',
+             'player_damage': [18, 21], 'foe_damage': [4, 5]},
+        ])
+        self.assertEqual(battles['misty']['foes'], [
+            {'species': 'staryu', 'level': 18, 'hp': 41,
+             'player_move': 'bite', 'chosen_move': 'tackle',
+             'player_damage': [20, 24], 'foe_damage': [4, 5]},
+            {'species': 'starmie', 'level': 21, 'hp': 59,
+             'player_move': 'bite', 'chosen_move': 'tackle',
+             'player_damage': [26, 32], 'foe_damage': [7, 9]},
+        ])
+        for battle in battles.values():
+            self.assertEqual(battle['minimum_rate'], 1.0)
+            self.assertTrue(all(rate == 1.0 for rate in battle['rates'].values()))
+        solo = party_gym_plan([party[0]])
+        self.assertFalse(solo['ready'])
+        self.assertEqual(solo['grind_species'], 'bellsprout')
+        self.assertEqual(solo['grind_level'], 21)
+        self.assertIs(solo['potions'], False)
+        self.assertGreaterEqual(solo['minimum_rate'], 0.9)
+        self.assertEqual(_line_at(party[0], 21)['projected'], 'weepinbell')
+        self.assertFalse(_line_at(party[0], 20)['ready'])
+
+    def test_ready_wartortle_skips_the_grind(self):
+        from tools.harness.cerulean_journey import CeruleanJourney
+        party = self._receipt_party()
+        journey = CeruleanJourney.__new__(CeruleanJourney)
+        journey.summary = {}
+        journey.party = lambda: party
+        swapped = []
+
+        def field_swap(index, target=1):
+            swapped.append((index, target))
+            party.insert(target - 1, party.pop(index - 1))
+
+        journey.field_swap = field_swap
+
+        def grass(*args, **kwargs):
+            raise AssertionError('a ready line walked the grass')
+
+        journey._grass_until = grass
+        journey._phase_bellsprout_grind()
+        self.assertEqual(swapped, [(3, 1)])
+        self.assertEqual(party[0]['species'], 'wartortle')
+        self.assertTrue(journey.summary['misty_plan']['ready'])
+        self.assertEqual(journey.summary['misty_plan']['lead'], 'wartortle')
+
+    def test_cerulean_phases_buy_catch_and_grind_before_misty(self):
+        from tools.harness.brock_journey import PHASE_NAMES, SLICE_ENDS
+        from tools.harness.restarting import packet_keys_ok
+        order = (
+            'route3-3', 'pewter-side-center', 'moon-rocket', 'moon-fossil', 'route4',
+            'cerulean-heal', 'cerulean-mart', 'nugget-bridge', 'catch-bellsprout',
+            'bellsprout-grind', 'cerulean-center', 'gym-trainers', 'misty',
+        )
+        indexes = [PHASE_NAMES.index(name) for name in order]
+        self.assertEqual(indexes, sorted(indexes))
+        self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('brock') + 1], 'route3-2')
+        self.assertEqual(PHASE_NAMES[-1], 'misty')
+        self.assertNotIn('misty', SLICE_ENDS)
+        self.assertNotIn('nugget-rival', PHASE_NAMES)
+        for name in order[:-1]:
+            self.assertIn(name, SLICE_ENDS)
+        base = {'schema': 1, 'kind': 'brock-saved', 'build_id': 'b', 'session_id': 's', 'state': {'zone_id': 'x'}}
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'nugget-bridge', 'segment_complete': False}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'gym-trainers', 'segment_complete': False}))
+        self.assertFalse(packet_keys_ok({**base, 'segment': 'nugget-rival'}))
+
+    def _source_model(self, name):
+        from tools.harness.brock_journey import SourceGeometry
+        repo = Path(__file__).resolve().parents[2]
+        manifest = json.loads((repo / 'Source/data/sourceMaps.json').read_text())
+        compact = json.loads((repo / 'Source/data/sourceMapCache/compact.json').read_text())
+        entry = manifest['maps'][name]
+        raw = json.loads((repo / 'Source' / entry['path']).read_text())
+        desc = compact['maps'][name]
+        tiles = [[compact['tiles'][desc['palette'][int(row[x:x + 2], 16) - 1]]
+                  for x in range(0, len(row), 2)] for row in desc['tile_rows']]
+        collision = [[1 if str(y * entry['width'] + x + 1) in desc['blocked'] else tile['collision']
+                      for x, tile in enumerate(row)] for y, row in enumerate(tiles)]
+        events = {kind: [dict(event, x=event['x'] + entry['padding']) for event in values]
+                  for kind, values in raw['events'].items()}
+        model = SourceGeometry(
+            entry['id'], collision,
+            [[tile['terrain']['grass'] for tile in row] for row in tiles],
+            [[tile['terrain']['foot_tile'] for tile in row] for row in tiles],
+            raw['directional_rules']['ledges'], raw['directional_rules']['forbidden_tile_pairs'], events)
+        model.padding = entry['padding']
+        model.signs = {point for point in model.signs if model.collision[point[1]][point[0]]}
+        model.counter_feet = tuple(raw['tileset']['counter_tiles'])
+        return model
+
+    def test_route24_entrances_have_no_grass_lane_outside_sight(self):
+        from tools.harness.brock_journey import route_blocks, training_lane
+        repo = Path(__file__).resolve().parents[2]
+        export = json.loads((repo / 'Source/dev/ceruleanJourney.json').read_text())
+        model = self._source_model('Route24')
+        trainers = [row for row in export['trainers'].values() if row.get('map_id') == model.name]
+        blocked = route_blocks({model.name: model}, trainers, set())[model.name]
+        for origin in ((10, 35), (11, 35), (13, 35), (14, 35)):
+            with self.assertRaisesRegex(ProtocolError, 'no reachable reciprocal source grass lane'):
+                training_lane(model, origin, blocked)
+        route25 = self._source_model('Route25')
+        trainers25 = [row for row in export['trainers'].values() if row.get('map_id') == route25.name]
+        blocked25 = route_blocks({route25.name: route25}, trainers25, set())[route25.name]
+        self.assertEqual(training_lane(route25, (0, 4), blocked25), ((2, 4), (2, 5)))
+        for goal in ((19, 4), (19, 5), (19, 6)):
+            with self.assertRaisesRegex(ProtocolError, 'no source-valid Brock path'):
+                model.path((10, 35), {goal}, blocked)
+
+    def test_route24_from_cerulean_plans_the_bridge_then_reaches_grass(self):
+        from tools.harness.brock_journey import plan_required_fights, reciprocal_grass, route_blocks, training_lane
+        repo = Path(__file__).resolve().parents[2]
+        export = json.loads((repo / 'Source/dev/ceruleanJourney.json').read_text())
+        model = self._source_model('Route24')
+        trainers = [row for row in export['trainers'].values() if row.get('map_id') == model.name]
+        grass = reciprocal_grass(model)
+        expected = [f'pokered:ROUTE_24:objects:{index}' for index in (7, 6, 5, 4, 3)]
+        for origin in ((10, 35), (11, 35)):
+            plan = plan_required_fights(model, origin, grass, trainers)
+            self.assertEqual(plan, expected)
+            blocked = route_blocks({model.name: model}, trainers, set(plan))[model.name]
+            self.assertEqual(training_lane(model, origin, blocked), ((4, 18), (4, 19)))
+            self.assertEqual(plan_required_fights(model, origin, grass, trainers, set(plan)), [])
+        route25 = self._source_model('Route25')
+        trainers25 = [row for row in export['trainers'].values() if row.get('map_id') == route25.name]
+        self.assertEqual(plan_required_fights(route25, (0, 4), reciprocal_grass(route25), trainers25), [])
+        # The Cerulean Center tile is a wall on Route 24. Planning from it is
+        # the live stop after a heal. The phase walks back to the bridge first,
+        # and a tile already on the route does not.
+        beaten = set(expected)
+        with self.assertRaisesRegex(ProtocolError, 'no trainer opens a path to the required goal'):
+            plan_required_fights(model, (3, 3), grass, trainers, beaten)
+        import tempfile
+        from tools.harness.brock_journey import SegmentYield
+        from tools.harness.cerulean_journey import CeruleanJourney
+        import tools.harness.cerulean_journey as cerulean_journey
+        driver = CeruleanJourney.for_segment(
+            None, tempfile.mkdtemp(), {'name': 'brock-continue', 'segment': 'brock'})
+        driver.models = {model.name: model}
+        driver.source_trainers = {}
+        driver.zone = lambda name: model.name
+        driver._block_trainers = lambda spare=None: None
+        driver.state = {
+            'zone_id': 'pokered:CERULEAN_POKECENTER',
+            'player': {'x': 3, 'y': 3, 'facing': 'up'},
+        }
+        walked = []
+
+        def travel(zone, goal=None):
+            walked.append((zone, set(goal) if goal is not None else None))
+            raise SegmentYield()
+
+        driver.travel = travel
+        driver.defeated = lambda trainer_id: trainer_id != 'pokered:ROUTE_24:objects:1'
+        with self.assertRaises(SegmentYield):
+            driver._phase_nugget_bridge()
+        self.assertEqual(walked, [(model.name, {(10, 35), (11, 35)})])
+        driver.state = {'zone_id': model.name, 'player': {'x': 10, 'y': 19, 'facing': 'up'}}
+        walked.clear()
+        fought = []
+        driver.travel = lambda zone, goal=None: walked.append('back')
+        driver.fight = lambda trainer_id: fought.append(trainer_id)
+
+        def defeated(trainer_id):
+            if trainer_id == 'pokered:ROUTE_24:objects:1':
+                return trainer_id in fought
+            return True
+
+        driver.defeated = defeated
+        driver.flag = lambda name: bool(fought)
+        driver.quantity = lambda item: 1 if fought else 0
+        original_plan = cerulean_journey.plan_required_fights
+        original_grass = cerulean_journey.reciprocal_grass
+        cerulean_journey.plan_required_fights = lambda model, origin, goals, trainers, defeated: fought.append(origin) or []
+        cerulean_journey.reciprocal_grass = lambda model: {(4, 18)}
+        try:
+            driver._phase_nugget_bridge()
+        finally:
+            cerulean_journey.plan_required_fights = original_plan
+            cerulean_journey.reciprocal_grass = original_grass
+        self.assertEqual(walked, [])
+        self.assertEqual(fought, [(10, 19), 'pokered:ROUTE_24:objects:1'])
+
+    def test_lead_needs_seventy_percent_before_a_fight_or_a_floor(self):
+        from tools.harness.cerulean_journey import field_heal_choice, lead_ready
+        self.assertFalse(lead_ready(41, 59))
+        self.assertTrue(lead_ready(42, 59))
+        self.assertIsNone(field_heal_choice(42, 59, 0))
+        # 13 + 20 is still under 70%, so the Potion is kept and the Center heals.
+        self.assertEqual(field_heal_choice(13, 59, 0), ("center",))
+        self.assertEqual(field_heal_choice(13, 59, 1), ("center",))
+        self.assertEqual(field_heal_choice(13, 59, 2), ("potion", 2))
+        self.assertEqual(field_heal_choice(40, 59, 1), ("potion", 1))
+
+    def test_battle_potion_only_under_35_when_the_enemy_hit_could_ko(self):
+        from tools.harness.cerulean_journey import battle_potion_for_knockout
+        player = {"hp": 20, "maxHP": 59}
+        bag = {"quantities": {"potion": 1}}
+        enemy = {"attackerSide": "enemy", "lastDamage": 20}
+        self.assertEqual(battle_potion_for_knockout(player, bag, enemy), "potion")
+        # A critical hit is twice the observed damage.
+        self.assertEqual(battle_potion_for_knockout(player, bag, {"attackerSide": "enemy", "lastDamage": 11}), "potion")
+        self.assertIsNone(battle_potion_for_knockout(player, bag, {"attackerSide": "enemy", "lastDamage": 8}))
+        self.assertIsNone(battle_potion_for_knockout({"hp": 21, "maxHP": 59}, bag, enemy))
+        self.assertIsNone(battle_potion_for_knockout(player, bag, {"attackerSide": "player", "lastDamage": 40}))
+        self.assertIsNone(battle_potion_for_knockout(player, {"quantities": {"potion": 0}}, enemy))
+
+    def test_wounded_mt_moon_lead_detours_to_the_center(self):
+        import tempfile
+        from tools.harness.cerulean_journey import (
+            CeruleanJourney, SegmentYield, first_fossil_text, floor_stairs, nearest_center_name,
+        )
+        self.assertEqual(nearest_center_name("pokered:MT_MOON_1F"), "MtMoonPokecenter")
+        self.assertEqual(nearest_center_name("pokered:ROUTE_4"), "MtMoonPokecenter")
+        self.assertEqual(nearest_center_name("pokered:CERULEAN_CITY"), "CeruleanPokecenter")
+        self.assertTrue(floor_stairs("pokered:MT_MOON_1F", "pokered:MT_MOON_B1F"))
+        self.assertFalse(floor_stairs("pokered:MT_MOON_1F", "pokered:MT_MOON_POKECENTER"))
+        self.assertEqual(first_fossil_text()["choice"], "dome")
+        self.assertEqual(first_fossil_text()["text"], "DOME FOSSIL?")
+        self.assertEqual(first_fossil_text()["source_line"], 3)
+        driver = CeruleanJourney.for_segment(None, tempfile.mkdtemp(), {"name": "brock-continue", "segment": "brock"})
+        driver.state = {"zone_id": "pokered:MT_MOON_1F", "player": {"x": 7, "y": 24}}
+        driver.party = lambda: [{"hp": 13, "maxHP": 59, "species": "wartortle"}]
+        driver.quantity = lambda item: 0
+        healed = []
+        driver.heal_here = lambda name: healed.append(name)
+        self.assertTrue(driver.prepare_lead())
+        self.assertEqual(healed, ["MtMoonPokecenter"])
+        self.assertFalse(driver._healing)
+        driver._healing = True
+        healed.clear()
+        self.assertFalse(driver.prepare_lead())
+        self.assertEqual(healed, [])
+        driver._healing = False
+        driver.party = lambda: [{"hp": 59, "maxHP": 59, "species": "wartortle"}]
+        self.assertFalse(driver.prepare_lead())
+        stairs = []
+        driver._route_blocks = {}
+        driver.prepare_lead = lambda: stairs.append("center") or True
+        driver.route_portal = lambda target, goal: (
+            (7, 24), "warp", {"id": "stair"}, ("pokered:MT_MOON_B1F", (1, 1)))
+        with self.assertRaises(SegmentYield):
+            driver.travel("pokered:MT_MOON_B2F")
+        self.assertEqual(stairs, ["center"])
+        # A Center retreat that is already walking out climbs the stairs.
+        warped = []
+        driver._healing = True
+        driver.state = {"zone_id": "pokered:MT_MOON_B2F", "player": {"x": 15, "y": 27}}
+        driver.route_portal = lambda target, goal: (
+            None if warped else ((15, 27), "warp", {"id": "up"}, ("pokered:MT_MOON_B1F", (1, 1))))
+        driver.warp = lambda zone, event_id=None: warped.append(zone)
+        driver.travel("pokered:MT_MOON_POKECENTER")
+        self.assertEqual(warped, ["pokered:MT_MOON_B1F"])
+        self.assertEqual(stairs, ["center"])
+
+    def test_blackout_restarts_from_the_last_menu_save_and_does_not_save(self):
+        import tempfile
+        from tools.harness.brock_journey import BrockJourney, NaturalBlackout, PHASE_NAMES
+        from tools.harness.protocol import ProtocolError
+        from tools.harness.restarting import blackout_restart
+        self.assertTrue(blackout_restart(NaturalBlackout("genuine blackout; explicit recovery required"), True))
+        self.assertFalse(blackout_restart(ProtocolError("other"), True))
+        with self.assertRaisesRegex(ProtocolError, "blackout wrote a save"):
+            blackout_restart(NaturalBlackout("genuine blackout; explicit recovery required"), False)
+        journey = BrockJourney(None, tempfile.mkdtemp(), {"segment": "brock", "max_steps": 10})
+        journey._resume_at = PHASE_NAMES.index("moon-rocket")
+        saved = []
+        journey.save = lambda *args, **kwargs: saved.append("save")
+        journey.write_receipt = lambda *args, **kwargs: saved.append("receipt")
+
+        def fail(name):
+            raise NaturalBlackout("genuine blackout; explicit recovery required")
+
+        journey._run_phase = fail
+        with self.assertRaises(NaturalBlackout):
+            journey.segment_run(new_game=False, booted=True)
+        self.assertEqual(saved, [])
+
+    def test_b2f_stair_pocket_plans_the_rockets_on_the_other_side(self):
+        import json
+        from pathlib import Path
+        from tools.harness.brock_journey import ProtocolError, SourceGeometry, plan_required_fights
+        from tools.harness.cerulean_journey import CeruleanJourney
+        repo = Path(__file__).resolve().parents[2]
+        manifest = json.loads((repo / "Source/data/sourceMaps.json").read_text())
+        compact = json.loads((repo / "Source/data/sourceMapCache/compact.json").read_text())
+        models = {}
+        for name, entry in manifest["maps"].items():
+            raw = json.loads((repo / "Source" / entry["path"]).read_text())
+            desc = compact["maps"][name]
+            tiles = [[compact["tiles"][desc["palette"][int(row[x:x + 2], 16) - 1]]
+                      for x in range(0, len(row), 2)] for row in desc["tile_rows"]]
+            collision = [[1 if str(y * entry["width"] + x + 1) in desc["blocked"] else tile["collision"]
+                          for x, tile in enumerate(row)] for y, row in enumerate(tiles)]
+            events = {kind: [dict(event, x=event["x"] + entry["padding"]) for event in values]
+                      for kind, values in raw["events"].items()}
+            model = SourceGeometry(
+                entry["id"], collision,
+                [[tile["terrain"]["grass"] for tile in row] for row in tiles],
+                [[tile["terrain"]["foot_tile"] for tile in row] for row in tiles],
+                raw["directional_rules"]["ledges"], raw["directional_rules"]["forbidden_tile_pairs"], events)
+            model.signs = {point for point in model.signs if model.collision[point[1]][point[0]]}
+            model.source_data, model.descriptor = raw, desc
+            inert = set(desc.get("non_triggering_warps", {}))
+            model.warps.difference_update(
+                (event["x"], event["y"]) for event in events["warps"] if event["id"] in inert)
+            model.padding = entry["padding"]
+            models[entry["id"]] = model
+        export = json.loads((repo / "Source/dev/ceruleanJourney.json").read_text())
+        b2f = models["pokered:MT_MOON_B2F"]
+        here = [row for row in export["trainers"].values() if row.get("map_id") == b2f.name]
+        beaten = {"pokered:MT_MOON_B2F:objects:3"}
+        with self.assertRaisesRegex(ProtocolError, "no trainer opens a path to the required goal"):
+            plan_required_fights(b2f, (15, 26), {(13, 8)}, here, beaten)
+        defeated = {trainer_id for trainer_id in export["trainers"]
+                    if trainer_id.startswith("pokered:MT_MOON_1F:") or trainer_id in beaten
+                    or "ROUTE_3" in trainer_id}
+        driver = CeruleanJourney.for_segment(None, __import__("tempfile").mkdtemp(),
+                                             {"name": "brock-continue", "segment": "brock"})
+        driver.models = models
+        driver.map_manifest = manifest
+        driver.doors = compact["door_tiles"]
+        driver.source_trainers = export["trainers"]
+        driver.state = {
+            "zone_id": "pokered:MT_MOON_B2F",
+            "player": {"x": 15, "y": 26, "facing": "up"},
+            "npcs": [],
+            "session": {"flags": {"trainers": {trainer_id: True for trainer_id in defeated}}},
+        }
+        self.assertEqual(driver._required_fights("pokered:MT_MOON_B2F", {(13, 8)}), [
+            "pokered:MT_MOON_B2F:objects:4",
+            "pokered:MT_MOON_B2F:objects:5",
+            "pokered:MT_MOON_B2F:objects:2",
+        ])
+
+    def _kanto_models(self):
+        import json
+        from pathlib import Path
+        from tools.harness.brock_journey import SourceGeometry
+        repo = Path(__file__).resolve().parents[2]
+        manifest = json.loads((repo / "Source/data/sourceMaps.json").read_text())
+        compact = json.loads((repo / "Source/data/sourceMapCache/compact.json").read_text())
+        models = {}
+        for name, entry in manifest["maps"].items():
+            raw = json.loads((repo / "Source" / entry["path"]).read_text())
+            desc = compact["maps"][name]
+            tiles = [[compact["tiles"][desc["palette"][int(row[x:x + 2], 16) - 1]]
+                      for x in range(0, len(row), 2)] for row in desc["tile_rows"]]
+            collision = [[1 if str(y * entry["width"] + x + 1) in desc["blocked"] else tile["collision"]
+                          for x, tile in enumerate(row)] for y, row in enumerate(tiles)]
+            events = {kind: [dict(event, x=event["x"] + entry["padding"]) for event in values]
+                      for kind, values in raw["events"].items()}
+            model = SourceGeometry(
+                entry["id"], collision,
+                [[tile["terrain"]["grass"] for tile in row] for row in tiles],
+                [[tile["terrain"]["foot_tile"] for tile in row] for row in tiles],
+                raw["directional_rules"]["ledges"], raw["directional_rules"]["forbidden_tile_pairs"], events)
+            model.signs = {point for point in model.signs if model.collision[point[1]][point[0]]}
+            model.source_data, model.descriptor = raw, desc
+            inert = set(desc.get("non_triggering_warps", {}))
+            model.warps.difference_update(
+                (event["x"], event["y"]) for event in events["warps"] if event["id"] in inert)
+            model.padding = entry["padding"]
+            models[entry["id"]] = model
+        return models, manifest, compact
+
+    def test_collected_dome_fossil_opens_the_b2f_exit(self):
+        import json
+        from pathlib import Path
+        from tools.harness.brock_journey import ProtocolError, route_blocks
+        from tools.harness.cerulean_journey import CeruleanJourney
+        repo = Path(__file__).resolve().parents[2]
+        models, manifest, compact = self._kanto_models()
+        export = json.loads((repo / "Source/dev/ceruleanJourney.json").read_text())
+        b2f = models["pokered:MT_MOON_B2F"]
+        dome = "pokered:MT_MOON_B2F:objects:6"
+        helix = "pokered:MT_MOON_B2F:objects:7"
+        nerd = "pokered:MT_MOON_B2F:objects:1"
+        tiles = {event["id"]: (event["x"], event["y"]) for event in b2f.events["objects"]}
+        self.assertEqual(tiles[dome], (12, 6))
+        self.assertEqual(tiles[helix], (13, 6))
+        self.assertEqual(tiles[nerd], (12, 8))
+        closed = route_blocks({b2f.name: b2f}, [], set())[b2f.name]
+        opened = route_blocks({b2f.name: b2f}, [], set(), {dome})[b2f.name]
+        self.assertIn((12, 6), closed)
+        self.assertNotIn((12, 6), opened)
+        self.assertIn((13, 6), opened)
+        # The standing Super Nerd keeps his tile even if that id is listed.
+        stood = route_blocks(
+            {b2f.name: b2f},
+            [row for row in export["trainers"].values() if row.get("id") == nerd],
+            {nerd}, {nerd})[b2f.name]
+        self.assertIn((12, 8), stood)
+        defeated = {trainer_id for trainer_id in export["trainers"]
+                    if trainer_id.startswith("pokered:MT_MOON_") or "ROUTE_3" in trainer_id}
+        city = "pokered:CERULEAN_CITY"
+
+        def driver(quest):
+            journey = CeruleanJourney.for_segment(None, __import__("tempfile").mkdtemp(),
+                                                  {"name": "brock-continue", "segment": "brock"})
+            journey.models = models
+            journey.map_manifest = manifest
+            journey.doors = compact["door_tiles"]
+            journey.source_trainers = export["trainers"]
+            journey.state = {
+                "zone_id": "pokered:MT_MOON_B2F",
+                "player": {"x": 12, "y": 7, "facing": "up"},
+                "npcs": [],
+                "session": {"flags": {
+                    "trainers": {trainer_id: True for trainer_id in defeated},
+                    "quest": quest,
+                }},
+            }
+            return journey
+
+        blocked = driver({})
+        with self.assertRaisesRegex(ProtocolError, "no trainer opens a path to the required goal"):
+            blocked._required_fights(city)
+        walking = driver({
+            "EVENT_GOT_DOME_FOSSIL": True,
+            "PICKUP:pokered:MT_MOON_1F:objects:9": True,
+        })
+        plan = walking._required_fights(city)
+        self.assertIsInstance(plan, list)
+        self.assertFalse(any(trainer_id.startswith("pokered:MT_MOON_") for trainer_id in plan))
+        floor = walking._route_blocks["pokered:MT_MOON_B2F"]
+        self.assertNotIn((12, 6), floor)
+        self.assertIn((13, 6), floor)
+        self.assertIn((12, 8), floor)
+        stone = next(event for event in models["pokered:MT_MOON_1F"].events["objects"]
+                     if event["id"] == "pokered:MT_MOON_1F:objects:9")
+        self.assertNotIn((stone["x"], stone["y"]), walking._route_blocks["pokered:MT_MOON_1F"])
+
+    def test_fossil_room_heals_at_cerulean_when_the_nerd_closes_the_cave(self):
+        import json
+        from pathlib import Path
+        from tools.harness.protocol import ProtocolError
+        from tools.harness.cerulean_journey import CeruleanJourney
+        repo = Path(__file__).resolve().parents[2]
+        models, manifest, compact = self._kanto_models()
+        export = json.loads((repo / "Source/dev/ceruleanJourney.json").read_text())
+        defeated = {trainer_id for trainer_id in export["trainers"]
+                    if trainer_id.startswith("pokered:MT_MOON_") or "ROUTE_3" in trainer_id}
+        journey = CeruleanJourney.for_segment(None, __import__("tempfile").mkdtemp(),
+                                              {"name": "brock-continue", "segment": "brock"})
+        journey.models = models
+        journey.map_manifest = manifest
+        journey.doors = compact["door_tiles"]
+        journey.source_trainers = export["trainers"]
+        journey.state = {
+            "zone_id": "pokered:MT_MOON_B2F",
+            "player": {"x": 12, "y": 7, "facing": "up"},
+            "npcs": [{"x": 13, "y": 7, "source_event_id": "pokered:MT_MOON_B2F:objects:1"}],
+            "session": {"flags": {
+                "trainers": {trainer_id: True for trainer_id in defeated},
+                "quest": {
+                    "EVENT_GOT_DOME_FOSSIL": True,
+                    "PICKUP:pokered:MT_MOON_1F:objects:9": True,
+                },
+            }},
+        }
+        journey._block_trainers()
+        with self.assertRaisesRegex(ProtocolError, "no bounded staged source route"):
+            journey.route_portal(journey.zone("MtMoonPokecenter"))
+        self.assertIsNotNone(journey.route_portal(journey.zone("CeruleanPokecenter")))
+        self.assertEqual(journey._reachable_center_name(), "CeruleanPokecenter")
+        journey.party = lambda: [{"hp": 44, "maxHP": 64, "species": "wartortle"}]
+        journey.quantity = lambda item: 0
+        healed = []
+        journey.heal_here = lambda name: healed.append(name)
+        self.assertTrue(journey.prepare_lead())
+        self.assertEqual(healed, ["CeruleanPokecenter"])
+        self.assertFalse(journey._healing)
+        # The south stairwell and the west 1F still use the Mt. Moon Center.
+        journey.state["player"] = {"x": 15, "y": 26, "facing": "up"}
+        self.assertEqual(journey._reachable_center_name(), "MtMoonPokecenter")
+        journey.state["zone_id"] = "pokered:MT_MOON_1F"
+        journey.state["player"] = {"x": 7, "y": 24, "facing": "left"}
+        journey.state["npcs"] = []
+        self.assertEqual(journey._reachable_center_name(), "MtMoonPokecenter")
+
+    def test_cross_map_plan_keeps_only_the_route_maps(self):
+        from tools.harness.cerulean_journey import route_sight_trainers
+        moon = {
+            "pokered:MT_MOON_1F", "pokered:MT_MOON_B1F", "pokered:MT_MOON_B2F",
+        }
+        trainers = [
+            {"id": "pokered:MT_MOON_B2F:objects:2", "map_id": "pokered:MT_MOON_B2F"},
+            {"id": "pokered:ROUTE_24:objects:3", "map_id": "pokered:ROUTE_24"},
+            {"id": "pokered:CERULEAN_GYM:objects:2", "map_id": "pokered:CERULEAN_GYM"},
+        ]
+        chosen = route_sight_trainers(trainers, moon)
+        self.assertEqual([row["id"] for row in chosen], ["pokered:MT_MOON_B2F:objects:2"])
+
+    def test_route_blocks_skip_rival_rows_without_a_tile(self):
+        from tools.harness.brock_journey import route_blocks
+        repo = Path(__file__).resolve().parents[2]
+        export = json.loads((repo / 'Source/dev/ceruleanJourney.json').read_text())
+        model = self._source_model('CeruleanCity')
+        rival = export['rivals']['pokered:CERULEAN_CITY:objects:1']['squirtle']
+        self.assertNotIn('x', rival)
+        self.assertEqual(rival.get('map_id'), model.name)
+        trainers = [row for row in export['trainers'].values() if row.get('map_id') == model.name]
+        trainers.append(rival)
+        blocked = route_blocks({model.name: model}, trainers, set())[model.name]
+        objects = {(event['x'], event['y']) for event in model.events['objects']}
+        self.assertTrue(objects <= blocked)
+        placed = next(row for row in trainers if type(row.get('x')) is int)
+        self.assertIn((placed['x'] + model.padding, placed['y']), blocked)
+
+    def test_gym_plans_the_jr_trainer_before_misty(self):
+        from tools.harness.brock_journey import plan_required_fights, route_blocks
+        repo = Path(__file__).resolve().parents[2]
+        export = json.loads((repo / 'Source/dev/ceruleanJourney.json').read_text())
+        model = self._source_model('CeruleanGym')
+        trainers = [row for row in export['trainers'].values() if row.get('map_id') == model.name]
+        misty = next(event for event in model.events['objects'] if event['id'].endswith(':objects:1'))
+        approaches = set(model.approaches((misty['x'], misty['y'])))
+        junior = 'pokered:CERULEAN_GYM:objects:2'
+        for origin in ((5, 13), (6, 13)):
+            plan = plan_required_fights(model, origin, approaches, trainers)
+            self.assertEqual(plan, [junior])
+            blocked = route_blocks({model.name: model}, trainers, set(plan))[model.name]
+            model.path(origin, approaches, blocked)
+            self.assertEqual(plan_required_fights(model, origin, approaches, trainers, {junior}), [])
+
+    def test_misty_approaches_are_inside_the_other_gym_trainer_sight(self):
+        from tools.harness.brock_journey import route_blocks
+        repo = Path(__file__).resolve().parents[2]
+        export = json.loads((repo / 'Source/dev/ceruleanJourney.json').read_text())
+        model = self._source_model('CeruleanGym')
+        trainers = [row for row in export['trainers'].values() if row.get('map_id') == model.name]
+        blocked = route_blocks({model.name: model}, trainers, set())[model.name]
+        misty = next(event for event in model.events['objects'] if event['id'].endswith(':objects:1'))
+        approaches = set(model.approaches((misty['x'], misty['y'])))
+        self.assertTrue(approaches)
+        for origin in ((5, 13), (6, 13)):
+            with self.assertRaisesRegex(ProtocolError, 'no source-valid Brock path'):
+                model.path(origin, approaches, blocked)
+
     def test_rate_drops_a_collapsed_teardown_sample_and_never_publishes_zero(self):
         from tools.harness.restarting import bytes_per_minute
         grown = [
@@ -1797,6 +2935,87 @@ class BrockSegmentTests(unittest.TestCase):
             {'t': 11, 'simulator_bytes': 1},
         ]
         self.assertIsNone(bytes_per_minute(short_tail))
+
+    def test_text_confirmed_fight_backs_out_before_a_low_hp_ball(self):
+        # Route 24 left the command menu closed behind "SP. ATK rose!".
+        # The A that cleared it also confirmed FIGHT, and Bubble KO'd the
+        # Bellsprout from 12/38 and from 4/38. Back out, then throw.
+        from tools.harness.brock_journey import BrockJourney
+        from tools.tests import _env as host_env
+        journey = BrockJourney(None, str(host_env.scratch_dir('brock')), {})
+        journey.training_mode = 'capture'
+        journey.capture_pending = True
+        members = [{'species': 'wartortle', 'hp': 28, 'maxHP': 74}]
+        stock = {'money': 6596, 'quantities': {'pokeBall': 15}, 'slots': [{'id': 'pokeBall', 'quantity': 15}]}
+        move = {
+            'key': 'bubble', 'index': 1, 'pp': 30, 'power': 20, 'accuracy': 100,
+            'effective_accuracy': 100, 'category': 'special', 'effectiveness': 0.5,
+            'stab': 1.5, 'attack': 40, 'defense': 17,
+        }
+        battle = {
+            'trainerName': None, 'phase': 'command', 'inMoveSelect': False,
+            'message': "BELLSPROUT's SP. ATK rose!", 'outcome': 'ongoing', 'introPhase': 'ready',
+            'menu': {'active': False, 'selected': 1, 'options': ['FIGHT', 'BAG', 'POKEMON', 'RUN'], 'columns': 2},
+            'moveMenu': {'active': False, 'selected': 1, 'columns': 1},
+            'player': {'level': 26, 'hp': 28, 'maxHP': 74, 'species': 'wartortle', 'stat_stages': {'acc': 0}},
+            'enemy': {'species': 'bellsprout', 'level': 13, 'hp': 12, 'maxHP': 38},
+            'legal_moves': [move],
+        }
+        journey.state = {'root': 'battle', 'battle': battle, 'session': {'party': {'active': 1}}}
+        journey.party = lambda: members
+        journey.inventory = lambda: stock
+        journey.quantity = lambda item: stock['quantities'].get(item, 0)
+        journey.checkpoint = lambda label: None
+        journey.select = lambda *args: None
+        commands = []
+
+        def send(*cmds, **kwargs):
+            commands.extend(cmds)
+            text = [cmd for cmd in cmds if isinstance(cmd, str)]
+            if 'press b' in text and battle.get('inMoveSelect'):
+                battle['inMoveSelect'] = False
+                battle['menu']['active'] = True
+                return journey.state
+            if any(cmd == 'press a' for cmd in text) and not battle['menu']['active'] and not battle.get('inMoveSelect'):
+                battle['inMoveSelect'] = True
+                battle['menu']['active'] = True
+                battle['moveMenu']['active'] = True
+                return journey.state
+            if (any(cmd == 'press a' for cmd in text) and battle['menu']['active']
+                    and not battle.get('inMoveSelect') and journey.state['root'] == 'battle'
+                    and 'capture_result' not in battle):
+                journey.state['root'] = 'bag'
+                return journey.state
+            if any(cmd == 'press a' for cmd in text) and journey.state['root'] == 'bag':
+                stock['quantities']['pokeBall'] -= 1
+                battle['capture_result'] = {'caught': True, 'checks': 3}
+                members.append({'species': 'bellsprout', 'hp': 12, 'maxHP': 38})
+                journey.state['root'] = 'battle'
+                battle['phase'] = 'ended'
+                battle['outcome'] = 'caught'
+                journey.state['last_battle_outcome'] = {
+                    'kind': 'caught', 'won': True, 'blackout': False, 'player_hp': 28, 'enemy_hp': 12,
+                }
+                return journey.state
+            if battle.get('phase') == 'ended' and any(cmd == 'press a' for cmd in text):
+                journey.state['root'] = 'overworld'
+            return journey.state
+
+        journey.send = send
+        won, fainted = journey.battle('preparation-1')
+        self.assertTrue(won)
+        self.assertFalse(fainted)
+        self.assertFalse(journey.capture_pending)
+        self.assertEqual(stock['quantities']['pokeBall'], 14)
+        backed_out = commands.index('press b')
+        self.assertIn('press a', commands[:backed_out])
+        self.assertIn('press a', commands[backed_out + 1:])
+        healthy = dict(battle, phase='command', inMoveSelect=True, outcome='ongoing')
+        healthy['enemy'] = {'species': 'bellsprout', 'level': 13, 'hp': 38, 'maxHP': 38}
+        healthy['menu'] = {'active': True, 'selected': 1, 'options': ['FIGHT', 'BAG', 'POKEMON', 'RUN'], 'columns': 2}
+        journey.capture_pending = True
+        journey.state['root'] = 'battle'
+        self.assertFalse(journey._capture_back_to_menu(healthy))
 
 
 if __name__ == "__main__":

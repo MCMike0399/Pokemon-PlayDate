@@ -158,7 +158,8 @@ def packet_keys_ok(packet):
     if not extra:
         return True
     allowed = {'segment', 'segment_complete', 'witnesses', 'parent_session_id',
-               'lineage_head', 'source_sha256', 'pdx_sha256', 'sdk_version'}
+               'lineage_head', 'source_sha256', 'pdx_sha256', 'sdk_version',
+               'dev_sha256'}
     if packet.get('kind') != 'brock-saved' or extra - allowed:
         return False
     if 'segment' in packet and packet['segment'] not in _brock_phase_names():
@@ -179,6 +180,9 @@ def packet_keys_ok(packet):
         sdk = packet['sdk_version']
         if not isinstance(sdk, str) or not sdk or any(char.isspace() for char in sdk) or len(sdk) > 32:
             return False
+    # dev_sha256 is lineage only. It never decides whether a save resumes.
+    if 'dev_sha256' in packet and not _hex_token(packet['dev_sha256'], 64):
+        return False
     if 'witnesses' in packet:
         witnesses = packet['witnesses']
         names = {'capture', 'preparation_switch', 'forest_potion'}
@@ -251,8 +255,13 @@ def _pdz_entries(data):
     return entries
 
 
-def pdx_digest(bundle):
-    """Hash the compiled game. Identity stamps are omitted so HEAD can move."""
+def pdx_digest(bundle, shipped=False):
+    """Hash the compiled game. Identity stamps are omitted so HEAD can move.
+
+    shipped=True also omits every dev/ entry. The harness bundle compiles
+    Source/dev/harness.lua into main.pdz, so a dev-only edit changes the
+    legacy digest and must not refuse a save. A non-dev byte still does.
+    """
     root = Path(bundle)
     if root.is_symlink() or not root.is_dir():
         raise ProtocolError('compiled pdx is missing')
@@ -260,7 +269,7 @@ def pdx_digest(bundle):
     files = [path for path in root.rglob('*') if path.is_file() and not path.is_symlink()]
     for path in sorted(files, key=lambda item: item.relative_to(root).as_posix()):
         relative = path.relative_to(root).as_posix()
-        if relative in _PDX_SKIP:
+        if relative in _PDX_SKIP or (shipped and _dev_relative(relative)):
             continue
         raw = path.read_bytes()
         if raw.startswith(b'Playdate PDZ'):
@@ -269,7 +278,7 @@ def pdx_digest(bundle):
             except (ValueError, UnicodeError) as error:
                 raise ProtocolError('compiled pdx is unreadable') from error
             for name, body in entries:
-                if name in _PDZ_SKIP:
+                if name in _PDZ_SKIP or (shipped and _dev_relative(name)):
                     continue
                 digest.update(relative.encode())
                 digest.update(b'\0')
@@ -283,6 +292,165 @@ def pdx_digest(bundle):
             digest.update(raw)
             digest.update(b'\0')
     return digest.hexdigest()
+
+
+def _dev_relative(relative):
+    return relative == 'dev' or relative.startswith('dev/')
+
+
+def _source_files(source_dir):
+    root = Path(source_dir)
+    if root.is_symlink() or not root.is_dir():
+        raise ProtocolError('shipped Source is missing')
+    files = []
+    for path in sorted(root.rglob('*')):
+        if path.is_symlink() or not path.is_file():
+            continue
+        relative = path.relative_to(root).as_posix()
+        if _dev_relative(relative) or relative.startswith('data/harness-suite-source/'):
+            continue
+        files.append((relative, path))
+    return files
+
+
+def shipped_source_digest(source_dir, original_pdxinfo=None):
+    """Hash Source without Source/dev. Session pdxinfo is put back first."""
+    digest = hashlib.sha256()
+    for relative, path in _source_files(source_dir):
+        if relative == 'pdxinfo' and original_pdxinfo is not None:
+            data = original_pdxinfo.encode() if isinstance(original_pdxinfo, str) else original_pdxinfo
+        else:
+            data = path.read_bytes()
+        digest.update(('Source/' + relative).encode())
+        digest.update(b'\0')
+        digest.update(data)
+    return digest.hexdigest()
+
+
+def dev_source_digest(source_dir):
+    """Hash Source/dev for the lineage. harness_build.lua is per session."""
+    root = Path(source_dir)
+    if root.is_symlink() or not root.is_dir():
+        return None
+    digest = hashlib.sha256()
+    found = False
+    for path in sorted(root.rglob('*')):
+        if path.is_symlink() or not path.is_file():
+            continue
+        relative = path.relative_to(root).as_posix()
+        if not relative.startswith('dev/') or relative == 'dev/harness_build.lua':
+            continue
+        found = True
+        digest.update(('Source/' + relative).encode())
+        digest.update(b'\0')
+        digest.update(path.read_bytes())
+    if not found:
+        return None
+    return digest.hexdigest()
+
+
+def shipped_game_from_tree(source_dir, bundle, sdk, original_pdxinfo=None):
+    if not _sdk_text(sdk):
+        return None
+    try:
+        source = shipped_source_digest(source_dir, original_pdxinfo)
+        pdx = pdx_digest(bundle, shipped=True)
+    except (OSError, ProtocolError):
+        return None
+    if not (_hex_token(source, 64) and _hex_token(pdx, 64)):
+        return None
+    return {'source_sha256': source, 'pdx_sha256': pdx, 'sdk_version': sdk}
+
+
+def current_shipped_game(metadata):
+    """Shipped Source, shipped pdx, and SDK of the build that is about to run."""
+    if not isinstance(metadata, dict):
+        return None
+    bundle = metadata.get('bundle')
+    if not isinstance(bundle, str) or not bundle:
+        return None
+    root = Path(bundle).parent
+    staged = root / 'Source'
+    project = metadata.get('project')
+    original = metadata.get('original_pdxinfo')
+    if staged.is_dir() and not staged.is_symlink():
+        return shipped_game_from_tree(staged, bundle, metadata.get('sdk_version'), original)
+    if isinstance(project, str) and (Path(project) / 'Source').is_dir():
+        return shipped_game_from_tree(Path(project) / 'Source', bundle, metadata.get('sdk_version'))
+    return None
+
+
+def _producer_root(receipt_path):
+    path = Path(receipt_path) if receipt_path is not None else None
+    if path is None:
+        return None
+    process_dir = path.parent
+    processes = process_dir.parent
+    run_root = processes.parent
+    if processes.name != 'processes' or not process_dir.name.isdigit():
+        return None
+    return run_root
+
+
+def saved_shipped_game(packet, receipt_path):
+    """Shipped triple of the run that wrote the receipt.
+
+    A legacy receipt stores the full Source fingerprint and the pdx digest
+    that includes dev/harness. Those stamps still have to match the producer
+    files, so a swapped pdx is refused. The value compared to the new build
+    is recomputed with dev left out. A receipt that carries dev_sha256 already
+    stores the shipped triple; the producer files must match it, and the dev
+    hash itself is not compared.
+    """
+    if not isinstance(packet, dict):
+        return None
+    root = _producer_root(receipt_path)
+    if root is None:
+        return None
+    build_path = root / 'build.json'
+    bundle = root / 'Harness.pdx'
+    source_dir = root / 'Source'
+    if any(path.is_symlink() for path in (build_path, bundle, source_dir)):
+        return None
+    if not build_path.is_file() or not bundle.is_dir() or not source_dir.is_dir():
+        return None
+    try:
+        meta = json.loads(build_path.read_text())
+    except (OSError, UnicodeError, ValueError):
+        return None
+    if not isinstance(meta, dict) or not _sdk_text(meta.get('sdk_version')):
+        return None
+    full = source_hash_of(packet.get('build_id'))
+    recorded = meta.get('source_sha256')
+    if not full or (recorded is not None and recorded != full):
+        return None
+    legacy = 'dev_sha256' not in packet
+    if legacy:
+        stamped = packet.get('source_sha256')
+        if stamped is not None and stamped != full:
+            return None
+        if packet.get('sdk_version') not in (None, meta.get('sdk_version')):
+            return None
+        if packet.get('pdx_sha256') is not None:
+            try:
+                if packet.get('pdx_sha256') != pdx_digest(bundle):
+                    return None
+            except ProtocolError:
+                return None
+    try:
+        shipped = shipped_game_from_tree(source_dir, bundle, meta.get('sdk_version'), meta.get('original_pdxinfo'))
+    except (OSError, ProtocolError):
+        return None
+    if shipped is None:
+        return None
+    if not legacy:
+        if packet.get('source_sha256') != shipped['source_sha256']:
+            return None
+        if packet.get('pdx_sha256') != shipped['pdx_sha256']:
+            return None
+        if packet.get('sdk_version') != shipped['sdk_version']:
+            return None
+    return shipped
 
 
 def _explicit_game(packet):
@@ -370,7 +538,14 @@ def _same_build(packet, metadata, receipt_path=None):
         return packet.get('session_id') == metadata.get('session_id')
     saved = saved_game(packet, receipt_path)
     current = current_game(metadata)
-    return bool(saved and current and saved == current)
+    if saved and current and saved == current:
+        return True
+    # Source/dev/harness.lua is inside the harness pdx. A dev-only edit changes
+    # the full fingerprint and the legacy digest. The shipped Source, the pdx
+    # with dev/ left out, and the SDK are the save. dev_sha256 is not compared.
+    shipped_saved = saved_shipped_game(packet, receipt_path)
+    shipped_current = current_shipped_game(metadata)
+    return bool(shipped_saved and shipped_current and shipped_saved == shipped_current)
 
 
 def read_receipt(reference, metadata):
@@ -1620,6 +1795,22 @@ def unexpected_payload_exit(returncode, game_reported, durable_same, budget):
     return True
 
 
+BLACKOUT_INTERRUPTION = "genuine blackout; explicit recovery required"
+
+
+def blackout_restart(error, durable_same):
+    """A blackout is an interruption. The next process reloads the last menu save.
+
+    The driver must not menu-save that loss. A save the blackout itself wrote
+    is rejected, because that state is not the resume point.
+    """
+    if str(error) != BLACKOUT_INTERRUPTION:
+        return False
+    if not durable_same:
+        raise ProtocolError("blackout wrote a save")
+    return True
+
+
 def unexpected_exit_action(returncode, game_reported, durable_same, streak, budget):
     """One retry from the same menu save. The next unexpected exit stops the run."""
     if not unexpected_payload_exit(returncode, game_reported, durable_same, budget):
@@ -1773,8 +1964,18 @@ def install_resume_saves(scenario, metadata, data, output):
     current = current_game(metadata)
     resume_source = source_hash_of(resume.get('build_id'))
     if current is None or resume_source != current['source_sha256']:
-        raise ProtocolError('resume build id does not match this process')
-    packet = read_receipt(resume['receipt'], metadata)
+        # The named build id is the full fingerprint. A dev-only edit still
+        # resumes when the shipped triple matches. Any other miss keeps this
+        # admission error. A matching source half still reports wrong-build.
+        try:
+            packet = read_receipt(resume['receipt'], metadata)
+        except ProtocolError as error:
+            text = str(error)
+            if 'wrong-build' in text or 'malformed' in text or 'missing prior' in text:
+                raise ProtocolError('resume build id does not match this process') from error
+            raise
+    else:
+        packet = read_receipt(resume['receipt'], metadata)
     if packet.get('kind') != 'brock-saved' or packet.get('session_id') != resume.get('session_id'):
         raise ProtocolError('resume receipt is not the named menu save')
     source = Path(resume['saves'])
@@ -1909,6 +2110,10 @@ def run(args, scenario, metadata, output, data, owner, runner):
                         atomic_json(evidence / 'process.json', record); publish()
                         if guard is not None and client.history is None:
                             client.history = MemoryStopWatch(guard)
+                        headroom = record.get('slice_headroom')
+                        if isinstance(group.get('journey'), dict) and type(headroom) is int and not isinstance(headroom, bool) and headroom > 0:
+                            group['journey']['segment_headroom'] = headroom
+                            record['segment_headroom'] = headroom
                         limit = configured_segment_seconds(output, record.get('slice_headroom'))
                         if limit is not None and isinstance(group.get('journey'), dict):
                             group['journey']['segment_seconds'] = limit
@@ -1917,8 +2122,13 @@ def run(args, scenario, metadata, output, data, owner, runner):
                             from tools.harness import journeys
                             prior = None
                             if group['journey']['name'] in CONTINUE_NAMES:
-                                reference = resume_reference if generation == 1 else prior_receipt
+                                # A blackout leaves prior_receipt unset. Continue
+                                # the last menu save, which is still the resume.
+                                reference = prior_receipt if prior_receipt is not None else resume_reference
                                 prior = read_receipt(reference, metadata)
+                                if isinstance(prior, dict):
+                                    prior = dict(prior)
+                                    prior['_receipt_path'] = reference['path']
                             summary=journeys.run(client,{'journey':group['journey']},evidence,
                                 build_evidence=output,prior_receipt=prior,capture_dir=output/'frames')
                             if not isinstance(summary,dict)or summary.get('ok') is not True:raise ProtocolError('process journey failed')
@@ -2009,6 +2219,38 @@ def run(args, scenario, metadata, output, data, owner, runner):
                         raise ProtocolError('restart cleanup changed durable files')
                     client = None
                 except ProtocolError as error:
+                    if blackout_restart(error, durable_hashes(data) == expected_durable):
+                        # The loss is not a receipt. The next group Continues
+                        # the menu save that was already on disk.
+                        rate_samples = list(guard.samples) if guard is not None else ()
+                        if guard is not None:
+                            guard.stop.set()
+                        if process is not None:
+                            record['returncode'] = stop_owned(process, owner, data)
+                            prior_pid = process.pid
+                            process = None
+                        if durable_hashes(data) != expected_durable:
+                            raise ProtocolError('blackout wrote a save')
+                        record['status'] = 'exited'
+                        record['interruption'] = 'blackout'
+                        record['game_failure'] = False
+                        record['error'] = str(error)
+                        trace_start = archive_generation(data, output, evidence, trace_start)
+                        archived = True
+                        record['durable_after'] = durable_hashes(data)
+                        if guard is not None and guard.peak_bytes:
+                            record['simulator_memory_bytes'] = guard.peak_bytes
+                        if guard is not None:
+                            measured = bytes_per_minute(rate_samples)
+                            if measured is not None:
+                                record['bytes_per_minute'] = measured
+                                record['mib_per_minute'] = round(measured / (1024 * 1024), 3)
+                            guard.close()
+                            guard = None
+                        atomic_json(evidence / 'process.json', record); publish()
+                        client = None
+                        launched = True
+                        break
                     code = process.poll() if process is not None else None
                     budget = guard.budget if guard is not None else None
                     reported = game_reported_error(data, evidence)
