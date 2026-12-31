@@ -2291,6 +2291,104 @@ class BrockSegmentTests(unittest.TestCase):
             "pokered:MT_MOON_B2F:objects:2",
         ])
 
+    def _kanto_models(self):
+        import json
+        from pathlib import Path
+        from tools.harness.brock_journey import SourceGeometry
+        repo = Path(__file__).resolve().parents[2]
+        manifest = json.loads((repo / "Source/data/sourceMaps.json").read_text())
+        compact = json.loads((repo / "Source/data/sourceMapCache/compact.json").read_text())
+        models = {}
+        for name, entry in manifest["maps"].items():
+            raw = json.loads((repo / "Source" / entry["path"]).read_text())
+            desc = compact["maps"][name]
+            tiles = [[compact["tiles"][desc["palette"][int(row[x:x + 2], 16) - 1]]
+                      for x in range(0, len(row), 2)] for row in desc["tile_rows"]]
+            collision = [[1 if str(y * entry["width"] + x + 1) in desc["blocked"] else tile["collision"]
+                          for x, tile in enumerate(row)] for y, row in enumerate(tiles)]
+            events = {kind: [dict(event, x=event["x"] + entry["padding"]) for event in values]
+                      for kind, values in raw["events"].items()}
+            model = SourceGeometry(
+                entry["id"], collision,
+                [[tile["terrain"]["grass"] for tile in row] for row in tiles],
+                [[tile["terrain"]["foot_tile"] for tile in row] for row in tiles],
+                raw["directional_rules"]["ledges"], raw["directional_rules"]["forbidden_tile_pairs"], events)
+            model.signs = {point for point in model.signs if model.collision[point[1]][point[0]]}
+            model.source_data, model.descriptor = raw, desc
+            inert = set(desc.get("non_triggering_warps", {}))
+            model.warps.difference_update(
+                (event["x"], event["y"]) for event in events["warps"] if event["id"] in inert)
+            model.padding = entry["padding"]
+            models[entry["id"]] = model
+        return models, manifest, compact
+
+    def test_collected_dome_fossil_opens_the_b2f_exit(self):
+        import json
+        from pathlib import Path
+        from tools.harness.brock_journey import ProtocolError, route_blocks
+        from tools.harness.cerulean_journey import CeruleanJourney
+        repo = Path(__file__).resolve().parents[2]
+        models, manifest, compact = self._kanto_models()
+        export = json.loads((repo / "Source/dev/ceruleanJourney.json").read_text())
+        b2f = models["pokered:MT_MOON_B2F"]
+        dome = "pokered:MT_MOON_B2F:objects:6"
+        helix = "pokered:MT_MOON_B2F:objects:7"
+        nerd = "pokered:MT_MOON_B2F:objects:1"
+        tiles = {event["id"]: (event["x"], event["y"]) for event in b2f.events["objects"]}
+        self.assertEqual(tiles[dome], (12, 6))
+        self.assertEqual(tiles[helix], (13, 6))
+        self.assertEqual(tiles[nerd], (12, 8))
+        closed = route_blocks({b2f.name: b2f}, [], set())[b2f.name]
+        opened = route_blocks({b2f.name: b2f}, [], set(), {dome})[b2f.name]
+        self.assertIn((12, 6), closed)
+        self.assertNotIn((12, 6), opened)
+        self.assertIn((13, 6), opened)
+        # The standing Super Nerd keeps his tile even if that id is listed.
+        stood = route_blocks(
+            {b2f.name: b2f},
+            [row for row in export["trainers"].values() if row.get("id") == nerd],
+            {nerd}, {nerd})[b2f.name]
+        self.assertIn((12, 8), stood)
+        defeated = {trainer_id for trainer_id in export["trainers"]
+                    if trainer_id.startswith("pokered:MT_MOON_") or "ROUTE_3" in trainer_id}
+        city = "pokered:CERULEAN_CITY"
+
+        def driver(quest):
+            journey = CeruleanJourney.for_segment(None, __import__("tempfile").mkdtemp(),
+                                                  {"name": "brock-continue", "segment": "brock"})
+            journey.models = models
+            journey.map_manifest = manifest
+            journey.doors = compact["door_tiles"]
+            journey.source_trainers = export["trainers"]
+            journey.state = {
+                "zone_id": "pokered:MT_MOON_B2F",
+                "player": {"x": 12, "y": 7, "facing": "up"},
+                "npcs": [],
+                "session": {"flags": {
+                    "trainers": {trainer_id: True for trainer_id in defeated},
+                    "quest": quest,
+                }},
+            }
+            return journey
+
+        blocked = driver({})
+        with self.assertRaisesRegex(ProtocolError, "no trainer opens a path to the required goal"):
+            blocked._required_fights(city)
+        walking = driver({
+            "EVENT_GOT_DOME_FOSSIL": True,
+            "PICKUP:pokered:MT_MOON_1F:objects:9": True,
+        })
+        plan = walking._required_fights(city)
+        self.assertIsInstance(plan, list)
+        self.assertFalse(any(trainer_id.startswith("pokered:MT_MOON_") for trainer_id in plan))
+        floor = walking._route_blocks["pokered:MT_MOON_B2F"]
+        self.assertNotIn((12, 6), floor)
+        self.assertIn((13, 6), floor)
+        self.assertIn((12, 8), floor)
+        stone = next(event for event in models["pokered:MT_MOON_1F"].events["objects"]
+                     if event["id"] == "pokered:MT_MOON_1F:objects:9")
+        self.assertNotIn((stone["x"], stone["y"]), walking._route_blocks["pokered:MT_MOON_1F"])
+
     def test_cross_map_plan_keeps_only_the_route_maps(self):
         from tools.harness.cerulean_journey import route_sight_trainers
         moon = {

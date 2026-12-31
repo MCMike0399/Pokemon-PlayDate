@@ -542,14 +542,24 @@ def trainer_sight_cells(model, trainer):
     return cells
 
 
-def route_blocks(models, trainers, defeated):
+def route_blocks(models, trainers, defeated, gone=()):
     """Object tiles, plus sight of trainers that are still active.
 
     A defeated trainer keeps the tile he stands on and loses his sight line,
-    so a beaten forest Bug Catcher does not start another battle.
+    so a beaten forest Bug Catcher does not start another battle. gone names
+    object ids already picked up; those tiles are floor. A trainer who is
+    still standing keeps his tile even when that id is also listed.
     """
     defeated = set(defeated or ())
-    blocked = {zone: {(event['x'], event['y']) for event in model.events.get('objects', [])} for zone, model in models.items()}
+    gone = {item for item in (gone or ()) if isinstance(item, str)}
+    blocked = {}
+    for zone, model in models.items():
+        tiles = set()
+        for event in model.events.get('objects', []):
+            if event.get('id') in gone:
+                continue
+            tiles.add((event['x'], event['y']))
+        blocked[zone] = tiles
     for trainer in trainers or ():
         model = models.get(trainer.get('map_id'))
         if model is None:

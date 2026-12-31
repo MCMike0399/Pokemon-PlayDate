@@ -934,12 +934,29 @@ class CeruleanJourney(BrockJourney):
         self._require_vine_whip(self.party()[0])
         return self.party()[0]
 
+    def _taken_objects(self):
+        """Item object ids already collected. This campaign walks those tiles."""
+        if self.config.get("segment") != "brock":
+            return set()
+        flags = lookup(self.state, "session.flags.quest")
+        if not isinstance(flags, dict):
+            return set()
+        gone = set()
+        for name, value in flags.items():
+            if value is True and isinstance(name, str) and name.startswith("PICKUP:"):
+                gone.add(name[len("PICKUP:"):])
+        for object_id, _item, flag_name in FOSSILS.values():
+            if flags.get(flag_name) is True:
+                gone.add(object_id)
+        return gone
+
     def _block_trainers(self, spare=None):
         """Block undefeated sight. spare keeps that trainer's own sight open."""
         defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
         if spare:
             defeated.add(spare)
-        self._route_blocks = route_blocks(self.models, self.source_trainers.values(), defeated)
+        self._route_blocks = route_blocks(
+            self.models, self.source_trainers.values(), defeated, self._taken_objects())
 
     def _floor_reaches(self, model, goal, trainers, defeated):
         """True when this room reaches the goal once every sight line is open.
@@ -951,7 +968,7 @@ class CeruleanJourney(BrockJourney):
         for trainer in trainers:
             if isinstance(trainer, dict) and isinstance(trainer.get("id"), str):
                 opened.add(trainer["id"])
-        blocks = route_blocks({model.name: model}, trainers, opened).get(model.name, set())
+        blocks = route_blocks({model.name: model}, trainers, opened, self._taken_objects()).get(model.name, set())
         try:
             model.path(self.position(), set(goal), blocks)
         except ProtocolError as error:
@@ -978,14 +995,14 @@ class CeruleanJourney(BrockJourney):
             # Blocks still include every other sight line, so the walk does not.
             sight_free = {row["id"] for row in roster}
             self._route_zones = None
-            self._route_blocks = route_blocks(self.models, roster, sight_free)
+            self._route_blocks = route_blocks(self.models, roster, sight_free, self._taken_objects())
             if self._reach_cost(target_id, goal) is None:
                 raise ProtocolError("no trainer opens a path to the required goal")
             zones = self._route_zones or {self.state.get("zone_id"), target_id}
             trainers = route_sight_trainers(roster, zones)
             for _ in range(len(trainers) + 1):
                 done = defeated | set(fought)
-                self._route_blocks = route_blocks(self.models, roster, done)
+                self._route_blocks = route_blocks(self.models, roster, done, self._taken_objects())
                 if self._reach_cost(target_id, goal) is not None:
                     return fought
                 best = None
@@ -998,7 +1015,7 @@ class CeruleanJourney(BrockJourney):
                     sight = trainer_sight_cells(model, trainer)
                     if not sight:
                         continue
-                    self._route_blocks = route_blocks(self.models, roster, done | {trainer["id"]})
+                    self._route_blocks = route_blocks(self.models, roster, done | {trainer["id"]}, self._taken_objects())
                     cost = self._reach_cost(model.name, set(sight))
                     if cost is None:
                         continue
