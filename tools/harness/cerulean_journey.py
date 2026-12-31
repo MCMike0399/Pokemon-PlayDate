@@ -1019,6 +1019,10 @@ class CeruleanJourney(BrockJourney):
         self.summary["receipt"] = {"path": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
     def continue_saved(self, prior):
+        # The menu-save route is still a brock-saved receipt. Cerulean's own
+        # continue only accepts a finished Cerulean save.
+        if self.config.get("segment") == "brock":
+            return BrockJourney.continue_saved(self, prior)
         if not isinstance(prior, dict) or prior.get("schema") != 1 or prior.get("kind") != "cerulean-saved" or any(
                 prior.get(k) != self.client.identity[k] for k in ("build_id", "session_id")):
             raise ProtocolError("missing/wrong-build Cerulean continuation receipt")

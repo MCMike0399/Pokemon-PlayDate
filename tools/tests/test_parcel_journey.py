@@ -1316,6 +1316,29 @@ class BrockSegmentTests(unittest.TestCase):
             with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
                 read_receipt(reference, metadata)
 
+    def test_brock_segment_continue_uses_the_brock_receipt(self):
+        from tools.harness.brock_journey import BrockJourney
+        from tools.harness.cerulean_journey import CeruleanJourney
+        journey = CeruleanJourney.__new__(CeruleanJourney)
+        journey.config = {'name': 'brock-continue', 'segment': 'brock'}
+        seen = {}
+
+        def fake(self, prior):
+            seen['kind'] = prior.get('kind')
+            return 'brock-route'
+
+        original = BrockJourney.continue_saved
+        BrockJourney.continue_saved = fake
+        try:
+            self.assertEqual(journey.continue_saved({'schema': 1, 'kind': 'brock-saved'}), 'brock-route')
+        finally:
+            BrockJourney.continue_saved = original
+        self.assertEqual(seen['kind'], 'brock-saved')
+        journey.config = {'name': 'cerulean-continue'}
+        journey.client = type('Client', (), {'identity': {'build_id': 'head:source', 'session_id': 'session'}})()
+        with self.assertRaisesRegex(ProtocolError, 'Cerulean continuation'):
+            journey.continue_saved({'schema': 1, 'kind': 'brock-saved', 'build_id': 'other', 'session_id': 'nope'})
+
     def test_shipped_identity_accepts_dev_only_and_refuses_a_game_byte(self):
         import struct
         import zlib
