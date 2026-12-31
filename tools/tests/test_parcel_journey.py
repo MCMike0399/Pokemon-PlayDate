@@ -2227,6 +2227,62 @@ class BrockSegmentTests(unittest.TestCase):
         route25 = self._source_model('Route25')
         trainers25 = [row for row in export['trainers'].values() if row.get('map_id') == route25.name]
         self.assertEqual(plan_required_fights(route25, (0, 4), reciprocal_grass(route25), trainers25), [])
+        # The Cerulean Center tile is a wall on Route 24. Planning from it is
+        # the live stop after a heal. The phase walks back to the bridge first,
+        # and a tile already on the route does not.
+        beaten = set(expected)
+        with self.assertRaisesRegex(ProtocolError, 'no trainer opens a path to the required goal'):
+            plan_required_fights(model, (3, 3), grass, trainers, beaten)
+        import tempfile
+        from tools.harness.brock_journey import SegmentYield
+        from tools.harness.cerulean_journey import CeruleanJourney
+        import tools.harness.cerulean_journey as cerulean_journey
+        driver = CeruleanJourney.for_segment(
+            None, tempfile.mkdtemp(), {'name': 'brock-continue', 'segment': 'brock'})
+        driver.models = {model.name: model}
+        driver.source_trainers = {}
+        driver.zone = lambda name: model.name
+        driver._block_trainers = lambda spare=None: None
+        driver.state = {
+            'zone_id': 'pokered:CERULEAN_POKECENTER',
+            'player': {'x': 3, 'y': 3, 'facing': 'up'},
+        }
+        walked = []
+
+        def travel(zone, goal=None):
+            walked.append((zone, set(goal) if goal is not None else None))
+            raise SegmentYield()
+
+        driver.travel = travel
+        driver.defeated = lambda trainer_id: trainer_id != 'pokered:ROUTE_24:objects:1'
+        with self.assertRaises(SegmentYield):
+            driver._phase_nugget_bridge()
+        self.assertEqual(walked, [(model.name, {(10, 35), (11, 35)})])
+        driver.state = {'zone_id': model.name, 'player': {'x': 10, 'y': 19, 'facing': 'up'}}
+        walked.clear()
+        fought = []
+        driver.travel = lambda zone, goal=None: walked.append('back')
+        driver.fight = lambda trainer_id: fought.append(trainer_id)
+
+        def defeated(trainer_id):
+            if trainer_id == 'pokered:ROUTE_24:objects:1':
+                return trainer_id in fought
+            return True
+
+        driver.defeated = defeated
+        driver.flag = lambda name: bool(fought)
+        driver.quantity = lambda item: 1 if fought else 0
+        original_plan = cerulean_journey.plan_required_fights
+        original_grass = cerulean_journey.reciprocal_grass
+        cerulean_journey.plan_required_fights = lambda model, origin, goals, trainers, defeated: fought.append(origin) or []
+        cerulean_journey.reciprocal_grass = lambda model: {(4, 18)}
+        try:
+            driver._phase_nugget_bridge()
+        finally:
+            cerulean_journey.plan_required_fights = original_plan
+            cerulean_journey.reciprocal_grass = original_grass
+        self.assertEqual(walked, [])
+        self.assertEqual(fought, [(10, 19), 'pokered:ROUTE_24:objects:1'])
 
     def test_lead_needs_seventy_percent_before_a_fight_or_a_floor(self):
         from tools.harness.cerulean_journey import field_heal_choice, lead_ready

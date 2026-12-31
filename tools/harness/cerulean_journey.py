@@ -1149,7 +1149,11 @@ class CeruleanJourney(BrockJourney):
         # The east ledge is a dead end. Enter on the bridge column.
         bridge = {(10 + model.padding, 35), (11 + model.padding, 35)}
         on_bridge = self.state.get("zone_id") == zone and self.position() in bridge
-        if not on_bridge and not self.defeated(sid("ROUTE_24", 7)):
+        # The grass plan uses this map's coordinates. A Center heal between
+        # the bridge and the Rocket resumes in Cerulean, and those tiles are
+        # a wall on Route 24. Walk back to the entrance before planning.
+        # Once the first bridge trainer is down, a later tile on this route stays.
+        if self.state.get("zone_id") != zone or (not on_bridge and not self.defeated(sid("ROUTE_24", 7))):
             self._block_trainers()
             self.travel(zone, bridge)
         grass = reciprocal_grass(model)
