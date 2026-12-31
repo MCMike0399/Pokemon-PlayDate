@@ -514,7 +514,11 @@ def trainer_sight_cells(model, trainer):
 
     Export coordinates are unpadded. The tile he stands on is not included.
     """
-    tile = (trainer['x'] + getattr(model, 'padding', 0), trainer['y'])
+    x = trainer.get('x')
+    y = trainer.get('y')
+    if type(x) is not int or isinstance(x, bool) or type(y) is not int or isinstance(y, bool):
+        return []
+    tile = (x + getattr(model, 'padding', 0), y)
     span = trainer.get('sight_range_cells') or 0
     delta = _FACING_DELTA.get(trainer.get('facing_source'))
     if type(span) is not int or isinstance(span, bool) or span <= 0 or delta is None:
@@ -540,7 +544,12 @@ def route_blocks(models, trainers, defeated):
         model = models.get(trainer.get('map_id'))
         if model is None:
             continue
-        tile = (trainer['x'] + getattr(model, 'padding', 0), trainer['y'])
+        # The starter-specific rival row names a map and has no standing tile.
+        x = trainer.get('x')
+        y = trainer.get('y')
+        if type(x) is not int or isinstance(x, bool) or type(y) is not int or isinstance(y, bool):
+            continue
+        tile = (x + getattr(model, 'padding', 0), y)
         if model.inside(tile):
             blocked[model.name].add(tile)
         if trainer.get('id') in defeated or trainer.get('talk_only'):

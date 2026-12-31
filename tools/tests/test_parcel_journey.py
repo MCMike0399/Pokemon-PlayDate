@@ -2139,6 +2139,22 @@ class BrockSegmentTests(unittest.TestCase):
         trainers25 = [row for row in export['trainers'].values() if row.get('map_id') == route25.name]
         self.assertEqual(plan_required_fights(route25, (0, 4), reciprocal_grass(route25), trainers25), [])
 
+    def test_route_blocks_skip_rival_rows_without_a_tile(self):
+        from tools.harness.brock_journey import route_blocks
+        repo = Path(__file__).resolve().parents[2]
+        export = json.loads((repo / 'Source/dev/ceruleanJourney.json').read_text())
+        model = self._source_model('CeruleanCity')
+        rival = export['rivals']['pokered:CERULEAN_CITY:objects:1']['squirtle']
+        self.assertNotIn('x', rival)
+        self.assertEqual(rival.get('map_id'), model.name)
+        trainers = [row for row in export['trainers'].values() if row.get('map_id') == model.name]
+        trainers.append(rival)
+        blocked = route_blocks({model.name: model}, trainers, set())[model.name]
+        objects = {(event['x'], event['y']) for event in model.events['objects']}
+        self.assertTrue(objects <= blocked)
+        placed = next(row for row in trainers if type(row.get('x')) is int)
+        self.assertIn((placed['x'] + model.padding, placed['y']), blocked)
+
     def test_gym_plans_the_jr_trainer_before_misty(self):
         from tools.harness.brock_journey import plan_required_fights, route_blocks
         repo = Path(__file__).resolve().parents[2]
