@@ -15,7 +15,8 @@ from pathlib import Path
 
 from tools.harness.brock_journey import (
     BrockJourney, CERULEAN_PHASES, FAMILIES, LEGACY_SEGMENTS, NaturalBlackout, PHASE_NAMES,
-    SourceGeometry, boolean_map, route_blocks, training_lane,
+    SegmentYield, SourceGeometry, boolean_map, plan_required_fights, reciprocal_grass,
+    route_blocks, trainer_sight_cells, training_lane,
 )
 from tools.harness.journeys import DIRECTIONS, lookup
 from tools.harness.parcel_journey import load_geometry, sequence, REVISION
@@ -50,6 +51,8 @@ BOUNDS = {"seed": (-2147483648, 2147483647), "max_actions": (1, 20000),
           "max_steps": (1, 5000), "max_encounters": (1, 64), "training_level": (8, 20),
           "max_training_battles": (1, 256), "max_capture_attempts": (1, 24),
           "max_blackouts": (0, 2), "max_transitions": (1, 128)}
+# The caught Bellsprout is trained at least this far. The 90% table can require more.
+GRIND_FLOOR = 23
 FULL_BAG = ("potion", "superPotion", "hyperPotion", "maxPotion", "fullRestore",
             "revive", "maxRevive", "antidote", "burnHeal", "iceHeal", "awakening",
             "parlyzHeal", "fullHeal", "ether", "maxEther", "elixir", "maxElixir",
@@ -625,6 +628,7 @@ class CeruleanJourney(BrockJourney):
         self.source_trainers.update(self.export["trainers"])
         self.source_trainers[BRIDGE_RIVAL] = self.export["rivals"][BRIDGE_RIVAL][self.starter]
         self.scenes = source.read("data/ceruleanStory/scenes.json")
+        self.route_scenes = source.read("data/ceruleanRoutes/scenes.json")
         observed = self.observe("owners")
         if observed != {"kind": "owners", "valid": True, "version": self.export["session_codec"]}:
             raise ProtocolError("actual registered owners did not qualify")
@@ -711,11 +715,14 @@ class CeruleanJourney(BrockJourney):
             "pewter-side-center": self._phase_pewter_side_center,
             "moon-rocket": self._phase_moon_rocket,
             "moon-fossil": self._phase_moon_fossil,
-            "nugget-rival": self._phase_nugget_rival,
+            "route4": self._phase_route4,
+            "cerulean-heal": self._phase_cerulean_heal,
             "cerulean-mart": self._phase_cerulean_mart,
+            "nugget-bridge": self._phase_nugget_bridge,
             "catch-bellsprout": self._phase_catch_bellsprout,
-            "cerulean-center": self._phase_cerulean_center,
             "bellsprout-grind": self._phase_bellsprout_grind,
+            "cerulean-center": self._phase_cerulean_center,
+            "gym-trainers": self._phase_gym_trainers,
             "misty": self._phase_misty,
         }.get(name)
         if method is None:
@@ -735,18 +742,42 @@ class CeruleanJourney(BrockJourney):
     def _phase_moon_rocket(self):
         stone = sid("MT_MOON_1F", 9)
         if not self.flag("PICKUP:" + stone):
-            self.travel(self.zone("MtMoon1F"))
+            floor = self.zone("MtMoon1F")
+            pending = self._required_fights(floor)
+            if pending:
+                self.fight(pending[0])
+                raise SegmentYield()
+            self._block_trainers()
+            self.travel(floor)
             self.reward(stone, "moonStone", "PICKUP:" + stone)
-        rocket = sid("MT_MOON_B2F", 2)
-        if not self.defeated(rocket):
-            self.fight(rocket)
+        # Rockets whose sight covers the fossil. The Super Nerd is the next phase.
+        zone = self.zone("MtMoonB2F")
+        trigger = self.scenes["fossil_trigger"]
+        model = self.models[zone]
+        goal = {(trigger["x"] + model.padding, trigger["y"])}
+        pending = self._required_fights(zone, goal)
+        if not pending:
+            return
+        self.fight(pending[0])
+        if len(pending) > 1:
+            raise SegmentYield()
 
     def _phase_moon_fossil(self):
         if not self.defeated(NERD):
             trigger = self.scenes["fossil_trigger"]
             zone = self.zone("MtMoonB2F")
             model = self.models[zone]
-            self.travel(zone, (trigger["x"] + model.padding, trigger["y"]))
+            goal = (trigger["x"] + model.padding, trigger["y"])
+            self._engaging = NERD
+            self._block_trainers(spare=NERD)
+            try:
+                self.travel(zone, goal)
+                if not self.defeated(NERD) and self.position() == goal:
+                    self.send("wait 8")
+                    self.drain()
+            finally:
+                self._engaging = None
+                self._block_trainers()
             if not self.defeated(NERD) or not any(
                     row.get("trainer_id") == NERD and row.get("won") for row in self.summary["source_receipts"]):
                 raise ProtocolError("Super Nerd victory receipt missing")
@@ -755,6 +786,22 @@ class CeruleanJourney(BrockJourney):
             self.reward(*chosen)
         self.fossil_exclusion()
         self.checkpoint("cerulean-fossil-choice")
+
+    def _phase_route4(self):
+        city = self.zone("CeruleanCity")
+        if self.state.get("zone_id") == city:
+            return
+        pending = self._required_fights(city)
+        if pending:
+            self.fight(pending[0])
+            if len(pending) > 1:
+                raise SegmentYield()
+        if self.state.get("zone_id") != city:
+            self._block_trainers()
+            self.travel(city)
+
+    def _phase_cerulean_heal(self):
+        self.heal_here("CeruleanPokecenter")
 
     def _bellsprout_index(self):
         matches = [i for i, mon in enumerate(self.party(), 1) if mon.get("species") in ("bellsprout", "weepinbell")]
@@ -779,9 +826,65 @@ class CeruleanJourney(BrockJourney):
         self._require_vine_whip(self.party()[0])
         return self.party()[0]
 
-    def _block_trainers(self):
+    def _block_trainers(self, spare=None):
+        """Block undefeated sight. spare keeps that trainer's own sight open."""
         defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
+        if spare:
+            defeated.add(spare)
         self._route_blocks = route_blocks(self.models, self.source_trainers.values(), defeated)
+
+    def _required_fights(self, target_id, goal=None):
+        """Sight trainers who block this route, nearest first. A clear path is none."""
+        if goal is not None and self.state.get("zone_id") == target_id:
+            model = self.models[target_id]
+            trainers = [row for row in self.source_trainers.values() if row.get("map_id") == target_id]
+            defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
+            return plan_required_fights(model, self.position(), goal, trainers, defeated)
+        trainers = [row for row in self.source_trainers.values()
+                    if isinstance(row, dict) and isinstance(row.get("id"), str)]
+        defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
+        fought = []
+        try:
+            for _ in range(len(trainers) + 1):
+                done = defeated | set(fought)
+                self._route_blocks = route_blocks(self.models, trainers, done)
+                if self._reach_cost(target_id, goal) is not None:
+                    return fought
+                best = None
+                for trainer in trainers:
+                    if trainer["id"] in done or trainer.get("talk_only"):
+                        continue
+                    model = self.models.get(trainer.get("map_id"))
+                    if model is None:
+                        continue
+                    sight = trainer_sight_cells(model, trainer)
+                    if not sight:
+                        continue
+                    self._route_blocks = route_blocks(self.models, trainers, done | {trainer["id"]})
+                    cost = self._reach_cost(model.name, set(sight))
+                    if cost is None:
+                        continue
+                    rank = (cost, -int(trainer.get("y") or 0), int(trainer.get("x") or 0), trainer["id"])
+                    if best is None or rank < best[0]:
+                        best = (rank, trainer["id"])
+                if best is None:
+                    raise ProtocolError("no trainer opens a path to the required goal")
+                fought.append(best[1])
+            raise ProtocolError("required-fight plan did not reach the goal")
+        finally:
+            self._block_trainers()
+
+    def _reach_cost(self, target_id, goal=None):
+        self._route_steps = None
+        try:
+            self.route_portal(target_id, goal)
+        except ProtocolError as error:
+            if self._path_error(error):
+                return None
+            raise
+        if type(self._route_steps) is not int:
+            raise ProtocolError("route cost missing")
+        return self._route_steps
 
     def _store_plan(self, plan):
         self._misty_plan = plan
@@ -880,13 +983,57 @@ class CeruleanJourney(BrockJourney):
                 return True
         return super().battle_preparation_action(battle, options)
 
-    def _phase_nugget_rival(self):
+    def _phase_nugget_bridge(self):
+        # The rival, then each bridge trainer whose sight covers the grass, then
+        # the Rocket. One fight per slice. The Rocket is a trigger, not a sight line.
         if not self.defeated(BRIDGE_RIVAL):
             self.fight(BRIDGE_RIVAL)
+            raise SegmentYield()
+        zone = self.zone("Route24")
+        model = self.models[zone]
+        # The east ledge is a dead end. Enter on the bridge column.
+        bridge = {(10 + model.padding, 35), (11 + model.padding, 35)}
+        on_bridge = self.state.get("zone_id") == zone and self.position() in bridge
+        if not on_bridge and not self.defeated(sid("ROUTE_24", 7)):
+            self._block_trainers()
+            self.travel(zone, bridge)
+        grass = reciprocal_grass(model)
+        if not grass:
+            raise ProtocolError("no reachable reciprocal source grass lane")
+        trainers = [row for row in self.source_trainers.values() if row.get("map_id") == zone]
+        defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
+        pending = plan_required_fights(model, self.position(), grass, trainers, defeated)
+        if pending:
+            self.fight(pending[0])
+            if len(pending) > 1 or not self.defeated(NUGGET):
+                raise SegmentYield()
+        elif not self.defeated(NUGGET):
+            self.fight(NUGGET)
+        if not self.defeated(NUGGET) or not self.flag("EVENT_GOT_NUGGET") or self.quantity("nugget") != 1:
+            raise ProtocolError("missing root Nugget Bridge gift/battle integration")
+
+    def _phase_gym_trainers(self):
+        # Walk the sight lines that cover Misty. One fight, then a menu save
+        # when another one still covers the remaining path.
+        zone = self.zone("CeruleanGym")
+        model = self.models[zone]
+        misty = next(event for event in model.events["objects"] if event["id"] == MISTY)
+        goals = set(model.approaches((misty["x"], misty["y"])))
+        if self.state.get("zone_id") != zone:
+            self._block_trainers()
+            self.travel(zone)
+        trainers = [row for row in self.source_trainers.values() if row.get("map_id") == zone]
+        defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
+        pending = plan_required_fights(model, self.position(), goals, trainers, defeated)
+        if not pending:
+            return
+        self.fight(pending[0])
+        if len(pending) > 1:
+            raise SegmentYield()
 
     def _phase_cerulean_mart(self):
-        # Balls for the Bellsprout. stock_up stays the antidote and potion buy.
-        target = 10
+        # About ten more balls than the five already held. stock_up stays the other buy.
+        target = 15
         zone = self.zone("CeruleanMart")
         clerk = zone + ":objects:1"
         self.require_shop_stock(clerk, "pokeBall")
@@ -915,34 +1062,34 @@ class CeruleanJourney(BrockJourney):
         self._grass_until(done, capture=True)
         self._lead_bellsprout()
 
-    def _phase_cerulean_center(self):
-        # The 90% table uses the healed Bellsprout that was just caught.
-        self.travel(self.zone("CeruleanCity"))
-        self.heal_here("CeruleanPokecenter")
-        mon = self._lead_bellsprout()
-        plan = self._plan_for(mon)
-        if plan["minimum_rate"] < 0.9:
-            raise ProtocolError("Bellsprout plan is under 90%")
-        self.checkpoint("cerulean-bellsprout-plan")
+    def _required_level(self, mon):
+        return max(GRIND_FLOOR, self._plan_for(mon)["level"])
 
     def _phase_bellsprout_grind(self):
         mon = self._lead_bellsprout()
-        plan = self._plan_for(mon)
-        if mon["level"] >= plan["level"]:
+        if mon["level"] >= self._required_level(mon):
             return
 
         def done():
             lead = self.party()[0]
             if lead.get("species") not in ("bellsprout", "weepinbell"):
                 raise ProtocolError("Bellsprout left the lead during the grind")
-            fresh = self._plan_for(lead)
-            return lead["level"] >= fresh["level"]
+            return lead["level"] >= self._required_level(lead)
 
         self._grass_until(done, capture=False)
 
+    def _phase_cerulean_center(self):
+        # Recompute the 90% table from the healed party after the grind.
+        self.heal_here("CeruleanPokecenter")
+        mon = self._lead_bellsprout()
+        plan = self._plan_for(mon)
+        if mon["level"] < max(GRIND_FLOOR, plan["level"]) or plan["minimum_rate"] < 0.9:
+            raise ProtocolError("Bellsprout plan is under 90%")
+        self.checkpoint("cerulean-bellsprout-plan")
+
     def _phase_misty(self):
-        # Other gym trainers stay optional. Their sight stays blocked, so a
-        # path that only exists by fighting them stops here.
+        # Gym trainers whose sight still covers this path were the previous phase.
+        # Anyone left undefeated stays blocked.
         self._block_trainers()
         mon = self._lead_bellsprout()
         if mon["hp"] != mon["maxHP"] or mon.get("status") not in (None, "none") or mon.get("pp") != mon.get("maxPP"):
@@ -1070,11 +1217,16 @@ class CeruleanJourney(BrockJourney):
             model = self.models[zone]
             # Future actors may move or disappear before arrival. Plan that
             # leg from terrain, then replan with live occupancy on entering it.
-            occupied = self.occupied() if node == start else set()
+            # A brock slice keeps later maps' sight blocked too, or the plan
+            # walks into a trainer it meant to save for the next fight.
+            if self.config.get("segment") == "brock" and node != start:
+                occupied = set((getattr(self, "_route_blocks", None) or {}).get(zone, ()))
+            else:
+                occupied = self.occupied() if node == start else set()
             if zone == target_id:
                 try:
-                    if goal is not None:
-                        model.path(origin, goal, occupied)
+                    extra = len(model.path(origin, goal, occupied)) if goal is not None else 0
+                    self._route_steps = cost + extra
                     return itinerary[0] if itinerary else None
                 except ProtocolError:
                     pass
@@ -1097,8 +1249,13 @@ class CeruleanJourney(BrockJourney):
     def travel(self, target_id, goal=None):
         if isinstance(goal, tuple):
             goal = {goal}
+        if self.config.get("segment") == "brock" and getattr(self, "_route_blocks", None) is None:
+            self._block_trainers()
         for _ in range(self.config.get("max_transitions", 64)):
             try:
+                engaged = getattr(self, "_engaging", None)
+                if engaged and self.defeated(engaged):
+                    return
                 portal = self.route_portal(target_id, goal)
                 if portal is None:
                     if goal is not None:
@@ -1110,6 +1267,8 @@ class CeruleanJourney(BrockJourney):
                     self.warp(destination[0], event_id=detail["id"])
                 else:
                     self.navigate(point)
+                    if engaged and self.defeated(engaged):
+                        return
                     self.cross(detail[0], *destination)
                 self.summary["transitions"].append({"from": origin, "kind": kind,
                     "source": detail["id"] if kind == "warp" else detail[0], "to": destination})
@@ -1178,23 +1337,94 @@ class CeruleanJourney(BrockJourney):
                 "money_before": before_money, "outcome": outcome})
             raise NaturalBlackout("actual blackout during Cerulean RUN inputs") from error
 
+    def step(self, step):
+        intended = getattr(self, "_engaging", None)
+        try:
+            super().step(step)
+        except ProtocolError as error:
+            # A story trigger can walk the player off the tile that started it.
+            if not intended or not str(error).startswith("source-valid") or not self.defeated(intended):
+                raise
+
+    def navigate(self, goals, transition=None):
+        intended = getattr(self, "_engaging", None)
+        if not intended:
+            return super().navigate(goals, transition)
+        if isinstance(goals, tuple):
+            goals = {goals}
+        goals = set(goals)
+        zone = self.state["zone_id"]
+        for _ in range(self.config.get("max_steps", 1000)):
+            if self.defeated(intended):
+                return
+            self.segment_gate()
+            if self.state["zone_id"] != zone:
+                if self.defeated(intended):
+                    return
+                if self.state["zone_id"] != transition:
+                    raise ProtocolError("unexpected parcel door transition")
+                return
+            if self.position() in goals:
+                return
+            route = self.model().path(self.position(), goals, self.occupied(), allow_warps=goals)
+            self.step(route[0])
+        raise ProtocolError("parcel source path exceeded step bound")
+
+    def _story_goals(self, trainer_id, model):
+        """Tiles that start a scripted rival or Rocket, in padded coordinates."""
+        key = {NUGGET: "nugget", BRIDGE_RIVAL: "cerulean"}.get(trainer_id)
+        if key is None:
+            return None
+        points = ((getattr(self, "route_scenes", None) or {}).get("triggers") or {}).get(key) or []
+        goals = {(point["x"] + model.padding, point["y"]) for point in points
+                 if type(point.get("x")) is int and type(point.get("y")) is int}
+        if not goals:
+            raise ProtocolError("story trigger missing for " + trainer_id)
+        return goals
+
     def fight(self, trainer_id):
         zone = self.source_trainers[trainer_id]["map_id"]
-        event = next(e for e in self.models[zone].events["objects"] if e["id"] == trainer_id)
-        for _ in range(self.config.get("max_blackouts", 1) + 1):
-            try:
-                self.travel(zone, set(self.models[zone].approaches((event["x"], event["y"]))))
-                if not self.defeated(trainer_id):
-                    self.interact(source_id=trainer_id)
-                if not self.defeated(trainer_id) or not any(
-                        r.get("trainer_id") == trainer_id and r.get("won") for r in self.summary["source_receipts"]):
-                    raise ProtocolError("required actual trainer victory receipt missing: " + trainer_id)
-                return
-            except NaturalBlackout:
-                if self.config["name"] not in {"cerulean-natural", "vermilion-natural"} or getattr(self, "blackout_probe", False):
-                    raise
-                self.recover_path_blackout("fight " + trainer_id)
-        raise ProtocolError("Cerulean trainer retry budget exhausted: " + trainer_id)
+        model = self.models[zone]
+        event = next(item for item in model.events["objects"] if item["id"] == trainer_id)
+        engaging = self.config.get("segment") == "brock"
+        story = self._story_goals(trainer_id, model) if engaging else None
+        sight = [] if story or not engaging else trainer_sight_cells(model, self.source_trainers[trainer_id])
+        if story:
+            goals = story
+        elif sight:
+            goals = set(sight)
+        else:
+            goals = set(model.approaches((event["x"], event["y"])))
+        if engaging:
+            self._engaging = trainer_id
+        try:
+            for _ in range(self.config.get("max_blackouts", 1) + 1):
+                try:
+                    # Open only this sight line, so the walk does not win the next trainer.
+                    if engaging:
+                        self._block_trainers(spare=trainer_id)
+                    self.travel(zone, goals)
+                    if (engaging and not self.defeated(trainer_id) and self.state.get("zone_id") == zone
+                            and self.position() in goals):
+                        self.send("wait 8")
+                        self.drain()
+                    if not self.defeated(trainer_id):
+                        if story or sight:
+                            raise ProtocolError("walking into sight did not start the trainer battle: " + trainer_id)
+                        self.interact(source_id=trainer_id)
+                    if not self.defeated(trainer_id) or not any(
+                            row.get("trainer_id") == trainer_id and row.get("won") for row in self.summary["source_receipts"]):
+                        raise ProtocolError("required actual trainer victory receipt missing: " + trainer_id)
+                    return
+                except NaturalBlackout:
+                    if self.config["name"] not in {"cerulean-natural", "vermilion-natural"} or getattr(self, "blackout_probe", False):
+                        raise
+                    self.recover_path_blackout("fight " + trainer_id)
+            raise ProtocolError("Cerulean trainer retry budget exhausted: " + trainer_id)
+        finally:
+            self._engaging = None
+            if engaging:
+                self._block_trainers()
 
     def heal_here(self, name):
         center = self.zone(name)

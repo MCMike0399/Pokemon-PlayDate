@@ -44,14 +44,16 @@ PRIZE_TEXT='RED got ¥175\nfor winning!'
 # so the forest approach only enters and menu-saves. Each trainer is its own
 # later slice. 'forest' remains a legacy receipt name for that approach.
 FOREST_BY_PHASE={'forest-'+trainer.rsplit(':',1)[1]: trainer for trainer in FOREST}
-# Route 3 objects 2..9, then the Pewter-side Center, Mt Moon, the Nugget Bridge
-# rival, the Cerulean Mart, a Route 24/25 Bellsprout, the Center save that
-# picks its Vine Whip level, the grind, and Misty. Each one menu-saves except
+# Route 3 objects 2..9, the Pewter-side Center, Mt Moon, Route 4, a Cerulean
+# heal, then the Mart. The rival, Nugget Bridge, and the Route 24 Rocket come
+# before the Bellsprout. The grind floors at level 23, the Center recomputes
+# the 90% table, then the gym trainers, then Misty. Each one menu-saves except
 # Misty, who saves once the Cascade Badge is in the menu.
 ROUTE3_PHASES=tuple('route3-%d'%index for index in range(2,10))
 CERULEAN_PHASES=ROUTE3_PHASES+(
-    'pewter-side-center','moon-rocket','moon-fossil','nugget-rival',
-    'cerulean-mart','catch-bellsprout','cerulean-center','bellsprout-grind','misty',
+    'pewter-side-center','moon-rocket','moon-fossil','route4','cerulean-heal',
+    'cerulean-mart','nugget-bridge','catch-bellsprout','bellsprout-grind',
+    'cerulean-center','gym-trainers','misty',
 )
 PHASE_NAMES=(
     'parcel-received','parcel-delivered','parcel-ready','viridian-houses','route2-capture',
@@ -273,6 +275,31 @@ class NaturalBlackout(ProtocolError):
 
 
 
+def _reciprocal_grass(model,point,other,direction):
+    if not model.inside(other) or not model.grass[other[1]][other[0]]:
+        return False
+    back = {'up': 'down', 'down': 'up', 'left': 'right', 'right': 'left'}[direction]
+    forward = model.terrain_step(point, direction)
+    reverse = model.terrain_step(other, back)
+    return bool(forward and reverse and forward.destination == other and reverse.destination == point
+                and forward.kind != 'ledge' and reverse.kind != 'ledge')
+
+
+def reciprocal_grass(model):
+    """Grass cells that have a passable grass neighbor in the opposite direction."""
+    cells = set()
+    for y in range(model.height):
+        for x in range(model.width):
+            point = (x, y)
+            if not model.grass[y][x] or model.collision[y][x]:
+                continue
+            for direction, (dx, dy) in DIRECTIONS.items():
+                if _reciprocal_grass(model, point, (x + dx, y + dy), direction):
+                    cells.add(point)
+                    break
+    return cells
+
+
 def training_lane(model,origin,occupied):
     candidates=[]
     for y in range(model.height):
@@ -281,9 +308,7 @@ def training_lane(model,origin,occupied):
             if not model.grass[y][x]or model.collision[y][x]or point in occupied:continue
             for direction,(dx,dy)in DIRECTIONS.items():
                 other=(x+dx,y+dy)
-                if not model.inside(other)or not model.grass[other[1]][other[0]]or other in occupied:continue
-                forward=model.terrain_step(point,direction);back=model.terrain_step(other,{'up':'down','down':'up','left':'right','right':'left'}[direction])
-                if not forward or not back or forward.destination!=other or back.destination!=point or forward.kind=='ledge'or back.kind=='ledge':continue
+                if not _reciprocal_grass(model,point,other,direction) or other in occupied:continue
                 try:route=model.path(origin,{point},occupied)
                 except ProtocolError:continue
                 candidates.append((len(route),point,other))
@@ -484,6 +509,25 @@ def project_slice_edge(models, zone_id, point, direction, model=None):
     return target_id, arrival
 
 
+def trainer_sight_cells(model, trainer):
+    """Padded cells this trainer watches, stopping at the first solid tile.
+
+    Export coordinates are unpadded. The tile he stands on is not included.
+    """
+    tile = (trainer['x'] + getattr(model, 'padding', 0), trainer['y'])
+    span = trainer.get('sight_range_cells') or 0
+    delta = _FACING_DELTA.get(trainer.get('facing_source'))
+    if type(span) is not int or isinstance(span, bool) or span <= 0 or delta is None:
+        return []
+    cells = []
+    for distance in range(1, span + 1):
+        cell = (tile[0] + delta[0] * distance, tile[1] + delta[1] * distance)
+        if not model.inside(cell) or model.collision[cell[1]][cell[0]]:
+            break
+        cells.append(cell)
+    return cells
+
+
 def route_blocks(models, trainers, defeated):
     """Object tiles, plus sight of trainers that are still active.
 
@@ -501,16 +545,58 @@ def route_blocks(models, trainers, defeated):
             blocked[model.name].add(tile)
         if trainer.get('id') in defeated or trainer.get('talk_only'):
             continue
-        span = trainer.get('sight_range_cells') or 0
-        delta = _FACING_DELTA.get(trainer.get('facing_source'))
-        if type(span) is not int or isinstance(span, bool) or span <= 0 or delta is None:
-            continue
-        for distance in range(1, span + 1):
-            cell = (tile[0] + delta[0] * distance, tile[1] + delta[1] * distance)
-            if not model.inside(cell) or model.collision[cell[1]][cell[0]]:
-                break
+        for cell in trainer_sight_cells(model, trainer):
             blocked[model.name].add(cell)
     return blocked
+
+
+def plan_required_fights(model, origin, goals, trainers, defeated=()):
+    """Sight trainers who cover the only way from origin to goals, nearest first.
+
+    A path that avoids every undefeated sight line is no fights. Otherwise the
+    closest trainer who can be reached by opening only his own sight is next.
+    A longer southern tile loses to a shorter path. Equal paths take the
+    southern tile first, so Nugget Bridge is walked up from Cerulean.
+    """
+    origin = tuple(origin)
+    goals = {tuple(cell) for cell in goals}
+    defeated = set(defeated or ())
+    roster = []
+    for trainer in trainers or ():
+        if not isinstance(trainer, dict) or not isinstance(trainer.get('id'), str):
+            continue
+        if trainer.get('map_id') not in (None, model.name):
+            continue
+        roster.append(trainer)
+    fought = []
+    for _ in range(len(roster) + 1):
+        done = defeated | {trainer['id'] for trainer in fought}
+        blocks = route_blocks({model.name: model}, roster, done).get(model.name, set())
+        try:
+            model.path(origin, goals, blocks)
+            return [trainer['id'] for trainer in fought]
+        except ProtocolError as error:
+            if not str(error).startswith('no source-valid'):
+                raise
+        best = None
+        for trainer in roster:
+            if trainer['id'] in done or trainer.get('talk_only'):
+                continue
+            sight = trainer_sight_cells(model, trainer)
+            if not sight:
+                continue
+            open_blocks = route_blocks({model.name: model}, roster, done | {trainer['id']}).get(model.name, set())
+            try:
+                route = model.path(origin, set(sight), open_blocks)
+            except ProtocolError:
+                continue
+            rank = (len(route), -int(trainer.get('y') or 0), int(trainer.get('x') or 0), trainer['id'])
+            if best is None or rank < best[0]:
+                best = (rank, trainer)
+        if best is None:
+            raise ProtocolError('no trainer opens a path to the required goal')
+        fought.append(best[1])
+    raise ProtocolError('required-fight plan did not reach the goal')
 
 
 def _portal_costs(model, origin, tiles, occupied):

@@ -2060,17 +2060,24 @@ class BrockSegmentTests(unittest.TestCase):
 
     def test_cerulean_phases_buy_catch_and_grind_before_misty(self):
         from tools.harness.brock_journey import PHASE_NAMES, SLICE_ENDS
+        from tools.harness.restarting import packet_keys_ok
         order = (
-            'nugget-rival', 'cerulean-mart', 'catch-bellsprout',
-            'cerulean-center', 'bellsprout-grind', 'misty',
+            'route3-3', 'pewter-side-center', 'moon-rocket', 'moon-fossil', 'route4',
+            'cerulean-heal', 'cerulean-mart', 'nugget-bridge', 'catch-bellsprout',
+            'bellsprout-grind', 'cerulean-center', 'gym-trainers', 'misty',
         )
         indexes = [PHASE_NAMES.index(name) for name in order]
         self.assertEqual(indexes, sorted(indexes))
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('brock') + 1], 'route3-2')
         self.assertEqual(PHASE_NAMES[-1], 'misty')
         self.assertNotIn('misty', SLICE_ENDS)
+        self.assertNotIn('nugget-rival', PHASE_NAMES)
         for name in order[:-1]:
             self.assertIn(name, SLICE_ENDS)
+        base = {'schema': 1, 'kind': 'brock-saved', 'build_id': 'b', 'session_id': 's', 'state': {'zone_id': 'x'}}
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'nugget-bridge', 'segment_complete': False}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'gym-trainers', 'segment_complete': False}))
+        self.assertFalse(packet_keys_ok({**base, 'segment': 'nugget-rival'}))
 
     def _source_model(self, name):
         from tools.harness.brock_journey import SourceGeometry
@@ -2113,6 +2120,40 @@ class BrockSegmentTests(unittest.TestCase):
         for goal in ((19, 4), (19, 5), (19, 6)):
             with self.assertRaisesRegex(ProtocolError, 'no source-valid Brock path'):
                 model.path((10, 35), {goal}, blocked)
+
+    def test_route24_from_cerulean_plans_the_bridge_then_reaches_grass(self):
+        from tools.harness.brock_journey import plan_required_fights, reciprocal_grass, route_blocks, training_lane
+        repo = Path(__file__).resolve().parents[2]
+        export = json.loads((repo / 'Source/dev/ceruleanJourney.json').read_text())
+        model = self._source_model('Route24')
+        trainers = [row for row in export['trainers'].values() if row.get('map_id') == model.name]
+        grass = reciprocal_grass(model)
+        expected = [f'pokered:ROUTE_24:objects:{index}' for index in (7, 6, 5, 4, 3)]
+        for origin in ((10, 35), (11, 35)):
+            plan = plan_required_fights(model, origin, grass, trainers)
+            self.assertEqual(plan, expected)
+            blocked = route_blocks({model.name: model}, trainers, set(plan))[model.name]
+            self.assertEqual(training_lane(model, origin, blocked), ((4, 18), (4, 19)))
+            self.assertEqual(plan_required_fights(model, origin, grass, trainers, set(plan)), [])
+        route25 = self._source_model('Route25')
+        trainers25 = [row for row in export['trainers'].values() if row.get('map_id') == route25.name]
+        self.assertEqual(plan_required_fights(route25, (0, 4), reciprocal_grass(route25), trainers25), [])
+
+    def test_gym_plans_the_jr_trainer_before_misty(self):
+        from tools.harness.brock_journey import plan_required_fights, route_blocks
+        repo = Path(__file__).resolve().parents[2]
+        export = json.loads((repo / 'Source/dev/ceruleanJourney.json').read_text())
+        model = self._source_model('CeruleanGym')
+        trainers = [row for row in export['trainers'].values() if row.get('map_id') == model.name]
+        misty = next(event for event in model.events['objects'] if event['id'].endswith(':objects:1'))
+        approaches = set(model.approaches((misty['x'], misty['y'])))
+        junior = 'pokered:CERULEAN_GYM:objects:2'
+        for origin in ((5, 13), (6, 13)):
+            plan = plan_required_fights(model, origin, approaches, trainers)
+            self.assertEqual(plan, [junior])
+            blocked = route_blocks({model.name: model}, trainers, set(plan))[model.name]
+            model.path(origin, approaches, blocked)
+            self.assertEqual(plan_required_fights(model, origin, approaches, trainers, {junior}), [])
 
     def test_misty_approaches_are_inside_the_other_gym_trainer_sight(self):
         from tools.harness.brock_journey import route_blocks
