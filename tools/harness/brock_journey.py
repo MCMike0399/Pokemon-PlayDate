@@ -2217,17 +2217,23 @@ class BrockJourney(ParcelJourney):
         # snapshot. Copyright and the black bars ignore A for 244 frames.
         # A skips the star, and the next A ends the fight. The menu then
         # ignores input for its own short delay.
+        # A long save decode plays that movie during boot. The same two
+        # presses then open the menu and accept CONTINUE, so the title is
+        # already on the continue-info page.
         self.send('wait 260', 'press a', 'wait 30', 'press a')
+        if lookup(self.state, 'title.phase') == 'continue-info':
+            return
         self.await_value('title.phase', 'menu', frames=900)
         self.send('wait 30')
 
     def confirm_saved_continue(self):
-        options=sequence(lookup(self.state,'title.menu.options'),'title.menu.options')
-        if options.count('CONTINUE')!=1:raise ProtocolError('title must expose exactly one real CONTINUE')
-        self.select('title.selected',options.index('CONTINUE')+1)
-        self.capture_presentation('brock-title-continue-selected','title')
-        self.send('press a')
-        self.await_value('title.phase', 'continue-info', frames=90)
+        if lookup(self.state, 'title.phase') != 'continue-info':
+            options=sequence(lookup(self.state,'title.menu.options'),'title.menu.options')
+            if options.count('CONTINUE')!=1:raise ProtocolError('title must expose exactly one real CONTINUE')
+            self.select('title.selected',options.index('CONTINUE')+1)
+            self.capture_presentation('brock-title-continue-selected','title')
+            self.send('press a')
+            self.await_value('title.phase', 'continue-info', frames=90)
         # CONTINUE_DELAY is 30 frames. The info page ignores A until then.
         self.send('wait 45', 'press a')
         self.await_value('root', 'overworld', frames=900)
@@ -2254,7 +2260,8 @@ class BrockJourney(ParcelJourney):
         if self.starter not in FAMILIES:raise ProtocolError('saved starter identity missing')
         self.dependencies()
         self.present_title_menu()
-        self.require(root='title',**{'title.phase':'menu'})
+        if lookup(self.state, 'title.phase') != 'continue-info':
+            self.require(root='title',**{'title.phase':'menu'})
         self.confirm_saved_continue()
         actual=self.receipt_state()
         if actual!=prior['state']:

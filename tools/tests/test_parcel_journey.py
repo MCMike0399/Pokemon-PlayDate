@@ -921,6 +921,50 @@ class BrockSegmentTests(unittest.TestCase):
             [('title.phase', 'menu'), ('title.phase', 'continue-info'), ('root', 'overworld')],
         )
 
+    def test_continue_accepts_the_info_page_when_the_intro_already_finished(self):
+        from tools.harness.brock_journey import BrockJourney
+
+        class Client:
+            def __init__(self):
+                self.commands = []
+
+            def send(self, commands, timeout=60, max_frames=1800):
+                self.commands.extend(commands)
+
+                def awaited(path, value):
+                    return any(isinstance(item, dict) and item.get('op') == 'await'
+                               and item.get('path') == path and item.get('equals') == value
+                               for item in self.commands)
+
+                phase, root = 'continue-info', 'title'
+                if awaited('root', 'overworld'):
+                    phase, root = 'closed', 'overworld'
+                return {'snapshot': {
+                    'root': root,
+                    'title': {
+                        'phase': phase,
+                        'selected': 1,
+                        'menu': {'options': ['CONTINUE', 'NEW GAME', 'OPTION'], 'active': True},
+                    },
+                }}
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            client = Client()
+            journey = BrockJourney(client, directory, {'name': 'brock-continue', 'segment': 'brock'})
+            journey.present_title_menu()
+            self.assertEqual(journey.state['title']['phase'], 'continue-info')
+            journey.confirm_saved_continue()
+            self.assertEqual(journey.state['root'], 'overworld')
+        strings = [item for item in client.commands if isinstance(item, str)]
+        self.assertEqual(strings, [
+            'wait 260', 'press a', 'wait 30', 'press a', 'wait 45', 'press a',
+        ])
+        awaited = [item for item in client.commands if isinstance(item, dict)]
+        self.assertEqual(
+            [(item['path'], item['equals']) for item in awaited],
+            [('root', 'overworld')],
+        )
+
     def test_durable_hashes_keep_the_save_and_ignore_handshake_checksums(self):
         # Boot may rewrite handshake files. It may not rewrite a save.
         # Ignored files, and no fields inside a save: the whole recent/ tree,
