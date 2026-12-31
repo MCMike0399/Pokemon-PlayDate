@@ -30,9 +30,23 @@ FIXED_DAMAGE={'dragonRage':40,'sonicBoom':20}
 # so the menu save and shutdown fit inside eight minutes of simulator uptime.
 # After the first segment measures a rate, later slices use that rate so they
 # end at or below 70% of the headroom recorded at launch, and never past 30 minutes.
+# Route 24 resumes a1575d21 and 64741a82 also cap a slice at six fights or at
+# 60% of the headroom measured at admission, whichever comes first. The save
+# opens only while that room still holds the dialog.
 SLICE_SECONDS=360
 BATTLE_HOLD=300
 MAX_SEGMENT_SECONDS=30 * 60
+SEGMENT_FIGHT_CAP=6
+SEGMENT_ROOM_NUMERATOR=60
+SEGMENT_ROOM_DENOMINATOR=100
+# Container bytes at the first wild intro. a1575d21 preparation-1-intro was
+# 2195802030 (2094.1 MiB). 64741a82 was 2161442291 (2061.3 MiB).
+FIRST_INTRO_BYTES=2195802030
+# Largest later intro-to-intro step. a1575d21 fight 8 grew 421980537 (402.4 MiB).
+# 64741a82 fight 8 grew 413390602 (394.2 MiB).
+FIGHT_STEP_BYTES=421980537
+# a1575d21 caught-fight intro 4924180004 through brock-save-dialog 6039797760.
+CATCH_SAVE_BYTES=1115617756
 # Bubble 2HKOs Brock's Onix from level 15, before Bide can release. Levels 13
 # and 14 leave Onix alive for that release. Wartortle at 16 is not required.
 TRAINING_LEVEL=15
@@ -110,6 +124,52 @@ def segment_limit_seconds(headroom_bytes, bytes_per_minute):
     if seconds < 1:
         seconds = 1
     return min(MAX_SEGMENT_SECONDS, seconds)
+
+
+def segment_room_bytes(headroom_bytes):
+    """Bytes of container size that spend 60% of the headroom at admission."""
+    if type(headroom_bytes) is not int or isinstance(headroom_bytes, bool) or headroom_bytes <= 0:
+        return None
+    return (headroom_bytes * SEGMENT_ROOM_NUMERATOR) // SEGMENT_ROOM_DENOMINATOR
+
+
+def segment_fight_cost(fights, first_intro=FIRST_INTRO_BYTES, step=FIGHT_STEP_BYTES, catch_save=CATCH_SAVE_BYTES):
+    """Container bytes after this many fights, including the catch save dialog.
+
+    The first intro is the measured container size. Each later fight adds the
+    largest measured intro step. The last fight adds the caught fight's
+    intro-to-dialog growth so the menu save is not opened on a full slice.
+    """
+    if type(fights) is not int or isinstance(fights, bool) or fights < 1:
+        return None
+    if type(first_intro) is not int or isinstance(first_intro, bool) or first_intro < 0:
+        return None
+    if type(step) is not int or isinstance(step, bool) or step < 0:
+        return None
+    if type(catch_save) is not int or isinstance(catch_save, bool) or catch_save < 0:
+        return None
+    return first_intro + (fights - 1) * step + catch_save
+
+
+def segment_fight_limit(headroom_bytes, cap=SEGMENT_FIGHT_CAP):
+    """Fights that finish inside the room. Six, or fewer when 60% is smaller.
+
+    None headroom means the admission figure is not on this process, so only
+    the six-fight cap applies. A bad headroom is None. Zero means one fight
+    and its save dialog do not fit.
+    """
+    if headroom_bytes is None:
+        return cap
+    room = segment_room_bytes(headroom_bytes)
+    if room is None or type(cap) is not int or isinstance(cap, bool) or cap < 1:
+        return None
+    limit = 0
+    for count in range(1, cap + 1):
+        cost = segment_fight_cost(count)
+        if cost is None or cost > room:
+            break
+        limit = count
+    return limit
 
 
 def should_yield(age, battle=False, limit=None):
@@ -1075,13 +1135,16 @@ class BrockJourney(ParcelJourney):
         else:raise ProtocolError('battle exceeded1200 observed semantic inputs')
         if terminal is None:
             if self.capture_escape and lookup(self.state,'last_battle_outcome.kind')=='run':
+                outcome=lookup(self.state,'last_battle_outcome')
                 self.summary['battles'].append({'name':name,'trainer':trainer,'trainer_id':trainer_id,'money_before':before_money,
-                    'terminal':{'kind':'run','evidence':'actual RUN input returned from battle'},'outcome':lookup(self.state,'last_battle_outcome'),'choices':choices})
+                    'terminal':{'kind':'run','evidence':'actual RUN input returned from battle'},'outcome':outcome,'choices':choices})
+                self._note_segment_fight(outcome, trainer)
                 return False,False
             raise ProtocolError('battle exited without observed terminal phase')
         outcome=lookup(self.state,'last_battle_outcome')
         if not isinstance(outcome,dict)or outcome.get('kind')!=terminal['kind']:raise ProtocolError('missing matching terminal outcome diagnostic')
         self.summary['battles'].append({'name':name,'trainer':trainer,'trainer_id':trainer_id,'money_before':before_money,'terminal':terminal,'outcome':outcome,'choices':choices})
+        self._note_segment_fight(outcome, trainer)
         if trainer and outcome.get('won'):
             if type(outcome.get('payout'))is not int or expected_payout is None or outcome['payout']!=expected_payout:raise ProtocolError('trainer payout differs from actual pinned source trainer')
             if self.inventory()['money']-before_money!=outcome.get('money_delta'):raise ProtocolError('trainer money delta diagnostic mismatch')
@@ -1714,11 +1777,42 @@ class BrockJourney(ParcelJourney):
             return True
         return should_yield(time.monotonic() - self._slice_started, battle=battle, limit=self._segment_limit())
 
+    def _note_segment_fight(self, outcome, trainer):
+        """Count one finished fight. A catch, a trainer win, or a full cap saves next.
+
+        A blackout is not a save and does not count. The menu opens on the
+        overworld, before another fight and before the save dialog.
+        """
+        if self.config.get('segment') != 'brock':
+            return
+        if isinstance(outcome, dict) and outcome.get('blackout'):
+            return
+        self._segment_fights = getattr(self, '_segment_fights', 0) + 1
+        kind = outcome.get('kind') if isinstance(outcome, dict) else None
+        won = isinstance(outcome, dict) and bool(outcome.get('won'))
+        limit = segment_fight_limit(self.config.get('segment_headroom'))
+        if kind == 'caught' or (trainer and won) or (type(limit) is int and self._segment_fights >= limit):
+            self._segment_yield_pending = True
+
+    def _segment_save_due(self):
+        if self.config.get('segment') != 'brock' or getattr(self, '_slice_started', None) is None:
+            return False
+        if self.state.get('root') != 'overworld':
+            return False
+        limit = segment_fight_limit(self.config.get('segment_headroom'))
+        if limit == 0:
+            raise ProtocolError('segment headroom cannot hold one fight and its menu save')
+        if getattr(self, '_segment_yield_pending', False):
+            return True
+        return type(limit) is int and getattr(self, '_segment_fights', 0) >= limit
+
     def segment_gate(self, battle=False):
         if self.config.get('segment') != 'brock' or getattr(self, '_slice_started', None) is None:
             return
         if self.state.get('root') != 'overworld':
             return
+        if self._segment_save_due():
+            raise SegmentYield()
         if self._slice_due(battle=battle):
             raise SegmentYield()
 
@@ -1781,6 +1875,11 @@ class BrockJourney(ParcelJourney):
 
     def segment_run(self, new_game, booted=False):
         self._slice_started = time.monotonic()
+        self._segment_fights = 0
+        self._segment_yield_pending = False
+        limit = segment_fight_limit(self.config.get('segment_headroom'))
+        if type(limit) is int:
+            self.summary['segment_fight_limit'] = limit
         self._prior_witnesses = getattr(self, '_prior_witnesses', {}) or {}
         if new_game:
             self.dependencies()

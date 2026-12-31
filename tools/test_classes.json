@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1884,
+    "pure-host": 1885,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1297,6 +1297,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_route2_south_plans_through_the_forest_gates_to_pewter": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_route_blocks_skip_rival_rows_without_a_tile": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_same_build_continue_accepts_a_new_session_and_refuses_a_different_build": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_segment_fight_cap_stops_at_six_or_sixty_percent": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_segment_is_refused_off_the_brock_route_and_the_old_pair_still_validates": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_shipped_identity_accepts_dev_only_and_refuses_a_game_byte": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_shutdown_timeout_kills_only_after_that_wait": "pure-host",

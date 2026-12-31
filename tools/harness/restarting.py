@@ -2110,6 +2110,10 @@ def run(args, scenario, metadata, output, data, owner, runner):
                         atomic_json(evidence / 'process.json', record); publish()
                         if guard is not None and client.history is None:
                             client.history = MemoryStopWatch(guard)
+                        headroom = record.get('slice_headroom')
+                        if isinstance(group.get('journey'), dict) and type(headroom) is int and not isinstance(headroom, bool) and headroom > 0:
+                            group['journey']['segment_headroom'] = headroom
+                            record['segment_headroom'] = headroom
                         limit = configured_segment_seconds(output, record.get('slice_headroom'))
                         if limit is not None and isinstance(group.get('journey'), dict):
                             group['journey']['segment_seconds'] = limit

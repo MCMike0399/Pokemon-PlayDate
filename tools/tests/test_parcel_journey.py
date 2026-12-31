@@ -848,6 +848,61 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertFalse(growth_reaches_headroom(0, 699, 1000))
         self.assertTrue(growth_reaches_headroom(0, 700, 1000))
 
+    def test_segment_fight_cap_stops_at_six_or_sixty_percent(self):
+        from tools.harness.brock_journey import (
+            CATCH_SAVE_BYTES, FIGHT_STEP_BYTES, FIRST_INTRO_BYTES, SEGMENT_FIGHT_CAP,
+            BrockJourney, SegmentYield, segment_fight_cost, segment_fight_limit, segment_room_bytes,
+        )
+        # a1575d21 fight 8 and its catch-through-dialog, and the higher first intro.
+        self.assertEqual(FIGHT_STEP_BYTES, 4226247819 - 3804267282)
+        self.assertEqual(FIRST_INTRO_BYTES, 2195802030)
+        self.assertEqual(CATCH_SAVE_BYTES, 6039797760 - 4924180004)
+        self.assertGreaterEqual(FIGHT_STEP_BYTES, 4248796397 - 3835405795)
+        headroom = 7158722560
+        room = segment_room_bytes(headroom)
+        self.assertEqual(room, headroom * 60 // 100)
+        self.assertLessEqual(segment_fight_cost(3), room)
+        self.assertGreater(segment_fight_cost(4), room)
+        self.assertEqual(segment_fight_limit(headroom), 3)
+        self.assertLess(segment_fight_limit(headroom), SEGMENT_FIGHT_CAP)
+        wide = (segment_fight_cost(SEGMENT_FIGHT_CAP) * 100 + 59) // 60
+        self.assertEqual(segment_fight_limit(wide), SEGMENT_FIGHT_CAP)
+        tight = (segment_fight_cost(1) * 100 // 60) - 1
+        self.assertEqual(segment_fight_limit(tight), 0)
+        self.assertEqual(segment_fight_limit(None), SEGMENT_FIGHT_CAP)
+        self.assertIsNone(segment_fight_limit(True))
+        self.assertIsNone(segment_fight_limit(0))
+        self.assertIsNone(segment_fight_limit(-1))
+        self.assertIsNone(segment_fight_cost(True))
+        journey = BrockJourney.__new__(BrockJourney)
+        journey.config = {'segment': 'brock', 'segment_headroom': None}
+        journey.state = {'root': 'overworld'}
+        journey._slice_started = 0
+        journey._segment_fights = 0
+        journey._segment_yield_pending = False
+        journey._slice_due = lambda battle=False: False
+        journey.segment_gate()
+        journey._segment_fights = SEGMENT_FIGHT_CAP
+        with self.assertRaises(SegmentYield):
+            journey.segment_gate()
+        journey._segment_fights = 0
+        journey._segment_yield_pending = True
+        with self.assertRaises(SegmentYield):
+            journey.segment_gate()
+        journey.state = {'root': 'battle'}
+        journey.segment_gate()
+        journey._note_segment_fight({'kind': 'caught', 'won': True, 'blackout': False}, None)
+        self.assertTrue(journey._segment_yield_pending)
+        journey._segment_yield_pending = False
+        journey._segment_fights = 0
+        journey._note_segment_fight({'kind': 'victory', 'won': True, 'blackout': False}, 'BUG CATCHER')
+        self.assertTrue(journey._segment_yield_pending)
+        journey._segment_yield_pending = False
+        before = journey._segment_fights
+        journey._note_segment_fight({'kind': 'loss', 'won': False, 'blackout': True}, 'BUG CATCHER')
+        self.assertEqual(journey._segment_fights, before)
+        self.assertFalse(journey._segment_yield_pending)
+
     def test_interruptions_are_not_passes_or_game_failures(self):
         from tools.harness.restarting import interruption_result, memory_budget_tripped
         limit = 9 * 1024 ** 3

@@ -1573,6 +1573,9 @@ class CeruleanJourney(BrockJourney):
         return goals
 
     def fight(self, trainer_id):
+        # A catch or a full fight cap already asked for a menu save.
+        if self._segment_save_due():
+            raise SegmentYield()
         zone = self.source_trainers[trainer_id]["map_id"]
         model = self.models[zone]
         event = next(item for item in model.events["objects"] if item["id"] == trainer_id)
