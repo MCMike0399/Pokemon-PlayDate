@@ -732,37 +732,57 @@ end
 
 function BattleScene:drawSideHud(side, mon, name)
     local level, hp, maxHP = self:shownVitals(mon)
-    local originX = side == "enemy" and 8 or 232
-    local originY = side == "enemy" and 8 or 96
-    local barX = side == "enemy" and 48 or 248
+    local player = side == "player"
+    local originX = player and 232 or 8
+    local originY = player and 96 or 8
+    -- pokered DrawHPBar puts the cap tile right after the one-tile $71 "HP".
+    -- This label is two 16px glyphs, so the 4px cap starts at originX+36 and
+    -- the bar body at originX+40. The player cap then ends at x=372.
+    local barX = originX + 40
     GbFont.drawTight(name, originX, originY)
     local status = mon.status and (statusLabels[mon.status] or "???") or nil
     local mark = status or ("L" .. level)
     local nameTiles = utf8.len(name) or #name
-    GbFont.drawTight(mark, originX + 16 * nameTiles + 8, originY)
-    GbFont.drawTight("HP", originX, originY + 18)
+    -- A 10-tile enemy name plus "L100" ends at x=240, so that mark stays on
+    -- the name row. The player mark follows DrawPlayerHUDAndHPBar: name at
+    -- hlcoord 10,7 and level or status at hlcoord 14,8. Same-row "L100"
+    -- after a 10-tile name starts at x=400. HP is the next tile row
+    -- (hlcoord 10,9). The experience gauge stops above the y=168 ground line.
+    local markX = player and (originX + 64) or (originX + 16 * nameTiles + 8)
+    local markY = player and (originY + 16) or originY
+    local hpY = player and (originY + 32) or (originY + 18)
+    GbFont.drawTight(mark, markX, markY)
+    GbFont.drawTight("HP", originX, hpY)
     gfx.setColor(gfx.kColorBlack)
-    gfx.fillRect(barX - 4, originY + 20, 4, 10)
-    self:drawHPBar(barX, originY + 20, HUD_BAR_W, 10, hp, maxHP)
+    gfx.fillRect(barX - 4, hpY + 2, 4, 10)
+    self:drawHPBar(barX, hpY + 2, HUD_BAR_W, 10, hp, maxHP)
     gfx.setColor(gfx.kColorBlack)
-    gfx.fillRect(barX + HUD_BAR_W, originY + 20, 4, 10)
-    if side ~= "player" then return end
-    GbFont.drawTight(tostring(hp) .. "/" .. tostring(maxHP), originX, originY + 34)
+    gfx.fillRect(barX + HUD_BAR_W, hpY + 2, 4, 10)
+    if not player then return end
+    GbFont.drawTight(tostring(hp) .. "/" .. tostring(maxHP), originX, hpY + 16)
     local view = self:vitals(mon)
     local span = mon:xpForLevel(math.min(100, view.xpLevel + 1)) - mon:xpForLevel(view.xpLevel)
     local gained = view.xp - mon:xpForLevel(view.xpLevel)
     local ratio = span > 0 and (gained / span) or 1
     local gaugeW = 128
-    gfx.drawRect(originX, originY + 52, gaugeW, 6)
+    gfx.drawRect(originX, hpY + 34, gaugeW, 6)
+    -- The gauge and the HP bar sit on the ground texture. Clear the track
+    -- so a texture pixel does not read as a nick in the meter.
+    gfx.setColor(gfx.kColorWhite)
+    gfx.fillRect(originX + 1, hpY + 35, gaugeW - 2, 4)
+    gfx.setColor(gfx.kColorBlack)
     local fill = math.floor(math.max(0, math.min(1, ratio)) * (gaugeW - 2))
     if fill > 0 then
-        gfx.fillRect(originX + 1, originY + 53, fill, 4)
+        gfx.fillRect(originX + 1, hpY + 35, fill, 4)
     end
 end
 
 function BattleScene:drawHPBar(x, y, w, h, hp, maxHP)
     gfx.setColor(gfx.kColorBlack)
     gfx.drawRect(x, y, w, h)
+    gfx.setColor(gfx.kColorWhite)
+    gfx.fillRect(x + 1, y + 1, w - 2, h - 2)
+    gfx.setColor(gfx.kColorBlack)
     local fillW = math.floor((hp / maxHP) * (w - 2))
     if fillW > 0 then
         gfx.fillRect(x + 1, y + 1, fillW, h - 2)

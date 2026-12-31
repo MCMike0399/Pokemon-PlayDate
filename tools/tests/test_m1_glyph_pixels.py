@@ -328,20 +328,24 @@ end
 
 local function sceneBattle()
   local function side(name, level, originX, originY, hpText)
+    local player = originX ~= 8
     GbFont.drawTight(name, originX, originY)
     local tiles = utf8.len(name) or #name
-    GbFont.drawTight("L" .. level, originX + 16 * tiles + 8, originY)
-    GbFont.drawTight("HP", originX, originY + 18)
-    local barX = originX == 8 and 48 or 248
+    local markX = player and (originX + 64) or (originX + 16 * tiles + 8)
+    local markY = player and (originY + 16) or originY
+    local hpY = player and (originY + 32) or (originY + 18)
+    GbFont.drawTight("L" .. level, markX, markY)
+    GbFont.drawTight("HP", originX, hpY)
+    local barX = originX + 40
     gfx.setColor(gfx.kColorBlack)
-    gfx.fillRect(barX - 4, originY + 20, 4, 10)
-    hpBar(barX, originY + 20, 96, 10, 20, 20)
+    gfx.fillRect(barX - 4, hpY + 2, 4, 10)
+    hpBar(barX, hpY + 2, 96, 10, 20, 20)
     gfx.setColor(gfx.kColorBlack)
-    gfx.fillRect(barX + 96, originY + 20, 4, 10)
+    gfx.fillRect(barX + 96, hpY + 2, 4, 10)
     if hpText then
-      GbFont.drawTight(hpText, originX, originY + 34)
-      gfx.drawRect(originX, originY + 52, 128, 6)
-      gfx.fillRect(originX + 1, originY + 53, 40, 4)
+      GbFont.drawTight(hpText, originX, hpY + 16)
+      gfx.drawRect(originX, hpY + 34, 128, 6)
+      gfx.fillRect(originX + 1, hpY + 35, 40, 4)
     end
   end
   side("MAGIKARP", "5", 8, 8, nil)
@@ -769,6 +773,428 @@ class GlyphPixelTests(unittest.TestCase):
         self.assertEqual(model_gaps, [], "canonical screens depend on pushContext")
         self.assertEqual(mismatches, [], "pixels diverged from the merge base")
         self.assertTrue(reset_stencil_same, "reset-model stencil diverged")
+
+    def test_hp_label_cells_match_the_glyphs_and_clear_the_bar(self):
+        report = _hud_report()
+        for case in ("squirtle", "rattata"):
+            row = report[case]
+            self.assertEqual(row["hp_match"], "1", report["raw"])
+            self.assertEqual(row["bar_hits"], "0", report["raw"])
+            self.assertEqual(row["texture_hits"], "0", report["raw"])
+            self.assertEqual(row["name_match"], "1", report["raw"])
+            self.assertEqual(row["mark_match"], "1", report["raw"])
+
+    def test_ten_character_name_and_level_100_stay_on_screen(self):
+        report = _hud_report()
+        for case in ("charm100", "charm100-enemy", "charmpsn"):
+            row = report[case]
+            self.assertEqual(row["name_match"], "1", report["raw"])
+            self.assertEqual(row["mark_match"], "1", report["raw"])
+            self.assertLessEqual(int(row["name_right"]), 400, report["raw"])
+            self.assertLessEqual(int(row["mark_right"]), 400, report["raw"])
+            self.assertLess(int(row["bottom"]), 170, report["raw"])
+            self.assertEqual(row["hp_match"], "1", report["raw"])
+            self.assertEqual(row["bar_hits"], "0", report["raw"])
+            self.assertEqual(row["texture_hits"], "0", report["raw"])
+
+
+_HUD_CACHE = {}
+
+
+def _hud_report():
+    cached = _HUD_CACHE.get("report")
+    if cached is not None:
+        return cached
+    work = host_env.scratch_dir("hud-pixels")
+    sheet_dir = _write_sheets(work / "sheets")
+    harness = work / "hud.lua"
+    harness.write_text(HUD_PROBE)
+    out_path = work / "report.txt"
+    completed = subprocess.run(
+        [host_env.lua_binary(), str(harness), str(sheet_dir), str(out_path)],
+        cwd=ROOT, capture_output=True)
+    raw = out_path.read_text() if out_path.exists() else ""
+    if completed.returncode != 0:
+        raise AssertionError(
+            "hud probe failed\n%s\n%s\n%s" % (
+                raw,
+                completed.stdout.decode("utf-8", "replace"),
+                completed.stderr.decode("utf-8", "replace")))
+    report = {"raw": raw}
+    for line in raw.splitlines():
+        if not line.startswith("CASE "):
+            continue
+        parts = line.split()
+        row = {"case": parts[1]}
+        for item in parts[2:]:
+            key, value = item.split("=", 1)
+            row[key] = value
+        report[parts[1]] = row
+    _HUD_CACHE["report"] = report
+    return report
+
+
+HUD_PROBE = r"""
+local sheetDir = arg[1]
+local outPath = arg[2]
+local titlePath = "Source/game/titleIdle.lua"
+local fontPath = "Source/game/gbFont.lua"
+
+local function loadSheet(name)
+  local file = assert(io.open(sheetDir .. "/" .. name .. ".bin", "rb"))
+  local header = file:read(4)
+  local w = string.byte(header, 1) * 256 + string.byte(header, 2)
+  local h = string.byte(header, 3) * 256 + string.byte(header, 4)
+  local pixels = {}
+  for i = 0, w * h - 1 do pixels[i] = string.byte(file:read(1)) end
+  file:close()
+  local image = {w = w, h = h, pixels = pixels, sheet = true}
+  function image:sample(x, y)
+    if x < 0 or y < 0 or x >= w or y >= h then return 0 end
+    if pixels[y * w + x] == 1 then return 1 end
+    return 0
+  end
+  return image
+end
+
+local sheets = {font = loadSheet("font"), extra = loadSheet("extra"), ed = loadSheet("ed")}
+
+local function makeImage(w, h, fill)
+  local pixels = {}
+  for i = 0, w * h - 1 do pixels[i] = fill end
+  return {w = w, h = h, pixels = pixels}
+end
+
+local screen = makeImage(400, 240, 0)
+local COPY = 4
+local stack = {}
+local current = {
+  target = screen, ox = 0, oy = 0, cx = 0, cy = 0, cw = 0, ch = 0,
+  mode = COPY, color = 1,
+}
+local drawing = false
+local draws = {}
+local rects = {}
+
+local function snapshot(state)
+  return {
+    target = state.target, ox = state.ox, oy = state.oy,
+    cx = state.cx, cy = state.cy, cw = state.cw, ch = state.ch,
+    mode = state.mode, color = state.color,
+  }
+end
+
+playdate = {graphics = {
+  kColorBlack = 1, kColorWhite = 0, kColorClear = 3,
+  kDrawModeCopy = COPY,
+}}
+local gfx = playdate.graphics
+gfx.image = {}
+
+function gfx.image.new(a, b, c)
+  if type(a) == "string" then
+    local name = a:match("([^/]+)$")
+    local sheet = sheets[name]
+    if not sheet then error("missing sheet " .. tostring(a)) end
+    return sheet
+  end
+  return makeImage(a, b, c or 0)
+end
+
+local function plotValue(x, y, value)
+  local tx = x + current.ox
+  local ty = y + current.oy
+  local target = current.target
+  if tx < 0 or ty < 0 or tx >= target.w or ty >= target.h then return end
+  target.pixels[ty * target.w + tx] = value
+end
+
+function gfx.drawPixel(x, y)
+  plotValue(x, y, current.color)
+end
+
+function gfx.setColor(color) current.color = color end
+function gfx.getDrawOffset() return current.ox, current.oy end
+function gfx.setDrawOffset(x, y) current.ox, current.oy = x, y end
+function gfx.getImageDrawMode() return current.mode end
+function gfx.setImageDrawMode(mode) current.mode = mode end
+function gfx.getClipRect()
+  return current.cx - current.ox, current.cy - current.oy, current.cw, current.ch
+end
+function gfx.clearClipRect() current.cw, current.ch = 0, 0 end
+function gfx.clearStencil() end
+function gfx.setStencilImage() end
+
+function gfx.fillRect(x, y, w, h)
+  if w <= 0 or h <= 0 then return end
+  if drawing and current.target == screen and current.color == 1 then
+    rects[#rects + 1] = {kind = "fill", x = x, y = y, w = w, h = h}
+  end
+  for py = y, y + h - 1 do
+    for px = x, x + w - 1 do plotValue(px, py, current.color) end
+  end
+end
+
+function gfx.drawRect(x, y, w, h)
+  if w <= 0 or h <= 0 then return end
+  if drawing and current.target == screen and current.color == 1 then
+    rects[#rects + 1] = {kind = "border", x = x, y = y, w = w, h = h}
+  end
+  for px = x, x + w - 1 do
+    gfx.drawPixel(px, y)
+    gfx.drawPixel(px, y + h - 1)
+  end
+  for py = y + 1, y + h - 2 do
+    gfx.drawPixel(x, py)
+    gfx.drawPixel(x + w - 1, py)
+  end
+end
+
+function gfx.pushContext(image)
+  stack[#stack + 1] = snapshot(current)
+  current = snapshot(current)
+  current.target = image
+  current.ox, current.oy = 0, 0
+  current.cx, current.cy, current.cw, current.ch = 0, 0, 0, 0
+  current.mode = COPY
+end
+
+function gfx.popContext()
+  local previous = stack[#stack]
+  stack[#stack] = nil
+  if not previous then error("popContext") end
+  current = previous
+end
+
+local imageMeta = {__index = {
+  draw = function(self, x, y)
+    for py = 0, self.h - 1 do
+      local row = py * self.w
+      for px = 0, self.w - 1 do
+        plotValue(x + px, y + py, self.pixels[row + px])
+      end
+    end
+  end,
+  sample = function() return 0 end,
+}}
+local plainNew = gfx.image.new
+function gfx.image.new(a, b, c)
+  local image = plainNew(a, b, c)
+  if not image.sheet then setmetatable(image, imageMeta) end
+  return image
+end
+
+function import(name)
+  if name == "game/titleIdle" then
+    if not TitleIdle then dofile(titlePath) end
+  elseif name == "game/gbFont" then
+    if not GbFont then dofile(fontPath) end
+  elseif name == "game/drawnText" then
+    DrawnText = {install = function() end}
+  elseif name == "battle/captureAnimation" then
+    return
+  else
+    error("unexpected import " .. tostring(name))
+  end
+end
+
+function Class(name)
+  local cls = {}
+  cls.__index = cls
+  setmetatable(cls, {__call = function() return setmetatable({}, cls) end})
+  _G[name] = cls
+  return cls
+end
+
+dofile("Source/battle/battleScene.lua")
+local realDraw = GbFont.drawTight
+function GbFont.drawTight(text, x, y)
+  if drawing then draws[#draws + 1] = {text = text, x = x, y = y} end
+  realDraw(text, x, y)
+end
+
+local scene = setmetatable({
+  battle = {
+    presentationVitals = function(_, who) return who.level, who.hp, who.maxHP end,
+  },
+  displayVitals = {},
+  activePresentation = nil,
+}, BattleScene)
+
+local function clearScreen()
+  local pixels = screen.pixels
+  for i = 0, 400 * 240 - 1 do pixels[i] = 0 end
+end
+
+local function sample(image, x, y)
+  if x < 0 or y < 0 or x >= image.w or y >= image.h then return 0 end
+  return image.pixels[y * image.w + x]
+end
+
+local function findDraw(text)
+  for index = 1, #draws do
+    if draws[index].text == text then return draws[index] end
+  end
+  return nil
+end
+
+local function matches(text, x, y)
+  local tiles = utf8.len(text) or #text
+  local ref = makeImage(tiles * 16, 16, 0)
+  local saved = current.target
+  current.target = ref
+  realDraw(text, 0, 0)
+  current.target = saved
+  for tile = 0, tiles - 1 do
+    for py = 0, 15 do
+      for px = 0, 15 do
+        local sx = tile * 16 + px
+        if sample(ref, sx, py) ~= sample(screen, x + sx, y + py) then
+          return false
+        end
+      end
+    end
+  end
+  return true
+end
+
+local function hitsCell(kind, rx, ry, rw, rh, cx, cy)
+  local function covers(x, y, w, h)
+    return x < cx + 16 and x + w > cx and y < cy + 16 and y + h > cy
+  end
+  if kind == "fill" then return covers(rx, ry, rw, rh) end
+  if covers(rx, ry, rw, 1) then return true end
+  if rh > 1 and covers(rx, ry + rh - 1, rw, 1) then return true end
+  if covers(rx, ry, 1, rh) then return true end
+  if rw > 1 and covers(rx + rw - 1, ry, 1, rh) then return true end
+  return false
+end
+
+local report = {}
+
+local function ground()
+  for x = 0, 400, 12 do
+    for y = 95, 168, 10 do
+      local jitter = (x * 7 + y * 3) % 11
+      if jitter < 3 then
+        local px = x + jitter * 2
+        local py = y + jitter
+        if px >= 0 and py >= 0 and px < 400 and py < 240 then
+          screen.pixels[py * 400 + px] = 1
+        end
+      end
+    end
+  end
+end
+
+local function textureHits()
+  local hits = 0
+  for _, rect in ipairs(rects) do
+    if rect.kind == "border" then
+      local fill = nil
+      for _, other in ipairs(rects) do
+        if other.kind == "fill" and other.x == rect.x + 1 and other.y == rect.y + 1
+            and other.x + other.w <= rect.x + rect.w - 1
+            and other.y + other.h <= rect.y + rect.h - 1 then
+          fill = other
+        end
+      end
+      for y = rect.y + 1, rect.y + rect.h - 2 do
+        for x = rect.x + 1, rect.x + rect.w - 2 do
+          local inFill = fill and x >= fill.x and x < fill.x + fill.w
+              and y >= fill.y and y < fill.y + fill.h
+          if not inFill and screen.pixels[y * 400 + x] == 1 then
+            hits = hits + 1
+          end
+        end
+      end
+    end
+  end
+  return hits
+end
+
+local function paint(tag, side, spec, markText)
+  scene.displayVitals = {}
+  draws = {}
+  rects = {}
+  clearScreen()
+  ground()
+  local mon = {
+    name = spec.name, status = spec.status, xp = spec.level * 100,
+    level = spec.level, hp = spec.hp, maxHP = spec.maxHP,
+    xpForLevel = function(_, level) return level * 100 end,
+  }
+  drawing = true
+  scene:drawSideHud(side, mon, spec.name)
+  drawing = false
+  local name = findDraw(spec.name)
+  local mark = findDraw(markText)
+  local hp = findDraw("HP")
+  local nameMatch = name and matches(spec.name, name.x, name.y) or false
+  local markMatch = mark and matches(markText, mark.x, mark.y) or false
+  local hpMatch = false
+  local barHits = 0
+  if hp then
+    hpMatch = matches("HP", hp.x, hp.y)
+    local seen = {}
+    for _, rect in ipairs(rects) do
+      for tile = 0, 1 do
+        local cx = hp.x + tile * 16
+        local cy = hp.y
+        if hitsCell(rect.kind, rect.x, rect.y, rect.w, rect.h, cx, cy) then
+          local x0 = math.max(rect.x, cx)
+          local y0 = math.max(rect.y, cy)
+          local x1 = math.min(rect.x + rect.w, cx + 16)
+          local y1 = math.min(rect.y + rect.h, cy + 16)
+          if rect.kind == "border" then
+            for y = y0, y1 - 1 do
+              for x = x0, x1 - 1 do
+                local edge = x == rect.x or x == rect.x + rect.w - 1
+                    or y == rect.y or y == rect.y + rect.h - 1
+                if edge then seen[y * 400 + x] = true end
+              end
+            end
+          else
+            for y = y0, y1 - 1 do
+              for x = x0, x1 - 1 do seen[y * 400 + x] = true end
+            end
+          end
+        end
+      end
+    end
+    for _ in pairs(seen) do barHits = barHits + 1 end
+  end
+  local bottom, maxX = -1, -1
+  for y = 0, 239 do
+    for x = 0, 399 do
+      if screen.pixels[y * 400 + x] == 1 then
+        if y > bottom then bottom = y end
+        if x > maxX then maxX = x end
+      end
+    end
+  end
+  local function right(draw, text)
+    if not draw then return 999 end
+    return draw.x + (utf8.len(text) or #text) * 16
+  end
+  report[#report + 1] = string.format(
+    "CASE %s hp_match=%d bar_hits=%d texture_hits=%d name_match=%d mark_match=%d name_right=%d mark_right=%d bottom=%d max_x=%d\n",
+    tag, hpMatch and 1 or 0, barHits, textureHits(), nameMatch and 1 or 0, markMatch and 1 or 0,
+    right(name, spec.name), right(mark, markText), bottom, maxX)
+end
+
+paint("squirtle", "player", {name = "SQUIRTLE", level = 9, hp = 8, maxHP = 28}, "L9")
+paint("rattata", "enemy", {name = "RATTATA", level = 5, hp = 18, maxHP = 20}, "L5")
+paint("charm100", "player", {name = "CHARMANDER", level = 100, hp = 39, maxHP = 39}, "L100")
+paint("charm100-enemy", "enemy", {name = "CHARMANDER", level = 100, hp = 39, maxHP = 39}, "L100")
+paint("charmpsn", "player", {
+  name = "CHARMANDER", level = 100, hp = 20, maxHP = 39, status = "poison",
+}, "PSN")
+
+local out = assert(io.open(outPath, "w"))
+out:write(table.concat(report))
+out:close()
+"""
 
 
 if __name__ == "__main__":

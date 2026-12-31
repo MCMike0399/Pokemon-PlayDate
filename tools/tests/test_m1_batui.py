@@ -112,7 +112,7 @@ local box = indexOf("fillRect", function(args)
 end)
 local bars = {}
 for _, op in ipairs(ops) do
-    if op[1] == "drawRect" and (op[2][1] == 48 or op[2][1] == 248) then
+    if op[1] == "drawRect" and (op[2][1] == 48 or op[2][1] == 272) then
         bars[#bars + 1] = op[2][1]
     end
 end
@@ -136,7 +136,7 @@ slide:drawBattleField()
 local slideBars = 0
 local slideOffset = -1
 for _, op in ipairs(ops) do
-    if op[1] == "drawRect" and (op[2][1] == 48 or op[2][1] == 248) then
+    if op[1] == "drawRect" and (op[2][1] == 48 or op[2][1] == 272) then
         slideBars = slideBars + 1
     end
     if op[1] == "setDrawOffset" and op[2][1] and op[2][1] > 0 then
@@ -323,7 +323,7 @@ class BattlePresentationTests(unittest.TestCase):
     def test_hud_uses_the_tile_font_and_keeps_the_bar_sides(self):
         field = next(line for line in self.scene.splitlines() if line.startswith("FIELD"))
         parts = dict(item.split("=", 1) for item in field.split()[1:])
-        self.assertEqual(parts["bars"], "48,248")
+        self.assertEqual(parts["bars"], "48,272")
         self.assertEqual(
             parts["tight"],
             "RATTATA,L5,HP,SQUIRTLE,L16,HP,40/45",
