@@ -2108,8 +2108,11 @@ class BrockJourney(ParcelJourney):
         self.save();self.write_receipt();self.summary.update(acceptance='Brock path completed and saved; restart acceptance pending',natural=True,forbidden_shortcuts=False)
 
     def save(self, label=None):
-        self.send('press b')
-        self.await_value('root', 'pause', frames=8)
+        # Pause is the release of a short B press, and only from an idle gesture.
+        # B on the same frame A releases is interact, so the menu never opens.
+        # Settle with both buttons up, tap B, then leave the release frame time to land.
+        self.send('wait 8', 'press b', 'wait 2')
+        self.await_value('root', 'pause', frames=12)
         self.require(root='pause', **{'pause.phase': 'menu'})
         self.pause_option('SAVE');self.send('press a');self.require(**{'pause.phase':'save'})
         self.pause_option('YES');self.send('press a');self.require(root='dialog',**{'pause.lastSave.ok':True})
