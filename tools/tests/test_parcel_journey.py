@@ -7,7 +7,7 @@ import unittest
 
 from tools.harness.parcel_journey import (
     LAB_ENTRY, LAB_EXIT, LAB_ZONE_ID, PALLET_LAB_DOOR, PALLET_OUTSIDE_LAB, PALLET_ZONE_ID,
-    Geometry, ParcelJourney, NAMES,
+    Geometry, ParcelJourney, NAMES, ROUTE1_SOUTH,
     ProtocolError, load_geometry, offline_plan, project_connection,
 )
 
@@ -42,8 +42,9 @@ class ParcelPlannerTests(unittest.TestCase):
                     journey.flag("EVENT_GOT_POKEDEX")
 
     def test_parcel_commands_wait_through_a_slow_map_reload(self):
-        # A Viridian door reload returned in 57.6s, inside the 60s client budget.
-        # The next step was cancelled. Parcel commands wait longer. Other journeys stay at 60.
+        # A fresh process answers a step in a couple of seconds. The 172.8s
+        # Pewter step was measured while the host was out of memory. Parcel
+        # commands keep the 180s budget. Other journeys stay at 60.
         forwarded = []
 
         class Client:
@@ -54,7 +55,7 @@ class ParcelPlannerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir="/var/tmp") as directory:
             journey = ParcelJourney(Client(), directory, {"name": "parcel-natural"})
             journey.send("press a")
-        self.assertGreater(forwarded[0], 60)
+        self.assertEqual(forwarded[0], 180)
 
     def test_pause_item_and_save_follow_actual_option_names_after_dex_unlock(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -395,6 +396,30 @@ class PinnedParcelPlannerTests(unittest.TestCase):
         self.assertEqual(journey.state["zone_id"], NAMES["Route1"])
         self.assertEqual(journey.position(), (10, 35))
 
+    def test_brock_lab_exit_publishes_the_imported_pallet_id(self):
+        # Brock shares the parcel lab door. The live id is pokered:PALLET_TOWN.
+        from tools.harness.brock_journey import BrockJourney
+        journey = object.__new__(BrockJourney)
+        journey.models = self.models
+        journey.state = {
+            "root": "overworld",
+            "zone_id": LAB_ZONE_ID,
+            "player": {"x": LAB_EXIT[0], "y": LAB_EXIT[1], "settled": True},
+        }
+
+        def send(*_commands):
+            journey.state = {
+                "root": "overworld",
+                "zone_id": PALLET_ZONE_ID,
+                "player": {"x": PALLET_OUTSIDE_LAB[0], "y": PALLET_OUTSIDE_LAB[1], "settled": True},
+            }
+
+        journey.send = send
+        journey.drain = lambda: None
+        journey.cross("down", "pallet_town", PALLET_OUTSIDE_LAB)
+        self.assertEqual(journey.state["zone_id"], PALLET_ZONE_ID)
+        self.assertEqual(journey.position(), PALLET_OUTSIDE_LAB)
+
     def test_brock_north_uses_the_shared_pallet_gap(self):
         # Brock walks the parcel sequence. The imported town and the story
         # town do not share a north cell, and Brock must not keep a second copy.
@@ -424,6 +449,30 @@ class PinnedParcelPlannerTests(unittest.TestCase):
 
         walk(PALLET_ZONE_ID, (10, 0))
         walk("pallet_town", (9, 0))
+
+    def test_brock_story_north_uses_the_authored_seam(self):
+        # The header from story (9, 0) is blocked. The seam arrives at (10, 35).
+        from tools.harness.brock_journey import BrockJourney
+        journey = object.__new__(BrockJourney)
+        journey.models = self.models
+        journey.state = {
+            "root": "overworld",
+            "zone_id": "pallet_town",
+            "player": {"x": 9, "y": 0, "settled": True},
+        }
+
+        def send(*_commands):
+            journey.state = {
+                "root": "overworld",
+                "zone_id": NAMES["Route1"],
+                "player": {"x": ROUTE1_SOUTH[0], "y": ROUTE1_SOUTH[1], "settled": True},
+            }
+
+        journey.send = send
+        journey.drain = lambda: None
+        journey.cross("up", NAMES["Route1"], ROUTE1_SOUTH)
+        self.assertEqual(journey.state["zone_id"], NAMES["Route1"])
+        self.assertEqual(journey.position(), ROUTE1_SOUTH)
 
     def test_all_required_source_routes_exist_and_south_route_uses_real_ledges(self):
         plan = offline_plan(self.evidence)
@@ -537,6 +586,1217 @@ class PinnedParcelPlannerTests(unittest.TestCase):
                 self._rewrite_startup(staged, filename, mutate)
                 with self.assertRaisesRegex(ProtocolError, message):
                     load_geometry(staged)
+
+
+class EarlyHouseVisitTests(unittest.TestCase):
+    """The Brock path visits four houses. The simulator run is later."""
+
+    def test_authored_pages_and_cries_match_the_visit(self):
+        from tools.harness.early_house_journey import PARKED, VISITS
+        from tools.tests.test_early_house_npcs import TALKS
+        root = Path(__file__).resolve().parents[2]
+        dialogue = json.loads((root / "Source/data/zRemainder/dialogue.json").read_text())["texts"]
+        events = json.loads((root / "Source/data/zRemainder/events.json").read_text())["events"]
+        pinned = {event_id: (fragment, cry) for event_id, fragment, cry in TALKS}
+        seen = []
+        for house in VISITS:
+            self.assertNotIn(house["zone"], PARKED)
+            self.assertNotIn(house["city"], PARKED)
+            for event_id, fragment, cry in house["talks"]:
+                seen.append(event_id)
+                self.assertEqual(pinned[event_id], (fragment, cry))
+                steps = events[event_id]["steps"]
+                label = next(step["labels"][0] for step in steps if step["op"] == "dialog")
+                page = " ".join(
+                    row["text"].replace("#", "POK\u00e9").replace("@", "")
+                    for row in dialogue[label]["recipe"] if "text" in row
+                )
+                self.assertIn(fragment, page)
+                species = [step.get("species") for step in steps if step.get("cue") == "cry"]
+                if cry is None:
+                    self.assertEqual(species, [])
+                else:
+                    self.assertEqual(species, [cry])
+        self.assertEqual(len(seen), 11)
+        self.assertNotIn("pokered:CERULEAN_TRADE_HOUSE:objects:1", seen)
+
+    def test_house_geometry_comes_from_the_city_door_data(self):
+        from tools.harness.early_house_journey import VISITS, geometry_from_source
+        root = Path(__file__).resolve().parents[2]
+        driver = (root / "tools/harness/early_house_journey.py").read_text(encoding="utf-8")
+        self.assertNotRegex(driver, r"\(\d+,\s*\d+\)")
+        cities = {
+            "pokered:VIRIDIAN_CITY": json.loads((root / "Source/data/viridianSlice/ViridianCity.json").read_text()),
+            "pokered:PEWTER_CITY": json.loads((root / "Source/data/pewterSlice/PewterCity.json").read_text()),
+        }
+        for house in VISITS:
+            data = json.loads((root / "Source" / house["file"]).read_text())
+            model = geometry_from_source(data)
+            self.assertEqual(model.source_data["source_map_constant"], house["map"])
+            self.assertGreater(model.padding, 0)
+            ids = [event["id"] for event in model.events["objects"]]
+            self.assertEqual(ids, [row[0] for row in house["talks"]])
+            self.assertTrue(any(
+                warp["destination"].get("map") == house["map"]
+                for warp in cities[house["city"]]["events"]["warps"]
+            ))
+            self.assertTrue(all(
+                warp["destination"].get("kind") == "last_outdoor_map"
+                for warp in model.events["warps"]
+            ))
+
+    def test_visit_enters_talks_and_leaves_before_the_next_road(self):
+        import inspect
+        from tools.harness.brock_journey import BrockJourney, MAPS
+        from tools.harness.early_house_journey import VISITS, talk, visit_early_houses
+        from tools.harness import early_house_journey as houses
+        source = inspect.getsource(BrockJourney.natural)
+        viridian = source.index("visit_early_houses(self, PARCEL_NAMES['ViridianCity'])")
+        north = source.index("self.navigate((18,0))")
+        returned = source.index("self.return_to_pewter()")
+        pewter = source.index("visit_early_houses(self, MAPS['PewterCity'])")
+        gym = source.index("self.warp(MAPS['PewterGym'])")
+        self.assertLess(viridian, north)
+        self.assertLess(returned, pewter)
+        self.assertLess(pewter, gym)
+        self.assertNotIn("visit_early_houses", inspect.getsource(BrockJourney.__bases__[0].natural))
+
+        class Fake:
+            def __init__(self):
+                self.calls = []
+                self.summary = {}
+                self.config = {}
+                self.models = {house["zone"]: object() for house in VISITS}
+                self.state = {"zone_id": "pokered:VIRIDIAN_CITY"}
+
+            def warp(self, zone):
+                self.calls.append(("warp", zone))
+                self.state["zone_id"] = zone
+
+            def require(self, **kwargs):
+                self.calls.append(("require", kwargs.get("zone_id")))
+                if kwargs.get("zone_id") != self.state["zone_id"]:
+                    raise AssertionError(kwargs)
+
+            def checkpoint(self, name):
+                self.calls.append(("checkpoint", name))
+
+        fake = Fake()
+        original = houses.talk
+        houses.talk = lambda journey, source_id, fragment, cry: journey.calls.append(
+            ("talk", journey.state["zone_id"], source_id, fragment, cry))
+        try:
+            visit_early_houses(fake, "pokered:VIRIDIAN_CITY")
+        finally:
+            houses.talk = original
+        zones = [house["zone"] for house in VISITS if house["city"] == "pokered:VIRIDIAN_CITY"]
+        self.assertEqual([call[1] for call in fake.calls if call[0] == "warp"], [
+            zones[0], "pokered:VIRIDIAN_CITY", zones[1], "pokered:VIRIDIAN_CITY"])
+        talks = [call for call in fake.calls if call[0] == "talk"]
+        self.assertEqual([call[2] for call in talks], [
+            row[0] for house in VISITS if house["city"] == "pokered:VIRIDIAN_CITY" for row in house["talks"]])
+        self.assertEqual(talks[2][4], "spearow")
+        self.assertIn(("checkpoint", "early-house-viridian-nickname-house"), fake.calls)
+        with self.assertRaises(ProtocolError):
+            visit_early_houses(fake, "pokered:PALLET_TOWN")
+        self.assertEqual(MAPS["PewterCity"], "pokered:PEWTER_CITY")
+        self.assertIs(talk, houses.talk)
+
+    def test_a_missing_cry_fails_and_a_present_cry_is_kept(self):
+        from tools.harness.early_house_journey import geometry_from_source, talk
+        root = Path(__file__).resolve().parents[2]
+        data = json.loads((root / "Source/data/zRemainder/PewterNidoranHouse.json").read_text())
+        model = geometry_from_source(data)
+        source_id = "pokered:PEWTER_NIDORAN_HOUSE:objects:1"
+        obj = next(event for event in model.events["objects"] if event["id"] == source_id)
+        approaches = model.approaches((obj["x"], obj["y"]))
+        point, facing = next(iter(approaches.items()))
+
+        class Fake:
+            def __init__(self, gaps):
+                self.model_obj = model
+                self.summary = {}
+                self.config = {"max_steps": 5}
+                self.sent = []
+                self.state = {
+                    "zone_id": model.name, "root": "overworld", "overworld": "explore",
+                    "player": {"x": point[0], "y": point[1], "facing": facing, "settled": True},
+                    "npcs": [], "event": {"id": "none", "audio_gaps": []},
+                }
+                self.gaps = gaps
+
+            def model(self):
+                return self.model_obj
+
+            def position(self):
+                return self.state["player"]["x"], self.state["player"]["y"]
+
+            def occupied(self):
+                return set()
+
+            def require(self, **kwargs):
+                return None
+
+            def send(self, *commands):
+                self.sent.extend(commands)
+                if "press a" in commands:
+                    self.state["root"] = "dialog"
+                    self.state["event"] = {"id": source_id, "audio_gaps": self.gaps}
+
+            def dialog(self):
+                self.state["root"] = "overworld"
+
+        cried = Fake([{"cue": "cry", "species": "nidoranM"}])
+        talk(cried, source_id, "NIDORAN: Bowbow!", "nidoranM")
+        self.assertEqual(cried.summary["early_houses"][0]["cry"], "nidoranM")
+        self.assertEqual(cried.summary["early_houses"][0]["text"], "NIDORAN: Bowbow!")
+        quiet = Fake([])
+        with self.assertRaisesRegex(ProtocolError, "house cry nidoranM missing"):
+            talk(quiet, source_id, "NIDORAN: Bowbow!", "nidoranM")
+
+
+class BrockSegmentTests(unittest.TestCase):
+    def test_forty_segment_groups_validate_and_forty_one_do_not(self):
+        from tools.harness.brock_journey import MAX_PROCESS_GROUPS, brock_segment_scenario
+        from tools.harness.restarting import validate
+        self.assertEqual(MAX_PROCESS_GROUPS, 40)
+        validate(brock_segment_scenario())
+        validate(brock_segment_scenario(40))
+        groups = [{'journey': {'name': 'brock-natural', 'segment': 'brock'}}]
+        groups += [{'restart': True, 'journey': {'name': 'brock-continue', 'segment': 'brock'}} for _ in range(40)]
+        with self.assertRaisesRegex(ProtocolError, '2..40'):
+            validate({'processes': groups})
+
+    def test_segment_is_refused_off_the_brock_route_and_the_old_pair_still_validates(self):
+        from tools.harness.restarting import validate
+        with self.assertRaisesRegex(ProtocolError, 'segment is only the Brock menu-save route'):
+            validate({'processes': [
+                {'journey': {'name': 'brock-natural', 'segment': 'parcel'}},
+                {'restart': True, 'journey': {'name': 'brock-continue', 'segment': 'brock'}},
+            ]})
+        with self.assertRaisesRegex(ProtocolError, 'segment is only the Brock menu-save route'):
+            validate({'processes': [
+                {'journey': {'name': 'npc-motion-save', 'segment': 'brock', 'location': 'viridian'}},
+                {'restart': True, 'journey': {'name': 'npc-motion-continue', 'segment': 'brock', 'location': 'viridian'}},
+            ]})
+        validate({'processes': [
+            {'journey': {'name': 'brock-natural'}},
+            {'restart': True, 'journey': {'name': 'brock-continue'}},
+        ]})
+
+    def test_identity_problems_names_the_saved_fields(self):
+        from tools.harness.brock_journey import identity_problems
+        state = {
+            'zone_id': 'pokered:VIRIDIAN_CITY',
+            'player': {'x': 1, 'y': 2, 'facing': 'down'},
+            'party': {'members': [{'species': 'squirtle', 'hp': 20}], 'active': 1},
+            'inventory': {'money': 2975, 'slots': [{'id': 'pokeBall', 'quantity': 1}]},
+            'flags': {'quest': {'EVENT_GOT_POKEDEX': True}, 'trainers': {'authored:oaks_lab:npc:2': True}},
+        }
+        self.assertEqual(identity_problems(state, json.loads(json.dumps(state))), [])
+        changed = json.loads(json.dumps(state))
+        changed['zone_id'] = 'pokered:ROUTE_1'
+        self.assertIn('map', identity_problems(state, changed))
+        changed = json.loads(json.dumps(state)); changed['player']['x'] = 4
+        self.assertIn('position', identity_problems(state, changed))
+        changed = json.loads(json.dumps(state)); changed['party']['members'][0]['species'] = 'pikachu'
+        self.assertIn('party', identity_problems(state, changed))
+        changed = json.loads(json.dumps(state)); changed['party']['members'][0]['hp'] = 7
+        problems = identity_problems(state, changed)
+        self.assertIn('party', problems)
+        self.assertIn('hp', problems)
+        changed = json.loads(json.dumps(state)); changed['inventory']['money'] = 10
+        problems = identity_problems(state, changed)
+        self.assertIn('money', problems)
+        self.assertNotIn('items', problems)
+        changed = json.loads(json.dumps(state)); changed['inventory']['slots'][0]['quantity'] = 2
+        self.assertIn('items', identity_problems(state, changed))
+        changed = json.loads(json.dumps(state)); changed['flags']['quest']['EVENT_GOT_POKEDEX'] = False
+        self.assertIn('story flags', identity_problems(state, changed))
+
+    def test_lab_witness_accepts_the_won_lab_and_rejects_each_miss(self):
+        from tools.harness.brock_journey import LAB_RIVAL_ID, lab_witness
+        trainers = {LAB_RIVAL_ID: True}
+        self.assertEqual(lab_witness(3000, 3175, trainers, 'done', False, messages=[]), [])
+        self.assertTrue(lab_witness(3000, 3000, trainers, 'done', False))
+        self.assertTrue(lab_witness(3000, 3175, {}, 'done', False))
+        self.assertTrue(lab_witness(3000, 3175, trainers, 'goodbye', False))
+        self.assertTrue(lab_witness(3000, 3175, trainers, 'done', True))
+
+    def test_slice_clock_holds_a_new_battle_before_the_six_minute_yield(self):
+        from tools.harness.brock_journey import should_yield
+        from tools.harness.brock_journey import (
+            MAX_SEGMENT_SECONDS, growth_reaches_headroom, segment_limit_seconds,
+        )
+        self.assertFalse(should_yield(60))
+        self.assertTrue(should_yield(360))
+        self.assertFalse(should_yield(299, battle=True))
+        self.assertTrue(should_yield(300, battle=True))
+        self.assertFalse(should_yield(360, limit=MAX_SEGMENT_SECONDS))
+        self.assertTrue(should_yield(MAX_SEGMENT_SECONDS, limit=MAX_SEGMENT_SECONDS))
+        self.assertFalse(should_yield(301, battle=True, limit=MAX_SEGMENT_SECONDS))
+        self.assertTrue(should_yield(MAX_SEGMENT_SECONDS, battle=True, limit=MAX_SEGMENT_SECONDS))
+        headroom = 6 * 1024 ** 3
+        self.assertEqual(segment_limit_seconds(headroom, 100 * 1024 ** 2), MAX_SEGMENT_SECONDS)
+        fast = 1024 ** 3
+        limited = segment_limit_seconds(headroom, fast)
+        self.assertEqual(limited, ((headroom * 7) // 10 * 60) // fast)
+        self.assertLess(limited, 360)
+        self.assertEqual(segment_limit_seconds(headroom, 0), MAX_SEGMENT_SECONDS)
+        self.assertIsNone(segment_limit_seconds(True, 1))
+        self.assertIsNone(segment_limit_seconds(headroom, -1))
+        self.assertFalse(growth_reaches_headroom(0, 699, 1000))
+        self.assertTrue(growth_reaches_headroom(0, 700, 1000))
+
+    def test_interruptions_are_not_passes_or_game_failures(self):
+        from tools.harness.restarting import interruption_result, memory_budget_tripped
+        limit = 9 * 1024 ** 3
+        self.assertFalse(memory_budget_tripped(limit - 1))
+        self.assertTrue(memory_budget_tripped(limit))
+        self.assertFalse(memory_budget_tripped(None))
+        for kind in ('MEMORY_BUDGET', 'SLICE_MEMORY', 'HOST_MEMORY', 'SEGMENT_BUDGET'):
+            row = interruption_result(kind, 'session')
+            self.assertIs(row['ok'], False)
+            self.assertIs(row['game_failure'], False)
+            self.assertEqual(row['error'], kind)
+            self.assertEqual(row['interruption'], kind)
+            self.assertNotIn('slice_current', row)
+            self.assertNotIn('available_kib', row)
+        stopped = interruption_result('SLICE_MEMORY', 'session', slice_current=1, slice_max=2)
+        self.assertIs(stopped['game_failure'], False)
+        self.assertEqual(stopped['slice_current'], 1)
+        self.assertEqual(stopped['slice_max'], 2)
+        host = interruption_result('HOST_MEMORY', 'session', available_kib=2 * 1024 * 1024 - 1)
+        self.assertIs(host['game_failure'], False)
+        self.assertEqual(host['available_kib'], 2 * 1024 * 1024 - 1)
+
+    def test_continue_waits_out_the_intro_movie_before_loading_the_save(self):
+        from tools.harness.brock_journey import BrockJourney
+
+        class Client:
+            def __init__(self):
+                self.commands = []
+
+            def send(self, commands, timeout=60, max_frames=1800):
+                self.commands.extend(commands)
+
+                def awaited(path, value):
+                    return any(isinstance(item, dict) and item.get('op') == 'await'
+                               and item.get('path') == path and item.get('equals') == value
+                               for item in self.commands)
+
+                phase = 'intro'
+                root = 'title'
+                if awaited('root', 'overworld'):
+                    phase, root = 'closed', 'overworld'
+                elif awaited('title.phase', 'continue-info'):
+                    phase = 'continue-info'
+                elif awaited('title.phase', 'menu'):
+                    phase = 'menu'
+                return {'snapshot': {
+                    'root': root,
+                    'title': {
+                        'phase': phase,
+                        'selected': 1,
+                        'menu': {'options': ['CONTINUE', 'NEW GAME', 'OPTION'], 'active': phase == 'menu'},
+                    },
+                }}
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            client = Client()
+            journey = BrockJourney(client, directory, {'name': 'brock-continue', 'segment': 'brock'})
+            journey.present_title_menu()
+            self.assertEqual(journey.state['title']['phase'], 'menu')
+            journey.capture_presentation = lambda label, kind: None
+            journey.confirm_saved_continue()
+            self.assertEqual(journey.state['root'], 'overworld')
+        strings = [item for item in client.commands if isinstance(item, str)]
+        self.assertEqual(strings, [
+            'wait 260', 'press a', 'wait 30', 'press a', 'wait 30',
+            'press a', 'wait 45', 'press a',
+        ])
+        awaited = [item for item in client.commands if isinstance(item, dict)]
+        self.assertEqual(
+            [(item['path'], item['equals']) for item in awaited],
+            [('title.phase', 'menu'), ('title.phase', 'continue-info'), ('root', 'overworld')],
+        )
+
+    def test_durable_hashes_keep_the_save_and_ignore_handshake_checksums(self):
+        # Boot may rewrite handshake files. It may not rewrite a save.
+        # Ignored files, and no fields inside a save: the whole recent/ tree,
+        # owner.lock, trace.jsonl, captures.jsonl, boot-trace.tsv, every
+        # TRANSIENT name, that name plus .tmp, and that name plus .sha256.
+        # The active slot is whichever of adventure.a.json and adventure.b.json
+        # has the greater sequence. That field stays inside the hashed file.
+        from tools.harness.restarting import TRANSIENT, durable_hashes
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            data = Path(directory)
+            slot_a = b'{"checksum":"aa","format":"pokemon-playdate-save","payload":"slot-a","schema":1,"sequence":"1"}'
+            slot_b = b'{"checksum":"bb","format":"pokemon-playdate-save","payload":"slot-b","schema":1,"sequence":"2"}'
+            candidate = b'{"checksum":"cc","format":"pokemon-playdate-save","payload":"candidate","schema":1,"sequence":"3"}'
+            originals = {
+                'adventure.a.json': slot_a,
+                'adventure.b.json': slot_b,
+                'adventure.candidate.json': candidate,
+                'adventure.a.json.sha256': b'save-checksum\n',
+            }
+            for name, content in originals.items():
+                (data / name).write_bytes(content)
+            (data / 'recent').mkdir()
+            (data / 'recent' / 'frame.png').write_bytes(b'png')
+            for name in ('owner.lock', 'trace.jsonl', 'captures.jsonl', 'boot-trace.tsv'):
+                (data / name).write_text('old\n')
+            for name in TRANSIENT:
+                (data / name).write_text('old\n')
+                (data / (name + '.tmp')).write_text('old\n')
+                (data / (name + '.sha256')).write_text('old\n')
+            hashed = durable_hashes(data)
+            self.assertEqual(set(hashed), set(originals))
+
+            (data / 'recent' / 'frame.png').write_bytes(b'png2')
+            for name in ('owner.lock', 'trace.jsonl', 'captures.jsonl', 'boot-trace.tsv'):
+                (data / name).write_text('new\n')
+            for name in TRANSIENT:
+                (data / name).write_text('new\n')
+                (data / (name + '.tmp')).write_text('new\n')
+                (data / (name + '.sha256')).write_text('new\n')
+            self.assertEqual(durable_hashes(data), hashed)
+
+            def changed(name, content):
+                path = data / name
+                if content is None:
+                    path.unlink()
+                else:
+                    path.write_bytes(content)
+                try:
+                    self.assertNotEqual(durable_hashes(data), hashed)
+                finally:
+                    if name in originals:
+                        path.write_bytes(originals[name])
+                    self.assertEqual(durable_hashes(data), hashed)
+
+            changed('adventure.a.json', slot_a + b'\n')
+            changed('adventure.b.json', slot_b + b'\n')
+            changed('adventure.candidate.json', candidate + b'\n')
+            changed('adventure.a.json.sha256', b'other-save-checksum\n')
+            # sequence 0 makes slot A the newer published slot.
+            changed('adventure.b.json', slot_b.replace(b'"sequence":"2"', b'"sequence":"0"'))
+            changed('adventure.a.json', None)
+            changed('adventure.b.json', None)
+            changed('adventure.candidate.json', None)
+
+    def test_heavy_lock_probe_sees_a_held_lock_and_a_free_one(self):
+        import fcntl
+        from tools.harness.restarting import heavy_lock_busy
+        fd, path = tempfile.mkstemp(dir='/var/tmp')
+        os.close(fd)
+        try:
+            self.assertFalse(heavy_lock_busy(path))
+            held = os.open(path, os.O_RDWR)
+            try:
+                fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.assertTrue(heavy_lock_busy(path))
+                fcntl.flock(held, fcntl.LOCK_UN)
+            finally:
+                os.close(held)
+            self.assertFalse(heavy_lock_busy(path))
+        finally:
+            os.unlink(path)
+
+    def test_checkpoint_records_null_memory_when_no_simulator_sample_exists(self):
+        class Client:
+            def send(self, commands, timeout=60, max_frames=1800):
+                return {'snapshot': {'root': 'overworld'}}
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            frames = Path(directory) / 'frames'
+            frames.mkdir()
+            (frames / 'sample.png').write_bytes(b'png')
+            journey = ParcelJourney(Client(), directory, {'name': 'parcel-natural'})
+            journey.state = {'root': 'overworld'}
+            journey.checkpoint('sample')
+            self.assertEqual(journey.checkpoints[-1]['memory_bytes'], None)
+            text = (Path(directory) / 'checkpoint-memory.jsonl').read_text()
+            self.assertIn('"memory_bytes": null', text)
+
+    def test_preparation_and_each_trainer_save_in_separate_slices(self):
+        from tools.harness.brock_journey import (
+            BROCK, FOREST, FOREST_BY_PHASE, JR, LEGACY_SEGMENTS, MAPS, PHASE_NAMES, SLICE_ENDS,
+            BrockJourney, SegmentYield,
+        )
+        from tools.harness.restarting import packet_keys_ok
+        route = PHASE_NAMES.index('route2-capture')
+        self.assertEqual(list(FOREST_BY_PHASE.values()), FOREST)
+        self.assertEqual(PHASE_NAMES[route + 1], 'forest-approach')
+        self.assertEqual(LEGACY_SEGMENTS['forest'], 'forest-approach')
+        self.assertNotIn('forest', PHASE_NAMES)
+        for name in ('route2-capture', 'forest-approach', 'forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr'):
+            self.assertIn(name, SLICE_ENDS)
+        self.assertNotIn('brock', SLICE_ENDS)
+        self.assertNotIn('parcel-received', SLICE_ENDS)
+        base = {'schema': 1, 'kind': 'brock-saved', 'build_id': 'b', 'session_id': 's', 'state': {'zone_id': 'x'}}
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'route2-capture', 'segment_complete': False}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'forest'}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'forest-2'}))
+        self.assertFalse(packet_keys_ok({**base, 'segment': 'not-a-phase'}))
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            journey = BrockJourney(FakeClient(), directory, {'name': 'brock-continue', 'segment': 'brock'})
+            self.assertEqual(journey._resume_index({'segment': 'forest', 'segment_complete': False}), PHASE_NAMES.index('forest-approach'))
+            self.assertEqual(journey._resume_index({'segment': 'route2-capture', 'segment_complete': False}), route)
+            ran = []
+            saved = {}
+            journey._resume_at = 0
+            journey._run_phase = ran.append
+            journey._finish_slice = lambda segment, complete: saved.update(segment=segment, complete=complete)
+            journey.segment_run(new_game=False, booted=True)
+            self.assertEqual(ran, list(PHASE_NAMES[:route + 1]))
+            self.assertEqual(saved, {'segment': 'forest-approach', 'complete': False})
+
+            ran.clear()
+            def yield_during_prep(name):
+                ran.append(name)
+                if name == 'route2-capture':
+                    raise SegmentYield()
+            journey._run_phase = yield_during_prep
+            journey.segment_run(new_game=False, booted=True)
+            self.assertEqual(saved['segment'], 'route2-capture')
+            self.assertNotIn('forest-approach', ran)
+
+            cursor = 'forest-approach'
+            seen = []
+            while cursor != 'brock':
+                ran.clear()
+                journey._resume_at = PHASE_NAMES.index(cursor)
+                journey._run_phase = ran.append
+                journey.segment_run(new_game=False, booted=True)
+                self.assertEqual(ran, [cursor])
+                self.assertIs(saved['complete'], False)
+                seen.append(saved['segment'])
+                cursor = saved['segment']
+            self.assertEqual(seen, ['forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr', 'brock'])
+
+            ran.clear()
+            journey._resume_at = PHASE_NAMES.index('brock')
+            journey._accept_witnesses = lambda: None
+            journey.segment_run(new_game=False, booted=True)
+            self.assertEqual(ran, ['brock'])
+            self.assertEqual(saved, {'segment': 'brock', 'complete': True})
+
+            journey.state = {'root': 'battle', 'overworld': 'explore'}
+            with self.assertRaisesRegex(ProtocolError, 'menu save requires the field'):
+                journey._require_menu_save_field()
+            journey.state = {'root': 'overworld', 'overworld': 'explore'}
+            journey._require_menu_save_field()
+
+            calls = []
+            beaten = set()
+            journey.state = {'zone_id': MAPS['PewterCity'], 'root': 'overworld', 'overworld': 'explore'}
+            journey.defeated = lambda trainer: trainer in beaten
+            journey._buy_pewter_potions = lambda: calls.append('buy')
+            def defeat(trainer):
+                beaten.add(trainer)
+                calls.append(('fight', trainer))
+            journey.defeat_source = defeat
+            journey.repeat_trainer = lambda trainer: calls.append(('repeat', trainer))
+            journey.warp = lambda zone: calls.append(('warp', zone)) or journey.state.update(zone_id=zone)
+            journey.center = lambda city: calls.append(('center', city))
+            journey.flag = lambda name: True
+            journey.quantity = lambda item: 1
+            journey.checkpoint = lambda label: calls.append(('checkpoint', label))
+            journey._phase_gym_jr()
+            self.assertEqual(calls, [
+                ('warp', MAPS['PewterGym']), ('fight', JR), ('repeat', JR),
+                ('warp', MAPS['PewterCity']), ('center', MAPS['PewterCity']),
+            ])
+            self.assertNotIn('buy', calls)
+            calls.clear()
+            journey.state['zone_id'] = MAPS['PewterCity']
+            journey._phase_brock()
+            self.assertEqual(calls, [
+                ('warp', MAPS['PewterGym']), ('fight', BROCK), ('repeat', BROCK),
+                ('checkpoint', 'brock-badge-tm34'),
+            ])
+
+    def test_same_build_continue_accepts_a_new_session_and_refuses_a_different_build(self):
+        from tools.harness.brock_journey import brock_resume_scenario, continuation_parent
+        from tools.harness.restarting import install_resume_saves, packet_keys_ok, read_receipt, validate
+        head = 'ae4e666c21b840b8af15ecee1ccd941ef6436af7'
+        source = 'ba304b07e5f40e746bb749c31884d2f26c77ad3cc281cdcc0bc20c8264884332'
+        build = head + ':' + source
+        parent = 'dc1b655860474814a4869b6a14c6649f'
+        child = 'newsession'
+        pdx = 'c' * 64
+        sdk = '3.1.2'
+        other_head = ('ffff' * 10) + ':' + source
+        other_source = head + ':' + ('ab' * 32)
+        other_pdx = 'd' * 64
+        packet = {
+            'schema': 1, 'kind': 'brock-saved', 'build_id': build, 'session_id': parent,
+            'state': {'zone_id': 'pokered:VIRIDIAN_FOREST'}, 'segment': 'prepared',
+            'segment_complete': False,
+            'witnesses': {'capture': True, 'preparation_switch': True, 'forest_potion': True},
+            'lineage_head': head, 'source_sha256': source, 'pdx_sha256': pdx, 'sdk_version': sdk,
+        }
+        # A driver commit changes HEAD only. The game on the receipt is unchanged.
+        child_identity = {
+            'build_id': other_head, 'session_id': child,
+            'source_sha256': source, 'pdx_sha256': pdx, 'sdk_version': sdk,
+        }
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            root = Path(directory)
+            receipt = root / 'journey-receipt.json'
+            receipt.write_text(json.dumps(packet))
+            reference = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            self.assertEqual(read_receipt(reference, child_identity), packet)
+            self.assertEqual(continuation_parent(packet, child_identity), parent)
+            carried = dict(packet, session_id=child, parent_session_id=parent,
+                           build_id=other_head, lineage_head='f' * 40)
+            self.assertTrue(packet_keys_ok(carried))
+            self.assertEqual(continuation_parent(carried, child_identity), parent)
+            saves = root / 'saves'
+            saves.mkdir()
+            (saves / 'adventure.a.json').write_bytes(b'{"slot":"a"}\n')
+            (saves / 'adventure.b.json').write_bytes(b'{"slot":"b"}\n')
+            (saves / 'adventure.a.json.sha256').write_text('not-copied')
+            resume = {'build_id': build, 'session_id': parent, 'receipt': reference, 'saves': str(saves)}
+            data = root / 'data'
+            data.mkdir()
+            copied = install_resume_saves({'resume_from': resume}, child_identity, data, root)
+            self.assertEqual(copied, reference)
+            self.assertEqual((data / 'adventure.a.json').read_bytes(), b'{"slot":"a"}\n')
+            self.assertEqual((data / 'adventure.b.json').read_bytes(), b'{"slot":"b"}\n')
+            self.assertFalse((data / 'adventure.a.json.sha256').exists())
+            self.assertEqual(child_identity['parent_session_id'], parent)
+
+            receipt.write_text(json.dumps(dict(packet, build_id=other_source, source_sha256='ab' * 32)))
+            changed = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(changed, child_identity)
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                continuation_parent(dict(packet, build_id=other_source, source_sha256='ab' * 32), child_identity)
+            refused = root / 'data-source'
+            refused.mkdir()
+            with self.assertRaisesRegex(ProtocolError, 'resume build id does not match'):
+                install_resume_saves(
+                    {'resume_from': dict(resume, build_id=other_source, receipt=changed)},
+                    child_identity, refused, root)
+            self.assertEqual(list(refused.iterdir()), [])
+
+            receipt.write_text(json.dumps(dict(packet, pdx_sha256=other_pdx)))
+            changed = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(changed, child_identity)
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                continuation_parent(dict(packet, pdx_sha256=other_pdx), child_identity)
+            refused = root / 'data-pdx'
+            refused.mkdir()
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                install_resume_saves(
+                    {'resume_from': dict(resume, receipt=changed)},
+                    child_identity, refused, root)
+            self.assertEqual(list(refused.iterdir()), [])
+
+            receipt.write_text(json.dumps(dict(packet, sdk_version='9.9.9')))
+            changed = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(changed, child_identity)
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                continuation_parent(dict(packet, sdk_version='9.9.9'), child_identity)
+
+            cerulean = {'schema': 1, 'kind': 'cerulean-saved', 'build_id': other_head,
+                        'session_id': parent, 'state': {'zone_id': 'pokered:CERULEAN_CITY'}}
+            receipt.write_text(json.dumps(cerulean))
+            cerulean_ref = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(cerulean_ref, child_identity)
+            receipt.write_text(json.dumps(packet))
+            reference = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            resume['receipt'] = reference
+            scenario = brock_resume_scenario(2)
+            scenario['resume_from'] = resume
+            validate(scenario)
+            with self.assertRaisesRegex(ProtocolError, 'prior saved journey receipt'):
+                validate(brock_resume_scenario(2))
+
+    def test_identity_stripped_pdx_ignores_stamps_and_an_old_receipt_follows_it(self):
+        import struct
+        import zlib
+        from tools.harness.restarting import pdx_digest, read_receipt
+
+        def pdz(entries):
+            out = bytearray(b'Playdate PDZ\0\0\0\0')
+            for name, body in entries:
+                out += struct.pack('<I', 1)
+                out += name.encode() + b'\0'
+                while len(out) % 4:
+                    out += b'\0'
+                raw = body.encode()
+                out += struct.pack('<I', len(raw))
+                out += zlib.compress(raw)
+            return bytes(out)
+
+        def bundle(path, stamp, game):
+            path.mkdir()
+            (path / 'pdxinfo').write_text('bundleID=%s\n' % stamp)
+            (path / 'main.pdz').write_bytes(pdz([
+                ('dev/harness_build', stamp),
+                ('main', game),
+            ]))
+            (path / 'note.txt').write_text('same')
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            root = Path(directory)
+            left = root / 'left.pdx'
+            right = root / 'right.pdx'
+            bundle(left, 'session-a', 'GAME')
+            bundle(right, 'session-b', 'GAME')
+            self.assertEqual(pdx_digest(left), pdx_digest(right))
+            changed = root / 'changed.pdx'
+            bundle(changed, 'session-a', 'GAME2')
+            self.assertNotEqual(pdx_digest(left), pdx_digest(changed))
+            broken = root / 'broken.pdx'
+            broken.mkdir()
+            (broken / 'main.pdz').write_bytes(b'Playdate PDZ\0\0\0\0junk')
+            with self.assertRaisesRegex(ProtocolError, 'unreadable'):
+                pdx_digest(broken)
+
+            source = 'ba' * 32
+            head = 'ab' * 20
+            other = 'cd' * 20
+            sdk = '3.1.2'
+            run = root / 'run'
+            proc = run / 'processes' / '0005'
+            proc.mkdir(parents=True)
+            (run / 'build.json').write_text(json.dumps({
+                'source_sha256': source, 'sdk_version': sdk, 'revision': head,
+            }))
+            saved = run / 'Harness.pdx'
+            bundle(saved, 'old-session', 'GAME')
+            digest = pdx_digest(saved)
+            packet = {
+                'schema': 1, 'kind': 'brock-saved',
+                'build_id': head + ':' + source, 'session_id': 'oldsession',
+                'state': {'zone_id': 'pokered:VIRIDIAN_FOREST'},
+            }
+            receipt = proc / 'journey-receipt.json'
+            receipt.write_text(json.dumps(packet))
+            reference = {'path': str(receipt), 'sha256': hashlib.sha256(receipt.read_bytes()).hexdigest()}
+            metadata = {
+                'build_id': other + ':' + source,
+                'session_id': 'newsession',
+                'source_sha256': source,
+                'sdk_version': sdk,
+                'bundle': str(saved),
+            }
+            self.assertEqual(read_receipt(reference, metadata), packet)
+            self.assertEqual(metadata['pdx_sha256'], digest)
+            metadata.pop('pdx_sha256')
+            metadata['bundle'] = str(changed)
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(reference, metadata)
+            metadata['bundle'] = str(saved)
+            metadata.pop('pdx_sha256', None)
+            metadata['sdk_version'] = '9.9.9'
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(reference, metadata)
+            metadata['sdk_version'] = sdk
+            metadata.pop('pdx_sha256', None)
+            metadata['source_sha256'] = 'ff' * 32
+            metadata['build_id'] = other + ':' + ('ff' * 32)
+            with self.assertRaisesRegex(ProtocolError, 'wrong-build'):
+                read_receipt(reference, metadata)
+
+    def test_missing_container_sample_waits_through_create_and_one_boot_retry(self):
+        from tools.harness.restarting import CONTAINER_BOOT_GRACE, boot_retry_allowed, sample_miss_counts
+        self.assertFalse(sample_miss_counts(None, False, 1))
+        self.assertFalse(sample_miss_counts(None, False, CONTAINER_BOOT_GRACE - 0.1))
+        self.assertTrue(sample_miss_counts(None, False, CONTAINER_BOOT_GRACE))
+        self.assertTrue(sample_miss_counts(None, True, 0))
+        self.assertFalse(sample_miss_counts(100, True, 0))
+        self.assertTrue(boot_retry_allowed('simulator memory unsamplable', False, False, False, 1, True))
+        self.assertFalse(boot_retry_allowed('simulator memory unsamplable', False, False, False, 2, True))
+        self.assertFalse(boot_retry_allowed('simulator memory unsamplable', True, False, False, 1, True))
+        self.assertFalse(boot_retry_allowed('simulator memory unsamplable', False, True, False, 1, True))
+        self.assertFalse(boot_retry_allowed('simulator memory unsamplable', False, False, True, 1, True))
+        self.assertFalse(boot_retry_allowed('MEMORY_BUDGET', False, False, False, 1, True))
+        self.assertFalse(boot_retry_allowed('simulator memory unsamplable', False, False, False, 1, False))
+
+    def test_an_unexpected_simulator_exit_retries_once_from_the_same_save(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from tools.harness.protocol import OwnerLock, ProtocolError
+        from tools.harness import restarting
+
+        self.assertEqual(restarting.unexpected_exit_action(1, False, True, 0, None), 'retry')
+        self.assertEqual(restarting.unexpected_exit_action(1, False, True, 1, None), 'stop')
+        self.assertIsNone(restarting.unexpected_exit_action(1, True, True, 0, None))
+        self.assertIsNone(restarting.unexpected_exit_action(1, False, False, 0, None))
+        self.assertIsNone(restarting.unexpected_exit_action(1, False, True, 0, 'MEMORY_BUDGET'))
+        self.assertIsNone(restarting.unexpected_exit_action(1, False, True, 0, 'SLICE_MEMORY'))
+        self.assertIsNone(restarting.unexpected_exit_action(1, False, True, 0, 'HOST_MEMORY'))
+        self.assertIsNone(restarting.unexpected_exit_action(137, False, True, 0, None))
+        self.assertIsNone(restarting.unexpected_exit_action(4, False, True, 0, None))
+        self.assertIsNone(restarting.unexpected_exit_action(-15, False, True, 0, None))
+        self.assertIsNone(restarting.unexpected_exit_action(None, False, True, 0, None))
+
+        class Proc:
+            def __init__(self, pid):
+                self.pid = pid
+                self.returncode = None
+
+            def poll(self):
+                return self.returncode
+
+        procs = []
+
+        def popen(*args, **kwargs):
+            proc = Proc(100 + len(procs))
+            procs.append(proc)
+            return proc
+
+        def send(self, commands, timeout=60, max_frames=1800):
+            procs[-1].returncode = 1
+            raise ProtocolError('command timed out; cancellation unconfirmed; terminate owned runtime')
+
+        class DummyGuard:
+            def __init__(self, process, output, slice_dir=None, headroom_bytes=None):
+                self.error = None
+                self.budget = None
+                self.peak_bytes = 0
+                self.simulator_bytes = None
+                self.slice_current = None
+                self.slice_max = None
+                self.samples = []
+                self.headroom_bytes = headroom_bytes
+
+            def close(self):
+                pass
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            root = Path(directory)
+            output, data = root / 'run', root / 'data'
+            output.mkdir()
+            data.mkdir()
+            owner = OwnerLock(data / 'owner.lock')
+            owner.__enter__()
+            self.addCleanup(owner.__exit__, None, None, None)
+            args = SimpleNamespace(ready_timeout=1, timeout=1, max_frames=30)
+            metadata = {
+                'build_id': 'build', 'session_id': 'session',
+                'simulator': 'simulator', 'bundle': 'bundle',
+            }
+            scenario = {'processes': [{'requests': [['snapshot']]}, {'requests': [['snapshot']]}]}
+            runner = SimpleNamespace(
+                simulator_preflight=lambda: None,
+                verify_request_outputs=lambda *a: None,
+                finalize_captures=lambda *a: None,
+                qualify_catalog=lambda *a: None,
+                qualify_field_items=lambda *a: None,
+                verify_png=lambda *a: None,
+            )
+            with patch.object(restarting.subprocess, 'Popen', popen), \
+                 patch.object(restarting, 'wait_ready', return_value={'tick': 1}), \
+                 patch.object(restarting, 'wait_for_simulator_turn', lambda output: None), \
+                 patch.object(restarting, 'simulator_container_busy', lambda: False), \
+                 patch.object(restarting, 'heavy_lock_busy', lambda path=None: False), \
+                 patch.object(restarting, 'LinuxResidentGuard', DummyGuard), \
+                 patch.object(restarting.time, 'sleep', lambda *a, **k: None), \
+                 patch.object(restarting.shutil, 'disk_usage', return_value=SimpleNamespace(free=40 * 1024 ** 3)), \
+                 patch.object(restarting.JourneyClient, 'send', send), \
+                 patch('tools.harness.sim_container.read_slice_memory', return_value=(17 * 1024 ** 3, 11 * 1024 ** 3)), \
+                 patch('tools.harness.sim_container.read_available_kib', return_value=20 * 1024 * 1024):
+                code = restarting.run(args, scenario, metadata, output, data, owner, runner)
+            self.assertEqual(code, 2)
+            self.assertEqual(len(procs), 2)
+            outcome = json.loads((output / 'outcome.json').read_text())
+            self.assertFalse(outcome['game_failure'])
+            self.assertEqual(outcome['error'], 'simulator exited unexpectedly')
+            self.assertEqual(outcome['returncode'], 1)
+            self.assertIn('before a game error', outcome['reason'])
+            record = json.loads((output / 'processes' / '0001' / 'process.json').read_text())
+            self.assertEqual(len(record['unexpected_exits']), 2)
+            self.assertEqual(record['launches'][0]['slice_headroom'], 6 * 1024 ** 3)
+            self.assertEqual(record['launches'][0]['available_kib'], 20 * 1024 * 1024)
+            self.assertEqual(record['launches'][0]['required_kib'], 6 * 1024 * 1024)
+            self.assertTrue((output / 'processes' / '0001' / 'simulator-attempt-1.log').is_file())
+            self.assertFalse((output / 'processes' / '0002').exists())
+            self.assertEqual(record['durable_before'], record.get('durable_before'))
+
+    def test_loaded_pewter_house_opens_its_overlay_door_and_the_museum_stays_shut(self):
+        from tools.harness.brock_journey import MAPS
+        from tools.harness.early_house_journey import attach_house_models
+        from tools.harness.parcel_journey import parcel_bundle_source
+        from tools.harness.protocol import ProtocolError
+        from tools.tests.test_brock_warp_reentry import WarpReentryTests
+        host = WarpReentryTests('test_actual_recovery_arrival_requires_a_real_step_before_return')
+        journey, visits = host.fixture()
+        journey.build_evidence = parcel_bundle_source()
+        attach_house_models(journey)
+        city = journey.models[MAPS['PewterCity']]
+        self.assertEqual(city.collision[13][29], 1)
+        self.assertIn((29, 13), city.overlay_blocked)
+        self.assertEqual(city.collision[29][7], 1)
+        self.assertIn((7, 29), city.overlay_blocked)
+        self.assertEqual(city.collision[7][14], 1)
+        self.assertIn((14, 7), city.overlay_blocked)
+        journey.state = {'zone_id': MAPS['PewterCity'], 'player': {'x': 29, 'y': 14, 'facing': 'up'}, 'npcs': []}
+        with self.assertRaisesRegex(ProtocolError, 'no supported source warp'):
+            journey.warp('pokered:MUSEUM_1F')
+        self.assertEqual(city.collision[7][14], 1)
+        self.assertEqual(city.collision[13][29], 1)
+        journey.warp('pokered:PEWTER_NIDORAN_HOUSE')
+        self.assertEqual(city.collision[13][29], 0)
+        self.assertEqual(journey.state['zone_id'], 'pokered:PEWTER_NIDORAN_HOUSE')
+        self.assertEqual(journey.position(), (4, 7))
+        self.assertEqual(visits[-1][0], (29, 13))
+        self.assertEqual(city.collision[7][14], 1)
+
+    def _route_models(self):
+        from tools.harness.brock_journey import MAPS, SourceGeometry
+        root = Path(__file__).resolve().parents[2] / 'Source' / 'data' / 'pewterSlice'
+        compact = json.loads((root / 'compact.json').read_text())
+        doors = json.loads((root / 'doors.json').read_text())['tilesets']
+        trainers = json.loads((root / 'trainers.json').read_text())['trainers']
+        models = {}
+        for name in ('Route2', 'ViridianForest', 'ViridianForestSouthGate', 'ViridianForestNorthGate', 'PewterCity'):
+            data = json.loads((root / (name + '.json')).read_text())
+            models[data['id']] = SourceGeometry.imported(data, compact['maps'][name])
+        return models, doors, trainers
+
+    def test_route2_south_plans_through_the_forest_gates_to_pewter(self):
+        from tools.harness.brock_journey import FOREST, MAPS, plan_cross_map, project_slice_edge
+        models, doors, trainers = self._route_models()
+        plan = plan_cross_map(
+            models, MAPS['Route2'], (8, 49), MAPS['PewterCity'],
+            trainers=trainers, defeated=FOREST, doors=doors)
+        self.assertEqual([leg['to_zone'] for leg in plan], [
+            MAPS['ViridianForestSouthGate'], MAPS['ViridianForest'],
+            MAPS['ViridianForestNorthGate'], MAPS['Route2'], MAPS['PewterCity'],
+        ])
+        self.assertEqual([leg['kind'] for leg in plan], ['warp', 'warp', 'warp', 'warp', 'cross'])
+        route = models[MAPS['Route2']]
+        south = { (event['x'], event['y']) for event in route.events['warps']
+                  if event['destination'].get('map') == 'VIRIDIAN_FOREST_SOUTH_GATE' }
+        north = { (event['x'], event['y']) for event in route.events['warps']
+                  if event['destination'].get('map') == 'VIRIDIAN_FOREST_NORTH_GATE' }
+        self.assertIn(plan[0]['tile'], south)
+        self.assertTrue(plan[3]['arrival'] in north or (plan[3]['arrival'][0], plan[3]['arrival'][1] - 1) in north)
+        self.assertEqual(plan[-1]['direction'], 'up')
+        self.assertEqual(plan[-1]['tile'][1], 0)
+        self.assertEqual(
+            project_slice_edge(models, plan[-1]['from_zone'], plan[-1]['tile'], 'up'),
+            (MAPS['PewterCity'], plan[-1]['arrival']))
+
+    def test_missing_forest_leg_names_the_gate_it_cannot_leave(self):
+        from tools.harness.brock_journey import FOREST, MAPS, plan_cross_map
+        models, doors, trainers = self._route_models()
+        gate = models[MAPS['ViridianForestSouthGate']]
+        for event in gate.events['warps']:
+            if event['destination'].get('map') == 'VIRIDIAN_FOREST':
+                event['destination'] = dict(event['destination'], map='MISSING_FOREST_LEG')
+        with self.assertRaises(ProtocolError) as caught:
+            plan_cross_map(
+                models, MAPS['Route2'], (8, 49), MAPS['PewterCity'],
+                trainers=trainers, defeated=FOREST, doors=doors)
+        message = str(caught.exception)
+        self.assertIn('missing leg', message)
+        self.assertIn(MAPS['ViridianForestSouthGate'], message)
+        self.assertIn(MAPS['PewterCity'], message)
+        self.assertNotRegex(message, r'reached \[[^\]]*pokered:VIRIDIAN_FOREST[,\]]')
+        self.assertNotIn('no source-valid Brock path', message)
+
+    def test_planned_yield_waits_for_simulator_shutdown_before_sigkill(self):
+        from tools.harness import restarting
+        from tools.harness.protocol import OwnerLock
+        from tools.harness.run import SIMULATOR_SHUTDOWN_SECONDS
+        data = Path(tempfile.mkdtemp())
+
+        class Exits:
+            def __init__(self):
+                self.events = []
+                self.waits = []
+                self.returncode = None
+            def poll(self):
+                return self.returncode
+            def terminate(self):
+                self.events.append('terminate')
+            def kill(self):
+                self.events.append('kill')
+            def wait(self, timeout):
+                self.waits.append(timeout)
+                self.returncode = -15
+                return -15
+
+        with OwnerLock(data / 'owner.lock') as owner:
+            process = Exits()
+            code = restarting.stop_owned(process, owner, data)
+        self.assertEqual(code, -15)
+        self.assertEqual(process.events, ['terminate'])
+        self.assertEqual(process.waits, [SIMULATOR_SHUTDOWN_SECONDS])
+        self.assertGreaterEqual(SIMULATOR_SHUTDOWN_SECONDS, 65)
+
+    def test_shutdown_timeout_kills_only_after_that_wait(self):
+        import subprocess
+        from tools.harness import restarting
+        from tools.harness.protocol import OwnerLock
+        from tools.harness.run import SIMULATOR_SHUTDOWN_SECONDS
+        data = Path(tempfile.mkdtemp())
+
+        class Stuck:
+            def __init__(self):
+                self.events = []
+                self.waits = []
+            def poll(self):
+                return None
+            def terminate(self):
+                self.events.append('terminate')
+            def kill(self):
+                self.events.append('kill')
+            def wait(self, timeout):
+                self.waits.append(timeout)
+                raise subprocess.TimeoutExpired('owned', timeout)
+
+        with OwnerLock(data / 'owner.lock') as owner:
+            process = Stuck()
+            with self.assertRaises(restarting.UnconfirmedExit):
+                restarting.stop_owned(process, owner, data)
+        self.assertEqual(process.events, ['terminate', 'kill'])
+        self.assertEqual(process.waits, [SIMULATOR_SHUTDOWN_SECONDS, 3])
+
+    def test_pewter_center_saves_after_the_heal_and_before_the_houses(self):
+        from unittest.mock import patch
+        from tools.harness.brock_journey import MAPS, BrockJourney, SegmentYield
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            journey = BrockJourney(FakeClient(), directory, {'name': 'brock-continue', 'segment': 'brock'})
+            calls = []
+            journey.follow_route = lambda zone, goals=None: calls.append(('follow', zone)) or journey.state.update(zone_id=zone)
+            journey._heal_at = lambda city, leave: calls.append(('heal', city, leave)) or journey.state.update(zone_id=MAPS['PewterPokecenter'])
+            journey.state = {'zone_id': MAPS['Route2'], 'root': 'overworld', 'overworld': 'explore'}
+            with patch('tools.harness.brock_journey.visit_early_houses', side_effect=AssertionError('houses before the center save')):
+                with self.assertRaises(SegmentYield):
+                    journey._phase_pewter_houses()
+            self.assertEqual(calls, [
+                ('follow', MAPS['PewterCity']),
+                ('heal', MAPS['PewterCity'], False),
+            ])
+            self.assertEqual(journey.state['zone_id'], MAPS['PewterPokecenter'])
+
+            calls.clear()
+            journey.warp = lambda zone: calls.append(('warp', zone)) or journey.state.update(zone_id=zone)
+            journey._buy_pewter_potions = lambda: calls.append('buy')
+            journey.state['zone_id'] = MAPS['PewterPokecenter']
+            with patch('tools.harness.brock_journey.visit_early_houses', side_effect=lambda journey, city: calls.append(('houses', city))):
+                journey._phase_pewter_houses()
+            self.assertEqual(calls, [
+                ('warp', MAPS['PewterCity']),
+                ('houses', MAPS['PewterCity']),
+                'buy',
+            ])
+
+    def test_slice_stop_wakes_the_blocked_step_with_the_same_interruption(self):
+        import time
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from tools.harness.protocol import Client, OwnerLock, ProtocolError
+        from tools.harness import restarting
+
+        guard = SimpleNamespace(budget=None, error=None)
+        watch = restarting.MemoryStopWatch(guard)
+        polls = {'n': 0}
+        real_check = watch.check
+
+        def check(command_deadline=None):
+            polls['n'] += 1
+            if polls['n'] >= 2:
+                guard.budget = 'SLICE_MEMORY'
+                guard.error = 'SLICE_MEMORY'
+            real_check(command_deadline)
+
+        watch.check = check
+        data = Path(tempfile.mkdtemp())
+        evidence = data / 'evidence'
+        evidence.mkdir()
+        started = time.monotonic()
+        with OwnerLock(data / 'owner.lock') as owner:
+            client = Client(data, 'build', 'session', evidence, owner=owner)
+            client.history = watch
+            with self.assertRaisesRegex(ProtocolError, '^SLICE_MEMORY$'):
+                client.send(['wait 1'], timeout=30)
+        elapsed = time.monotonic() - started
+        self.assertLess(elapsed, 2)
+        self.assertGreaterEqual(polls['n'], 2)
+
+        class Proc:
+            def __init__(self):
+                self.pid = 4242
+                self.returncode = None
+            def poll(self):
+                return self.returncode
+            def terminate(self):
+                self.returncode = -15
+            def kill(self):
+                self.returncode = -9
+            def wait(self, timeout=None):
+                return self.returncode
+
+        def popen(*args, **kwargs):
+            return Proc()
+
+        def send(self, commands, timeout=60, max_frames=1800):
+            self.client.history.guard.budget = 'SLICE_MEMORY'
+            self.client.history.guard.error = 'SLICE_MEMORY'
+            self.client.history.guard.peak_bytes = 100
+            self.client.history.guard.slice_current = 16
+            self.client.history.guard.slice_max = 17
+            self.client.history.guard.available_kib = 8000000
+            self.client.history.guard.simulator_bytes = 100
+            self.client.history.check()
+
+        class DummyGuard:
+            def __init__(self, process, output, slice_dir=None, headroom_bytes=None):
+                self.error = None
+                self.budget = None
+                self.peak_bytes = 0
+                self.simulator_bytes = None
+                self.slice_current = None
+                self.slice_max = None
+                self.available_kib = None
+                self.samples = []
+                self.headroom_bytes = headroom_bytes
+            def close(self):
+                pass
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            root = Path(directory)
+            output, private = root / 'run', root / 'data'
+            output.mkdir()
+            private.mkdir()
+            owner = OwnerLock(private / 'owner.lock')
+            owner.__enter__()
+            self.addCleanup(owner.__exit__, None, None, None)
+            args = SimpleNamespace(ready_timeout=1, timeout=180, max_frames=30)
+            metadata = {
+                'build_id': 'build', 'session_id': 'session',
+                'simulator': 'simulator', 'bundle': 'bundle',
+            }
+            scenario = {'processes': [{'requests': [['snapshot']]}, {'requests': [['snapshot']]}]}
+            runner = SimpleNamespace(
+                simulator_preflight=lambda: None,
+                verify_request_outputs=lambda *a: None,
+                finalize_captures=lambda *a: None,
+                qualify_catalog=lambda *a: None,
+                qualify_field_items=lambda *a: None,
+                verify_png=lambda *a: None,
+            )
+            begun = time.monotonic()
+            with patch.object(restarting.subprocess, 'Popen', popen), \
+                 patch.object(restarting, 'wait_ready', return_value={'tick': 1}), \
+                 patch.object(restarting, 'wait_for_simulator_turn', lambda output: None), \
+                 patch.object(restarting, 'simulator_container_busy', lambda: False), \
+                 patch.object(restarting, 'heavy_lock_busy', lambda path=None: False), \
+                 patch.object(restarting, 'LinuxResidentGuard', DummyGuard), \
+                 patch.object(restarting.time, 'sleep', lambda *a, **k: None), \
+                 patch.object(restarting.shutil, 'disk_usage', return_value=SimpleNamespace(free=40 * 1024 ** 3)), \
+                 patch.object(restarting.JourneyClient, 'send', send), \
+                 patch('tools.harness.sim_container.read_slice_memory', return_value=(17 * 1024 ** 3, 11 * 1024 ** 3)), \
+                 patch('tools.harness.sim_container.read_available_kib', return_value=20 * 1024 * 1024):
+                code = restarting.run(args, scenario, metadata, output, private, owner, runner)
+            self.assertLess(time.monotonic() - begun, 5)
+            self.assertEqual(code, 2)
+            outcome = json.loads((output / 'outcome.json').read_text())
+            self.assertEqual(outcome['interruption'], 'SLICE_MEMORY')
+            self.assertFalse(outcome['game_failure'])
+            self.assertEqual(outcome['error'], 'SLICE_MEMORY')
+            self.assertEqual(outcome['session_id'], 'session')
+            self.assertEqual(outcome['memory_bytes'], 100)
+            self.assertEqual(outcome['slice_current'], 16)
+            self.assertEqual(outcome['slice_max'], 17)
+
+    def test_talked_to_trainer_keeps_the_facing_toward_the_player(self):
+        import shutil
+        from PIL import Image
+        from tools.harness.motion_journey import shade_raster, verify_rendered_poses
+        repo = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            manifest = json.loads((repo / 'Source/data/sourceMaps.json').read_text())
+            entry = manifest['maps']['PewterGym']
+            paths = ['data/sourceMaps.json', entry['path'], 'data/pewterSlice/sprites.json']
+            hashes = {}
+            for relative in paths:
+                target = root / 'Source' / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(repo / 'Source' / relative, target)
+                hashes[relative] = hashlib.sha256(target.read_bytes()).hexdigest()
+            (root / 'source-manifest.json').write_text(json.dumps(hashes))
+            definition = json.loads((root / 'Source' / entry['path']).read_text())
+            event = next(item for item in definition['events']['objects'] if item['id'].endswith(':objects:1'))
+            sprites = json.loads((root / 'Source' / 'data/pewterSlice/sprites.json').read_text())
+            strip = sprites['sprites'][sprites['mapping'][event['sprite']]['name']]
+            frame = strip['standing']['down']
+            state = {
+                'zone_id': entry['id'], 'zone': entry['key'], 'camera': {'x': 0, 'y': 0},
+                'npcs': [{
+                    'source_event_id': event['id'], 'pixel_x': 160, 'pixel_y': 24,
+                    'facing': 'down', 'interacted': True,
+                    'motion': {'phase': 'static', 'tick': 0},
+                }],
+            }
+            png = root / 'world.png'
+            sprite = shade_raster(strip['frames'][str(frame)])
+            image = Image.new('RGBA', (400, 240), 'white')
+            image.alpha_composite(sprite, (160, 24))
+            image.save(png)
+            proof = verify_rendered_poses(root, png, state)['actors'][0]
+            self.assertEqual(proof['source_frame'], frame)
+            self.assertEqual(proof['pose'], 'stand')
+            self.assertFalse(proof['flip_x'])
+            self.assertEqual(proof['dither'], 'shade-phase-0')
+            self.assertGreater(proof['opaque_pixels_checked'], 32)
+            turned = shade_raster(strip['frames'][str(strip['standing']['up'])])
+            other = Image.new('RGBA', (400, 240), 'white')
+            other.alpha_composite(turned, (160, 24))
+            other.save(png)
+            with self.assertRaisesRegex(ProtocolError, 'source pose mismatch'):
+                verify_rendered_poses(root, png, state)
+            state['npcs'][0]['interacted'] = False
+            image.save(png)
+            with self.assertRaisesRegex(ProtocolError, 'source pose mismatch'):
+                verify_rendered_poses(root, png, state)
+
+    def test_rate_drops_a_collapsed_teardown_sample_and_never_publishes_zero(self):
+        from tools.harness.restarting import bytes_per_minute
+        grown = [
+            {'t': 0, 'simulator_bytes': 1000000},
+            {'t': 60, 'simulator_bytes': 1000000 + 60 * 1000000},
+            {'t': 61, 'simulator_bytes': 12000},
+        ]
+        original = [dict(row) for row in grown]
+        self.assertEqual(bytes_per_minute(grown), 60 * 1000000)
+        self.assertEqual(grown, original)
+        steady = [
+            {'t': 0, 'simulator_bytes': 1000000},
+            {'t': 60, 'simulator_bytes': 1000000 + 30 * 1000000},
+        ]
+        self.assertEqual(bytes_per_minute(steady), 30 * 1000000)
+        flat = [
+            {'t': 0, 'simulator_bytes': 5000000},
+            {'t': 45, 'simulator_bytes': 5000000},
+        ]
+        self.assertIsNone(bytes_per_minute(flat))
+        declined = [
+            {'t': 0, 'simulator_bytes': 9000000},
+            {'t': 40, 'simulator_bytes': 8000000},
+            {'t': 41, 'simulator_bytes': 100},
+        ]
+        self.assertIsNone(bytes_per_minute(declined))
+        short_tail = [
+            {'t': 0, 'simulator_bytes': 1000},
+            {'t': 10, 'simulator_bytes': 50000},
+            {'t': 11, 'simulator_bytes': 1},
+        ]
+        self.assertIsNone(bytes_per_minute(short_tail))
 
 
 if __name__ == "__main__":

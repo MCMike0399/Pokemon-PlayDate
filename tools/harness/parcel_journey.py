@@ -523,8 +523,8 @@ class ParcelJourney(Journey):
                     raise ProtocolError("natural parcel initialization accepts only a seed")
             elif op not in {"press", "hold", "release", "wait", "shot", "record", "snapshot", "await", "assert"}:
                 raise ProtocolError("non-input parcel action forbidden: " + str(op))
-        # A city reload on this host returned in 57.6s. The 60s budget then
-        # cancelled the next step before the runtime answered.
+        # A fresh process answers a step in a couple of seconds. The 172.8s
+        # Pewter step was measured while the host was out of memory.
         return super().send(*commands, timeout=180)
 
     def reset(self, **options):
@@ -749,6 +749,9 @@ class ParcelJourney(Journey):
         goals = set(goals)
         zone = self.state["zone_id"]
         for _ in range(self.config.get("max_steps", 1000)):
+            gate = getattr(self, "segment_gate", None)
+            if gate is not None:
+                gate()
             if self.state["zone_id"] != zone:
                 if self.state["zone_id"] != transition:
                     raise ProtocolError("unexpected parcel door transition")

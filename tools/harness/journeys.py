@@ -2,12 +2,28 @@
 
 No process or mailbox ownership here: the runner passes its already-owned Client.
 """
+import json
 from pathlib import Path
 from tools.harness.journey_client import JourneyClient
 from tools.harness.protocol import ProtocolError, atomic_json
 
 DIRECTIONS = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
 COUNTERS = {"charmander": "squirtle", "squirtle": "bulbasaur", "bulbasaur": "charmander"}
+# trainerEvents.lua pays this when the lab rival token is the authored id.
+LAB_RIVAL_PAYOUT = 175
+
+
+def latest_simulator_memory(evidence):
+    """Container bytes from the resident log. Missing samples stay null."""
+    try:
+        from tools.harness.restarting import latest_simulator_memory as read_memory
+    except Exception:
+        return None
+    try:
+        return read_memory(evidence)
+    except Exception:
+        return None
+
 
 def lookup(state, path):
     """Use the runtime's one-based array paths in host assertions too."""
@@ -65,7 +81,11 @@ class Journey:
         if self.state.get("root") == "dialog":
             self.await_value("dialog.ready", True, frames=300)
         self.send("shot " + label)
-        self.checkpoints.append({"name": label, "snapshot": self.state})
+        memory_bytes = latest_simulator_memory(self.evidence)
+        self.checkpoints.append({"name": label, "snapshot": self.state, "memory_bytes": memory_bytes})
+        self.summary.setdefault("checkpoint_memory", []).append({"name": label, "memory_bytes": memory_bytes})
+        with (self.evidence / "checkpoint-memory.jsonl").open("a") as stream:
+            stream.write(json.dumps({"name": label, "memory_bytes": memory_bytes}) + "\n")
         atomic_json(self.evidence / "journey-progress.json", self.summary)
 
     def reset(self, **options):
@@ -250,6 +270,17 @@ class Journey:
                                  "selections": selections, "initial": initial})
         return won, lost
 
+    def require_lab_payout(self, before_money):
+        """A won Oak's Lab rival fight credits the pinned prize."""
+        outcome = lookup(self.state, "last_battle_outcome")
+        payout = outcome.get("payout") if isinstance(outcome, dict) else None
+        delta = outcome.get("money_delta") if isinstance(outcome, dict) else None
+        money = lookup(self.state, "session.inventory.money")
+        if (type(before_money) is not int or type(payout) is not int or type(delta) is not int
+                or type(money) is not int or payout != LAB_RIVAL_PAYOUT or delta != LAB_RIVAL_PAYOUT
+                or money - before_money != LAB_RIVAL_PAYOUT):
+            raise ProtocolError("lab rival payout differs from the pinned prize")
+
     def natural_intro(self):
         starter = self.config.get("starter", "squirtle")
         if starter not in COUNTERS:
@@ -310,8 +341,11 @@ class Journey:
             self.adjust_battle(player_hp=1)
         elif outcome is not None:
             raise ProtocolError("rival_fixture must be win or loss")
+        before_money = lookup(self.state, "session.inventory.money")
         won, lost = self.battle("rival", strategy="status" if outcome == "loss" else "attack",
                                 expected=outcome or self.config.get("expected_outcome"))
+        if won:
+            self.require_lab_payout(before_money)
         # A confirmed lab victory can present its payout before exploration
         # advances the goodbye gate. Finish that overlay before awaiting it.
         self.dialog()

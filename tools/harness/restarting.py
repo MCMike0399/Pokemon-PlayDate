@@ -1,14 +1,17 @@
 """Owned multi-process jobs. No Simulator or filesystem work at import time."""
+import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import signal
 import subprocess
 import sys
 import threading
 import time
+import zlib
 
 from tools.harness.journey_client import JourneyClient
 from tools.harness.protocol import Client, ProtocolError, atomic_json
@@ -24,17 +27,47 @@ class UnconfirmedExit(ProtocolError):
     """Keep private Data when its owned producer cannot be confirmed dead."""
 
 
+class _BootRetry(Exception):
+    """The launcher died before ready.json. The menu save can be tried once more."""
+
+    def __init__(self, error):
+        self.error = error
+
+
+def _resume_shape(resume):
+    receipt = resume.get('receipt') if isinstance(resume, dict) else None
+    digest = receipt.get('sha256') if isinstance(receipt, dict) else ''
+    saves = resume.get('saves') if isinstance(resume, dict) else None
+    build = resume.get('build_id') if isinstance(resume, dict) else None
+    session = resume.get('session_id') if isinstance(resume, dict) else None
+    if (not isinstance(resume, dict) or set(resume) != {'build_id', 'session_id', 'receipt', 'saves'}
+            or not isinstance(build, str) or not build or any(char.isspace() for char in build)
+            or not isinstance(session, str) or not session or any(char.isspace() for char in session)
+            or not isinstance(receipt, dict) or set(receipt) != {'path', 'sha256'}
+            or not isinstance(receipt.get('path'), str) or not receipt['path']
+            or not isinstance(digest, str) or len(digest) != 64
+            or any(char not in '0123456789abcdef' for char in digest)
+            or not isinstance(saves, str) or not saves):
+        raise ProtocolError('resume_from requires the menu-save build, session, receipt, and save directory')
+
+
 def validate(scenario, qualification=False):
     if 'processes' not in scenario:
         return
     if qualification or any(key in scenario for key in ('commands', 'requests', 'journey', 'outputs')):
         raise ProtocolError('processes cannot mix with commands/requests/journey/outputs/qualification')
-    if set(scenario) - {'processes', 'initial_save'}:
+    if set(scenario) - {'processes', 'initial_save', 'resume_from'}:
         raise ProtocolError('unknown process scenario fields')
+    if 'resume_from' in scenario:
+        _resume_shape(scenario['resume_from'])
+    from tools.harness.brock_journey import MAX_PROCESS_GROUPS
     groups = scenario['processes']
-    if not isinstance(groups, list) or not 2 <= len(groups) <= 8:
-        raise ProtocolError('processes requires 2..8 process groups')
+    if not isinstance(groups, list) or not 2 <= len(groups) <= MAX_PROCESS_GROUPS:
+        raise ProtocolError('processes requires 2..%d process groups' % MAX_PROCESS_GROUPS)
     first = groups[0].get('journey', {}) if isinstance(groups[0], dict) else {}
+    resume = scenario.get('resume_from')
+    if resume is not None and (first.get('name') != 'brock-continue' or first.get('segment') != 'brock'):
+        raise ProtocolError('Brock resume must start from the menu save')
     if first.get('name') == 'midgame-natural':
         from tools.harness.midgame_journey import validate_scenario
         validate_scenario(scenario)
@@ -59,12 +92,14 @@ def validate(scenario, qualification=False):
                 raise ProtocolError('process requests requires nonempty command arrays')
         else:
             journey=group['journey']
-            allowed={'name','starter','seed','max_actions','max_steps','max_encounters','location','training_level','max_training_battles','max_capture_attempts','max_blackouts','evolution_policy','fossil','max_transitions','max_puzzle_attempts','case','supplementary'}
+            allowed={'name','starter','seed','max_actions','max_steps','max_encounters','location','training_level','max_training_battles','max_capture_attempts','max_blackouts','evolution_policy','fossil','max_transitions','max_puzzle_attempts','case','supplementary','segment'}
             if isinstance(journey,dict) and isinstance(journey.get('name'),str) and journey['name'].startswith('vermilion-'):
                 allowed = allowed | {'content_scope', 'vermilion_actions','collection_steps','collection_battles','collection_phase_battles','collection_balls','collection_ball_stock','collection_balls_per_battle','collection_money_reserve'}
             if not isinstance(journey,dict) or set(journey)-allowed or journey.get('name') not in {'brock-natural','brock-continue','npc-motion-save','npc-motion-continue','cerulean-natural','cerulean-continue','vermilion-natural','vermilion-continue','vermilion-supplementary','vermilion-supplementary-continue'}:
                 raise ProtocolError('unknown or malformed process journey')
             name=journey['name']
+            if 'segment' in journey and (not name.startswith('brock') or journey.get('segment') != 'brock'):
+                raise ProtocolError('segment is only the Brock menu-save route')
             if not name.startswith('vermilion-') and set(journey) & {'max_puzzle_attempts','case','supplementary'}:
                 raise ProtocolError('Vermilion options cannot mix with earlier journeys')
             if name.startswith('npc-motion'):
@@ -87,7 +122,9 @@ def validate(scenario, qualification=False):
                 if journey.get('evolution_policy','accept')not in {'accept','cancel'}:raise ProtocolError('invalid Brock evolution policy')
                 if name=='brock-natural' and index!=0:
                     raise ProtocolError('new-game journey must be first process')
-                if name=='brock-continue' and (index==0 or groups[index-1].get('journey',{}).get('name') not in {'brock-natural','brock-continue'}):
+                if name=='brock-continue' and index==0 and resume is None:
+                    raise ProtocolError('Continue journey requires prior saved journey receipt')
+                if name=='brock-continue' and index>0 and groups[index-1].get('journey',{}).get('name') not in {'brock-natural','brock-continue'}:
                     raise ProtocolError('Continue journey requires prior saved journey receipt')
                 for name,low,high in [('seed',-2147483648,2147483647),('max_actions',1,20000),('max_steps',1,5000),('max_encounters',1,64),('training_level',8,20),('max_training_battles',1,256),('max_capture_attempts',1,24),('max_blackouts',0,2)]:
                     if name in journey and (type(journey[name]) is not int or not low<=journey[name]<=high):
@@ -102,6 +139,240 @@ def validate(scenario, qualification=False):
 
 
 
+def _brock_phase_names():
+    from tools.harness.brock_journey import LEGACY_SEGMENTS, PHASE_NAMES
+    return set(PHASE_NAMES).union(LEGACY_SEGMENTS)
+
+
+def _hex_token(value, length):
+    return (isinstance(value, str) and len(value) == length
+            and all(char in '0123456789abcdef' for char in value))
+
+
+def packet_keys_ok(packet):
+    """Base receipt keys stay required. Brock may add resume fields beside state."""
+    base = {'schema', 'kind', 'build_id', 'session_id', 'state'}
+    if not isinstance(packet, dict) or not base <= set(packet):
+        return False
+    extra = set(packet) - base
+    if not extra:
+        return True
+    allowed = {'segment', 'segment_complete', 'witnesses', 'parent_session_id',
+               'lineage_head', 'source_sha256', 'pdx_sha256', 'sdk_version'}
+    if packet.get('kind') != 'brock-saved' or extra - allowed:
+        return False
+    if 'segment' in packet and packet['segment'] not in _brock_phase_names():
+        return False
+    if 'segment_complete' in packet and type(packet['segment_complete']) is not bool:
+        return False
+    if 'parent_session_id' in packet:
+        parent = packet['parent_session_id']
+        if not isinstance(parent, str) or not parent or any(char.isspace() for char in parent):
+            return False
+    if 'lineage_head' in packet and not _hex_token(packet['lineage_head'], 40):
+        return False
+    if 'source_sha256' in packet and not _hex_token(packet['source_sha256'], 64):
+        return False
+    if 'pdx_sha256' in packet and not _hex_token(packet['pdx_sha256'], 64):
+        return False
+    if 'sdk_version' in packet:
+        sdk = packet['sdk_version']
+        if not isinstance(sdk, str) or not sdk or any(char.isspace() for char in sdk) or len(sdk) > 32:
+            return False
+    if 'witnesses' in packet:
+        witnesses = packet['witnesses']
+        names = {'capture', 'preparation_switch', 'forest_potion'}
+        if (not isinstance(witnesses, dict) or set(witnesses) != names
+                or any(type(value) is not bool for value in witnesses.values())):
+            return False
+    return True
+
+
+def source_hash_of(build_id):
+    """Source half of revision:source. HEAD is not part of the game identity."""
+    if not isinstance(build_id, str) or build_id.count(':') != 1:
+        return None
+    _head, source = build_id.split(':')
+    if not _hex_token(source, 64):
+        return None
+    return source
+
+
+def lineage_head_of(build_id):
+    if not isinstance(build_id, str) or build_id.count(':') != 1:
+        return None
+    head, _source = build_id.split(':')
+    if not _hex_token(head, 40):
+        return None
+    return head
+
+
+def _sdk_text(value):
+    return isinstance(value, str) and bool(value) and not any(char.isspace() for char in value) and len(value) <= 32
+
+
+# pdxinfo carries the session bundle id and the compiler clock. The imported
+# harness_build module carries HEAD, the session, and the output path. Neither
+# is the game the save ran.
+_PDX_SKIP = {'pdxinfo'}
+_PDZ_SKIP = {'dev/harness_build'}
+
+
+def _pdz_entries(data):
+    if not data.startswith(b'Playdate PDZ'):
+        raise ValueError('not a pdz')
+    pos = 16
+    entries = []
+    while pos < len(data):
+        if pos + 4 > len(data):
+            raise ValueError('truncated pdz')
+        pos += 4
+        end = data.find(b'\0', pos)
+        if end < 0:
+            raise ValueError('truncated pdz name')
+        name = data[pos:end].decode('utf-8')
+        pos = end + 1
+        if pos % 4:
+            pos += 4 - (pos % 4)
+        if pos + 4 > len(data):
+            raise ValueError('truncated pdz size')
+        size = int.from_bytes(data[pos:pos + 4], 'little')
+        pos += 4
+        inflater = zlib.decompressobj()
+        body = inflater.decompress(data[pos:])
+        inflater.flush()
+        consumed = len(data) - pos - len(inflater.unused_data)
+        if consumed <= 0 or len(body) != size:
+            raise ValueError('pdz inflate mismatch')
+        entries.append((name, body))
+        pos += consumed
+    if pos != len(data):
+        raise ValueError('pdz trailing bytes')
+    return entries
+
+
+def pdx_digest(bundle):
+    """Hash the compiled game. Identity stamps are omitted so HEAD can move."""
+    root = Path(bundle)
+    if root.is_symlink() or not root.is_dir():
+        raise ProtocolError('compiled pdx is missing')
+    digest = hashlib.sha256()
+    files = [path for path in root.rglob('*') if path.is_file() and not path.is_symlink()]
+    for path in sorted(files, key=lambda item: item.relative_to(root).as_posix()):
+        relative = path.relative_to(root).as_posix()
+        if relative in _PDX_SKIP:
+            continue
+        raw = path.read_bytes()
+        if raw.startswith(b'Playdate PDZ'):
+            try:
+                entries = _pdz_entries(raw)
+            except (ValueError, UnicodeError) as error:
+                raise ProtocolError('compiled pdx is unreadable') from error
+            for name, body in entries:
+                if name in _PDZ_SKIP:
+                    continue
+                digest.update(relative.encode())
+                digest.update(b'\0')
+                digest.update(name.encode())
+                digest.update(b'\0')
+                digest.update(body)
+                digest.update(b'\0')
+        else:
+            digest.update(relative.encode())
+            digest.update(b'\0')
+            digest.update(raw)
+            digest.update(b'\0')
+    return digest.hexdigest()
+
+
+def _explicit_game(packet):
+    """Identity stored on a receipt. Incomplete records fall through to the pdx."""
+    if not isinstance(packet, dict):
+        return None
+    source = packet.get('source_sha256') or source_hash_of(packet.get('build_id'))
+    pdx = packet.get('pdx_sha256')
+    sdk = packet.get('sdk_version')
+    if not (_hex_token(source, 64) and _hex_token(pdx, 64) and _sdk_text(sdk)):
+        return None
+    claimed = source_hash_of(packet.get('build_id'))
+    if claimed and claimed != source:
+        return None
+    return {'source_sha256': source, 'pdx_sha256': pdx, 'sdk_version': sdk}
+
+
+def _producer_game(receipt_path, packet):
+    """Old Brock receipts name only HEAD:source. The pdx and SDK sit beside it."""
+    path = Path(receipt_path) if receipt_path is not None else None
+    if path is None:
+        return None
+    process_dir = path.parent
+    processes = process_dir.parent
+    run_root = processes.parent
+    if processes.name != 'processes' or not process_dir.name.isdigit():
+        return None
+    build_path = run_root / 'build.json'
+    bundle = run_root / 'Harness.pdx'
+    if build_path.is_symlink() or not build_path.is_file() or bundle.is_symlink() or not bundle.is_dir():
+        return None
+    try:
+        meta = json.loads(build_path.read_text())
+    except (OSError, UnicodeError, ValueError):
+        return None
+    source = source_hash_of(packet.get('build_id'))
+    recorded = meta.get('source_sha256')
+    if not source or (recorded is not None and recorded != source):
+        return None
+    sdk = meta.get('sdk_version')
+    if not _sdk_text(sdk):
+        return None
+    try:
+        pdx = pdx_digest(bundle)
+    except ProtocolError:
+        return None
+    return {'source_sha256': source, 'pdx_sha256': pdx, 'sdk_version': sdk}
+
+
+def current_game(metadata):
+    """What this process compiled: Source hash, pdx hash, SDK version."""
+    if not isinstance(metadata, dict):
+        return None
+    source = metadata.get('source_sha256') or source_hash_of(metadata.get('build_id'))
+    sdk = metadata.get('sdk_version')
+    if not _hex_token(source, 64) or not _sdk_text(sdk):
+        return None
+    claimed = source_hash_of(metadata.get('build_id'))
+    if claimed and claimed != source:
+        return None
+    pdx = metadata.get('pdx_sha256')
+    if not _hex_token(pdx, 64):
+        bundle = metadata.get('bundle')
+        if not bundle:
+            return None
+        try:
+            pdx = pdx_digest(bundle)
+        except ProtocolError:
+            return None
+        metadata['pdx_sha256'] = pdx
+    return {'source_sha256': source, 'pdx_sha256': pdx, 'sdk_version': sdk}
+
+
+def saved_game(packet, receipt_path):
+    return _explicit_game(packet) or _producer_game(receipt_path, packet)
+
+
+def _same_build(packet, metadata, receipt_path=None):
+    """Brock continues on the same Source, pdx, and SDK. Other journeys keep HEAD and the session."""
+    if not isinstance(packet, dict):
+        return False
+    if packet.get('kind') != 'brock-saved':
+        if packet.get('build_id') != metadata.get('build_id'):
+            return False
+        return packet.get('session_id') == metadata.get('session_id')
+    saved = saved_game(packet, receipt_path)
+    current = current_game(metadata)
+    return bool(saved and current and saved == current)
+
+
 def read_receipt(reference, metadata):
     if not isinstance(reference,dict) or set(reference)!={'path','sha256'}:
         raise ProtocolError('missing prior immutable journey receipt')
@@ -111,7 +382,7 @@ def read_receipt(reference, metadata):
     if hashlib.sha256(raw).hexdigest()!=reference['sha256']:raise ProtocolError('prior journey receipt changed')
     try:packet=json.loads(raw)
     except (UnicodeDecodeError,ValueError) as error:raise ProtocolError('malformed prior journey receipt')from error
-    if not isinstance(packet,dict)or set(packet)!={'schema','kind','build_id','session_id','state'}or packet['schema']!=1 or packet['kind'] not in {'brock-saved','npc-motion-saved','cerulean-saved','vermilion-saved','midgame-saved'} or packet['build_id']!=metadata['build_id']or packet['session_id']!=metadata['session_id']:
+    if not packet_keys_ok(packet) or packet['schema']!=1 or packet['kind'] not in {'brock-saved','npc-motion-saved','cerulean-saved','vermilion-saved','midgame-saved'} or not _same_build(packet, metadata, path):
         raise ProtocolError('wrong-build or malformed prior journey receipt')
     if packet["kind"] == "midgame-saved":
         from tools.harness.midgame_journey import validate_receipt_state
@@ -134,12 +405,17 @@ def check_owner(owner, data):
 
 
 def stop_owned(process, owner, data):
-    """Only a Popen handle created by this job is signalled; confirm exit."""
+    """SIGTERM, then wait for docker stop. SIGKILL only after that wait.
+
+    The capped launcher handles SIGTERM with docker stop -t 2 and docker rm.
+    A 3s wait expired on the fat slices and the following SIGKILL was return -9.
+    """
     check_owner(owner, data)
     if process.poll() is None:
+        from tools.harness.run import SIMULATOR_SHUTDOWN_SECONDS
         process.terminate()
         try:
-            process.wait(timeout=3)
+            process.wait(timeout=SIMULATOR_SHUTDOWN_SECONDS)
         except subprocess.TimeoutExpired:
             process.kill()
             try:
@@ -285,9 +561,14 @@ def durable_hashes(data):
         relative = path.relative_to(data)
         if path.is_symlink():
             raise ProtocolError('private Data contains symlink: ' + relative.as_posix())
-        if relative.parts[0] == 'recent' or relative.as_posix() in {'owner.lock', 'trace.jsonl', 'captures.jsonl', 'boot-trace.tsv'}:
+        name = relative.as_posix()
+        if relative.parts[0] == 'recent' or name in {'owner.lock', 'trace.jsonl', 'captures.jsonl', 'boot-trace.tsv'}:
             continue
-        if relative.as_posix() in TRANSIENT or relative.as_posix() in {name + '.tmp' for name in TRANSIENT}:
+        if name in TRANSIENT or name in {item + '.tmp' for item in TRANSIENT}:
+            continue
+        # Boot refreshes handshake files and the checksums beside them.
+        # Those checksums are not the save.
+        if name.endswith('.sha256') and name[:-len('.sha256')] in TRANSIENT:
             continue
         if path.is_file():
             result[relative.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -691,32 +972,254 @@ def linux_vmhwm_bytes(pid):
     return linux_status_bytes(pid)['VmHWM']
 
 
-class LinuxResidentGuard:
-    """Enforce the 1 GiB hard stop and 30 GiB reserve without the Mac helper.
+# The launcher pid is the docker client. Battle growth is inside the container.
+MEMORY_BUDGET_BYTES = 9 * 1024**3
+# Clean stops. None of these is a game failure or an unexpected-exit retry.
+CLEAN_MEMORY_STOPS = frozenset({'MEMORY_BUDGET', 'SLICE_MEMORY', 'HOST_MEMORY'})
+# docker create can block before any container exists. Those misses are not a
+# dead sampler. Once the container is visible, unread samples still count.
+CONTAINER_BOOT_GRACE = 45.0
+SAMPLE_MISS_LIMIT = 20
+_MEM_UNITS = {
+    'b': 1, 'kb': 1000, 'kib': 1024, 'mb': 1000**2, 'mib': 1024**2,
+    'gb': 1000**3, 'gib': 1024**3, 'tb': 1000**4, 'tib': 1024**4,
+}
 
-    VmHWM is this host's peak resident set. It is not proc_pid_rusage and
-    must not be compared with the Macintosh Silph baselines.
+
+def memory_budget_tripped(simulator_bytes):
+    return type(simulator_bytes) is int and simulator_bytes >= MEMORY_BUDGET_BYTES
+
+
+def interruption_result(kind, session_id, memory_bytes=None, last_checkpoint=None, slice_current=None, slice_max=None, available_kib=None):
+    if kind not in CLEAN_MEMORY_STOPS | {'SEGMENT_BUDGET'}:
+        raise ProtocolError('unknown journey interruption')
+    row = {
+        'ok': False,
+        'interruption': kind,
+        'game_failure': False,
+        'error': kind,
+        'session_id': session_id,
+        'memory_bytes': memory_bytes,
+        'last_checkpoint': last_checkpoint,
+    }
+    if slice_current is not None:
+        row['slice_current'] = slice_current
+    if slice_max is not None:
+        row['slice_max'] = slice_max
+    if available_kib is not None:
+        row['available_kib'] = available_kib
+    return row
+
+
+def parse_docker_mem(text):
+    """Used side of `docker stats` MemUsage, in bytes. None when it does not parse."""
+    if not isinstance(text, str) or not text.strip():
+        return None
+    used = text.split('/', 1)[0].strip().replace(' ', '')
+    match = re.fullmatch(r'([0-9]*\.?[0-9]+)([A-Za-z]+)', used)
+    if not match:
+        return None
+    unit = _MEM_UNITS.get(match.group(2).lower())
+    if unit is None:
+        return None
+    return int(float(match.group(1)) * unit)
+
+
+def latest_simulator_memory(evidence):
+    """Last container sample visible from a journey evidence directory."""
+    evidence = Path(evidence)
+    last = None
+    found = False
+    for folder in (evidence, evidence.parent, evidence.parent.parent):
+        path = folder / 'linux-resident-samples.jsonl'
+        if not path.is_file():
+            continue
+        for line in path.read_text().splitlines():
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(row, dict) and 'simulator_bytes' in row:
+                last = row.get('simulator_bytes')
+                found = True
+    return last if found else None
+
+
+def _cgroup_memory(full_id):
+    root = Path('/sys/fs/cgroup')
+    candidates = (
+        root / 'system.slice' / ('docker-%s.scope' % full_id) / 'memory.current',
+        root / 'docker' / full_id / 'memory.current',
+        root / full_id / 'memory.current',
+    )
+    for path in candidates:
+        if not path.is_file():
+            continue
+        try:
+            return path, int(path.read_text().strip())
+        except (OSError, ValueError):
+            continue
+    parent = root / 'system.slice'
+    if parent.is_dir():
+        mem = parent / ('docker-%s.scope' % full_id) / 'memory.current'
+        if mem.is_file():
+            try:
+                return mem, int(mem.read_text().strip())
+            except (OSError, ValueError):
+                return None
+    return None
+
+
+def _docker_stats_bytes(full_id):
+    try:
+        proc = subprocess.run(
+            ['docker', 'stats', '--no-stream', '--format', '{{.MemUsage}}', full_id],
+            capture_output=True, text=True, timeout=8, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return parse_docker_mem(proc.stdout or '')
+
+
+def last_checkpoint_name(evidence):
+    if evidence is None:
+        return None
+    for name in ('journey-summary.json', 'journey-progress.json'):
+        path = Path(evidence) / name
+        if not path.is_file():
+            continue
+        try:
+            data = json.loads(path.read_text())
+        except ValueError:
+            continue
+        rows = data.get('checkpoints') if isinstance(data, dict) else None
+        if isinstance(rows, list) and rows and isinstance(rows[-1], dict):
+            label = rows[-1].get('name')
+            if isinstance(label, str):
+                return label
+    return None
+
+
+def sample_miss_counts(simulator_bytes, container_seen, age_seconds):
+    """Count a missing sample after the container exists, or after boot grace."""
+    if simulator_bytes is not None:
+        return False
+    if container_seen:
+        return True
+    return type(age_seconds) in (int, float) and age_seconds >= CONTAINER_BOOT_GRACE
+
+
+class MemoryStopWatch:
+    """Tell a blocked step that a memory stop has already fired.
+
+    Client.send polls history.check while it waits for a result. The guard
+    sets budget and signals the Simulator. This raises that same budget on
+    the next poll, so the driver records the interruption instead of sitting
+    through the rest of a step that can no longer return.
     """
-    def __init__(self, process, output):
+
+    def __init__(self, guard):
+        self.guard = guard
+        self.failed = False
+
+    def before_send(self):
+        self.check()
+
+    def check(self, command_deadline=None):
+        budget = getattr(self.guard, 'budget', None)
+        if budget in CLEAN_MEMORY_STOPS:
+            raise ProtocolError(budget)
+
+    def completed(self, result, deadline):
+        return None
+
+
+class LinuxResidentGuard:
+    """Stop at the first of 9 GiB in this container, 1 GiB below the slice max, or host MemAvailable under 2 GiB.
+
+    The launcher pid is not the game. An unreadable slice is SLICE_MEMORY.
+    An unreadable MemAvailable is HOST_MEMORY. The recorded budget names which one fired.
+
+    Samples are the container cgroup, about once a second. Misses before the
+    container exists wait through the boot grace. Twenty misses after the
+    container is visible, or after that grace, are a harness error.
+    Host VmHWM of the docker client is recorded and is not the tripwire.
+    """
+    def __init__(self, process, output, slice_dir=None, headroom_bytes=None, meminfo_path=None):
         self.process = process
         self.output = output
         self.error = None
+        self.budget = None
         self.peak_bytes = 0
+        self.simulator_bytes = None
         self.samples = []
+        self.missing = 0
+        self.started = time.monotonic()
+        self.container_seen = False
+        self.cgroup = None
+        self.container = None
+        self.slice_dir = slice_dir
+        self.slice_current = None
+        self.slice_max = None
+        self.meminfo_path = meminfo_path or '/proc/meminfo'
+        self.available_kib = None
+        self.detail = None
+        self.headroom_bytes = headroom_bytes if type(headroom_bytes) is int and not isinstance(headroom_bytes, bool) else None
+        self.baseline_bytes = None
+        self.segment_yield = False
         self.stop = threading.Event()
         self.thread = threading.Thread(target=self._run, name='linux-resident-guard', daemon=True)
         self.thread.start()
 
-    def _sample(self, status):
+    def _sample(self, status, simulator_bytes):
         row = {
             't': time.monotonic(),
             'vmhwm': status.get('VmHWM', 0),
             'vmrss': status.get('VmRSS', 0),
+            'simulator_bytes': simulator_bytes,
         }
         self.samples.append(row)
-        # Append immediately so a hard stop still leaves the curve.
+        self.simulator_bytes = simulator_bytes
         with (Path(self.output) / 'linux-resident-samples.jsonl').open('a') as stream:
             stream.write(json.dumps(row) + '\n')
+
+    def _container_id(self):
+        if self.container:
+            return self.container
+        prefix = 'playdate-sim-%d-' % self.process.pid
+        try:
+            proc = subprocess.run(
+                ['docker', 'ps', '--filter', 'name=' + prefix, '--no-trunc', '--format', '{{.ID}}'],
+                capture_output=True, text=True, timeout=5, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        ids = [line.strip() for line in (proc.stdout or '').splitlines() if line.strip()]
+        if len(ids) == 1 and all(char in '0123456789abcdef' for char in ids[0]):
+            self.container = ids[0]
+            self.container_seen = True
+        return self.container
+
+    def _container_bytes(self):
+        if self.cgroup is not None:
+            try:
+                return int(self.cgroup.read_text().strip())
+            except (OSError, ValueError):
+                self.cgroup = None
+        full = self._container_id()
+        if not full:
+            return None
+        found = _cgroup_memory(full)
+        if found is not None:
+            self.cgroup, value = found
+            return value
+        return _docker_stats_bytes(full)
+
+    def _stop(self, kill=False):
+        if kill:
+            self.process.kill()
+        else:
+            self.process.terminate()
 
     def _run(self):
         while not self.stop.is_set():
@@ -726,30 +1229,91 @@ class LinuxResidentGuard:
                 status = linux_status_bytes(self.process.pid)
             except ProtocolError as error:
                 self.error = str(error)
-                self.process.kill()
+                self._stop(kill=True)
                 return
-            current = status['VmHWM']
-            self._sample(status)
-            if current > self.peak_bytes:
-                self.peak_bytes = current
-            if current > 1024**3:
-                self.error = 'owned Simulator exceeds 1 GiB Linux VmHWM'
-            elif shutil.disk_usage(self.output).free < 30 * 1024**3:
+            try:
+                simulator = self._container_bytes()
+            except Exception:
+                simulator = None
+            self._sample(status, simulator)
+            if simulator is not None:
+                self.container_seen = True
+            if sample_miss_counts(simulator, self.container_seen, time.monotonic() - self.started):
+                self.missing += 1
+                if self.missing >= SAMPLE_MISS_LIMIT:
+                    self.error = 'simulator memory unsamplable'
+                    self._stop()
+                    return
+            elif simulator is not None:
+                self.missing = 0
+                if simulator > self.peak_bytes:
+                    self.peak_bytes = simulator
+                if self.baseline_bytes is None:
+                    self.baseline_bytes = simulator
+                from tools.harness.brock_journey import growth_reaches_headroom
+                if (not self.segment_yield and growth_reaches_headroom(
+                        self.baseline_bytes, simulator, self.headroom_bytes)):
+                    self.segment_yield = True
+                    atomic_json(Path(self.output) / 'segment-yield.json', {
+                        'reason': 'headroom',
+                        'baseline_bytes': self.baseline_bytes,
+                        'simulator_bytes': simulator,
+                        'headroom_bytes': self.headroom_bytes,
+                    })
+                from tools.harness.sim_container import (
+                    DEFAULT_SLICE_CGROUP, read_available_kib, read_slice_memory, resident_stop_reason,
+                )
+                slice_dir = self.slice_dir or DEFAULT_SLICE_CGROUP
+                try:
+                    self.slice_max, self.slice_current = read_slice_memory(slice_dir)
+                except (OSError, ValueError) as error:
+                    self.budget = 'SLICE_MEMORY'
+                    self.error = 'SLICE_MEMORY'
+                    self.detail = 'slice memory unreadable: %s' % error
+                    self._stop()
+                    return
+                host_error = None
+                try:
+                    self.available_kib = read_available_kib(self.meminfo_path)
+                except (OSError, ValueError, IndexError) as error:
+                    self.available_kib = None
+                    host_error = error
+                reason = resident_stop_reason(
+                    simulator, self.slice_max, self.slice_current, MEMORY_BUDGET_BYTES,
+                    host_available_kib=self.available_kib)
+                if reason:
+                    self.budget = reason
+                    self.error = reason
+                    if reason == 'HOST_MEMORY' and host_error is not None:
+                        self.detail = 'host memory unreadable: %s' % host_error
+                    elif reason == 'HOST_MEMORY':
+                        self.detail = 'available_kib=%s' % self.available_kib
+                    else:
+                        self.detail = reason
+                    self._stop()
+                    return
+            if shutil.disk_usage(self.output).free < 30 * 1024**3:
                 self.error = 'journey disk reserve below 30 GiB'
-            else:
-                self.stop.wait(0.25)
-                continue
-            self.process.kill()
-            return
+                self._stop(kill=True)
+                return
+            self.stop.wait(1.0)
 
     def close(self):
         self.stop.set()
         self.thread.join(2)
         atomic_json(Path(self.output) / 'linux-resident.json', {
-            'metric': 'VmHWM',
+            'metric': 'container-memory.current',
             'peak_bytes': self.peak_bytes,
-            'limit_bytes': 1024**3,
+            'limit_bytes': MEMORY_BUDGET_BYTES,
             'error': self.error,
+            'stop': self.budget,
+            'detail': self.detail,
+            'slice_current': self.slice_current,
+            'slice_max': self.slice_max,
+            'available_kib': self.available_kib,
+            'headroom_bytes': self.headroom_bytes,
+            'baseline_bytes': self.baseline_bytes,
+            'segment_yield': self.segment_yield,
             'samples': len(self.samples),
         })
 
@@ -978,6 +1542,265 @@ class JourneyHistory:
             raise
 
 
+HEAVY_LOCK = "/var/tmp/pokemon-heavy.lock"
+
+
+def heavy_lock_busy(path=HEAVY_LOCK):
+    """True when another launcher holds the shared simulator lock.
+
+    The probe takes the lock and releases it. It does not wrap a launch.
+    """
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    else:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        return False
+    finally:
+        os.close(fd)
+
+
+def simulator_container_busy():
+    """True when a playdate-sim container is visible or docker cannot be asked."""
+    try:
+        proc = subprocess.run(
+            ["docker", "ps", "--format", "{{.Names}}"],
+            capture_output=True, text=True, timeout=5, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return True
+    if proc.returncode != 0:
+        return True
+    return any(line.startswith("playdate-sim-") for line in proc.stdout.splitlines())
+
+
+def wait_for_simulator_turn(output):
+    """Block until this process can start the launcher without sharing it.
+
+    A neighbor may restart the moment its case ends. Compiling does not hold
+    the lock, so the wait sits after the build and before the launcher.
+    """
+    while heavy_lock_busy() or simulator_container_busy():
+        if shutil.disk_usage(output).free < 31 * 1024 ** 3:
+            raise ProtocolError("journey admission requires 31 GiB disk headroom")
+        time.sleep(0.2)
+
+
+SAVE_NAMES = ('adventure.a.json', 'adventure.b.json', 'adventure.candidate.json')
+CONTINUE_NAMES = {'brock-continue', 'npc-motion-continue', 'cerulean-continue', 'vermilion-continue',
+                  'vermilion-supplementary-continue', 'midgame-continue'}
+
+
+def boot_retry_allowed(error, ready_present, container_busy, lock_busy, attempt, durable_same):
+    """One retry when the container never became readable and the menu save is intact."""
+    return (error == 'simulator memory unsamplable' and ready_present is False
+            and container_busy is False and lock_busy is False and attempt == 1
+            and durable_same is True)
+
+
+# Exits this launcher asked for, or that mean admission, OOM, or our own signal.
+_EXPECTED_EXIT = frozenset({0, 4, 124, 137, 143})
+
+
+def unexpected_payload_exit(returncode, game_reported, durable_same, budget):
+    """True when the Simulator died before the game reported an error.
+
+    A memory stop, an admission refusal, a signal this process sent, and a
+    changed menu save are not this path.
+    """
+    if game_reported or durable_same is not True:
+        return False
+    if budget in CLEAN_MEMORY_STOPS:
+        return False
+    if type(returncode) is not int or isinstance(returncode, bool):
+        return False
+    if returncode <= 0 or returncode in _EXPECTED_EXIT:
+        return False
+    return True
+
+
+def unexpected_exit_action(returncode, game_reported, durable_same, streak, budget):
+    """One retry from the same menu save. The next unexpected exit stops the run."""
+    if not unexpected_payload_exit(returncode, game_reported, durable_same, budget):
+        return None
+    if streak == 0:
+        return 'retry'
+    return 'stop'
+
+
+def game_reported_error(data, evidence):
+    """True when the game published runtime-error.json. A symlink counts."""
+    for folder in (data, evidence):
+        if folder is None:
+            continue
+        path = Path(folder) / 'runtime-error.json'
+        if path.is_symlink() or path.is_file():
+            return True
+    return False
+
+
+def bytes_per_minute(samples):
+    """Container growth per minute across one segment's samples. None if too short.
+
+    The sample list is unchanged. A last sample that fell is the container
+    collapsing during teardown, so that one point is not the endpoint.
+    A window that does not grow is not published as 0.
+    """
+    points = []
+    for row in samples or ():
+        if not isinstance(row, dict):
+            continue
+        stamp, used = row.get('t'), row.get('simulator_bytes')
+        if type(stamp) not in (int, float) or isinstance(stamp, bool):
+            continue
+        if type(used) is not int or isinstance(used, bool):
+            continue
+        points.append((stamp, used))
+    if len(points) >= 3 and points[-1][1] < points[-2][1]:
+        points.pop()
+    if len(points) < 2:
+        return None
+    elapsed = points[-1][0] - points[0][0]
+    if elapsed < 30:
+        return None
+    growth = points[-1][1] - points[0][1]
+    if growth <= 0:
+        return None
+    return int(growth * 60 / elapsed)
+
+
+def record_launch_headroom(record, attempt):
+    """Read the shared slice and host MemAvailable for this launch."""
+    from tools.harness.sim_container import (
+        DEFAULT_SLICE_CGROUP, MIN_AVAILABLE_KIB, read_available_kib, read_slice_memory,
+    )
+    entry = {'attempt': attempt, 'required_kib': MIN_AVAILABLE_KIB}
+    try:
+        available = read_available_kib('/proc/meminfo')
+    except (OSError, ValueError, IndexError) as error:
+        entry['available_error'] = str(error)
+    else:
+        entry['available_kib'] = available
+        record['available_kib'] = available
+    try:
+        slice_max, slice_current = read_slice_memory(DEFAULT_SLICE_CGROUP)
+    except (OSError, ValueError) as error:
+        entry['error'] = str(error)
+        record.setdefault('launches', []).append(entry)
+        record['slice_error'] = str(error)
+        return None
+    headroom = slice_max - slice_current
+    entry.update(slice_max=slice_max, slice_current=slice_current, slice_headroom=headroom)
+    record.setdefault('launches', []).append(entry)
+    record['slice_max'] = slice_max
+    record['slice_current'] = slice_current
+    record['slice_headroom'] = headroom
+    return headroom
+
+
+def configured_segment_seconds(output, headroom):
+    """Later slices use the first segment's rate and this launch's headroom."""
+    from tools.harness.brock_journey import segment_limit_seconds
+    path = Path(output) / 'segment-rate.json'
+    if path.is_symlink() or not path.is_file():
+        return None
+    try:
+        packet = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+    if not isinstance(packet, dict):
+        return None
+    return segment_limit_seconds(headroom, packet.get('bytes_per_minute'))
+
+
+def remember_segment_rate(output, samples, generation):
+    """Keep the first measured rate. Later slices do not replace it."""
+    path = Path(output) / 'segment-rate.json'
+    if path.exists() or path.is_symlink():
+        return None
+    rate = bytes_per_minute(samples)
+    if rate is None:
+        return None
+    atomic_json(path, {'bytes_per_minute': rate, 'generation': generation})
+    return rate
+
+
+def launcher_logs(evidence):
+    """Tail of the failed launch and its one retry. Symlinks are not read."""
+    logs = {}
+    root = Path(evidence) if evidence is not None else None
+    if root is None:
+        return logs
+    for name in ('simulator-attempt-1.log', 'simulator.log'):
+        path = root / name
+        if path.is_symlink() or not path.is_file():
+            continue
+        logs[name] = path.read_text(errors='replace')[-4000:]
+    return logs
+
+
+def wait_ready(client, process, guard, timeout):
+    """Poll ready.json. An unsamplable container stops the wait immediately."""
+    deadline = time.monotonic() + timeout
+    while True:
+        if guard is not None and guard.error == 'simulator memory unsamplable':
+            raise ProtocolError('simulator memory unsamplable')
+        if process.poll() is not None:
+            raise ProtocolError('Simulator exited during fresh ready handshake')
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise ProtocolError('ready handshake timed out')
+        try:
+            return JourneyClient(client).ready(min(1.0, remaining))
+        except ProtocolError as error:
+            if str(error) != 'ready handshake timed out':
+                raise
+
+
+def install_resume_saves(scenario, metadata, data, output):
+    """Copy an unmodified menu save when the game that runs is the same.
+
+    The game is the Source hash, the compiled pdx, and the SDK version.
+    HEAD is recorded on the receipt and is not compared. A different Source
+    or pdx raises before any save byte is written. The copied files are the
+    two slots and the candidate only. Checksums, handshake files, and traces
+    stay behind.
+    """
+    resume = scenario.get('resume_from')
+    if resume is None:
+        return None
+    current = current_game(metadata)
+    resume_source = source_hash_of(resume.get('build_id'))
+    if current is None or resume_source != current['source_sha256']:
+        raise ProtocolError('resume build id does not match this process')
+    packet = read_receipt(resume['receipt'], metadata)
+    if packet.get('kind') != 'brock-saved' or packet.get('session_id') != resume.get('session_id'):
+        raise ProtocolError('resume receipt is not the named menu save')
+    source = Path(resume['saves'])
+    if source.is_symlink() or not source.is_dir():
+        raise ProtocolError('resume save directory has no menu save')
+    copied = False
+    for name in SAVE_NAMES:
+        src = source / name
+        if not src.exists() and not src.is_symlink():
+            continue
+        if src.is_symlink() or not src.is_file():
+            raise ProtocolError('resume save directory has no menu save')
+        dest = Path(data) / name
+        if dest.is_symlink() or dest.exists():
+            raise ProtocolError('resume refuses to overwrite a save')
+        raw = src.read_bytes()
+        dest.write_bytes(raw)
+        if dest.read_bytes() != raw:
+            raise ProtocolError('resume save copy differs from the menu save')
+        copied = True
+    if not copied:
+        raise ProtocolError('resume save directory has no menu save')
+    metadata['parent_session_id'] = packet['session_id']
+    return {'path': resume['receipt']['path'], 'sha256': resume['receipt']['sha256']}
+
+
 def run(args, scenario, metadata, output, data, owner, runner):
     """Run approved groups under the caller's uninterrupted global/private locks."""
     processes = []
@@ -987,11 +1810,18 @@ def run(args, scenario, metadata, output, data, owner, runner):
     prior_pid = None
     expected_durable = None
     prior_receipt = None
+    resume_reference = None
+    boot_stopped = None
+    route_done = False
+    unexpected_streak = 0
+    segmented = any(isinstance(group, dict) and isinstance(group.get('journey'), dict) and 'segment' in group['journey']
+                    for group in scenario.get('processes', []))
 
     def publish():
         atomic_json(output / 'run.json', dict(metadata, processes=processes))
 
     try:
+        resume_reference = install_resume_saves(scenario, metadata, data, output)
         for generation, group in enumerate(scenario['processes'], 1):
             check_owner(owner, data)
             evidence = output / 'processes' / f'{generation:04d}'
@@ -1011,94 +1841,251 @@ def run(args, scenario, metadata, output, data, owner, runner):
             processes.append(record); publish()
             from tools.harness import catalog_qualification
             catalog_qualification.prepare(output)
-            with (evidence / 'simulator.log').open('w') as log:
-                runner.simulator_preflight()
-                if (metadata.get('history_clear') or sys.platform != 'darwin') and shutil.disk_usage(output).free < 31 * 1024**3:
-                    raise ProtocolError('journey admission requires 31 GiB disk headroom')
-                startup = None
-                if metadata.get('history_clear'):
-                    if metadata.get('history_startup_version') != 1:
-                        raise ProtocolError('journey startup feature missing from actual build')
-                    import uuid
-                    startup = dict(protocol=1, build_id=metadata['build_id'], session_id=metadata['session_id'],
-                        id='startup-' + uuid.uuid4().hex, generation=generation, history_startup_version=1)
-                    atomic_json(data / 'journey-startup-request.json', startup)
-                process = subprocess.Popen([metadata['simulator'], metadata['bundle']], stdout=log, stderr=subprocess.STDOUT)
-                if sys.platform != 'darwin' and not metadata.get('history_clear'):
+            launched = False
+            boot_attempt = 0
+            while not launched:
+                boot_attempt += 1
+                record['boot_attempt'] = boot_attempt
+                try:
+                    with (evidence / 'simulator.log').open('w') as log:
+                        runner.simulator_preflight()
+                        if (metadata.get('history_clear') or sys.platform != 'darwin') and shutil.disk_usage(output).free < 31 * 1024**3:
+                            raise ProtocolError('journey admission requires 31 GiB disk headroom')
+                        if sys.platform != 'darwin':
+                            wait_for_simulator_turn(output)
+                        if guard is not None:
+                            guard.close()
+                            if guard.budget in CLEAN_MEMORY_STOPS:
+                                raise ProtocolError(guard.budget)
+                            if guard.error:
+                                raise ProtocolError(guard.error)
+                            guard = None
+                        startup = None
+                        if metadata.get('history_clear'):
+                            if metadata.get('history_startup_version') != 1:
+                                raise ProtocolError('journey startup feature missing from actual build')
+                            import uuid
+                            startup = dict(protocol=1, build_id=metadata['build_id'], session_id=metadata['session_id'],
+                                id='startup-' + uuid.uuid4().hex, generation=generation, history_startup_version=1)
+                            atomic_json(data / 'journey-startup-request.json', startup)
+                        marker = output / 'segment-yield.json'
+                        if marker.is_symlink():
+                            raise ProtocolError('segment yield marker is a symlink')
+                        if marker.is_file():
+                            marker.unlink()
+                        record_launch_headroom(record, boot_attempt)
+                        process = subprocess.Popen([metadata['simulator'], metadata['bundle']], stdout=log, stderr=subprocess.STDOUT)
+                        if sys.platform != 'darwin' and not metadata.get('history_clear'):
+                            guard = LinuxResidentGuard(process, output, headroom_bytes=record.get('slice_headroom'))
+                        record['pid'] = process.pid
+                        if process.pid == prior_pid:
+                            raise ProtocolError('restart did not produce a new PID')
+                        record['launched_ns'] = time.time_ns(); publish()
+                        if metadata.get('history_clear'):
+                            record.update(native_process_identity(process.pid), build_id=metadata['build_id'],
+                                session_id=metadata['session_id'], history_identity='JOURNEY',
+                                simulator_sha256=file_sha(metadata['simulator']))
+                            if record['simulator_sha256'] != SIMULATOR_SHA256:
+                                raise ProtocolError('journey Simulator executable pin differs')
+                        client = Client(data, metadata['build_id'], metadata['session_id'], evidence, owner=owner)
+                        client.sequence = sequence
+                        if metadata.get('history_clear'):
+                            record.update(startup_id=startup['id'], history_startup_version=1, fresh_ready=False,
+                                          simulator=metadata['simulator'])
+                            atomic_json(evidence / 'process.json', record); publish()
+                            client.history = JourneyHistory(args, metadata, output, evidence, process, client, startup)
+                        # No prior ready exists, and the old publisher is confirmed dead.
+                        try:
+                            ready = wait_ready(client, process, guard, args.ready_timeout)
+                        except ProtocolError as ready_error:
+                            if guard is not None and guard.error == 'simulator memory unsamplable':
+                                raise _BootRetry(ProtocolError('simulator memory unsamplable')) from ready_error
+                            raise
+                        if process.poll() is not None:
+                            raise ProtocolError('Simulator exited during fresh ready handshake')
+                        if generation > 1 and durable_hashes(data) != expected_durable:
+                            raise ProtocolError('boot changed durable files across restart')
+                        record.update(status='ready', fresh_ready=True, ready_tick=ready.get('tick'), ready_observed_ns=time.time_ns())
+                        atomic_json(evidence / 'process.json', record); publish()
+                        if guard is not None and client.history is None:
+                            client.history = MemoryStopWatch(guard)
+                        limit = configured_segment_seconds(output, record.get('slice_headroom'))
+                        if limit is not None and isinstance(group.get('journey'), dict):
+                            group['journey']['segment_seconds'] = limit
+                            record['segment_limit_seconds'] = limit
+                        if 'journey' in group:
+                            from tools.harness import journeys
+                            prior = None
+                            if group['journey']['name'] in CONTINUE_NAMES:
+                                reference = resume_reference if generation == 1 else prior_receipt
+                                prior = read_receipt(reference, metadata)
+                            summary=journeys.run(client,{'journey':group['journey']},evidence,
+                                build_evidence=output,prior_receipt=prior,capture_dir=output/'frames')
+                            if not isinstance(summary,dict)or summary.get('ok') is not True:raise ProtocolError('process journey failed')
+                            if summary.get('segment'):
+                                record['segment'] = summary['segment']
+                            if summary.get('segment_seconds') is not None:
+                                record['segment_seconds'] = summary['segment_seconds']
+                            if summary.get('route_complete') is True:
+                                route_done = True
+                                record['route_complete'] = True
+                            receipt=summary.get('receipt')
+                            if not isinstance(receipt,dict)or set(receipt)!={'path','sha256'}or receipt['path']!='journey-receipt.json':raise ProtocolError('successful journey missing immutable receipt')
+                            prior_receipt={'path':str(evidence/'journey-receipt.json'),'sha256':receipt['sha256']}
+                            read_receipt(prior_receipt,metadata)
+                            record['journey_receipt']={'path':str((evidence/'journey-receipt.json').relative_to(output)),'sha256':receipt['sha256']}
+                            record['journey_summary']='journey-summary.json'
+                        else:
+                            for commands in group['requests']:
+                                result = JourneyClient(client).send(commands, args.timeout, args.max_frames)
+                                runner.verify_request_outputs(commands, result, output)
+                            prior_receipt=None
+                        for path in group.get('outputs', []):
+                            runner.verify_png(output / 'frames' / path)
+                        runner.finalize_captures(client, data, output)
+                        finalized = True
+                        runner.qualify_catalog(client, data, output)
+                        runner.qualify_field_items(client, data, output)
+                        sequence = client.sequence
+                        record['last_sequence'] = sequence
+                        record['status'] = 'quiescent'; publish()
+                        # Freeze the rate before docker stop. Samples taken while
+                        # the container is exiting can zero the first segment.
+                        rate_samples = list(guard.samples) if guard is not None else ()
+                        if guard is not None:
+                            guard.stop.set()
+                        record['returncode'] = stop_owned(process, owner, data)
+                        record['status'] = 'exited'
+                        prior_pid = process.pid
+                        process = None
+                        trace_start = archive_generation(data, output, evidence, trace_start)
+                        archived = True
+                        record['durable_after'] = durable_hashes(data)
+                        if guard is not None and guard.peak_bytes:
+                            record['simulator_memory_bytes'] = guard.peak_bytes
+                        if guard is not None:
+                            measured = bytes_per_minute(rate_samples)
+                            if measured is not None:
+                                record['bytes_per_minute'] = measured
+                                record['mib_per_minute'] = round(measured / (1024 * 1024), 3)
+                            remember_segment_rate(output, rate_samples, generation)
+                        atomic_json(evidence / 'process.json', record); publish()
+                        unexpected_streak = 0
+                        if route_done:
+                            launched = True
+                            break
+                    unexpected_streak = 0
+                    launched = True
+                except _BootRetry as retry:
+                    if process is not None:
+                        record['returncode'] = stop_owned(process, owner, data)
+                        process = None
+                    reason = guard.error if guard is not None and guard.error else str(retry.error)
+                    ready_present = (data / 'ready.json').exists()
+                    container_busy = simulator_container_busy()
+                    lock_busy = heavy_lock_busy()
+                    # docker create can finish after the launcher is killed. Give
+                    # that container a moment to appear before starting another.
+                    if not ready_present and not container_busy and not lock_busy:
+                        time.sleep(2)
+                        container_busy = simulator_container_busy()
+                        lock_busy = heavy_lock_busy()
+                    allowed = boot_retry_allowed(
+                        reason, ready_present, container_busy, lock_busy, boot_attempt,
+                        durable_hashes(data) == expected_durable)
+                    if not allowed:
+                        boot_stopped = reason
+                        raise retry.error
                     if guard is not None:
                         guard.close()
-                        if guard.error:
-                            raise ProtocolError(guard.error)
-                    guard = LinuxResidentGuard(process, output)
-                record['pid'] = process.pid
-                if process.pid == prior_pid:
-                    raise ProtocolError('restart did not produce a new PID')
-                record['launched_ns'] = time.time_ns(); publish()
-                if metadata.get('history_clear'):
-                    record.update(native_process_identity(process.pid), build_id=metadata['build_id'],
-                        session_id=metadata['session_id'], history_identity='JOURNEY',
-                        simulator_sha256=file_sha(metadata['simulator']))
-                    if record['simulator_sha256'] != SIMULATOR_SHA256:
-                        raise ProtocolError('journey Simulator executable pin differs')
-                client = Client(data, metadata['build_id'], metadata['session_id'], evidence, owner=owner)
-                client.sequence = sequence
-                if metadata.get('history_clear'):
-                    record.update(startup_id=startup['id'], history_startup_version=1, fresh_ready=False,
-                                  simulator=metadata['simulator'])
-                    atomic_json(evidence / 'process.json', record); publish()
-                    client.history = JourneyHistory(args, metadata, output, evidence, process, client, startup)
-                # No prior ready exists, and the old publisher is confirmed dead.
-                ready = JourneyClient(client).ready(args.ready_timeout)
-                if process.poll() is not None:
-                    raise ProtocolError('Simulator exited during fresh ready handshake')
-                if generation > 1 and durable_hashes(data) != expected_durable:
-                    raise ProtocolError('boot changed durable files across restart')
-                record.update(status='ready', fresh_ready=True, ready_tick=ready.get('tick'), ready_observed_ns=time.time_ns())
-                atomic_json(evidence / 'process.json', record); publish()
-                if 'journey' in group:
-                    from tools.harness import journeys
-                    prior=read_receipt(prior_receipt,metadata) if group['journey']['name'] in {'brock-continue','npc-motion-continue','cerulean-continue','vermilion-continue','vermilion-supplementary-continue','midgame-continue'} else None
-                    summary=journeys.run(client,{'journey':group['journey']},evidence,
-                        build_evidence=output,prior_receipt=prior,capture_dir=output/'frames')
-                    if not isinstance(summary,dict)or summary.get('ok') is not True:raise ProtocolError('process journey failed')
-                    receipt=summary.get('receipt')
-                    if not isinstance(receipt,dict)or set(receipt)!={'path','sha256'}or receipt['path']!='journey-receipt.json':raise ProtocolError('successful journey missing immutable receipt')
-                    prior_receipt={'path':str(evidence/'journey-receipt.json'),'sha256':receipt['sha256']}
-                    read_receipt(prior_receipt,metadata)
-                    record['journey_receipt']={'path':str((evidence/'journey-receipt.json').relative_to(output)),'sha256':receipt['sha256']}
-                    record['journey_summary']='journey-summary.json'
-                else:
-                    for commands in group['requests']:
-                        result = JourneyClient(client).send(commands, args.timeout, args.max_frames)
-                        runner.verify_request_outputs(commands, result, output)
-                    prior_receipt=None
-                for path in group.get('outputs', []):
-                    runner.verify_png(output / 'frames' / path)
-                runner.finalize_captures(client, data, output)
-                finalized = True
-                runner.qualify_catalog(client, data, output)
-                runner.qualify_field_items(client, data, output)
-                sequence = client.sequence
-                record['last_sequence'] = sequence
-                record['status'] = 'quiescent'; publish()
-                record['returncode'] = stop_owned(process, owner, data)
-                record['status'] = 'exited'
-                prior_pid = process.pid
-                process = None
-                trace_start = archive_generation(data, output, evidence, trace_start)
-                archived = True
-                record['durable_after'] = durable_hashes(data)
-                atomic_json(evidence / 'process.json', record); publish()
+                        guard = None
+                    attempt_log = evidence / 'simulator-attempt-1.log'
+                    current_log = evidence / 'simulator.log'
+                    if current_log.is_file() and not current_log.is_symlink() and not attempt_log.exists():
+                        current_log.rename(attempt_log)
+                    clear_handshake(data, owner)
+                    if durable_hashes(data) != expected_durable:
+                        boot_stopped = reason
+                        raise ProtocolError('restart cleanup changed durable files')
+                    client = None
+                except ProtocolError as error:
+                    code = process.poll() if process is not None else None
+                    budget = guard.budget if guard is not None else None
+                    reported = game_reported_error(data, evidence)
+                    action = unexpected_exit_action(
+                        code, reported, durable_hashes(data) == expected_durable,
+                        unexpected_streak, budget)
+                    if action is None:
+                        raise
+                    reason = 'simulator exited %s before a game error: %s' % (code, error)
+                    record.setdefault('unexpected_exits', []).append({
+                        'returncode': code, 'error': str(error), 'attempt': unexpected_streak + 1,
+                    })
+                    record['unexpected_exit_reason'] = reason
+                    if action == 'stop':
+                        atomic_json(output / 'outcome.json', {
+                            'ok': False, 'game_failure': False,
+                            'error': 'simulator exited unexpectedly',
+                            'reason': reason, 'returncode': code,
+                            'session_id': metadata['session_id'],
+                            'process_generations': len(processes),
+                            'captures_finalized': finalized,
+                            'unexpected_exits': record.get('unexpected_exits'),
+                        })
+                        return 2
+                    if process is not None:
+                        record['returncode'] = stop_owned(process, owner, data)
+                        process = None
+                    if guard is not None:
+                        guard.close()
+                        guard = None
+                    unexpected_streak += 1
+                    attempt_log = evidence / ('simulator-attempt-%d.log' % unexpected_streak)
+                    current_log = evidence / 'simulator.log'
+                    if current_log.is_file() and not current_log.is_symlink() and not attempt_log.exists():
+                        current_log.rename(attempt_log)
+                    if not simulator_container_busy() and not heavy_lock_busy():
+                        time.sleep(2)
+                    if simulator_container_busy() or heavy_lock_busy():
+                        raise ProtocolError(reason + '; simulator still busy')
+                    clear_handshake(data, owner)
+                    if durable_hashes(data) != expected_durable:
+                        raise ProtocolError('restart cleanup changed durable files')
+                    client = None
+            if route_done:
+                break
+        if segmented and not route_done:
+            outcome = interruption_result('SEGMENT_BUDGET', metadata['session_id'],
+                last_checkpoint=last_checkpoint_name(evidence))
+            outcome['segment'] = processes[-1].get('segment') if processes else None
+            outcome['process_generations'] = len(processes)
+            atomic_json(output / 'outcome.json', outcome)
+            return 2
         export_chain_save(scenario, data, output, metadata)
         atomic_json(output / 'outcome.json', {'ok': True, 'session_id': metadata['session_id'],
                                              'process_generations': len(processes)})
         print(output)
         return 0
     except BaseException as error:
-        if guard is not None and guard.error:
+        budget = guard.budget if guard is not None else None
+        unsamplable = (boot_stopped == 'simulator memory unsamplable'
+                       or (guard is not None and guard.error == 'simulator memory unsamplable'))
+        if budget not in CLEAN_MEMORY_STOPS and not unsamplable and guard is not None and guard.error:
             error = ProtocolError(guard.error)
         if processes:
-            processes[-1].update(status='failed', error=str(error))
+            failed = {'status': 'failed', 'error': str(error)}
+            if budget in CLEAN_MEMORY_STOPS:
+                failed['stop'] = budget
+            if guard is not None and guard.peak_bytes:
+                failed['simulator_memory_bytes'] = guard.peak_bytes
+            if guard is not None and guard.available_kib is not None:
+                failed['available_kib'] = guard.available_kib
+            if guard is not None:
+                measured = bytes_per_minute(guard.samples)
+                if measured is not None:
+                    failed['bytes_per_minute'] = measured
+                    failed['mib_per_minute'] = round(measured / (1024 * 1024), 3)
+            processes[-1].update(failed)
             atomic_json(evidence / 'process.json', processes[-1])
             publish()
         # Never reset/recover a failed command into success. A poisoned pending
@@ -1110,6 +2097,22 @@ def run(args, scenario, metadata, output, data, owner, runner):
                 finalized = True
             except BaseException as capture_error:
                 atomic_json(output / 'artifact-finalization.json', {'quiescent': False, 'error': str(capture_error)})
+        if budget in CLEAN_MEMORY_STOPS or unsamplable:
+            if budget in CLEAN_MEMORY_STOPS:
+                outcome = interruption_result(budget, metadata['session_id'],
+                    memory_bytes=guard.peak_bytes or guard.simulator_bytes,
+                    last_checkpoint=last_checkpoint_name(evidence),
+                    slice_current=guard.slice_current, slice_max=guard.slice_max,
+                    available_kib=guard.available_kib)
+            else:
+                outcome = {'ok': False, 'game_failure': False, 'error': 'simulator memory unsamplable',
+                           'session_id': metadata['session_id'],
+                           'last_checkpoint': last_checkpoint_name(evidence),
+                           'launcher_logs': launcher_logs(evidence)}
+            outcome['process_generations'] = len(processes)
+            outcome['captures_finalized'] = finalized
+            atomic_json(output / 'outcome.json', outcome)
+            return 2
         atomic_json(output / 'outcome.json', {'ok': False, 'session_id': metadata['session_id'],
                                              'error': str(error), 'process_generations': len(processes),
                                              'captures_finalized': finalized})

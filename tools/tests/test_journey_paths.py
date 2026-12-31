@@ -263,7 +263,7 @@ class JourneySnapshotPaths(unittest.TestCase):
             ("adapter", "result.json"), ("client", "result.json"),
         ])
 
-    def test_intro_uses_padded_house_and_imported_lab(self):
+    def _drive_intro(self, won, lost, payout, delta, money, before=3000):
         recorded = []
 
         class Recording(Journey):
@@ -292,9 +292,22 @@ class JourneySnapshotPaths(unittest.TestCase):
                 recorded.append(("send", commands))
 
             def battle(self, name, strategy="attack", expected=None):
-                return True, False
+                self.state["session"]["inventory"]["money"] = money
+                self.state["last_battle_outcome"] = {
+                    "won": won, "payout": payout, "money_delta": delta,
+                }
+                if lost:
+                    # natural_intro reads the healed HP only after a loss.
+                    self.state["pokemon"] = {"hp": 22, "maxHP": 22}
+                return won, lost
 
-        Recording(object(), Path("."), {"name": "intro", "starter": "squirtle"}).natural_intro()
+        driver = Recording(object(), Path("."), {"name": "intro", "starter": "squirtle"})
+        driver.state = {"session": {"inventory": {"money": before}}}
+        driver.natural_intro()
+        return recorded
+
+    def test_intro_uses_padded_house_and_imported_lab(self):
+        recorded = self._drive_intro(True, False, 175, 175, 3175)
         walks = [item for item in recorded if item[0] == "walk"]
         by_record = {item[3]: item for item in walks if item[3]}
         self.assertEqual(by_record["stairs-down"][4], ("reds_house", 9, 1))
@@ -460,6 +473,18 @@ class JourneySnapshotPaths(unittest.TestCase):
                 return prefix
         self.fail("move checkpoint was not recorded")
 
+    def test_won_lab_fight_requires_the_pinned_payout(self):
+        # The pinned lab prize is 175. A win that pays nothing, or whose wallet
+        # does not gain that prize, stops the journey. A loss does not.
+        with self.assertRaisesRegex(ProtocolError, "lab rival payout"):
+            self._drive_intro(True, False, 0, 0, 3000)
+        with self.assertRaisesRegex(ProtocolError, "lab rival payout"):
+            self._drive_intro(True, False, 175, 0, 3175)
+        with self.assertRaisesRegex(ProtocolError, "lab rival payout"):
+            self._drive_intro(True, False, 175, 175, 3000)
+        self._drive_intro(True, False, 175, 175, 3175)
+        self._drive_intro(False, True, 0, 0, 3000)
+
     def test_command_retries_a_until_move_select_opens(self):
         # A during the HP bar does not open FIGHT. The next A, after a short wait, does.
         retry = self._command_battle("retry")
@@ -481,6 +506,54 @@ class JourneySnapshotPaths(unittest.TestCase):
         self.assertEqual(waited.battle("rival"), (True, False))
         opened = self._until_move_checkpoint(waited)
         self.assertEqual(opened[-3:], [("press a",), ("wait 8",), ("shot rival-moves-00",)])
+
+    def test_catch_pages_stay_inside_the_battle_until_the_outcome_is_published(self):
+        # The dex dialog, source page, and nickname question cover the ended
+        # catch before last_battle_outcome is written. Those pages stay in the
+        # battle loop. Once the outcome is caught, the loop may leave.
+        from tools.harness.brock_journey import BrockJourney
+        journey = object.__new__(BrockJourney)
+        journey.state = {
+            "root": "dialog",
+            "battle": {"phase": "ended", "outcome": "caught"},
+            "last_battle_outcome": {"kind": "run"},
+        }
+        seen = []
+        journey.dialog = lambda: seen.append("dialog")
+        journey.dismiss_nickname = lambda: seen.append("naming")
+        journey.send = lambda *commands: seen.append(commands)
+        self.assertTrue(journey.finish_catch_pages())
+        self.assertEqual(seen, ["dialog"])
+        journey.state["root"] = "pokedex"
+        self.assertTrue(journey.finish_catch_pages())
+        self.assertEqual(seen[-1], ("press a",))
+        journey.state["root"] = "naming"
+        self.assertTrue(journey.finish_catch_pages())
+        self.assertEqual(seen[-1], "naming")
+        # The stub above leaves the nickname screen up, so the gift helper runs.
+        # A catch decline returns to the ended battle and must not wait for a dialog.
+        caught = object.__new__(BrockJourney)
+        caught.state = {
+            "root": "naming",
+            "battle": {"phase": "ended", "outcome": "caught"},
+            "last_battle_outcome": {"kind": "run"},
+        }
+        caught_seen = []
+
+        def decline(*commands):
+            caught_seen.append(commands)
+            caught.state = {**caught.state, "root": "battle"}
+
+        caught.send = decline
+        caught.dialog = lambda: caught_seen.append("dialog")
+        caught.dismiss_nickname = lambda: caught_seen.append("naming")
+        self.assertTrue(caught.finish_catch_pages())
+        self.assertEqual(caught_seen, [("press b",)])
+        journey.state["last_battle_outcome"] = {"kind": "caught"}
+        self.assertFalse(journey.finish_catch_pages())
+        journey.state["root"] = "overworld"
+        journey.state["last_battle_outcome"] = {"kind": "run"}
+        self.assertFalse(journey.finish_catch_pages())
 
     def test_command_stops_when_move_select_never_opens(self):
         driver = self._command_battle("never")

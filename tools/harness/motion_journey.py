@@ -210,6 +210,36 @@ def visual_preflight(scenario):
         except ImportError as error:raise ProtocolError('NPC motion Continue pose qualification requires Pillow; install tools/requirements-dev.txt')from error
 
 
+def shade_raster(grid):
+    """32x32 sprite the way SpriteFactory bakes it: Shade patterns, phase (0, 0).
+
+    Talked-to trainers keep the facing from that conversation. Pewter frames
+    are drawn with these bytes, not the event-art dither.
+    """
+    from PIL import Image
+    from tools.generate_overworld_sprites import mask_bytes
+    light = (0x55, 0xBB, 0x55, 0xFF, 0x55, 0xBB, 0x55, 0xFF)
+    dark = (0x00, 0xAA, 0x44, 0xAA, 0x00, 0xAA, 0x44, 0xAA)
+    opacity = mask_bytes(grid)
+    image = Image.new('RGBA', (32, 32))
+    pixels = []
+    for y in range(32):
+        row = y // 2
+        for x in range(32):
+            code = grid[row][x // 2]
+            if code in ('.', 'w'):
+                white = True
+            elif code in ('1', '2'):
+                pattern = light if code == '1' else dark
+                white = bool(pattern[y % 8] & (0x80 >> (x % 8)))
+            else:
+                white = False
+            value = 255 if white else 0
+            pixels.append((value, value, value, opacity[y * 32 + x]))
+    image.putdata(pixels)
+    return image
+
+
 def verify_rendered_poses(build_evidence,png,state):
     """Exact opaque source-sprite pixels at the observed rendered positions."""
     from PIL import Image
@@ -310,7 +340,10 @@ def verify_rendered_poses(build_evidence,png,state):
             grid = strip['frames'][str(frame)]
             if len(grid) != 16 or any(len(row) != 16 or set(row) - set('.12#w') for row in grid):
                 raise ValueError('invalid grid')
-            expected = raster(grid)
+            # A trainer who has been talked to stays facing the player. That
+            # frame is the Shade image. Everyone else keeps the event-art proof.
+            talked = npc.get('interacted') is True
+            expected = shade_raster(grid) if talked else raster(grid)
         except (KeyError, ValueError) as error:
             raise ProtocolError('unqualified source pose frame: ' + identity + ' ' + pose + ' ' + direction) from error
         flip = not fixed and (direction == 'right' or pose == 'alternate' and direction in ('up', 'down'))
@@ -323,7 +356,7 @@ def verify_rendered_poses(build_evidence,png,state):
                     if image.getpixel((sx,sy))!=pixel:raise ProtocolError('first-world PNG source pose mismatch: '+identity+' at '+str((sx,sy)))
                     checked+=1
         if motion['phase']=='moving'and checked<32:raise ProtocolError('moving source actor is not sufficiently visible for exact pose proof')
-        proofs.append({'id':identity,'source_sprite':events[identity]['sprite'],'source_frame':frame,'flip_x':bool(flip),'pose':pose,'native_tick':tick,'opaque_pixels_checked':checked})
+        proofs.append({'id':identity,'source_sprite':events[identity]['sprite'],'source_frame':frame,'flip_x':bool(flip),'pose':pose,'native_tick':tick,'opaque_pixels_checked':checked,'dither':'shade-phase-0' if talked else 'event-art'})
     if not proofs:raise ProtocolError('no actual source poses qualified in first-world PNG')
     return {'method':'exact-source-opaque-RGBA','actors':proofs,'png_sha256':hashlib.sha256(Path(png).read_bytes()).hexdigest()}
 
