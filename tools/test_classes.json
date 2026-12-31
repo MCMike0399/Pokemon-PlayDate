@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1860,
+    "pure-host": 1861,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1129,6 +1129,7 @@
     "tools.tests.test_m1_glyph_cache.GlyphCacheTests.test_draw_cell_ed_sheet_stays_one_column": "pure-host",
     "tools.tests.test_m1_glyph_cache.GlyphCacheTests.test_second_draw_creates_no_images_or_glyph_tables": "pure-host",
     "tools.tests.test_m1_glyph_pixels.GlyphPixelTests.test_screens_match_merge_base_under_both_push_models": "pure-host",
+    "tools.tests.test_m1_harness_cadence.HarnessCadenceTests.test_quick_press_waits_trace_once_per_30_frames_and_the_next_read_is_fresh": "pure-host",
     "tools.tests.test_m1_residency_plateau.ResidencyPlateauTest.test_fifty_maps_plateau_on_the_second_lap": "simulator",
     "tools.tests.test_m1_residency_plateau.ResidencyPlateauTest.test_fly_drops_the_same_departed_resources_as_a_door": "pure-host",
     "tools.tests.test_map_generator.GeneratorTests.test_all_source_png_filters_preserve_four_shades": "pure-host",

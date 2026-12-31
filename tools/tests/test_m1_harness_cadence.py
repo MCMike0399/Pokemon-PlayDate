@@ -1,0 +1,435 @@
+#!/usr/bin/env python3
+"""Journey trace rows stay on the 30-frame sample while a later read stays fresh.
+
+A burst of one-frame press and wait commands must not write a full trace
+snapshot on every completion. An await, an assert, or a snapshot request on
+the next frame still has to observe the tile that press just reached.
+"""
+
+from tools.tests import _env as host_env
+
+import subprocess
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PROBE_PATH = Path.home() / ".cache/pokemon-tmp/m1-hcadence/cadence-probe.lua"
+
+PROBE = r"""
+local failures = {}
+local function check(cond, message)
+    if not cond then failures[#failures + 1] = message end
+end
+
+local function skipSpace(text, i)
+    while i <= #text do
+        local ch = text:sub(i, i)
+        if ch ~= " " and ch ~= "\n" and ch ~= "\r" and ch ~= "\t" then break end
+        i = i + 1
+    end
+    return i
+end
+
+local parseValue
+
+local function parseString(text, i)
+    i = i + 1
+    local out = {}
+    while i <= #text do
+        local ch = text:sub(i, i)
+        if ch == '"' then return table.concat(out), i + 1 end
+        if ch == "\\" then
+            local esc = text:sub(i + 1, i + 1)
+            if esc == "n" then out[#out + 1] = "\n"
+            elseif esc == "r" then out[#out + 1] = "\r"
+            elseif esc == "t" then out[#out + 1] = "\t"
+            else out[#out + 1] = esc end
+            i = i + 2
+        else
+            out[#out + 1] = ch
+            i = i + 1
+        end
+    end
+    error("unterminated string")
+end
+
+local function parseNumber(text, i)
+    local start = i
+    while i <= #text and text:sub(i, i):match("[%d%.%-]") do i = i + 1 end
+    return tonumber(text:sub(start, i - 1)), i
+end
+
+parseValue = function(text, i)
+    i = skipSpace(text, i)
+    local ch = text:sub(i, i)
+    if ch == '"' then return parseString(text, i) end
+    if ch == "-" or ch:match("%d") then return parseNumber(text, i) end
+    if text:sub(i, i + 3) == "true" then return true, i + 4 end
+    if text:sub(i, i + 4) == "false" then return false, i + 5 end
+    if text:sub(i, i + 3) == "null" then return nil, i + 4 end
+    if ch == "[" then
+        local value, n = {}, 0
+        i = skipSpace(text, i + 1)
+        if text:sub(i, i) == "]" then return value, i + 1 end
+        while true do
+            local item, nextI = parseValue(text, i)
+            n = n + 1
+            value[n] = item
+            i = skipSpace(text, nextI)
+            local mark = text:sub(i, i)
+            if mark == "]" then return value, i + 1 end
+            if mark ~= "," then error("array comma") end
+            i = i + 1
+        end
+    end
+    if ch == "{" then
+        local value = {}
+        i = skipSpace(text, i + 1)
+        if text:sub(i, i) == "}" then return value, i + 1 end
+        while true do
+            i = skipSpace(text, i)
+            local key, nextI = parseString(text, i)
+            i = skipSpace(text, nextI)
+            if text:sub(i, i) ~= ":" then error("object colon") end
+            local item, after = parseValue(text, i + 1)
+            value[key] = item
+            i = skipSpace(text, after)
+            local mark = text:sub(i, i)
+            if mark == "}" then return value, i + 1 end
+            if mark ~= "," then error("object comma") end
+            i = i + 1
+        end
+    end
+    error("bad json at " .. i)
+end
+
+local function decode(text)
+    local value = parseValue(text, 1)
+    return value
+end
+
+local function encodeString(value)
+    return '"' .. value:gsub("\\", "\\\\"):gsub('"', '\\"'):gsub("\n", "\\n") .. '"'
+end
+
+local function isArray(value)
+    local count, maxIndex = 0, 0
+    for key in pairs(value) do
+        if type(key) ~= "number" or key < 1 or key % 1 ~= 0 then return false end
+        count = count + 1
+        if key > maxIndex then maxIndex = key end
+    end
+    return maxIndex == count
+end
+
+local encode
+
+local function encodeArray(value)
+    local parts = {}
+    for index = 1, #value do parts[index] = encode(value[index]) end
+    return "[" .. table.concat(parts, ",") .. "]"
+end
+
+local function encodeObject(value)
+    local parts = {}
+    for key, item in pairs(value) do
+        parts[#parts + 1] = encodeString(tostring(key)) .. ":" .. encode(item)
+    end
+    table.sort(parts)
+    return "{" .. table.concat(parts, ",") .. "}"
+end
+
+encode = function(value)
+    local kind = type(value)
+    if kind == "nil" then return "null" end
+    if kind == "boolean" then return value and "true" or "false" end
+    if kind == "number" then return string.format("%.0f", value) end
+    if kind == "string" then return encodeString(value) end
+    if kind == "table" then
+        if isArray(value) then return encodeArray(value) end
+        return encodeObject(value)
+    end
+    error("cannot encode " .. kind)
+end
+
+local storage = {}
+local traceEvents = {}
+
+local function openFile(path, mode)
+    if mode == "r" then
+        local data = storage[path]
+        if data == nil then return nil, "missing" end
+        local cursor = 1
+        local file = {}
+        function file:read(nbytes)
+            if cursor > #data then return nil end
+            local take = nbytes or (#data - cursor + 1)
+            local chunk = data:sub(cursor, cursor + take - 1)
+            cursor = cursor + #chunk
+            return chunk
+        end
+        function file:readline()
+            if cursor > #data then return nil end
+            local nl = data:find("\n", cursor, true)
+            if not nl then
+                local line = data:sub(cursor)
+                cursor = #data + 1
+                return line
+            end
+            local line = data:sub(cursor, nl - 1)
+            cursor = nl + 1
+            return line
+        end
+        function file:close() return true end
+        function file:write() error("read only") end
+        return file
+    end
+    local appending = mode == "a"
+    local buffer = appending and (storage[path] or "") or ""
+    local file = { _trace = path == "trace.jsonl" }
+    function file:write(text)
+        buffer = buffer .. tostring(text)
+        storage[path] = buffer
+        return #tostring(text)
+    end
+    function file:close()
+        storage[path] = buffer
+        return true
+    end
+    function file:read() return nil end
+    function file:readline() return nil end
+    return file
+end
+
+playdate = {
+    isSimulator = true,
+    file = {
+        kFileRead = "r",
+        kFileWrite = "w",
+        kFileAppend = "a",
+        exists = function(path) return storage[path] ~= nil end,
+        getSize = function(path) return storage[path] and #storage[path] or 0 end,
+        delete = function(path) storage[path] = nil; return true end,
+        rename = function(from, to) storage[to] = storage[from]; storage[from] = nil; return true end,
+        open = openFile,
+    },
+    getCurrentTimeMilliseconds = function() return 1000 end,
+}
+function import() end
+
+json = {
+    encode = encode,
+    decode = decode,
+    encodeToFile = function(file, _, value)
+        if file._trace then traceEvents[#traceEvents + 1] = value end
+        file:write(encode(value))
+    end,
+}
+
+HarnessBuild = {
+    enabled = true,
+    journey_profile = true,
+    protocol = 1,
+    build_id = "cadence-build",
+    session_id = "cadence-session",
+    sdk_version = "3.1.2",
+}
+
+local fullCalls = 0
+HarnessDiagnostics = {}
+function HarnessDiagnostics.snapshot(game)
+    fullCalls = fullCalls + 1
+    return {
+        full = true,
+        seq = fullCalls,
+        player = {
+            x = game.player.gridX,
+            y = game.player.gridY,
+            facing = game.player.facing,
+            moving = game.player.isMoving,
+            settled = not game.player.isMoving,
+        },
+        zone = "kanto_viridian_forest",
+        zone_id = "pokered:VIRIDIAN_FOREST",
+        root = "overworld",
+        session = { mark = game.player.gridX, checkpoint = { map = "forest", x = game.player.gridX, y = game.player.gridY } },
+    }
+end
+function HarnessDiagnostics.lookup(snapshot, path)
+    if path == "player.x" then return snapshot.player and snapshot.player.x end
+    return nil
+end
+function HarnessDiagnostics.observe() return {} end
+
+Autopilot = { catalog = nil }
+function Autopilot.beginFrame() end
+function Autopilot.afterFrame() end
+function Autopilot.resetControls() end
+function Autopilot.isRecording() return false end
+function Autopilot.inputSnapshot() return { held = {}, pressed = {}, released = {} } end
+function Autopilot.takeResults() return {} end
+function Autopilot.step(cmd, game)
+    local name = cmd[1]
+    if name == "press" then
+        if cmd[2] == "right" then game.player.gridX = game.player.gridX + 1 end
+        if cmd[2] == "left" then game.player.gridX = game.player.gridX - 1 end
+        return true
+    end
+    if name == "wait" then
+        if cmd.left == nil then cmd.left = tonumber(cmd[2]) or 1 end
+        cmd.left = cmd.left - 1
+        return cmd.left <= 0
+    end
+    return false
+end
+
+HarnessCapture = { tick = 0, phase = "" }
+function HarnessCapture.recent() end
+function HarnessCapture.write() end
+function HarnessCapture.manifest() return {} end
+RulesRNG = { toData = function() return { stream = 1 } end }
+function getCurrentZoneKey() return "kanto_viridian_forest" end
+currentZone = { stableID = "pokered:VIRIDIAN_FOREST" }
+
+local sub = { getCurrent = function() return "explore" end, on = function() end }
+local overworld = { sub = sub, on = function() end }
+local battleState = { battle = nil, on = function() end }
+local machine = {
+    on = function() end,
+    getCurrent = function() return "overworld" end,
+    get = function(_, name)
+        if name == "overworld" then return overworld end
+        if name == "battle" then return battleState end
+        return { on = function() end }
+    end,
+}
+local game = {
+    machine = machine,
+    player = {
+        gridX = 18, gridY = 37, facing = "down", isMoving = false, pendingEdgeDoor = nil,
+    },
+}
+
+dofile("Source/dev/harness.lua")
+
+local function fullTraceCount()
+    local count = 0
+    for _, event in ipairs(traceEvents) do
+        local snapshot = event.snapshot
+        if type(snapshot) == "table" and snapshot.full == true then count = count + 1 end
+    end
+    return count
+end
+
+local function runRequest(id, commands, frames)
+    storage["request.json"] = encode({
+        protocol = 1,
+        build_id = "cadence-build",
+        session_id = "cadence-session",
+        id = id,
+        max_frames = 18000,
+        commands = commands,
+    })
+    for _ = 1, frames do
+        Harness.beforeFrame(game)
+        Harness.afterFrame(game)
+    end
+    local body = storage["result.json"]
+    if type(body) ~= "string" then return nil, "missing result" end
+    return decode(body)
+end
+
+local burst = {}
+for _ = 1, 45 do
+    burst[#burst + 1] = "press left"
+    burst[#burst + 1] = "wait 1"
+    burst[#burst + 1] = "press right"
+    burst[#burst + 1] = "wait 1"
+end
+local burstResult = runRequest("cadence-burst", burst, #burst)
+check(burstResult ~= nil, "burst produced no result")
+if burstResult then
+    check(burstResult.status == "ok", "burst status " .. tostring(burstResult.status) .. " " .. tostring(burstResult.error))
+    local rows = burstResult.results or {}
+    check(#rows == #burst, "burst results " .. tostring(#rows))
+    local first = rows[1]
+    check(type(first) == "table" and type(first.snapshot) == "table", "first result has no snapshot")
+    if type(first) == "table" and type(first.snapshot) == "table" then
+        check(type(first.snapshot.player) == "table" and type(first.snapshot.player.x) == "number",
+            "reported press result lost its player")
+    end
+end
+local burstFrames = #burst
+local allowed = 1 + math.floor(burstFrames / 30)
+local burstTrace = fullTraceCount()
+check(burstTrace <= allowed,
+    "quick press/wait completions wrote " .. burstTrace .. " full trace snapshots in "
+    .. burstFrames .. " frames; the 30-frame sample allows " .. allowed)
+
+local awaitX = game.player.gridX + 1
+local awaited = runRequest("cadence-await", {
+    "press right",
+    { op = "await", path = "player.x", equals = awaitX, frames = 2 },
+}, 2)
+check(awaited ~= nil and awaited.status == "ok", "await request " .. tostring(awaited and awaited.error))
+if awaited and type(awaited.snapshot) == "table" then
+    check(awaited.snapshot.full == true, "await result was not a fresh full snapshot")
+    check(awaited.snapshot.player and awaited.snapshot.player.x == awaitX,
+        "await saw x " .. tostring(awaited.snapshot.player and awaited.snapshot.player.x) .. " wanted " .. awaitX)
+    check(awaited.snapshot.session and awaited.snapshot.session.mark == awaitX,
+        "await session mark is stale")
+end
+
+local assertX = game.player.gridX + 1
+local asserted = runRequest("cadence-assert", {
+    "press right",
+    { op = "assert", path = "player.x", equals = assertX, frames = 2 },
+}, 2)
+check(asserted ~= nil and asserted.status == "ok", "assert request " .. tostring(asserted and asserted.error))
+if asserted and type(asserted.snapshot) == "table" then
+    check(asserted.snapshot.player and asserted.snapshot.player.x == assertX,
+        "assert saw x " .. tostring(asserted.snapshot.player and asserted.snapshot.player.x))
+end
+
+local stateX = game.player.gridX + 1
+local state = runRequest("cadence-state", { "press right", { op = "snapshot" } }, 2)
+check(state ~= nil and state.status == "ok", "state request " .. tostring(state and state.error))
+if state and type(state.snapshot) == "table" then
+    check(state.snapshot.full == true, "state request result was not a fresh full snapshot")
+    check(state.snapshot.player and state.snapshot.player.x == stateX,
+        "state request saw x " .. tostring(state.snapshot.player and state.snapshot.player.x) .. " wanted " .. stateX)
+end
+
+local laterTrace = fullTraceCount() - burstTrace
+check(laterTrace == 0, "await/assert/state frames wrote " .. laterTrace .. " extra trace snapshots")
+
+print("fullTrace=" .. burstTrace .. " allowed=" .. allowed .. " frames=" .. burstFrames)
+print("awaitX=" .. tostring(awaited and awaited.snapshot and awaited.snapshot.player and awaited.snapshot.player.x))
+print("assertX=" .. tostring(asserted and asserted.snapshot and asserted.snapshot.player and asserted.snapshot.player.x))
+print("stateX=" .. tostring(state and state.snapshot and state.snapshot.player and state.snapshot.player.x))
+if #failures > 0 then
+    for _, message in ipairs(failures) do print("FAIL " .. message) end
+    os.exit(1)
+end
+print("CADENCE_OK")
+"""
+
+
+class HarnessCadenceTests(unittest.TestCase):
+    def test_quick_press_waits_trace_once_per_30_frames_and_the_next_read_is_fresh(self):
+        PROBE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        PROBE_PATH.write_text(PROBE)
+        completed = subprocess.run(
+            [host_env.lua_binary(), str(PROBE_PATH)],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        detail = completed.stdout + completed.stderr
+        self.assertEqual(completed.returncode, 0, detail)
+        self.assertIn("CADENCE_OK", completed.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

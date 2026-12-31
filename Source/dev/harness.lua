@@ -822,11 +822,35 @@ function Harness.afterFrame(game, runtimeError)
     if tick % 15 == 0 then
         publish("heartbeat.json", { status = "alive", active_id = request and request.id, command = index })
     end
-    -- Journeys need full observations at command boundaries, not a second
-    -- full party/session serialization on every intermediate walking frame.
-    -- Retain periodic samples and transitions until the next recorded frame.
-    if config.journey_profile and tick ~= 1 and not complete
-        and (not request or commands[index]) and tick % 30 ~= 0 then
+    -- A journey trace samples tick 1 and every 30 frames. Completion does not
+    -- force another row: press finishes in one frame and wait finishes on its
+    -- last frame, and that was building a full snapshot on frames the host
+    -- does not read. The driver reads result.json after the request. That
+    -- final snapshot, plus await, assert, shot, observe, and a state request,
+    -- still sample on the frame they complete. A request that contains one of
+    -- those reads keeps every command result on that same fresh graph, because
+    -- the host can read an earlier result in the batch. Other finished
+    -- commands keep the settled player and zone. Transitions wait for the
+    -- next trace row. The 13000 KiB guard still picks the full graph or the
+    -- settled stub on each frame that records one.
+    local commandNow = request and commands and commands[index]
+    local profile = config.journey_profile
+    local traceDue = not profile or tick == 1 or tick % 30 == 0
+        or (request ~= nil and commandNow == nil)
+    local reported = commandNow ~= nil and complete == true
+    local deepRead = false
+    if commands then
+        for _, queued in ipairs(commands) do
+            local op = queued.op
+            if op == "await" or op == "assert" or op == "snapshot" or op == "gamestate"
+                or op == "state" or op == "pokemon" or op == "shot" or op == "observe" then
+                deepRead = true
+                break
+            end
+        end
+    end
+    local readerNeedsFull = reported and (deepRead or index == #commands)
+    if not traceDue and not reported then
         return
     end
     -- A full party/session snapshot is the allocation a heavy city cannot
@@ -856,28 +880,31 @@ function Harness.afterFrame(game, runtimeError)
     end
     local heapNow = collectgarbage("count")
     local snapOk, snapshot = false, {}
-    if tick == 1 or heapNow < 13000 then
+    local takeFull = traceDue or readerNeedsFull
+    if takeFull and (tick == 1 or heapNow < 13000) then
         snapOk, snapshot = pcall(HarnessDiagnostics.snapshot, game)
         if not snapOk then snapshot = {} end
-    elseif complete then
+    elseif reported then
         snapOk, snapshot = pcall(settledCommandSnapshot, game)
         if not snapOk then snapshot = {} end
     end
-    local event = envelope({ active_id = request and request.id, command = request and index,
-        input = Autopilot.inputSnapshot(), transitions = transitions, snapshot = snapshot })
-    transitions = {}
-    if not traceFile then
-        local opened, handle = pcall(playdate.file.open, "trace.jsonl", playdate.file.kFileAppend)
-        if opened and handle then traceFile = handle end
-    end
-    if traceFile then
-        local wrote = pcall(function()
-            json.encodeToFile(traceFile, false, event)
-            traceFile:write("\n")
-        end)
-        if not wrote then
-            pcall(function() traceFile:close() end)
-            traceFile = nil
+    if traceDue then
+        local event = envelope({ active_id = request and request.id, command = request and index,
+            input = Autopilot.inputSnapshot(), transitions = transitions, snapshot = snapshot })
+        transitions = {}
+        if not traceFile then
+            local opened, handle = pcall(playdate.file.open, "trace.jsonl", playdate.file.kFileAppend)
+            if opened and handle then traceFile = handle end
+        end
+        if traceFile then
+            local wrote = pcall(function()
+                json.encodeToFile(traceFile, false, event)
+                traceFile:write("\n")
+            end)
+            if not wrote then
+                pcall(function() traceFile:close() end)
+                traceFile = nil
+            end
         end
     end
     if tick == 1 then publish("ready.json", { status = "ready", sdk_version = config.sdk_version, snapshot = snapshot }) end
