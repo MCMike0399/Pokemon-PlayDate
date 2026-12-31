@@ -1795,6 +1795,22 @@ def unexpected_payload_exit(returncode, game_reported, durable_same, budget):
     return True
 
 
+BLACKOUT_INTERRUPTION = "genuine blackout; explicit recovery required"
+
+
+def blackout_restart(error, durable_same):
+    """A blackout is an interruption. The next process reloads the last menu save.
+
+    The driver must not menu-save that loss. A save the blackout itself wrote
+    is rejected, because that state is not the resume point.
+    """
+    if str(error) != BLACKOUT_INTERRUPTION:
+        return False
+    if not durable_same:
+        raise ProtocolError("blackout wrote a save")
+    return True
+
+
 def unexpected_exit_action(returncode, game_reported, durable_same, streak, budget):
     """One retry from the same menu save. The next unexpected exit stops the run."""
     if not unexpected_payload_exit(returncode, game_reported, durable_same, budget):
@@ -2102,7 +2118,9 @@ def run(args, scenario, metadata, output, data, owner, runner):
                             from tools.harness import journeys
                             prior = None
                             if group['journey']['name'] in CONTINUE_NAMES:
-                                reference = resume_reference if generation == 1 else prior_receipt
+                                # A blackout leaves prior_receipt unset. Continue
+                                # the last menu save, which is still the resume.
+                                reference = prior_receipt if prior_receipt is not None else resume_reference
                                 prior = read_receipt(reference, metadata)
                                 if isinstance(prior, dict):
                                     prior = dict(prior)
@@ -2197,6 +2215,38 @@ def run(args, scenario, metadata, output, data, owner, runner):
                         raise ProtocolError('restart cleanup changed durable files')
                     client = None
                 except ProtocolError as error:
+                    if blackout_restart(error, durable_hashes(data) == expected_durable):
+                        # The loss is not a receipt. The next group Continues
+                        # the menu save that was already on disk.
+                        rate_samples = list(guard.samples) if guard is not None else ()
+                        if guard is not None:
+                            guard.stop.set()
+                        if process is not None:
+                            record['returncode'] = stop_owned(process, owner, data)
+                            prior_pid = process.pid
+                            process = None
+                        if durable_hashes(data) != expected_durable:
+                            raise ProtocolError('blackout wrote a save')
+                        record['status'] = 'exited'
+                        record['interruption'] = 'blackout'
+                        record['game_failure'] = False
+                        record['error'] = str(error)
+                        trace_start = archive_generation(data, output, evidence, trace_start)
+                        archived = True
+                        record['durable_after'] = durable_hashes(data)
+                        if guard is not None and guard.peak_bytes:
+                            record['simulator_memory_bytes'] = guard.peak_bytes
+                        if guard is not None:
+                            measured = bytes_per_minute(rate_samples)
+                            if measured is not None:
+                                record['bytes_per_minute'] = measured
+                                record['mib_per_minute'] = round(measured / (1024 * 1024), 3)
+                            guard.close()
+                            guard = None
+                        atomic_json(evidence / 'process.json', record); publish()
+                        client = None
+                        launched = True
+                        break
                     code = process.poll() if process is not None else None
                     budget = guard.budget if guard is not None else None
                     reported = game_reported_error(data, evidence)

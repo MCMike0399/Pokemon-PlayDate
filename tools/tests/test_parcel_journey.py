@@ -2139,6 +2139,101 @@ class BrockSegmentTests(unittest.TestCase):
         trainers25 = [row for row in export['trainers'].values() if row.get('map_id') == route25.name]
         self.assertEqual(plan_required_fights(route25, (0, 4), reciprocal_grass(route25), trainers25), [])
 
+    def test_lead_needs_seventy_percent_before_a_fight_or_a_floor(self):
+        from tools.harness.cerulean_journey import field_heal_choice, lead_ready
+        self.assertFalse(lead_ready(41, 59))
+        self.assertTrue(lead_ready(42, 59))
+        self.assertIsNone(field_heal_choice(42, 59, 0))
+        # 13 + 20 is still under 70%, so the Potion is kept and the Center heals.
+        self.assertEqual(field_heal_choice(13, 59, 0), ("center",))
+        self.assertEqual(field_heal_choice(13, 59, 1), ("center",))
+        self.assertEqual(field_heal_choice(13, 59, 2), ("potion", 2))
+        self.assertEqual(field_heal_choice(40, 59, 1), ("potion", 1))
+
+    def test_battle_potion_only_under_35_when_the_enemy_hit_could_ko(self):
+        from tools.harness.cerulean_journey import battle_potion_for_knockout
+        player = {"hp": 20, "maxHP": 59}
+        bag = {"quantities": {"potion": 1}}
+        enemy = {"attackerSide": "enemy", "lastDamage": 20}
+        self.assertEqual(battle_potion_for_knockout(player, bag, enemy), "potion")
+        # A critical hit is twice the observed damage.
+        self.assertEqual(battle_potion_for_knockout(player, bag, {"attackerSide": "enemy", "lastDamage": 11}), "potion")
+        self.assertIsNone(battle_potion_for_knockout(player, bag, {"attackerSide": "enemy", "lastDamage": 8}))
+        self.assertIsNone(battle_potion_for_knockout({"hp": 21, "maxHP": 59}, bag, enemy))
+        self.assertIsNone(battle_potion_for_knockout(player, bag, {"attackerSide": "player", "lastDamage": 40}))
+        self.assertIsNone(battle_potion_for_knockout(player, {"quantities": {"potion": 0}}, enemy))
+
+    def test_wounded_mt_moon_lead_detours_to_the_center(self):
+        import tempfile
+        from tools.harness.cerulean_journey import (
+            CeruleanJourney, SegmentYield, first_fossil_text, floor_stairs, nearest_center_name,
+        )
+        self.assertEqual(nearest_center_name("pokered:MT_MOON_1F"), "MtMoonPokecenter")
+        self.assertEqual(nearest_center_name("pokered:ROUTE_4"), "MtMoonPokecenter")
+        self.assertEqual(nearest_center_name("pokered:CERULEAN_CITY"), "CeruleanPokecenter")
+        self.assertTrue(floor_stairs("pokered:MT_MOON_1F", "pokered:MT_MOON_B1F"))
+        self.assertFalse(floor_stairs("pokered:MT_MOON_1F", "pokered:MT_MOON_POKECENTER"))
+        self.assertEqual(first_fossil_text()["choice"], "dome")
+        self.assertEqual(first_fossil_text()["text"], "DOME FOSSIL?")
+        self.assertEqual(first_fossil_text()["source_line"], 3)
+        driver = CeruleanJourney.for_segment(None, tempfile.mkdtemp(), {"name": "brock-continue", "segment": "brock"})
+        driver.state = {"zone_id": "pokered:MT_MOON_1F", "player": {"x": 7, "y": 24}}
+        driver.party = lambda: [{"hp": 13, "maxHP": 59, "species": "wartortle"}]
+        driver.quantity = lambda item: 0
+        healed = []
+        driver.heal_here = lambda name: healed.append(name)
+        self.assertTrue(driver.prepare_lead())
+        self.assertEqual(healed, ["MtMoonPokecenter"])
+        self.assertFalse(driver._healing)
+        driver._healing = True
+        healed.clear()
+        self.assertFalse(driver.prepare_lead())
+        self.assertEqual(healed, [])
+        driver._healing = False
+        driver.party = lambda: [{"hp": 59, "maxHP": 59, "species": "wartortle"}]
+        self.assertFalse(driver.prepare_lead())
+        stairs = []
+        driver._route_blocks = {}
+        driver.prepare_lead = lambda: stairs.append("center") or True
+        driver.route_portal = lambda target, goal: (
+            (7, 24), "warp", {"id": "stair"}, ("pokered:MT_MOON_B1F", (1, 1)))
+        with self.assertRaises(SegmentYield):
+            driver.travel("pokered:MT_MOON_B2F")
+        self.assertEqual(stairs, ["center"])
+        # A Center retreat that is already walking out climbs the stairs.
+        warped = []
+        driver._healing = True
+        driver.state = {"zone_id": "pokered:MT_MOON_B2F", "player": {"x": 15, "y": 27}}
+        driver.route_portal = lambda target, goal: (
+            None if warped else ((15, 27), "warp", {"id": "up"}, ("pokered:MT_MOON_B1F", (1, 1))))
+        driver.warp = lambda zone, event_id=None: warped.append(zone)
+        driver.travel("pokered:MT_MOON_POKECENTER")
+        self.assertEqual(warped, ["pokered:MT_MOON_B1F"])
+        self.assertEqual(stairs, ["center"])
+
+    def test_blackout_restarts_from_the_last_menu_save_and_does_not_save(self):
+        import tempfile
+        from tools.harness.brock_journey import BrockJourney, NaturalBlackout, PHASE_NAMES
+        from tools.harness.protocol import ProtocolError
+        from tools.harness.restarting import blackout_restart
+        self.assertTrue(blackout_restart(NaturalBlackout("genuine blackout; explicit recovery required"), True))
+        self.assertFalse(blackout_restart(ProtocolError("other"), True))
+        with self.assertRaisesRegex(ProtocolError, "blackout wrote a save"):
+            blackout_restart(NaturalBlackout("genuine blackout; explicit recovery required"), False)
+        journey = BrockJourney(None, tempfile.mkdtemp(), {"segment": "brock", "max_steps": 10})
+        journey._resume_at = PHASE_NAMES.index("moon-rocket")
+        saved = []
+        journey.save = lambda *args, **kwargs: saved.append("save")
+        journey.write_receipt = lambda *args, **kwargs: saved.append("receipt")
+
+        def fail(name):
+            raise NaturalBlackout("genuine blackout; explicit recovery required")
+
+        journey._run_phase = fail
+        with self.assertRaises(NaturalBlackout):
+            journey.segment_run(new_game=False, booted=True)
+        self.assertEqual(saved, [])
+
     def test_cross_map_plan_keeps_only_the_route_maps(self):
         from tools.harness.cerulean_journey import route_sight_trainers
         moon = {

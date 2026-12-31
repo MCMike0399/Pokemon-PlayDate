@@ -53,6 +53,25 @@ BOUNDS = {"seed": (-2147483648, 2147483647), "max_actions": (1, 20000),
           "max_blackouts": (0, 2), "max_transitions": (1, 128)}
 # The caught Bellsprout is trained at least this far. The 90% table can require more.
 GRIND_FLOOR = 23
+# A careful lead enters a fight, and a new Mt. Moon floor, at 70% HP or more.
+LEAD_READY_PERCENT = 70
+# In battle a Potion is for a lead under 35% that the next enemy hit could KO.
+BATTLE_POTION_PERCENT = 35
+POTION_HEAL = 20
+POTION_STOCK = 3
+# Source text order in text/MtMoonB2F.asm. The earlier prompt is the one we take.
+FOSSIL_TEXT = (
+    {"choice": "dome", "source_line": 3, "text": "DOME FOSSIL?"},
+    {"choice": "helix", "source_line": 8, "text": "HELIX FOSSIL?"},
+)
+MOON_FLOORS = {"pokered:MT_MOON_1F", "pokered:MT_MOON_B1F", "pokered:MT_MOON_B2F"}
+MOON_SIDE = MOON_FLOORS | {
+    "pokered:MT_MOON_POKECENTER", "pokered:ROUTE_3", "pokered:ROUTE_4",
+}
+CERULEAN_SIDE = {
+    "pokered:CERULEAN_CITY", "pokered:CERULEAN_GYM", "pokered:CERULEAN_MART",
+    "pokered:CERULEAN_POKECENTER", "pokered:ROUTE_24", "pokered:ROUTE_25",
+}
 FULL_BAG = ("potion", "superPotion", "hyperPotion", "maxPotion", "fullRestore",
             "revive", "maxRevive", "antidote", "burnHeal", "iceHeal", "awakening",
             "parlyzHeal", "fullHeal", "ether", "maxEther", "elixir", "maxElixir",
@@ -569,6 +588,78 @@ def validate_export(export, source):
     return export
 
 
+def lead_ready(hp, maximum, percent=LEAD_READY_PERCENT):
+    """True when lead HP is at least `percent` of max. Integer, so 41/59 is under 70."""
+    if type(hp) is not int or type(maximum) is not int or maximum < 1 or hp < 0:
+        raise ProtocolError("lead HP required")
+    return hp * 100 >= maximum * percent
+
+
+def field_heal_choice(hp, maximum, potions):
+    """Reach 70% with Potions when they can, otherwise the Pokémon Center.
+
+    One Potion that cannot reach 70% is kept. The Center heals the rest.
+    """
+    if lead_ready(hp, maximum):
+        return None
+    if type(potions) is not int or potions < 0:
+        raise ProtocolError("potion count required")
+    healed = hp
+    used = 0
+    while used < potions and not lead_ready(healed, maximum):
+        healed = min(maximum, healed + POTION_HEAL)
+        used += 1
+        if lead_ready(healed, maximum):
+            return ("potion", used)
+    return ("center",)
+
+
+def battle_potion_for_knockout(player, inventory, battle):
+    """Potion only under 35% when the observed enemy hit could knock the lead out.
+
+    `lastDamage` counts only while the enemy is the attacker. A critical hit
+    of that same move is twice the observed damage. Misty does not call this.
+    """
+    if not isinstance(player, dict) or not isinstance(battle, dict):
+        return None
+    hp = player.get("hp")
+    maximum = player.get("maxHP")
+    if type(hp) is not int or type(maximum) is not int or maximum < 1 or hp <= 0:
+        return None
+    if lead_ready(hp, maximum, BATTLE_POTION_PERCENT):
+        return None
+    quantities = inventory.get("quantities") if isinstance(inventory, dict) else None
+    if not isinstance(quantities, dict) or quantities.get("potion", 0) <= 0:
+        return None
+    if battle.get("attackerSide") != "enemy":
+        return None
+    damage = battle.get("lastDamage")
+    if type(damage) is not int or damage <= 0:
+        return None
+    if damage >= hp or damage * 2 >= hp:
+        return "potion"
+    return None
+
+
+def floor_stairs(origin, destination):
+    """A warp between Mt. Moon floors, not a door out to the Center."""
+    return origin in MOON_FLOORS and destination in MOON_FLOORS and origin != destination
+
+
+def nearest_center_name(zone_id):
+    """Pewter is behind this party. Mt. Moon's Center covers the cave and Route 4."""
+    if zone_id in MOON_SIDE:
+        return "MtMoonPokecenter"
+    if zone_id in CERULEAN_SIDE:
+        return "CeruleanPokecenter"
+    raise ProtocolError("no Pokémon Center on this side of the route: " + str(zone_id))
+
+
+def first_fossil_text(offers=FOSSIL_TEXT):
+    """The fossil prompt that appears first in the game's own text."""
+    return min(offers, key=lambda row: (row["source_line"], row["choice"]))
+
+
 def route_sight_trainers(trainers, zones):
     """Trainers who stand on the maps a sight-free route actually crosses."""
     zones = set(zones or ())
@@ -758,6 +849,9 @@ class CeruleanJourney(BrockJourney):
             self.travel(floor)
             self.reward(stone, "moonStone", "PICKUP:" + stone)
         # Rockets whose sight covers the fossil. The Super Nerd is the next phase.
+        # A wounded lead walks out to the Center before the next floor.
+        if self.prepare_lead():
+            raise SegmentYield()
         zone = self.zone("MtMoonB2F")
         trigger = self.scenes["fossil_trigger"]
         model = self.models[zone]
@@ -771,6 +865,8 @@ class CeruleanJourney(BrockJourney):
 
     def _phase_moon_fossil(self):
         if not self.defeated(NERD):
+            if self.prepare_lead():
+                raise SegmentYield()
             trigger = self.scenes["fossil_trigger"]
             zone = self.zone("MtMoonB2F")
             model = self.models[zone]
@@ -788,9 +884,14 @@ class CeruleanJourney(BrockJourney):
             if not self.defeated(NERD) or not any(
                     row.get("trainer_id") == NERD and row.get("won") for row in self.summary["source_receipts"]):
                 raise ProtocolError("Super Nerd victory receipt missing")
-        chosen = FOSSILS[self.config.get("fossil", "dome")]
+        offer = self._fossil_offer()
+        chosen = FOSSILS[offer["choice"]]
         if not self.flag(chosen[2]):
             self.reward(*chosen)
+        self.config = dict(self.config, fossil=offer["choice"])
+        self.summary["fossil"] = {
+            "choice": offer["choice"], "text": offer["text"], "source_line": offer["source_line"],
+        }
         self.fossil_exclusion()
         self.checkpoint("cerulean-fossil-choice")
 
@@ -1049,20 +1150,33 @@ class CeruleanJourney(BrockJourney):
             raise SegmentYield()
 
     def _phase_cerulean_mart(self):
-        # About ten more balls than the five already held. stock_up stays the other buy.
-        target = 15
+        # About ten more balls than the five already held, and a stock of three
+        # Potions. stock_up stays the other buy. Pewter's Mart is behind us.
+        ball_target = 15
         zone = self.zone("CeruleanMart")
         clerk = zone + ":objects:1"
         self.require_shop_stock(clerk, "pokeBall")
-        price = self.export["shops"][clerk]["prices"]["pokeBall"]
-        if self.quantity("pokeBall") >= target:
+        self.require_shop_stock(clerk, "potion")
+        shop = self.export["shops"][clerk]["prices"]
+        need_balls = self.quantity("pokeBall") < ball_target
+        need_potions = self.quantity("potion") < POTION_STOCK
+        if not need_balls and not need_potions:
             return
         self.travel(zone)
-        count = min(target - self.quantity("pokeBall"), self.inventory()["money"] // price)
-        if count:
-            self.buy_item(clerk, "pokeBall", count, price)
-        if self.quantity("pokeBall") < 1:
-            raise ProtocolError("observed money cannot buy a Poké Ball")
+        if need_balls:
+            price = shop["pokeBall"]
+            count = min(ball_target - self.quantity("pokeBall"), self.inventory()["money"] // price)
+            if count:
+                self.buy_item(clerk, "pokeBall", count, price)
+            if self.quantity("pokeBall") < 1:
+                raise ProtocolError("observed money cannot buy a Poké Ball")
+        if self.quantity("potion") < POTION_STOCK:
+            price = shop["potion"]
+            count = min(POTION_STOCK - self.quantity("potion"), self.inventory()["money"] // price)
+            if count:
+                self.buy_item(clerk, "potion", count, price)
+            if self.quantity("potion") < POTION_STOCK:
+                raise ProtocolError("observed money cannot buy the potion stock")
 
     def _phase_catch_bellsprout(self):
         if self._bellsprout_index():
@@ -1287,6 +1401,12 @@ class CeruleanJourney(BrockJourney):
                 point, kind, detail, destination = portal
                 origin = self.state["zone_id"]
                 if kind == "warp":
+                    # Stairs to the next Mt. Moon floor wait for a lead at 70%.
+                    # The walk back to the Center is already that heal, so it
+                    # climbs out instead of asking for another heal.
+                    if (self.config.get("segment") == "brock" and not getattr(self, "_healing", False)
+                            and floor_stairs(origin, destination[0]) and self.prepare_lead()):
+                        raise SegmentYield()
                     self.warp(destination[0], event_id=detail["id"])
                 else:
                     self.navigate(point)
@@ -1418,6 +1538,10 @@ class CeruleanJourney(BrockJourney):
             goals = set(sight)
         else:
             goals = set(model.approaches((event["x"], event["y"])))
+        # Heal before the sight walk is marked, so the Center path is an
+        # ordinary route and does not stop on this trainer's door.
+        if engaging and self.prepare_lead():
+            raise SegmentYield()
         if engaging:
             self._engaging = trainer_id
         try:
@@ -1448,6 +1572,52 @@ class CeruleanJourney(BrockJourney):
             self._engaging = None
             if engaging:
                 self._block_trainers()
+
+    def battle_medicine_choice(self, player, inventory, battle):
+        if self.config.get("segment") == "brock":
+            if getattr(self, "_suppress_medicine", False):
+                return None
+            return battle_potion_for_knockout(player, inventory, battle)
+        from tools.harness.brock_journey import choose_battle_medicine
+        if getattr(self, "_suppress_medicine", False):
+            return None
+        return choose_battle_medicine(player, inventory)
+
+    def _fossil_offer(self):
+        for offer in FOSSIL_TEXT:
+            if self.flag(FOSSILS[offer["choice"]][2]):
+                return offer
+        return first_fossil_text()
+
+    def prepare_lead(self):
+        """Bring the lead to 70% before a planned fight or a new floor.
+
+        Returns True when that required a Center visit, so the caller can
+        menu-save the healed party before walking back in.
+        """
+        if self.config.get("segment") != "brock" or getattr(self, "_healing", False):
+            return False
+        active = lookup(self.state, "session.party.active")
+        party = self.party()
+        if type(active) is not int or not 1 <= active <= len(party):
+            active = 1
+        mon = party[active - 1]
+        choice = field_heal_choice(mon["hp"], mon["maxHP"], self.quantity("potion"))
+        if choice is None:
+            return False
+        if choice[0] == "potion":
+            for _ in range(choice[1]):
+                self.medicine("potion")
+            mon = self.party()[active - 1]
+            if not lead_ready(mon["hp"], mon["maxHP"]):
+                raise ProtocolError("field potion left the lead under 70%")
+            return False
+        self._healing = True
+        try:
+            self.heal_here(nearest_center_name(self.state.get("zone_id")))
+        finally:
+            self._healing = False
+        return True
 
     def heal_here(self, name):
         center = self.zone(name)

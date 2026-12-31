@@ -351,6 +351,16 @@ def move_score(move,level=None):
     return base*effectiveness*stab*(1 if move.get('accuracy')==0 else accuracy/100)
 
 
+def battle_medicine_choice(journey, player, inventory, battle):
+    """Default battle medicine. Cerulean replaces this for the Brock segment."""
+    if getattr(journey, "_suppress_medicine", False):
+        return None
+    choice = getattr(journey, "battle_medicine_choice", None)
+    if choice is not None and choice is not battle_medicine_choice:
+        return choice(player, inventory, battle)
+    return choose_battle_medicine(player, inventory)
+
+
 def choose_battle_medicine(mon, inventory):
     """Use actual medicine stock and observed HP, without predicting damage."""
     hp = finite(mon.get('hp'), 'hp')
@@ -1009,8 +1019,8 @@ class BrockJourney(ParcelJourney):
                         if reserve and self.battle_switch(reserve,options,'coverage'):continue
                     if self.battle_preparation_action(battle,options):continue
                     # Misty is a damage race. A potion here would be the stall
-                    # the plan does not use. Other fights keep the HP check.
-                    medicine=None if getattr(self,'_suppress_medicine',False) else choose_battle_medicine(battle['player'],self.inventory())
+                    # the plan does not use. Other fights ask the journey policy.
+                    medicine=battle_medicine_choice(self, battle['player'], self.inventory(), battle)
                     if medicine:
                         self.battle_medicine(medicine,options)
                         continue
@@ -1398,7 +1408,7 @@ class BrockJourney(ParcelJourney):
         if battle.get('trainerName')is None and self.training_mode=='capture'and self.capture_pending:
             # A suppressed stretch is a damage race or a ball throw. A potion
             # here would be the stall the Misty plan does not use.
-            if not getattr(self,'_suppress_medicine',False) and choose_battle_medicine(battle['player'],self.inventory()):return False
+            if battle_medicine_choice(self, battle['player'], self.inventory(), battle):return False
             if self.quantity('pokeBall')<=0:
                 self.flee();self.capture_escape=True;return True
             damaging=[move_score(move,battle['player']['level'])for move in sequence(battle.get('legal_moves',[]),'capture legal moves')if move_score(move,battle['player']['level'])>0]
