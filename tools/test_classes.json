@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1881,
+    "pure-host": 1882,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1264,6 +1264,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_battle_potion_only_under_35_when_the_enemy_hit_could_ko": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_bellsprout_plan_uses_tackle_and_the_real_wartortle_line": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_blackout_restarts_from_the_last_menu_save_and_does_not_save": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_blue_pose_policy_does_not_stop_the_cerulean_save": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_brock_segment_continue_uses_the_brock_receipt": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_cerulean_phases_buy_catch_and_grind_before_misty": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_checkpoint_records_null_memory_when_no_simulator_sample_exists": "pure-host",

@@ -965,6 +965,43 @@ class BrockSegmentTests(unittest.TestCase):
             [('root', 'overworld')],
         )
 
+    def test_blue_pose_policy_does_not_stop_the_cerulean_save(self):
+        from unittest.mock import patch
+        from tools.harness.brock_journey import BrockJourney
+        from tools.harness.cerulean_journey import CeruleanJourney
+        from tools.harness.protocol import ProtocolError
+        message = (
+            "unqualified source pose policy: SPRITE_BLUE stand down "
+            "(protected greyhair/legacy-omitted) in pokered:CERULEAN_CITY:objects:1"
+        )
+
+        def parent(self, label, kind):
+            raise ProtocolError(message)
+
+        def qualify(build, png, state, kind):
+            return {"kind": kind}
+
+        def identify(client, state, label):
+            return {"request_id": "shot"}
+
+        with tempfile.TemporaryDirectory(dir="/var/tmp") as directory:
+            journey = CeruleanJourney.for_segment(
+                None, directory, {"name": "brock-continue", "segment": "brock"})
+            with patch.object(BrockJourney, "capture_presentation", parent), \
+                    patch("tools.harness.brock_capture.qualify", qualify), \
+                    patch("tools.harness.brock_capture.identify", identify):
+                proof = journey.capture_presentation("brock-game-saved", "world")
+            self.assertEqual(proof["kind"], "world-basic")
+            self.assertEqual(proof["pose_unqualified"], message)
+            self.assertEqual(journey.summary["presentation_evidence"], [proof])
+
+            def mismatch(self, label, kind):
+                raise ProtocolError("first-world PNG source pose mismatch: blue")
+
+            with patch.object(BrockJourney, "capture_presentation", mismatch):
+                with self.assertRaisesRegex(ProtocolError, "pose mismatch"):
+                    journey.capture_presentation("brock-game-saved", "world")
+
     def test_durable_hashes_keep_the_save_and_ignore_handshake_checksums(self):
         # Boot may rewrite handshake files. It may not rewrite a save.
         # Ignored files, and no fields inside a save: the whole recent/ tree,
