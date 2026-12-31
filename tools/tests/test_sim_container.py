@@ -471,16 +471,22 @@ class SimContainerTests(unittest.TestCase):
         self.assertNotIn(os.path.realpath(inside) + ":" + os.path.realpath(inside), mounts)
         self.assert_only_our_container_was_stopped(docker)
 
-    def test_slice_headroom_of_eight_gigabytes_allows_a_start(self):
-        maximum = 12 * 1024 ** 3
-        self.write_slice(maximum, maximum - sim_container.SLICE_HEADROOM_BYTES)
+    def test_slice_headroom_of_four_gigabytes_allows_a_start_and_records_it(self):
+        self.assertEqual(sim_container.SLICE_HEADROOM_BYTES, 4 * 1024 ** 3)
+        maximum = 17 * 1024 ** 3
+        current = maximum - sim_container.SLICE_HEADROOM_BYTES
+        self.write_slice(maximum, current)
         docker = FakeDocker()
         code, err = self.launch(docker)
         self.assertEqual(code, 0, err)
         self.assertNotIn("SIMULATOR_MEMORY", err)
+        self.assertIn("slice_max=%d" % maximum, err)
+        self.assertIn("slice_current=%d" % current, err)
+        self.assertIn("slice_headroom=%d" % sim_container.SLICE_HEADROOM_BYTES, err)
+        self.assertIn("required_headroom=%d" % sim_container.SLICE_HEADROOM_BYTES, err)
         self.assertIn("create", [call[0] for call in docker.calls])
 
-    def test_slice_headroom_under_eight_gigabytes_refuses_and_reports_the_numbers(self):
+    def test_slice_headroom_under_four_gigabytes_refuses_and_reports_the_numbers(self):
         maximum = 12 * 1024 ** 3
         current = maximum - sim_container.SLICE_HEADROOM_BYTES + 1
         self.write_slice(maximum, current)

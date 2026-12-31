@@ -28,8 +28,11 @@ FAMILIES={'squirtle':{'squirtle','wartortle','blastoise'},'bulbasaur':{'bulbasau
 FIXED_DAMAGE={'dragonRage':40,'sonicBoom':20}
 # A fresh battle grew about 1 GB a minute. Yield before six minutes of play
 # so the menu save and shutdown fit inside eight minutes of simulator uptime.
+# After the first segment measures a rate, later slices use that rate so they
+# end at or below 70% of the headroom recorded at launch, and never past 20 minutes.
 SLICE_SECONDS=360
 BATTLE_HOLD=300
+MAX_SEGMENT_SECONDS=20 * 60
 # Bubble 2HKOs Brock's Onix from level 15, before Bide can release. Levels 13
 # and 14 leave Onix alive for that release. Wartortle at 16 is not required.
 TRAINING_LEVEL=15
@@ -59,10 +62,54 @@ class SegmentYield(Exception):
     """The slice clock ran out on the overworld. Not a game failure."""
 
 
-def should_yield(age, battle=False):
-    if type(age) not in (int, float):
+def segment_growth_budget(headroom_bytes):
+    """Bytes of container growth that spend 70% of the headroom at launch."""
+    if type(headroom_bytes) is not int or isinstance(headroom_bytes, bool) or headroom_bytes <= 0:
+        return None
+    return (headroom_bytes * 7) // 10
+
+
+def growth_reaches_headroom(baseline, current, headroom):
+    """True when this segment's growth has reached 70% of launch headroom."""
+    budget = segment_growth_budget(headroom)
+    if budget is None or type(baseline) is not int or isinstance(baseline, bool):
         return False
-    return age >= (BATTLE_HOLD if battle else SLICE_SECONDS)
+    if type(current) is not int or isinstance(current, bool):
+        return False
+    return current - baseline >= budget
+
+
+def segment_limit_seconds(headroom_bytes, bytes_per_minute):
+    """Play time that stays within 70% of launch headroom, at most 20 minutes.
+
+    A measured rate of zero has no growth to budget, so the cap is 20 minutes.
+    The live 70% check still ends a slice that starts growing later.
+    """
+    if segment_growth_budget(headroom_bytes) is None:
+        return None
+    if type(bytes_per_minute) is not int or isinstance(bytes_per_minute, bool) or bytes_per_minute < 0:
+        return None
+    if bytes_per_minute == 0:
+        return MAX_SEGMENT_SECONDS
+    seconds = (segment_growth_budget(headroom_bytes) * 60) // bytes_per_minute
+    if seconds < 1:
+        seconds = 1
+    return min(MAX_SEGMENT_SECONDS, seconds)
+
+
+def should_yield(age, battle=False, limit=None):
+    if type(age) not in (int, float) or isinstance(age, bool):
+        return False
+    cap = SLICE_SECONDS if limit is None else limit
+    if type(cap) not in (int, float) or isinstance(cap, bool) or cap <= 0:
+        return False
+    if cap > MAX_SEGMENT_SECONDS:
+        cap = MAX_SEGMENT_SECONDS
+    # The short default still refuses a new battle after five minutes.
+    # A measured longer slice may fight until that slice's own clock.
+    if battle and cap <= SLICE_SECONDS:
+        return age >= min(BATTLE_HOLD, cap)
+    return age >= cap
 
 
 def _segment_journey(name):
@@ -1200,12 +1247,24 @@ class BrockJourney(ParcelJourney):
             self.checkpoint('route1-original-potion-sample')
         self.navigate((10,0));self.cross('up',PARCEL_NAMES['ViridianCity'],(20,35))
 
+    def _segment_limit(self):
+        return self.config.get('segment_seconds', SLICE_SECONDS)
+
+    def _headroom_yield(self):
+        path = self.build_evidence / 'segment-yield.json'
+        return path.is_file() and not path.is_symlink()
+
+    def _slice_due(self, battle=False):
+        if self._headroom_yield():
+            return True
+        return should_yield(time.monotonic() - self._slice_started, battle=battle, limit=self._segment_limit())
+
     def segment_gate(self, battle=False):
         if self.config.get('segment') != 'brock' or getattr(self, '_slice_started', None) is None:
             return
         if self.state.get('root') != 'overworld':
             return
-        if should_yield(time.monotonic() - self._slice_started, battle=battle):
+        if self._slice_due(battle=battle):
             raise SegmentYield()
 
     def _merged_witnesses(self):
@@ -1300,7 +1359,7 @@ class BrockJourney(ParcelJourney):
                     complete = True
                     resume = 'brock'
                     break
-                if resume in SLICE_ENDS or (index < len(PHASE_NAMES) and should_yield(time.monotonic() - self._slice_started)):
+                if resume in SLICE_ENDS or (index < len(PHASE_NAMES) and self._slice_due()):
                     resume = PHASE_NAMES[index] if index < len(PHASE_NAMES) else 'brock'
                     complete = False
                     break

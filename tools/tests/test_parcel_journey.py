@@ -823,10 +823,28 @@ class BrockSegmentTests(unittest.TestCase):
 
     def test_slice_clock_holds_a_new_battle_before_the_six_minute_yield(self):
         from tools.harness.brock_journey import should_yield
+        from tools.harness.brock_journey import (
+            MAX_SEGMENT_SECONDS, growth_reaches_headroom, segment_limit_seconds,
+        )
         self.assertFalse(should_yield(60))
         self.assertTrue(should_yield(360))
         self.assertFalse(should_yield(299, battle=True))
         self.assertTrue(should_yield(300, battle=True))
+        self.assertFalse(should_yield(360, limit=MAX_SEGMENT_SECONDS))
+        self.assertTrue(should_yield(MAX_SEGMENT_SECONDS, limit=MAX_SEGMENT_SECONDS))
+        self.assertFalse(should_yield(301, battle=True, limit=MAX_SEGMENT_SECONDS))
+        self.assertTrue(should_yield(MAX_SEGMENT_SECONDS, battle=True, limit=MAX_SEGMENT_SECONDS))
+        headroom = 6 * 1024 ** 3
+        self.assertEqual(segment_limit_seconds(headroom, 100 * 1024 ** 2), MAX_SEGMENT_SECONDS)
+        fast = 1024 ** 3
+        limited = segment_limit_seconds(headroom, fast)
+        self.assertEqual(limited, ((headroom * 7) // 10 * 60) // fast)
+        self.assertLess(limited, 360)
+        self.assertEqual(segment_limit_seconds(headroom, 0), MAX_SEGMENT_SECONDS)
+        self.assertIsNone(segment_limit_seconds(True, 1))
+        self.assertIsNone(segment_limit_seconds(headroom, -1))
+        self.assertFalse(growth_reaches_headroom(0, 699, 1000))
+        self.assertTrue(growth_reaches_headroom(0, 700, 1000))
 
     def test_interruptions_are_not_passes_or_game_failures(self):
         from tools.harness.restarting import interruption_result, memory_budget_tripped
@@ -1296,6 +1314,103 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertFalse(boot_retry_allowed('simulator memory unsamplable', False, False, True, 1, True))
         self.assertFalse(boot_retry_allowed('MEMORY_BUDGET', False, False, False, 1, True))
         self.assertFalse(boot_retry_allowed('simulator memory unsamplable', False, False, False, 1, False))
+
+    def test_an_unexpected_simulator_exit_retries_once_from_the_same_save(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from tools.harness.protocol import OwnerLock, ProtocolError
+        from tools.harness import restarting
+
+        self.assertEqual(restarting.unexpected_exit_action(1, False, True, 0, None), 'retry')
+        self.assertEqual(restarting.unexpected_exit_action(1, False, True, 1, None), 'stop')
+        self.assertIsNone(restarting.unexpected_exit_action(1, True, True, 0, None))
+        self.assertIsNone(restarting.unexpected_exit_action(1, False, False, 0, None))
+        self.assertIsNone(restarting.unexpected_exit_action(1, False, True, 0, 'MEMORY_BUDGET'))
+        self.assertIsNone(restarting.unexpected_exit_action(1, False, True, 0, 'SLICE_MEMORY'))
+        self.assertIsNone(restarting.unexpected_exit_action(137, False, True, 0, None))
+        self.assertIsNone(restarting.unexpected_exit_action(4, False, True, 0, None))
+        self.assertIsNone(restarting.unexpected_exit_action(-15, False, True, 0, None))
+        self.assertIsNone(restarting.unexpected_exit_action(None, False, True, 0, None))
+
+        class Proc:
+            def __init__(self, pid):
+                self.pid = pid
+                self.returncode = None
+
+            def poll(self):
+                return self.returncode
+
+        procs = []
+
+        def popen(*args, **kwargs):
+            proc = Proc(100 + len(procs))
+            procs.append(proc)
+            return proc
+
+        def send(self, commands, timeout=60, max_frames=1800):
+            procs[-1].returncode = 1
+            raise ProtocolError('command timed out; cancellation unconfirmed; terminate owned runtime')
+
+        class DummyGuard:
+            def __init__(self, process, output, slice_dir=None, headroom_bytes=None):
+                self.error = None
+                self.budget = None
+                self.peak_bytes = 0
+                self.simulator_bytes = None
+                self.slice_current = None
+                self.slice_max = None
+                self.samples = []
+                self.headroom_bytes = headroom_bytes
+
+            def close(self):
+                pass
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            root = Path(directory)
+            output, data = root / 'run', root / 'data'
+            output.mkdir()
+            data.mkdir()
+            owner = OwnerLock(data / 'owner.lock')
+            owner.__enter__()
+            self.addCleanup(owner.__exit__, None, None, None)
+            args = SimpleNamespace(ready_timeout=1, timeout=1, max_frames=30)
+            metadata = {
+                'build_id': 'build', 'session_id': 'session',
+                'simulator': 'simulator', 'bundle': 'bundle',
+            }
+            scenario = {'processes': [{'requests': [['snapshot']]}, {'requests': [['snapshot']]}]}
+            runner = SimpleNamespace(
+                simulator_preflight=lambda: None,
+                verify_request_outputs=lambda *a: None,
+                finalize_captures=lambda *a: None,
+                qualify_catalog=lambda *a: None,
+                qualify_field_items=lambda *a: None,
+                verify_png=lambda *a: None,
+            )
+            with patch.object(restarting.subprocess, 'Popen', popen), \
+                 patch.object(restarting, 'wait_ready', return_value={'tick': 1}), \
+                 patch.object(restarting, 'wait_for_simulator_turn', lambda output: None), \
+                 patch.object(restarting, 'simulator_container_busy', lambda: False), \
+                 patch.object(restarting, 'heavy_lock_busy', lambda path=None: False), \
+                 patch.object(restarting, 'LinuxResidentGuard', DummyGuard), \
+                 patch.object(restarting.time, 'sleep', lambda *a, **k: None), \
+                 patch.object(restarting.shutil, 'disk_usage', return_value=SimpleNamespace(free=40 * 1024 ** 3)), \
+                 patch.object(restarting.JourneyClient, 'send', send), \
+                 patch('tools.harness.sim_container.read_slice_memory', return_value=(17 * 1024 ** 3, 11 * 1024 ** 3)):
+                code = restarting.run(args, scenario, metadata, output, data, owner, runner)
+            self.assertEqual(code, 2)
+            self.assertEqual(len(procs), 2)
+            outcome = json.loads((output / 'outcome.json').read_text())
+            self.assertFalse(outcome['game_failure'])
+            self.assertEqual(outcome['error'], 'simulator exited unexpectedly')
+            self.assertEqual(outcome['returncode'], 1)
+            self.assertIn('before a game error', outcome['reason'])
+            record = json.loads((output / 'processes' / '0001' / 'process.json').read_text())
+            self.assertEqual(len(record['unexpected_exits']), 2)
+            self.assertEqual(record['launches'][0]['slice_headroom'], 6 * 1024 ** 3)
+            self.assertTrue((output / 'processes' / '0001' / 'simulator-attempt-1.log').is_file())
+            self.assertFalse((output / 'processes' / '0002').exists())
+            self.assertEqual(record['durable_before'], record.get('durable_before'))
 
     def test_loaded_pewter_house_opens_its_overlay_door_and_the_museum_stays_shut(self):
         from tools.harness.brock_journey import MAPS

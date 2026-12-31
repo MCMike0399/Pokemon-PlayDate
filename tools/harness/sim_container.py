@@ -18,9 +18,10 @@ exits before the payload runs.
 
 A running simulator container or process, or MemAvailable below 14 GiB, is
 printed and left alone. The shared agent-containers.slice is read from its
-cgroup files. Less than 8 GiB of slice headroom, or an unreadable slice,
-refuses the start and prints the numbers. There is no fallback that starts
-without that reading. Ancestors are not treated as another simulator.
+cgroup files. Every launch records that slice's max, current, and headroom.
+Less than 4 GiB of slice headroom, or an unreadable slice, refuses the start
+and prints the numbers. There is no fallback that starts without that reading.
+Ancestors are not treated as another simulator.
 This process stops and removes only the container it created, including on
 failure, timeout, SIGTERM, SIGINT, and SIGHUP. OOMKilled, or an exit of 137
 that this process did not request, is SIMULATOR_OOM rather than a payload
@@ -55,9 +56,9 @@ from pathlib import Path
 MEMORY_BYTES = 12 * 1024 ** 3
 MEMORY_SPEC = "12g"
 MIN_AVAILABLE_KIB = 14 * 1024 * 1024
-# The slice is shared. Start only with 8 GiB free there. Stop a run at 9 GiB
+# The slice is shared. Start only with 4 GiB free there. Stop a run at 9 GiB
 # inside this container, or when the slice is within 1 GiB of memory.max.
-SLICE_HEADROOM_BYTES = 8 * 1024 ** 3
+SLICE_HEADROOM_BYTES = 4 * 1024 ** 3
 SLICE_MARGIN_BYTES = 1 * 1024 ** 3
 CONTAINER_STOP_BYTES = 9 * 1024 ** 3
 DEFAULT_SLICE_CGROUP = "/sys/fs/cgroup/agent.slice/agent-containers.slice"
@@ -497,6 +498,8 @@ def preflight(docker, proc_root, meminfo_path, stderr, slice_path=DEFAULT_SLICE_
             "SIMULATOR_MEMORY slice_unreadable path=%s (%s)" % (slice_path, error))
     else:
         headroom = slice_max - slice_current
+        say(stderr, "slice_max=%d slice_current=%d slice_headroom=%d required_headroom=%d" % (
+            slice_max, slice_current, headroom, SLICE_HEADROOM_BYTES))
         if headroom < SLICE_HEADROOM_BYTES:
             problems.append(
                 "SIMULATOR_MEMORY slice_max=%d slice_current=%d slice_headroom=%d required_headroom=%d" % (

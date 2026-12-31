@@ -1110,7 +1110,7 @@ class LinuxResidentGuard:
     container is visible, or after that grace, are a harness error.
     Host VmHWM of the docker client is recorded and is not the tripwire.
     """
-    def __init__(self, process, output, slice_dir=None):
+    def __init__(self, process, output, slice_dir=None, headroom_bytes=None):
         self.process = process
         self.output = output
         self.error = None
@@ -1127,6 +1127,9 @@ class LinuxResidentGuard:
         self.slice_current = None
         self.slice_max = None
         self.detail = None
+        self.headroom_bytes = headroom_bytes if type(headroom_bytes) is int and not isinstance(headroom_bytes, bool) else None
+        self.baseline_bytes = None
+        self.segment_yield = False
         self.stop = threading.Event()
         self.thread = threading.Thread(target=self._run, name='linux-resident-guard', daemon=True)
         self.thread.start()
@@ -1207,6 +1210,18 @@ class LinuxResidentGuard:
                 self.missing = 0
                 if simulator > self.peak_bytes:
                     self.peak_bytes = simulator
+                if self.baseline_bytes is None:
+                    self.baseline_bytes = simulator
+                from tools.harness.brock_journey import growth_reaches_headroom
+                if (not self.segment_yield and growth_reaches_headroom(
+                        self.baseline_bytes, simulator, self.headroom_bytes)):
+                    self.segment_yield = True
+                    atomic_json(Path(self.output) / 'segment-yield.json', {
+                        'reason': 'headroom',
+                        'baseline_bytes': self.baseline_bytes,
+                        'simulator_bytes': simulator,
+                        'headroom_bytes': self.headroom_bytes,
+                    })
                 from tools.harness.sim_container import DEFAULT_SLICE_CGROUP, read_slice_memory, resident_stop_reason
                 slice_dir = self.slice_dir or DEFAULT_SLICE_CGROUP
                 try:
@@ -1243,6 +1258,9 @@ class LinuxResidentGuard:
             'detail': self.detail,
             'slice_current': self.slice_current,
             'slice_max': self.slice_max,
+            'headroom_bytes': self.headroom_bytes,
+            'baseline_bytes': self.baseline_bytes,
+            'segment_yield': self.segment_yield,
             'samples': len(self.samples),
         })
 
@@ -1528,6 +1546,117 @@ def boot_retry_allowed(error, ready_present, container_busy, lock_busy, attempt,
             and durable_same is True)
 
 
+# Exits this launcher asked for, or that mean admission, OOM, or our own signal.
+_EXPECTED_EXIT = frozenset({0, 4, 124, 137, 143})
+
+
+def unexpected_payload_exit(returncode, game_reported, durable_same, budget):
+    """True when the Simulator died before the game reported an error.
+
+    A memory stop, an admission refusal, a signal this process sent, and a
+    changed menu save are not this path.
+    """
+    if game_reported or durable_same is not True:
+        return False
+    if budget in {'MEMORY_BUDGET', 'SLICE_MEMORY'}:
+        return False
+    if type(returncode) is not int or isinstance(returncode, bool):
+        return False
+    if returncode <= 0 or returncode in _EXPECTED_EXIT:
+        return False
+    return True
+
+
+def unexpected_exit_action(returncode, game_reported, durable_same, streak, budget):
+    """One retry from the same menu save. The next unexpected exit stops the run."""
+    if not unexpected_payload_exit(returncode, game_reported, durable_same, budget):
+        return None
+    if streak == 0:
+        return 'retry'
+    return 'stop'
+
+
+def game_reported_error(data, evidence):
+    """True when the game published runtime-error.json. A symlink counts."""
+    for folder in (data, evidence):
+        if folder is None:
+            continue
+        path = Path(folder) / 'runtime-error.json'
+        if path.is_symlink() or path.is_file():
+            return True
+    return False
+
+
+def bytes_per_minute(samples):
+    """Container growth per minute across one segment's samples. None if too short."""
+    points = []
+    for row in samples or ():
+        if not isinstance(row, dict):
+            continue
+        stamp, used = row.get('t'), row.get('simulator_bytes')
+        if type(stamp) not in (int, float) or isinstance(stamp, bool):
+            continue
+        if type(used) is not int or isinstance(used, bool):
+            continue
+        points.append((stamp, used))
+    if len(points) < 2:
+        return None
+    elapsed = points[-1][0] - points[0][0]
+    if elapsed < 30:
+        return None
+    growth = points[-1][1] - points[0][1]
+    if growth < 0:
+        growth = 0
+    return int(growth * 60 / elapsed)
+
+
+def record_launch_headroom(record, attempt):
+    """Read the shared slice and keep every launch's headroom on the process."""
+    from tools.harness.sim_container import DEFAULT_SLICE_CGROUP, read_slice_memory
+    entry = {'attempt': attempt}
+    try:
+        slice_max, slice_current = read_slice_memory(DEFAULT_SLICE_CGROUP)
+    except (OSError, ValueError) as error:
+        entry['error'] = str(error)
+        record.setdefault('launches', []).append(entry)
+        record['slice_error'] = str(error)
+        return None
+    headroom = slice_max - slice_current
+    entry.update(slice_max=slice_max, slice_current=slice_current, slice_headroom=headroom)
+    record.setdefault('launches', []).append(entry)
+    record['slice_max'] = slice_max
+    record['slice_current'] = slice_current
+    record['slice_headroom'] = headroom
+    return headroom
+
+
+def configured_segment_seconds(output, headroom):
+    """Later slices use the first segment's rate and this launch's headroom."""
+    from tools.harness.brock_journey import segment_limit_seconds
+    path = Path(output) / 'segment-rate.json'
+    if path.is_symlink() or not path.is_file():
+        return None
+    try:
+        packet = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+    if not isinstance(packet, dict):
+        return None
+    return segment_limit_seconds(headroom, packet.get('bytes_per_minute'))
+
+
+def remember_segment_rate(output, samples, generation):
+    """Keep the first measured rate. Later slices do not replace it."""
+    path = Path(output) / 'segment-rate.json'
+    if path.exists() or path.is_symlink():
+        return None
+    rate = bytes_per_minute(samples)
+    if rate is None:
+        return None
+    atomic_json(path, {'bytes_per_minute': rate, 'generation': generation})
+    return rate
+
+
 def launcher_logs(evidence):
     """Tail of the failed launch and its one retry. Symlinks are not read."""
     logs = {}
@@ -1615,6 +1744,7 @@ def run(args, scenario, metadata, output, data, owner, runner):
     resume_reference = None
     boot_stopped = None
     route_done = False
+    unexpected_streak = 0
     segmented = any(isinstance(group, dict) and isinstance(group.get('journey'), dict) and 'segment' in group['journey']
                     for group in scenario.get('processes', []))
 
@@ -1669,9 +1799,15 @@ def run(args, scenario, metadata, output, data, owner, runner):
                             startup = dict(protocol=1, build_id=metadata['build_id'], session_id=metadata['session_id'],
                                 id='startup-' + uuid.uuid4().hex, generation=generation, history_startup_version=1)
                             atomic_json(data / 'journey-startup-request.json', startup)
+                        marker = output / 'segment-yield.json'
+                        if marker.is_symlink():
+                            raise ProtocolError('segment yield marker is a symlink')
+                        if marker.is_file():
+                            marker.unlink()
+                        record_launch_headroom(record, boot_attempt)
                         process = subprocess.Popen([metadata['simulator'], metadata['bundle']], stdout=log, stderr=subprocess.STDOUT)
                         if sys.platform != 'darwin' and not metadata.get('history_clear'):
-                            guard = LinuxResidentGuard(process, output)
+                            guard = LinuxResidentGuard(process, output, headroom_bytes=record.get('slice_headroom'))
                         record['pid'] = process.pid
                         if process.pid == prior_pid:
                             raise ProtocolError('restart did not produce a new PID')
@@ -1702,6 +1838,10 @@ def run(args, scenario, metadata, output, data, owner, runner):
                             raise ProtocolError('boot changed durable files across restart')
                         record.update(status='ready', fresh_ready=True, ready_tick=ready.get('tick'), ready_observed_ns=time.time_ns())
                         atomic_json(evidence / 'process.json', record); publish()
+                        limit = configured_segment_seconds(output, record.get('slice_headroom'))
+                        if limit is not None and isinstance(group.get('journey'), dict):
+                            group['journey']['segment_seconds'] = limit
+                            record['segment_limit_seconds'] = limit
                         if 'journey' in group:
                             from tools.harness import journeys
                             prior = None
@@ -1747,10 +1887,18 @@ def run(args, scenario, metadata, output, data, owner, runner):
                         record['durable_after'] = durable_hashes(data)
                         if guard is not None and guard.peak_bytes:
                             record['simulator_memory_bytes'] = guard.peak_bytes
+                        if guard is not None:
+                            measured = bytes_per_minute(guard.samples)
+                            if measured is not None:
+                                record['bytes_per_minute'] = measured
+                                record['mib_per_minute'] = round(measured / (1024 * 1024), 3)
+                            remember_segment_rate(output, guard.samples, generation)
                         atomic_json(evidence / 'process.json', record); publish()
+                        unexpected_streak = 0
                         if route_done:
                             launched = True
                             break
+                    unexpected_streak = 0
                     launched = True
                 except _BootRetry as retry:
                     if process is not None:
@@ -1782,6 +1930,50 @@ def run(args, scenario, metadata, output, data, owner, runner):
                     clear_handshake(data, owner)
                     if durable_hashes(data) != expected_durable:
                         boot_stopped = reason
+                        raise ProtocolError('restart cleanup changed durable files')
+                    client = None
+                except ProtocolError as error:
+                    code = process.poll() if process is not None else None
+                    budget = guard.budget if guard is not None else None
+                    reported = game_reported_error(data, evidence)
+                    action = unexpected_exit_action(
+                        code, reported, durable_hashes(data) == expected_durable,
+                        unexpected_streak, budget)
+                    if action is None:
+                        raise
+                    reason = 'simulator exited %s before a game error: %s' % (code, error)
+                    record.setdefault('unexpected_exits', []).append({
+                        'returncode': code, 'error': str(error), 'attempt': unexpected_streak + 1,
+                    })
+                    record['unexpected_exit_reason'] = reason
+                    if action == 'stop':
+                        atomic_json(output / 'outcome.json', {
+                            'ok': False, 'game_failure': False,
+                            'error': 'simulator exited unexpectedly',
+                            'reason': reason, 'returncode': code,
+                            'session_id': metadata['session_id'],
+                            'process_generations': len(processes),
+                            'captures_finalized': finalized,
+                            'unexpected_exits': record.get('unexpected_exits'),
+                        })
+                        return 2
+                    if process is not None:
+                        record['returncode'] = stop_owned(process, owner, data)
+                        process = None
+                    if guard is not None:
+                        guard.close()
+                        guard = None
+                    unexpected_streak += 1
+                    attempt_log = evidence / ('simulator-attempt-%d.log' % unexpected_streak)
+                    current_log = evidence / 'simulator.log'
+                    if current_log.is_file() and not current_log.is_symlink() and not attempt_log.exists():
+                        current_log.rename(attempt_log)
+                    if not simulator_container_busy() and not heavy_lock_busy():
+                        time.sleep(2)
+                    if simulator_container_busy() or heavy_lock_busy():
+                        raise ProtocolError(reason + '; simulator still busy')
+                    clear_handshake(data, owner)
+                    if durable_hashes(data) != expected_durable:
                         raise ProtocolError('restart cleanup changed durable files')
                     client = None
             if route_done:
