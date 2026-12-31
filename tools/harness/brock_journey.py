@@ -1043,6 +1043,10 @@ class BrockJourney(ParcelJourney):
                         continue
                     self.select('battle.menu.selected',fight[0]);self.send('press a')
                 else:
+                    # Text-dismiss confirmed FIGHT. Cancel back to BAG or RUN.
+                    if self._capture_back_to_menu(battle):
+                        self.send('press b')
+                        continue
                     legal=sequence(lookup(self.state,'battle.legal_moves'),'battle.legal_moves')
                     if any('effective_accuracy'not in move and not move.get('ohko')for move in legal):raise ProtocolError('actual effective_accuracy diagnostic required')
                     if self.training_mode=='capture'and self.capture_pending:
@@ -1414,6 +1418,40 @@ class BrockJourney(ParcelJourney):
         self.summary['party_changes'].append({'kind':'battle-switch','reason':reason,'from':before['species'],'to':self.party()[index-1]['species'],'party':self.party()})
         return True
 
+    def _capture_ball_due(self, battle):
+        """True when a wild capture should throw instead of swinging.
+
+        The score is the same chip heuristic as the move pick. It changes only
+        the input. Half HP, or a weakest hit that already covers the target,
+        is the throw. A healthy target still takes the weak move.
+        """
+        if battle.get('trainerName') is not None or self.training_mode != 'capture' or not self.capture_pending:
+            return False
+        enemy = battle.get('enemy') or {}
+        hp, maximum = enemy.get('hp'), enemy.get('maxHP')
+        if type(hp) is not int or type(maximum) is not int or maximum < 1:
+            return False
+        damaging = [move_score(move, battle['player']['level']) for move in sequence(battle.get('legal_moves', []), 'capture legal moves') if move_score(move, battle['player']['level']) > 0]
+        risky = bool(damaging) and min(damaging) >= hp
+        return hp * 2 <= maximum or risky
+
+    def _capture_back_to_menu(self, battle):
+        """Leave move select when the ball, a potion, or a flee is the real choice.
+
+        Between-turn text keeps the command menu closed. The A that dismisses
+        it also confirms the default FIGHT cursor, so the main menu is never
+        observed and a weakened Bellsprout is Bubbled to a KO.
+        """
+        if not battle.get('inMoveSelect'):
+            return False
+        if battle.get('trainerName') is not None or self.training_mode != 'capture' or not self.capture_pending:
+            return False
+        if battle_medicine_choice(self, battle['player'], self.inventory(), battle):
+            return True
+        if self.quantity('pokeBall') <= 0:
+            return True
+        return self._capture_ball_due(battle)
+
     def battle_preparation_action(self,battle,options):
         if battle.get('trainerName')is None and self.training_mode=='capture'and self.capture_pending:
             # A suppressed stretch is a damage race or a ball throw. A potion
@@ -1421,11 +1459,9 @@ class BrockJourney(ParcelJourney):
             if battle_medicine_choice(self, battle['player'], self.inventory(), battle):return False
             if self.quantity('pokeBall')<=0:
                 self.flee();self.capture_escape=True;return True
-            damaging=[move_score(move,battle['player']['level'])for move in sequence(battle.get('legal_moves',[]),'capture legal moves')if move_score(move,battle['player']['level'])>0]
             # Avoid deliberately knocking out a fragile target; this risk heuristic
             # changes only the real input choice, never the capture result.
-            risky=bool(damaging)and min(damaging)>=battle['enemy']['hp']
-            if battle['enemy']['hp']*2<=battle['enemy']['maxHP']or risky:
+            if self._capture_ball_due(battle):
                 if len(self.summary['captures'])>=self.config.get('max_capture_attempts',24):raise ProtocolError('real capture attempt bound exhausted')
                 before=self.quantity('pokeBall');count=len(self.party())
                 positions=[i for i,value in enumerate(options,1)if value=='BAG'or isinstance(value,dict)and value.get('action')=='bag']

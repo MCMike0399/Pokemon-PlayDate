@@ -2698,6 +2698,87 @@ class BrockSegmentTests(unittest.TestCase):
         ]
         self.assertIsNone(bytes_per_minute(short_tail))
 
+    def test_text_confirmed_fight_backs_out_before_a_low_hp_ball(self):
+        # Route 24 left the command menu closed behind "SP. ATK rose!".
+        # The A that cleared it also confirmed FIGHT, and Bubble KO'd the
+        # Bellsprout from 12/38 and from 4/38. Back out, then throw.
+        from tools.harness.brock_journey import BrockJourney
+        from tools.tests import _env as host_env
+        journey = BrockJourney(None, str(host_env.scratch_dir('brock')), {})
+        journey.training_mode = 'capture'
+        journey.capture_pending = True
+        members = [{'species': 'wartortle', 'hp': 28, 'maxHP': 74}]
+        stock = {'money': 6596, 'quantities': {'pokeBall': 15}, 'slots': [{'id': 'pokeBall', 'quantity': 15}]}
+        move = {
+            'key': 'bubble', 'index': 1, 'pp': 30, 'power': 20, 'accuracy': 100,
+            'effective_accuracy': 100, 'category': 'special', 'effectiveness': 0.5,
+            'stab': 1.5, 'attack': 40, 'defense': 17,
+        }
+        battle = {
+            'trainerName': None, 'phase': 'command', 'inMoveSelect': False,
+            'message': "BELLSPROUT's SP. ATK rose!", 'outcome': 'ongoing', 'introPhase': 'ready',
+            'menu': {'active': False, 'selected': 1, 'options': ['FIGHT', 'BAG', 'POKEMON', 'RUN'], 'columns': 2},
+            'moveMenu': {'active': False, 'selected': 1, 'columns': 1},
+            'player': {'level': 26, 'hp': 28, 'maxHP': 74, 'species': 'wartortle', 'stat_stages': {'acc': 0}},
+            'enemy': {'species': 'bellsprout', 'level': 13, 'hp': 12, 'maxHP': 38},
+            'legal_moves': [move],
+        }
+        journey.state = {'root': 'battle', 'battle': battle, 'session': {'party': {'active': 1}}}
+        journey.party = lambda: members
+        journey.inventory = lambda: stock
+        journey.quantity = lambda item: stock['quantities'].get(item, 0)
+        journey.checkpoint = lambda label: None
+        journey.select = lambda *args: None
+        commands = []
+
+        def send(*cmds, **kwargs):
+            commands.extend(cmds)
+            text = [cmd for cmd in cmds if isinstance(cmd, str)]
+            if 'press b' in text and battle.get('inMoveSelect'):
+                battle['inMoveSelect'] = False
+                battle['menu']['active'] = True
+                return journey.state
+            if any(cmd == 'press a' for cmd in text) and not battle['menu']['active'] and not battle.get('inMoveSelect'):
+                battle['inMoveSelect'] = True
+                battle['menu']['active'] = True
+                battle['moveMenu']['active'] = True
+                return journey.state
+            if (any(cmd == 'press a' for cmd in text) and battle['menu']['active']
+                    and not battle.get('inMoveSelect') and journey.state['root'] == 'battle'
+                    and 'capture_result' not in battle):
+                journey.state['root'] = 'bag'
+                return journey.state
+            if any(cmd == 'press a' for cmd in text) and journey.state['root'] == 'bag':
+                stock['quantities']['pokeBall'] -= 1
+                battle['capture_result'] = {'caught': True, 'checks': 3}
+                members.append({'species': 'bellsprout', 'hp': 12, 'maxHP': 38})
+                journey.state['root'] = 'battle'
+                battle['phase'] = 'ended'
+                battle['outcome'] = 'caught'
+                journey.state['last_battle_outcome'] = {
+                    'kind': 'caught', 'won': True, 'blackout': False, 'player_hp': 28, 'enemy_hp': 12,
+                }
+                return journey.state
+            if battle.get('phase') == 'ended' and any(cmd == 'press a' for cmd in text):
+                journey.state['root'] = 'overworld'
+            return journey.state
+
+        journey.send = send
+        won, fainted = journey.battle('preparation-1')
+        self.assertTrue(won)
+        self.assertFalse(fainted)
+        self.assertFalse(journey.capture_pending)
+        self.assertEqual(stock['quantities']['pokeBall'], 14)
+        backed_out = commands.index('press b')
+        self.assertIn('press a', commands[:backed_out])
+        self.assertIn('press a', commands[backed_out + 1:])
+        healthy = dict(battle, phase='command', inMoveSelect=True, outcome='ongoing')
+        healthy['enemy'] = {'species': 'bellsprout', 'level': 13, 'hp': 38, 'maxHP': 38}
+        healthy['menu'] = {'active': True, 'selected': 1, 'options': ['FIGHT', 'BAG', 'POKEMON', 'RUN'], 'columns': 2}
+        journey.capture_pending = True
+        journey.state['root'] = 'battle'
+        self.assertFalse(journey._capture_back_to_menu(healthy))
+
 
 if __name__ == "__main__":
     unittest.main()
