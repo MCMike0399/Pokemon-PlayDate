@@ -167,7 +167,8 @@ class SimContainerTests(unittest.TestCase):
     def test_create_pins_twelve_gigabytes_without_auto_remove(self):
         self.assertEqual(sim_container.MEMORY_BYTES, 12 * 1024 ** 3)
         self.assertEqual(sim_container.MEMORY_BYTES, 12884901888)
-        self.assertEqual(sim_container.MIN_AVAILABLE_KIB, 14 * 1024 * 1024)
+        self.assertEqual(sim_container.MIN_AVAILABLE_KIB, 6 * 1024 * 1024)
+        self.assertEqual(sim_container.HOST_STOP_KIB, 2 * 1024 * 1024)
         docker = FakeDocker()
         code, err = self.launch(docker)
         self.assertEqual(code, 0)
@@ -288,7 +289,7 @@ class SimContainerTests(unittest.TestCase):
         self.assertIn("daemon down", err)
         self.assertTrue(self.lock_is_free())
 
-    def test_fourteen_gigabytes_is_the_minimum_available(self):
+    def test_six_gigabytes_is_the_minimum_available(self):
         self.write_mem(sim_container.MIN_AVAILABLE_KIB - 1)
         docker = FakeDocker()
         code, err = self.launch(docker)
@@ -297,6 +298,7 @@ class SimContainerTests(unittest.TestCase):
         self.assertIn("SIMULATOR_MEMORY", err)
         self.assertIn("available_kib=%d" % (sim_container.MIN_AVAILABLE_KIB - 1), err)
         self.assertIn("required_kib=%d" % sim_container.MIN_AVAILABLE_KIB, err)
+        self.assertIn("slice_headroom=", err)
         self.assertTrue(self.lock_is_free())
 
         self.write_mem(sim_container.MIN_AVAILABLE_KIB)
@@ -304,6 +306,11 @@ class SimContainerTests(unittest.TestCase):
         code, err = self.launch(docker)
         self.assertEqual(code, 0, err)
         self.assertNotIn("SIMULATOR_MEMORY", err)
+        self.assertIn("available_kib=%d" % sim_container.MIN_AVAILABLE_KIB, err)
+        self.assertIn("required_kib=%d" % sim_container.MIN_AVAILABLE_KIB, err)
+        self.assertIn("slice_max=", err)
+        self.assertIn("slice_headroom=", err)
+        self.assertIn("required_headroom=%d" % sim_container.SLICE_HEADROOM_BYTES, err)
         self.assertIn("create", [call[0] for call in docker.calls])
 
     def test_oom_killed_is_its_own_failure(self):
@@ -545,11 +552,47 @@ class SimContainerTests(unittest.TestCase):
             "SLICE_MEMORY")
         self.write_slice(maximum, maximum - sim_container.SLICE_MARGIN_BYTES - 1)
         slice_max, slice_current = sim_container.read_slice_memory(self.slice)
-        self.assertIsNone(sim_container.resident_stop_reason(under, slice_max, slice_current))
+        roomy = sim_container.HOST_STOP_KIB
+        self.assertIsNone(sim_container.resident_stop_reason(
+            under, slice_max, slice_current, host_available_kib=roomy))
         self.assertEqual(
             sim_container.resident_stop_reason(
-                sim_container.CONTAINER_STOP_BYTES, slice_max, slice_current),
+                sim_container.CONTAINER_STOP_BYTES, slice_max, slice_current,
+                host_available_kib=roomy),
             "MEMORY_BUDGET")
+
+    def test_host_memory_under_two_gigabytes_is_its_own_stop(self):
+        self.assertEqual(sim_container.HOST_STOP_KIB, 2 * 1024 * 1024)
+        self.write_mem(sim_container.HOST_STOP_KIB - 1)
+        available = sim_container.read_available_kib(self.meminfo)
+        maximum = 16 * 1024 ** 3
+        current = 1024 ** 3
+        self.write_slice(maximum, current)
+        slice_max, slice_current = sim_container.read_slice_memory(self.slice)
+        under = sim_container.CONTAINER_STOP_BYTES - 1
+        self.assertEqual(
+            sim_container.resident_stop_reason(
+                under, slice_max, slice_current, host_available_kib=available),
+            "HOST_MEMORY")
+        self.assertIsNone(sim_container.resident_stop_reason(
+            under, slice_max, slice_current, host_available_kib=sim_container.HOST_STOP_KIB))
+        self.write_slice(maximum, maximum - sim_container.SLICE_MARGIN_BYTES)
+        slice_max, slice_current = sim_container.read_slice_memory(self.slice)
+        self.assertEqual(
+            sim_container.resident_stop_reason(
+                under, slice_max, slice_current, host_available_kib=available),
+            "SLICE_MEMORY")
+        self.write_slice(maximum, current)
+        slice_max, slice_current = sim_container.read_slice_memory(self.slice)
+        self.assertEqual(
+            sim_container.resident_stop_reason(
+                sim_container.CONTAINER_STOP_BYTES, slice_max, slice_current,
+                host_available_kib=available),
+            "MEMORY_BUDGET")
+        self.assertEqual(
+            sim_container.resident_stop_reason(
+                under, slice_max, slice_current, host_available_kib=None),
+            "HOST_MEMORY")
 
     def test_default_create_omits_network_and_video_driver(self):
         docker = FakeDocker()

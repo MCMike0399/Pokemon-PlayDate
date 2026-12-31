@@ -968,6 +968,8 @@ def linux_vmhwm_bytes(pid):
 
 # The launcher pid is the docker client. Battle growth is inside the container.
 MEMORY_BUDGET_BYTES = 9 * 1024**3
+# Clean stops. None of these is a game failure or an unexpected-exit retry.
+CLEAN_MEMORY_STOPS = frozenset({'MEMORY_BUDGET', 'SLICE_MEMORY', 'HOST_MEMORY'})
 # docker create can block before any container exists. Those misses are not a
 # dead sampler. Once the container is visible, unread samples still count.
 CONTAINER_BOOT_GRACE = 45.0
@@ -982,8 +984,8 @@ def memory_budget_tripped(simulator_bytes):
     return type(simulator_bytes) is int and simulator_bytes >= MEMORY_BUDGET_BYTES
 
 
-def interruption_result(kind, session_id, memory_bytes=None, last_checkpoint=None, slice_current=None, slice_max=None):
-    if kind not in {'MEMORY_BUDGET', 'SLICE_MEMORY', 'SEGMENT_BUDGET'}:
+def interruption_result(kind, session_id, memory_bytes=None, last_checkpoint=None, slice_current=None, slice_max=None, available_kib=None):
+    if kind not in CLEAN_MEMORY_STOPS | {'SEGMENT_BUDGET'}:
         raise ProtocolError('unknown journey interruption')
     row = {
         'ok': False,
@@ -998,6 +1000,8 @@ def interruption_result(kind, session_id, memory_bytes=None, last_checkpoint=Non
         row['slice_current'] = slice_current
     if slice_max is not None:
         row['slice_max'] = slice_max
+    if available_kib is not None:
+        row['available_kib'] = available_kib
     return row
 
 
@@ -1101,16 +1105,17 @@ def sample_miss_counts(simulator_bytes, container_seen, age_seconds):
 
 
 class LinuxResidentGuard:
-    """Stop at 9 GiB in this container, or 1 GiB below the shared slice max.
+    """Stop at the first of 9 GiB in this container, 1 GiB below the slice max, or host MemAvailable under 2 GiB.
 
-    The launcher pid is not the game. An unreadable slice is the same stop.
+    The launcher pid is not the game. An unreadable slice is SLICE_MEMORY.
+    An unreadable MemAvailable is HOST_MEMORY. The recorded budget names which one fired.
 
     Samples are the container cgroup, about once a second. Misses before the
     container exists wait through the boot grace. Twenty misses after the
     container is visible, or after that grace, are a harness error.
     Host VmHWM of the docker client is recorded and is not the tripwire.
     """
-    def __init__(self, process, output, slice_dir=None, headroom_bytes=None):
+    def __init__(self, process, output, slice_dir=None, headroom_bytes=None, meminfo_path=None):
         self.process = process
         self.output = output
         self.error = None
@@ -1126,6 +1131,8 @@ class LinuxResidentGuard:
         self.slice_dir = slice_dir
         self.slice_current = None
         self.slice_max = None
+        self.meminfo_path = meminfo_path or '/proc/meminfo'
+        self.available_kib = None
         self.detail = None
         self.headroom_bytes = headroom_bytes if type(headroom_bytes) is int and not isinstance(headroom_bytes, bool) else None
         self.baseline_bytes = None
@@ -1222,7 +1229,9 @@ class LinuxResidentGuard:
                         'simulator_bytes': simulator,
                         'headroom_bytes': self.headroom_bytes,
                     })
-                from tools.harness.sim_container import DEFAULT_SLICE_CGROUP, read_slice_memory, resident_stop_reason
+                from tools.harness.sim_container import (
+                    DEFAULT_SLICE_CGROUP, read_available_kib, read_slice_memory, resident_stop_reason,
+                )
                 slice_dir = self.slice_dir or DEFAULT_SLICE_CGROUP
                 try:
                     self.slice_max, self.slice_current = read_slice_memory(slice_dir)
@@ -1232,12 +1241,24 @@ class LinuxResidentGuard:
                     self.detail = 'slice memory unreadable: %s' % error
                     self._stop()
                     return
+                host_error = None
+                try:
+                    self.available_kib = read_available_kib(self.meminfo_path)
+                except (OSError, ValueError, IndexError) as error:
+                    self.available_kib = None
+                    host_error = error
                 reason = resident_stop_reason(
-                    simulator, self.slice_max, self.slice_current, MEMORY_BUDGET_BYTES)
+                    simulator, self.slice_max, self.slice_current, MEMORY_BUDGET_BYTES,
+                    host_available_kib=self.available_kib)
                 if reason:
                     self.budget = reason
                     self.error = reason
-                    self.detail = reason
+                    if reason == 'HOST_MEMORY' and host_error is not None:
+                        self.detail = 'host memory unreadable: %s' % host_error
+                    elif reason == 'HOST_MEMORY':
+                        self.detail = 'available_kib=%s' % self.available_kib
+                    else:
+                        self.detail = reason
                     self._stop()
                     return
             if shutil.disk_usage(self.output).free < 30 * 1024**3:
@@ -1258,6 +1279,7 @@ class LinuxResidentGuard:
             'detail': self.detail,
             'slice_current': self.slice_current,
             'slice_max': self.slice_max,
+            'available_kib': self.available_kib,
             'headroom_bytes': self.headroom_bytes,
             'baseline_bytes': self.baseline_bytes,
             'segment_yield': self.segment_yield,
@@ -1558,7 +1580,7 @@ def unexpected_payload_exit(returncode, game_reported, durable_same, budget):
     """
     if game_reported or durable_same is not True:
         return False
-    if budget in {'MEMORY_BUDGET', 'SLICE_MEMORY'}:
+    if budget in CLEAN_MEMORY_STOPS:
         return False
     if type(returncode) is not int or isinstance(returncode, bool):
         return False
@@ -1611,9 +1633,18 @@ def bytes_per_minute(samples):
 
 
 def record_launch_headroom(record, attempt):
-    """Read the shared slice and keep every launch's headroom on the process."""
-    from tools.harness.sim_container import DEFAULT_SLICE_CGROUP, read_slice_memory
-    entry = {'attempt': attempt}
+    """Read the shared slice and host MemAvailable for this launch."""
+    from tools.harness.sim_container import (
+        DEFAULT_SLICE_CGROUP, MIN_AVAILABLE_KIB, read_available_kib, read_slice_memory,
+    )
+    entry = {'attempt': attempt, 'required_kib': MIN_AVAILABLE_KIB}
+    try:
+        available = read_available_kib('/proc/meminfo')
+    except (OSError, ValueError, IndexError) as error:
+        entry['available_error'] = str(error)
+    else:
+        entry['available_kib'] = available
+        record['available_kib'] = available
     try:
         slice_max, slice_current = read_slice_memory(DEFAULT_SLICE_CGROUP)
     except (OSError, ValueError) as error:
@@ -1786,7 +1817,7 @@ def run(args, scenario, metadata, output, data, owner, runner):
                             wait_for_simulator_turn(output)
                         if guard is not None:
                             guard.close()
-                            if guard.budget in {'MEMORY_BUDGET', 'SLICE_MEMORY'}:
+                            if guard.budget in CLEAN_MEMORY_STOPS:
                                 raise ProtocolError(guard.budget)
                             if guard.error:
                                 raise ProtocolError(guard.error)
@@ -1994,10 +2025,22 @@ def run(args, scenario, metadata, output, data, owner, runner):
         budget = guard.budget if guard is not None else None
         unsamplable = (boot_stopped == 'simulator memory unsamplable'
                        or (guard is not None and guard.error == 'simulator memory unsamplable'))
-        if budget not in {'MEMORY_BUDGET', 'SLICE_MEMORY'} and not unsamplable and guard is not None and guard.error:
+        if budget not in CLEAN_MEMORY_STOPS and not unsamplable and guard is not None and guard.error:
             error = ProtocolError(guard.error)
         if processes:
-            processes[-1].update(status='failed', error=str(error))
+            failed = {'status': 'failed', 'error': str(error)}
+            if budget in CLEAN_MEMORY_STOPS:
+                failed['stop'] = budget
+            if guard is not None and guard.peak_bytes:
+                failed['simulator_memory_bytes'] = guard.peak_bytes
+            if guard is not None and guard.available_kib is not None:
+                failed['available_kib'] = guard.available_kib
+            if guard is not None:
+                measured = bytes_per_minute(guard.samples)
+                if measured is not None:
+                    failed['bytes_per_minute'] = measured
+                    failed['mib_per_minute'] = round(measured / (1024 * 1024), 3)
+            processes[-1].update(failed)
             atomic_json(evidence / 'process.json', processes[-1])
             publish()
         # Never reset/recover a failed command into success. A poisoned pending
@@ -2009,12 +2052,13 @@ def run(args, scenario, metadata, output, data, owner, runner):
                 finalized = True
             except BaseException as capture_error:
                 atomic_json(output / 'artifact-finalization.json', {'quiescent': False, 'error': str(capture_error)})
-        if budget in {'MEMORY_BUDGET', 'SLICE_MEMORY'} or unsamplable:
-            if budget in {'MEMORY_BUDGET', 'SLICE_MEMORY'}:
+        if budget in CLEAN_MEMORY_STOPS or unsamplable:
+            if budget in CLEAN_MEMORY_STOPS:
                 outcome = interruption_result(budget, metadata['session_id'],
                     memory_bytes=guard.peak_bytes or guard.simulator_bytes,
                     last_checkpoint=last_checkpoint_name(evidence),
-                    slice_current=guard.slice_current, slice_max=guard.slice_max)
+                    slice_current=guard.slice_current, slice_max=guard.slice_max,
+                    available_kib=guard.available_kib)
             else:
                 outcome = {'ok': False, 'game_failure': False, 'error': 'simulator memory unsamplable',
                            'session_id': metadata['session_id'],

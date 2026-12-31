@@ -16,11 +16,13 @@ read back. The payload is released only when both are exactly 12 GiB
 (12884901888). Otherwise this process stops and removes that container and
 exits before the payload runs.
 
-A running simulator container or process, or MemAvailable below 14 GiB, is
+A running simulator container or process, or MemAvailable below 6 GiB, is
 printed and left alone. The shared agent-containers.slice is read from its
-cgroup files. Every launch records that slice's max, current, and headroom.
-Less than 4 GiB of slice headroom, or an unreadable slice, refuses the start
-and prints the numbers. There is no fallback that starts without that reading.
+cgroup files. Every launch records that slice's max, current, and headroom,
+and the host MemAvailable beside it. Less than 4 GiB of slice headroom, host
+MemAvailable below 6 GiB, or an unreadable slice or meminfo, refuses the
+start and prints the numbers. There is no fallback that starts without those
+readings.
 Ancestors are not treated as another simulator.
 This process stops and removes only the container it created, including on
 failure, timeout, SIGTERM, SIGINT, and SIGHUP. OOMKilled, or an exit of 137
@@ -55,9 +57,12 @@ from pathlib import Path
 
 MEMORY_BYTES = 12 * 1024 ** 3
 MEMORY_SPEC = "12g"
-MIN_AVAILABLE_KIB = 14 * 1024 * 1024
-# The slice is shared. Start only with 4 GiB free there. Stop a run at 9 GiB
-# inside this container, or when the slice is within 1 GiB of memory.max.
+# Start only with 6 GiB MemAvailable. During a run, stop under 2 GiB.
+MIN_AVAILABLE_KIB = 6 * 1024 * 1024
+HOST_STOP_KIB = 2 * 1024 * 1024
+# The slice is shared and is what protects the host. Start only with 4 GiB
+# free there. Stop a run at the first of 9 GiB inside this container, the
+# slice within 1 GiB of memory.max, or host MemAvailable under 2 GiB.
 SLICE_HEADROOM_BYTES = 4 * 1024 ** 3
 SLICE_MARGIN_BYTES = 1 * 1024 ** 3
 CONTAINER_STOP_BYTES = 9 * 1024 ** 3
@@ -240,14 +245,22 @@ def read_slice_memory(slice_dir):
     return int(max_text), int(current_text)
 
 
-def resident_stop_reason(container_bytes, slice_max, slice_current, container_limit=CONTAINER_STOP_BYTES):
-    """Which clean stop fired, or None. The shared slice is checked first."""
+def resident_stop_reason(container_bytes, slice_max, slice_current,
+                         container_limit=CONTAINER_STOP_BYTES, host_available_kib=None):
+    """Which clean stop fired, or None.
+
+    The shared slice is first, then this container, then host MemAvailable.
+    A missing host reading is HOST_MEMORY once the other two are clear.
+    Equality at 2 GiB does not stop. There is no silent skip.
+    """
     if type(slice_max) is not int or type(slice_current) is not int:
         raise ValueError("slice memory is not a byte count")
     if slice_current >= slice_max - SLICE_MARGIN_BYTES:
         return "SLICE_MEMORY"
     if type(container_bytes) is int and container_bytes >= container_limit:
         return "MEMORY_BUDGET"
+    if type(host_available_kib) is not int or host_available_kib < HOST_STOP_KIB:
+        return "HOST_MEMORY"
     return None
 
 
@@ -486,10 +499,12 @@ def preflight(docker, proc_root, meminfo_path, stderr, slice_path=DEFAULT_SLICE_
             "SIMULATOR_MEMORY available_kib=missing required_kib=%d (%s)" % (
                 MIN_AVAILABLE_KIB, error))
         available = None
-    if available is not None and available < MIN_AVAILABLE_KIB:
-        problems.append(
-            "SIMULATOR_MEMORY available_kib=%d required_kib=%d" % (
-                available, MIN_AVAILABLE_KIB))
+    else:
+        say(stderr, "available_kib=%d required_kib=%d" % (available, MIN_AVAILABLE_KIB))
+        if available < MIN_AVAILABLE_KIB:
+            problems.append(
+                "SIMULATOR_MEMORY available_kib=%d required_kib=%d" % (
+                    available, MIN_AVAILABLE_KIB))
     slice_max = slice_current = None
     try:
         slice_max, slice_current = read_slice_memory(slice_path)

@@ -852,17 +852,21 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertFalse(memory_budget_tripped(limit - 1))
         self.assertTrue(memory_budget_tripped(limit))
         self.assertFalse(memory_budget_tripped(None))
-        for kind in ('MEMORY_BUDGET', 'SLICE_MEMORY', 'SEGMENT_BUDGET'):
+        for kind in ('MEMORY_BUDGET', 'SLICE_MEMORY', 'HOST_MEMORY', 'SEGMENT_BUDGET'):
             row = interruption_result(kind, 'session')
             self.assertIs(row['ok'], False)
             self.assertIs(row['game_failure'], False)
             self.assertEqual(row['error'], kind)
             self.assertEqual(row['interruption'], kind)
             self.assertNotIn('slice_current', row)
+            self.assertNotIn('available_kib', row)
         stopped = interruption_result('SLICE_MEMORY', 'session', slice_current=1, slice_max=2)
         self.assertIs(stopped['game_failure'], False)
         self.assertEqual(stopped['slice_current'], 1)
         self.assertEqual(stopped['slice_max'], 2)
+        host = interruption_result('HOST_MEMORY', 'session', available_kib=2 * 1024 * 1024 - 1)
+        self.assertIs(host['game_failure'], False)
+        self.assertEqual(host['available_kib'], 2 * 1024 * 1024 - 1)
 
     def test_continue_waits_out_the_intro_movie_before_loading_the_save(self):
         from tools.harness.brock_journey import BrockJourney
@@ -1327,6 +1331,7 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertIsNone(restarting.unexpected_exit_action(1, False, False, 0, None))
         self.assertIsNone(restarting.unexpected_exit_action(1, False, True, 0, 'MEMORY_BUDGET'))
         self.assertIsNone(restarting.unexpected_exit_action(1, False, True, 0, 'SLICE_MEMORY'))
+        self.assertIsNone(restarting.unexpected_exit_action(1, False, True, 0, 'HOST_MEMORY'))
         self.assertIsNone(restarting.unexpected_exit_action(137, False, True, 0, None))
         self.assertIsNone(restarting.unexpected_exit_action(4, False, True, 0, None))
         self.assertIsNone(restarting.unexpected_exit_action(-15, False, True, 0, None))
@@ -1396,7 +1401,8 @@ class BrockSegmentTests(unittest.TestCase):
                  patch.object(restarting.time, 'sleep', lambda *a, **k: None), \
                  patch.object(restarting.shutil, 'disk_usage', return_value=SimpleNamespace(free=40 * 1024 ** 3)), \
                  patch.object(restarting.JourneyClient, 'send', send), \
-                 patch('tools.harness.sim_container.read_slice_memory', return_value=(17 * 1024 ** 3, 11 * 1024 ** 3)):
+                 patch('tools.harness.sim_container.read_slice_memory', return_value=(17 * 1024 ** 3, 11 * 1024 ** 3)), \
+                 patch('tools.harness.sim_container.read_available_kib', return_value=20 * 1024 * 1024):
                 code = restarting.run(args, scenario, metadata, output, data, owner, runner)
             self.assertEqual(code, 2)
             self.assertEqual(len(procs), 2)
@@ -1408,6 +1414,8 @@ class BrockSegmentTests(unittest.TestCase):
             record = json.loads((output / 'processes' / '0001' / 'process.json').read_text())
             self.assertEqual(len(record['unexpected_exits']), 2)
             self.assertEqual(record['launches'][0]['slice_headroom'], 6 * 1024 ** 3)
+            self.assertEqual(record['launches'][0]['available_kib'], 20 * 1024 * 1024)
+            self.assertEqual(record['launches'][0]['required_kib'], 6 * 1024 * 1024)
             self.assertTrue((output / 'processes' / '0001' / 'simulator-attempt-1.log').is_file())
             self.assertFalse((output / 'processes' / '0002').exists())
             self.assertEqual(record['durable_before'], record.get('durable_before'))

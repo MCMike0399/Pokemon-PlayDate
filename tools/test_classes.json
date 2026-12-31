@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1851,
+    "pure-host": 1852,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1559,13 +1559,14 @@
     "tools.tests.test_sim_container.SimContainerTests.test_docker_ps_failure_starts_nothing": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_exit_137_without_our_stop_is_an_oom_failure": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_extra_bind_overlays_and_a_broad_source_is_refused": "pure-host",
-    "tools.tests.test_sim_container.SimContainerTests.test_fourteen_gigabytes_is_the_minimum_available": "pure-host",
+    "tools.tests.test_sim_container.SimContainerTests.test_host_memory_under_two_gigabytes_is_its_own_stop": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_lock_is_held_during_create_and_released_after": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_network_none_is_passed_before_the_image": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_oom_killed_is_its_own_failure": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_other_network_values_are_refused": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_payload_exit_code_is_preserved": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_signal_stop_is_not_an_oom_failure": "pure-host",
+    "tools.tests.test_sim_container.SimContainerTests.test_six_gigabytes_is_the_minimum_available": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_slice_headroom_of_four_gigabytes_allows_a_start_and_records_it": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_slice_headroom_under_four_gigabytes_refuses_and_reports_the_numbers": "pure-host",
     "tools.tests.test_sim_container.SimContainerTests.test_slice_stop_fires_before_the_nine_gigabyte_container_stop": "pure-host",
