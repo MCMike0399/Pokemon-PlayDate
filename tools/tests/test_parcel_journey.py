@@ -1010,6 +1010,30 @@ class BrockSegmentTests(unittest.TestCase):
                 with self.assertRaisesRegex(ProtocolError, "pose mismatch"):
                     journey.capture_presentation("brock-game-saved", "world")
 
+    def test_easing_camera_matches_the_rounded_draw_offset(self):
+        import tempfile
+        from PIL import Image
+        from tools.harness.motion_journey import rendered_camera_origin, verify_rendered_poses
+        from tools.harness.protocol import ProtocolError
+        from tools.tests.test_motion_source_render import SourcePoseTests
+        from tools.visual.event_art import raster
+        self.assertEqual(rendered_camera_origin({'x': 0, 'y': 464.58563232422}), (0, 465))
+        self.assertEqual(rendered_camera_origin({'x': 0, 'y': 464}), (0, 464))
+        self.assertEqual(rendered_camera_origin({'x': 16.5, 'y': -0.5}), (17, -1))
+        with tempfile.TemporaryDirectory() as folder:
+            root, png, state, strip = SourcePoseTests().stage(folder)
+            sprite = raster(strip['frames'][str(strip['standing']['down'])])
+            # Camera 16.585 draws one pixel above the integer-16 origin.
+            image = Image.new('RGBA', (400, 240), 'white')
+            image.alpha_composite(sprite, (160, 87))
+            image.save(png)
+            state['camera'] = {'x': 0, 'y': 16.58563232422}
+            proof = verify_rendered_poses(root, png, state)['actors'][0]
+            self.assertGreater(proof['opaque_pixels_checked'], 32)
+            state['camera'] = {'x': 0, 'y': 16}
+            with self.assertRaisesRegex(ProtocolError, 'source pose mismatch'):
+                verify_rendered_poses(root, png, state)
+
     def test_durable_hashes_keep_the_save_and_ignore_handshake_checksums(self):
         # Boot may rewrite handshake files. It may not rewrite a save.
         # Ignored files, and no fields inside a save: the whole recent/ tree,

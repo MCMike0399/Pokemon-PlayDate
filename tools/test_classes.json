@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1882,
+    "pure-host": 1883,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1273,6 +1273,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_continue_waits_out_the_intro_movie_before_loading_the_save": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_cross_map_plan_keeps_only_the_route_maps": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_durable_hashes_keep_the_save_and_ignore_handshake_checksums": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_easing_camera_matches_the_rounded_draw_offset": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_forty_segment_groups_validate_and_forty_one_do_not": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_fossil_room_heals_at_cerulean_when_the_nerd_closes_the_cave": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_gym_plans_the_jr_trainer_before_misty": "pure-host",

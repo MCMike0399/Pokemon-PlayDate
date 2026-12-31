@@ -1,6 +1,7 @@
 """Supplementary actual-input NPC motion/Save/Continue, inside runner ownership."""
 import copy
 import hashlib
+import math
 from pathlib import Path
 from tools.harness.journey_client import JourneyClient
 from tools.harness.journeys import Journey, lookup
@@ -254,11 +255,24 @@ def content_draws_pose_image(hashes, qualified, profile):
     return record.get('actor_owner') == 'CeruleanContent' and record.get('actor_profile') == profile
 
 
+def rendered_camera_origin(camera):
+    """Integer Playdate draw offset for an easing camera.
+
+    setDrawOffset uses the nearest pixel. Floor is one pixel low once the
+    fractional part reaches .5, and a Route 24 menu save sits in that ease.
+    """
+    def nearest(value):
+        if value >= 0:
+            return math.floor(value + 0.5)
+        return math.ceil(value - 0.5)
+    return nearest(camera['x']), nearest(camera['y'])
+
+
 def verify_rendered_poses(build_evidence,png,state):
     """Exact opaque source-sprite pixels at the observed rendered positions."""
     from PIL import Image
     from tools.visual.event_art import raster
-    import math,json
+    import json
     build_evidence=Path(build_evidence)
     hashes=json.loads((build_evidence/'source-manifest.json').read_text())
     def source(relative):
@@ -310,7 +324,7 @@ def verify_rendered_poses(build_evidence,png,state):
     with Image.open(png)as opened:
         if opened.size!=(400,240)or opened.format!='PNG':raise ProtocolError('invalid first-world PNG')
         image=opened.convert('RGBA')
-    cx,cy=math.floor(state['camera']['x']),math.floor(state['camera']['y'])
+    cx,cy=rendered_camera_origin(state['camera'])
     # CeruleanContent.poseImage bakes SpriteFactory Shade for every actor.
     # Pewter and Viridian keep event-art, including the talked-to Shade exception.
     pose_image = content_draws_pose_image(hashes, qualified, profile)
