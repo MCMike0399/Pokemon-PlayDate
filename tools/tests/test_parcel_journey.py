@@ -2234,6 +2234,63 @@ class BrockSegmentTests(unittest.TestCase):
             journey.segment_run(new_game=False, booted=True)
         self.assertEqual(saved, [])
 
+    def test_b2f_stair_pocket_plans_the_rockets_on_the_other_side(self):
+        import json
+        from pathlib import Path
+        from tools.harness.brock_journey import ProtocolError, SourceGeometry, plan_required_fights
+        from tools.harness.cerulean_journey import CeruleanJourney
+        repo = Path(__file__).resolve().parents[2]
+        manifest = json.loads((repo / "Source/data/sourceMaps.json").read_text())
+        compact = json.loads((repo / "Source/data/sourceMapCache/compact.json").read_text())
+        models = {}
+        for name, entry in manifest["maps"].items():
+            raw = json.loads((repo / "Source" / entry["path"]).read_text())
+            desc = compact["maps"][name]
+            tiles = [[compact["tiles"][desc["palette"][int(row[x:x + 2], 16) - 1]]
+                      for x in range(0, len(row), 2)] for row in desc["tile_rows"]]
+            collision = [[1 if str(y * entry["width"] + x + 1) in desc["blocked"] else tile["collision"]
+                          for x, tile in enumerate(row)] for y, row in enumerate(tiles)]
+            events = {kind: [dict(event, x=event["x"] + entry["padding"]) for event in values]
+                      for kind, values in raw["events"].items()}
+            model = SourceGeometry(
+                entry["id"], collision,
+                [[tile["terrain"]["grass"] for tile in row] for row in tiles],
+                [[tile["terrain"]["foot_tile"] for tile in row] for row in tiles],
+                raw["directional_rules"]["ledges"], raw["directional_rules"]["forbidden_tile_pairs"], events)
+            model.signs = {point for point in model.signs if model.collision[point[1]][point[0]]}
+            model.source_data, model.descriptor = raw, desc
+            inert = set(desc.get("non_triggering_warps", {}))
+            model.warps.difference_update(
+                (event["x"], event["y"]) for event in events["warps"] if event["id"] in inert)
+            model.padding = entry["padding"]
+            models[entry["id"]] = model
+        export = json.loads((repo / "Source/dev/ceruleanJourney.json").read_text())
+        b2f = models["pokered:MT_MOON_B2F"]
+        here = [row for row in export["trainers"].values() if row.get("map_id") == b2f.name]
+        beaten = {"pokered:MT_MOON_B2F:objects:3"}
+        with self.assertRaisesRegex(ProtocolError, "no trainer opens a path to the required goal"):
+            plan_required_fights(b2f, (15, 26), {(13, 8)}, here, beaten)
+        defeated = {trainer_id for trainer_id in export["trainers"]
+                    if trainer_id.startswith("pokered:MT_MOON_1F:") or trainer_id in beaten
+                    or "ROUTE_3" in trainer_id}
+        driver = CeruleanJourney.for_segment(None, __import__("tempfile").mkdtemp(),
+                                             {"name": "brock-continue", "segment": "brock"})
+        driver.models = models
+        driver.map_manifest = manifest
+        driver.doors = compact["door_tiles"]
+        driver.source_trainers = export["trainers"]
+        driver.state = {
+            "zone_id": "pokered:MT_MOON_B2F",
+            "player": {"x": 15, "y": 26, "facing": "up"},
+            "npcs": [],
+            "session": {"flags": {"trainers": {trainer_id: True for trainer_id in defeated}}},
+        }
+        self.assertEqual(driver._required_fights("pokered:MT_MOON_B2F", {(13, 8)}), [
+            "pokered:MT_MOON_B2F:objects:4",
+            "pokered:MT_MOON_B2F:objects:5",
+            "pokered:MT_MOON_B2F:objects:2",
+        ])
+
     def test_cross_map_plan_keeps_only_the_route_maps(self):
         from tools.harness.cerulean_journey import route_sight_trainers
         moon = {

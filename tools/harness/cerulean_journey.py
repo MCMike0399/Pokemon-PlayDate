@@ -941,13 +941,33 @@ class CeruleanJourney(BrockJourney):
             defeated.add(spare)
         self._route_blocks = route_blocks(self.models, self.source_trainers.values(), defeated)
 
+    def _floor_reaches(self, model, goal, trainers, defeated):
+        """True when this room reaches the goal once every sight line is open.
+
+        Mt. Moon B2F's south stairwell is a separate room. Beating the Rocket
+        there does not open a walk to the fossil; the stairs do.
+        """
+        opened = set(defeated)
+        for trainer in trainers:
+            if isinstance(trainer, dict) and isinstance(trainer.get("id"), str):
+                opened.add(trainer["id"])
+        blocks = route_blocks({model.name: model}, trainers, opened).get(model.name, set())
+        try:
+            model.path(self.position(), set(goal), blocks)
+        except ProtocolError as error:
+            if not str(error).startswith("no source-valid"):
+                raise
+            return False
+        return True
+
     def _required_fights(self, target_id, goal=None):
         """Sight trainers who block this route, nearest first. A clear path is none."""
         if goal is not None and self.state.get("zone_id") == target_id:
             model = self.models[target_id]
             trainers = [row for row in self.source_trainers.values() if row.get("map_id") == target_id]
             defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
-            return plan_required_fights(model, self.position(), goal, trainers, defeated)
+            if self._floor_reaches(model, goal, trainers, defeated):
+                return plan_required_fights(model, self.position(), goal, trainers, defeated)
         roster = [row for row in self.source_trainers.values()
                   if isinstance(row, dict) and isinstance(row.get("id"), str)]
         defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
