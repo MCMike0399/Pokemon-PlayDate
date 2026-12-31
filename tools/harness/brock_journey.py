@@ -1134,13 +1134,10 @@ class BrockJourney(ParcelJourney):
             else:raise ProtocolError('unknown battle phase: '+str(phase))
         else:raise ProtocolError('battle exceeded1200 observed semantic inputs')
         if terminal is None:
-            if self.capture_escape and lookup(self.state,'last_battle_outcome.kind')=='run':
-                outcome=lookup(self.state,'last_battle_outcome')
-                self.summary['battles'].append({'name':name,'trainer':trainer,'trainer_id':trainer_id,'money_before':before_money,
-                    'terminal':{'kind':'run','evidence':'actual RUN input returned from battle'},'outcome':outcome,'choices':choices})
-                self._note_segment_fight(outcome, trainer)
-                return False,False
-            raise ProtocolError('battle exited without observed terminal phase')
+            accepted=self._accept_battle_run(name, trainer, trainer_id, before_money, choices)
+            if accepted is None:
+                raise ProtocolError('battle exited without observed terminal phase')
+            return accepted
         outcome=lookup(self.state,'last_battle_outcome')
         if not isinstance(outcome,dict)or outcome.get('kind')!=terminal['kind']:raise ProtocolError('missing matching terminal outcome diagnostic')
         self.summary['battles'].append({'name':name,'trainer':trainer,'trainer_id':trainer_id,'money_before':before_money,'terminal':terminal,'outcome':outcome,'choices':choices})
@@ -1776,6 +1773,30 @@ class BrockJourney(ParcelJourney):
         if self._headroom_yield():
             return True
         return should_yield(time.monotonic() - self._slice_started, battle=battle, limit=self._segment_limit())
+
+    def _accept_battle_run(self, name, trainer, trainer_id, before_money, choices):
+        """Our RUN, or a battle the enemy ended once the root is the overworld.
+
+        capture_escape keeps the old record on any root. A wild Teleport,
+        Whirlwind, Roar, or flee is a run with no win and no blackout.
+        """
+        outcome = lookup(self.state, 'last_battle_outcome')
+        if not isinstance(outcome, dict) or outcome.get('kind') != 'run':
+            return None
+        if self.capture_escape:
+            terminal = {'kind': 'run', 'evidence': 'actual RUN input returned from battle'}
+        elif self.state.get('root') == 'overworld' and not outcome.get('won') and not outcome.get('blackout'):
+            terminal = {'kind': 'run', 'evidence': 'enemy left'}
+            species = lookup(self.state, 'field_encounter.species')
+            if isinstance(species, str) and species:
+                terminal['species'] = species
+        else:
+            return None
+        self.summary['battles'].append({
+            'name': name, 'trainer': trainer, 'trainer_id': trainer_id, 'money_before': before_money,
+            'terminal': terminal, 'outcome': outcome, 'choices': choices})
+        self._note_segment_fight(outcome, trainer)
+        return False, False
 
     def _note_segment_fight(self, outcome, trainer):
         """Count one finished fight. A catch, a trainer win, or a full cap saves next.

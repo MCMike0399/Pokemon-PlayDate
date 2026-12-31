@@ -903,6 +903,82 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertEqual(journey._segment_fights, before)
         self.assertFalse(journey._segment_yield_pending)
 
+    def _run_acceptor(self):
+        from tools.harness.brock_journey import BrockJourney
+        journey = BrockJourney.__new__(BrockJourney)
+        journey.config = {'segment': 'brock', 'segment_headroom': None}
+        journey.summary = {'battles': []}
+        journey._segment_fights = 0
+        journey._segment_yield_pending = False
+        journey.capture_escape = False
+        journey.state = {}
+        return journey
+
+    def test_abra_teleport_is_an_enemy_left_run(self):
+        journey = self._run_acceptor()
+        journey.state = {
+            'root': 'overworld',
+            'last_battle_outcome': {
+                'kind': 'run', 'won': False, 'blackout': False,
+                'enemy_hp': 22, 'player_hp': 37, 'money_delta': 0, 'payout': 0,
+            },
+            'field_encounter': {'species': 'abra'},
+        }
+        self.assertEqual(
+            journey._accept_battle_run('preparation-1', None, None, 6596, []),
+            (False, False))
+        row = journey.summary['battles'][-1]
+        self.assertEqual(row['terminal'], {'kind': 'run', 'evidence': 'enemy left', 'species': 'abra'})
+        self.assertIs(row['outcome']['won'], False)
+        self.assertEqual(journey._segment_fights, 1)
+        self.assertFalse(journey._segment_yield_pending)
+        journey.state = {'root': 'dialog', 'last_battle_outcome': {'kind': 'run', 'won': False, 'blackout': False}}
+        self.assertIsNone(journey._accept_battle_run('preparation-1', None, None, 6596, []))
+        self.assertEqual(len(journey.summary['battles']), 1)
+        journey.state = {'root': 'overworld', 'last_battle_outcome': {'kind': 'run', 'won': True, 'blackout': False}}
+        self.assertIsNone(journey._accept_battle_run('preparation-1', None, None, 6596, []))
+        journey.state = {'root': 'overworld', 'last_battle_outcome': {'kind': 'run', 'won': False, 'blackout': True}}
+        self.assertIsNone(journey._accept_battle_run('preparation-1', None, None, 6596, []))
+        journey.state = {'root': 'overworld'}
+        self.assertIsNone(journey._accept_battle_run('preparation-1', None, None, 6596, []))
+        self.assertEqual(journey._segment_fights, 1)
+
+    def test_enemy_flee_counts_toward_the_cap_and_does_not_save_early(self):
+        from tools.harness.brock_journey import SEGMENT_FIGHT_CAP
+        journey = self._run_acceptor()
+        journey.state = {
+            'root': 'overworld',
+            'last_battle_outcome': {'kind': 'run', 'won': False, 'blackout': False, 'enemy_hp': 18, 'player_hp': 37},
+            'field_encounter': {'species': 'rattata'},
+        }
+        self.assertEqual(journey._accept_battle_run('preparation-2', None, None, 6596, []), (False, False))
+        self.assertEqual(journey.summary['battles'][-1]['terminal']['evidence'], 'enemy left')
+        self.assertEqual(journey.summary['battles'][-1]['terminal']['species'], 'rattata')
+        self.assertFalse(journey._segment_yield_pending)
+        for _ in range(SEGMENT_FIGHT_CAP - 2):
+            journey._accept_battle_run('preparation-2', None, None, 6596, [])
+            self.assertFalse(journey._segment_yield_pending)
+        journey._accept_battle_run('preparation-2', None, None, 6596, [])
+        self.assertEqual(journey._segment_fights, SEGMENT_FIGHT_CAP)
+        self.assertTrue(journey._segment_yield_pending)
+
+    def test_our_own_run_stays_the_capture_escape_record(self):
+        journey = self._run_acceptor()
+        journey.capture_escape = True
+        journey.state = {
+            'root': 'dialog',
+            'last_battle_outcome': {'kind': 'run', 'won': False, 'blackout': False},
+            'field_encounter': {'species': 'pidgey'},
+        }
+        choices = [{'move': 'run'}]
+        self.assertEqual(journey._accept_battle_run('preparation-3', None, None, 6596, choices), (False, False))
+        row = journey.summary['battles'][-1]
+        self.assertEqual(row['terminal'], {'kind': 'run', 'evidence': 'actual RUN input returned from battle'})
+        self.assertEqual(row['choices'], choices)
+        self.assertNotIn('species', row['terminal'])
+        self.assertEqual(journey._segment_fights, 1)
+        self.assertFalse(journey._segment_yield_pending)
+
     def test_interruptions_are_not_passes_or_game_failures(self):
         from tools.harness.restarting import interruption_result, memory_budget_tripped
         limit = 9 * 1024 ** 3

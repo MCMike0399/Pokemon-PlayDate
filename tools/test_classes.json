@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1885,
+    "pure-host": 1888,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1259,6 +1259,7 @@
     "tools.tests.test_npc_trades.NPCTradeDataTests.test_exact_nine_original_identities": "pure-host",
     "tools.tests.test_npc_trades.NPCTradeDataTests.test_generated_data_is_current": "pure-host",
     "tools.tests.test_npc_trades.NPCTradeDataTests.test_native_xp_order_and_q12_ties_oracle": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_abra_teleport_is_an_enemy_left_run": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_an_unexpected_simulator_exit_retries_once_from_the_same_save": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_b2f_stair_pocket_plans_the_rockets_on_the_other_side": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_battle_potion_only_under_35_when_the_enemy_hit_could_ko": "pure-host",
@@ -1274,6 +1275,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_cross_map_plan_keeps_only_the_route_maps": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_durable_hashes_keep_the_save_and_ignore_handshake_checksums": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_easing_camera_matches_the_rounded_draw_offset": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_enemy_flee_counts_toward_the_cap_and_does_not_save_early": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_forty_segment_groups_validate_and_forty_one_do_not": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_fossil_room_heals_at_cerulean_when_the_nerd_closes_the_cave": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_gym_plans_the_jr_trainer_before_misty": "pure-host",
@@ -1287,6 +1289,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_missing_container_sample_waits_through_create_and_one_boot_retry": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_missing_forest_leg_names_the_gate_it_cannot_leave": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_misty_approaches_are_inside_the_other_gym_trainer_sight": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_our_own_run_stays_the_capture_escape_record": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_packages_record_keeps_untalked_pewter_on_event_art": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_pewter_center_saves_after_the_heal_and_before_the_houses": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_planned_yield_waits_for_simulator_shutdown_before_sigkill": "pure-host",
