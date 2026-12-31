@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1846,
+    "pure-host": 1850,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1125,6 +1125,10 @@
     "tools.tests.test_m1_batui.BattlePresentationTests.test_shift_party_cancel_sends_the_foe_and_keeps_the_lead": "pure-host",
     "tools.tests.test_m1_batui.BattlePresentationTests.test_sprites_cover_the_raised_enemy_platform": "pure-host",
     "tools.tests.test_m1_batui.BattlePresentationTests.test_yes_no_uses_the_canonical_rows_and_the_menu_font": "pure-host",
+    "tools.tests.test_m1_glyph_cache.GlyphCacheTests.test_cache_upper_bound_is_one_image_per_source_tile": "pure-host",
+    "tools.tests.test_m1_glyph_cache.GlyphCacheTests.test_draw_cell_ed_sheet_stays_one_column": "pure-host",
+    "tools.tests.test_m1_glyph_cache.GlyphCacheTests.test_second_draw_creates_no_images_or_glyph_tables": "pure-host",
+    "tools.tests.test_m1_glyph_pixels.GlyphPixelTests.test_screens_match_merge_base_under_both_push_models": "pure-host",
     "tools.tests.test_m1_residency_plateau.ResidencyPlateauTest.test_fifty_maps_plateau_on_the_second_lap": "simulator",
     "tools.tests.test_m1_residency_plateau.ResidencyPlateauTest.test_fly_drops_the_same_departed_resources_as_a_door": "pure-host",
     "tools.tests.test_map_generator.GeneratorTests.test_all_source_png_filters_preserve_four_shades": "pure-host",
