@@ -44,12 +44,14 @@ PRIZE_TEXT='RED got ¥175\nfor winning!'
 # so the forest approach only enters and menu-saves. Each trainer is its own
 # later slice. 'forest' remains a legacy receipt name for that approach.
 FOREST_BY_PHASE={'forest-'+trainer.rsplit(':',1)[1]: trainer for trainer in FOREST}
-# Route 3 objects 2..9, then the Pewter-side Center, Mt Moon, Cerulean, the
-# Nugget Bridge rival, and Misty. Each one menu-saves except Misty, who saves
-# once the Cascade Badge is in the menu.
+# Route 3 objects 2..9, then the Pewter-side Center, Mt Moon, the Nugget Bridge
+# rival, the Cerulean Mart, a Route 24/25 Bellsprout, the Center save that
+# picks its Vine Whip level, the grind, and Misty. Each one menu-saves except
+# Misty, who saves once the Cascade Badge is in the menu.
 ROUTE3_PHASES=tuple('route3-%d'%index for index in range(2,10))
 CERULEAN_PHASES=ROUTE3_PHASES+(
-    'pewter-side-center','moon-rocket','moon-fossil','cerulean-center','nugget-rival','misty',
+    'pewter-side-center','moon-rocket','moon-fossil','nugget-rival',
+    'cerulean-mart','catch-bellsprout','cerulean-center','bellsprout-grind','misty',
 )
 PHASE_NAMES=(
     'parcel-received','parcel-delivered','parcel-ready','viridian-houses','route2-capture',
@@ -911,7 +913,9 @@ class BrockJourney(ParcelJourney):
                         reserve=next((i for i,mon in enumerate(self.party(),1)if i!=active and mon['hp']>0),None)
                         if reserve and self.battle_switch(reserve,options,'coverage'):continue
                     if self.battle_preparation_action(battle,options):continue
-                    medicine=choose_battle_medicine(battle['player'],self.inventory())
+                    # Misty is a damage race. A potion here would be the stall
+                    # the plan does not use. Other fights keep the HP check.
+                    medicine=None if getattr(self,'_suppress_medicine',False) else choose_battle_medicine(battle['player'],self.inventory())
                     if medicine:
                         self.battle_medicine(medicine,options)
                         continue
@@ -1297,7 +1301,9 @@ class BrockJourney(ParcelJourney):
 
     def battle_preparation_action(self,battle,options):
         if battle.get('trainerName')is None and self.training_mode=='capture'and self.capture_pending:
-            if choose_battle_medicine(battle['player'],self.inventory()):return False
+            # A suppressed stretch is a damage race or a ball throw. A potion
+            # here would be the stall the Misty plan does not use.
+            if not getattr(self,'_suppress_medicine',False) and choose_battle_medicine(battle['player'],self.inventory()):return False
             if self.quantity('pokeBall')<=0:
                 self.flee();self.capture_escape=True;return True
             damaging=[move_score(move,battle['player']['level'])for move in sequence(battle.get('legal_moves',[]),'capture legal moves')if move_score(move,battle['player']['level'])>0]

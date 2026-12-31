@@ -1914,6 +1914,220 @@ class BrockSegmentTests(unittest.TestCase):
             with self.assertRaisesRegex(ProtocolError, 'source pose mismatch'):
                 verify_rendered_poses(root, png, state)
 
+    def _stage_pose(self, root, relatives):
+        import shutil
+        repo = Path(__file__).resolve().parents[2]
+        hashes = {}
+        for relative in relatives:
+            target = root / 'Source' / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(repo / 'Source' / relative, target)
+            hashes[relative] = hashlib.sha256(target.read_bytes()).hexdigest()
+        (root / 'source-manifest.json').write_text(json.dumps(hashes))
+        return repo
+
+    def test_untalked_route3_youngster_uses_the_content_owner_shade(self):
+        from PIL import Image
+        from tools.harness.motion_journey import shade_raster, verify_rendered_poses
+        from tools.visual.event_art import raster
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            repo = Path(__file__).resolve().parents[2]
+            manifest = json.loads((repo / 'Source/data/sourceMaps.json').read_text())
+            entry = manifest['maps']['Route3']
+            relatives = [
+                'data/sourceMaps.json', entry['path'], 'data/sourceSlice/sprites.json',
+                'data/vermilionPreparation/packages.json',
+            ]
+            self._stage_pose(root, relatives)
+            definition = json.loads((root / 'Source' / entry['path']).read_text())
+            event = next(item for item in definition['events']['objects'] if item['id'].endswith(':objects:3'))
+            self.assertEqual(event['sprite'], 'SPRITE_YOUNGSTER')
+            sprites = json.loads((root / 'Source/data/sourceSlice/sprites.json').read_text())
+            strip = sprites['sprites'][event['sprite']]
+            frame = strip['standing']['down']
+            state = {
+                'zone_id': entry['id'], 'zone': entry['key'], 'camera': {'x': 0, 'y': 0},
+                'npcs': [{
+                    'source_event_id': event['id'], 'pixel_x': 160, 'pixel_y': 24,
+                    'facing': 'down', 'interacted': False,
+                    'motion': {'phase': 'static', 'tick': 0},
+                }],
+            }
+            png = root / 'world.png'
+            grid = strip['frames'][str(frame)]
+            image = Image.new('RGBA', (400, 240), 'white')
+            image.alpha_composite(shade_raster(grid), (160, 24))
+            image.save(png)
+            proof = verify_rendered_poses(root, png, state)['actors'][0]
+            self.assertEqual(proof['dither'], 'shade-phase-0')
+            self.assertEqual(proof['source_frame'], frame)
+            self.assertEqual(proof['opaque_pixels_checked'], 704)
+            event_art = Image.new('RGBA', (400, 240), 'white')
+            event_art.alpha_composite(raster(grid), (160, 24))
+            event_art.save(png)
+            with self.assertRaisesRegex(ProtocolError, 'source pose mismatch'):
+                verify_rendered_poses(root, png, state)
+            turned = Image.new('RGBA', (400, 240), 'white')
+            turned.alpha_composite(shade_raster(strip['frames'][str(strip['standing']['up'])]), (160, 24))
+            turned.save(png)
+            with self.assertRaisesRegex(ProtocolError, 'source pose mismatch'):
+                verify_rendered_poses(root, png, state)
+
+    def test_packages_record_keeps_untalked_pewter_on_event_art(self):
+        from PIL import Image
+        from tools.harness.motion_journey import shade_raster, verify_rendered_poses
+        from tools.visual.event_art import raster
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            repo = Path(__file__).resolve().parents[2]
+            manifest = json.loads((repo / 'Source/data/sourceMaps.json').read_text())
+            entry = manifest['maps']['PewterGym']
+            relatives = [
+                'data/sourceMaps.json', entry['path'], 'data/pewterSlice/sprites.json',
+                'data/vermilionPreparation/packages.json',
+            ]
+            self._stage_pose(root, relatives)
+            definition = json.loads((root / 'Source' / entry['path']).read_text())
+            event = next(item for item in definition['events']['objects'] if item['id'].endswith(':objects:1'))
+            sprites = json.loads((root / 'Source/data/pewterSlice/sprites.json').read_text())
+            strip = sprites['sprites'][sprites['mapping'][event['sprite']]['name']]
+            frame = strip['standing']['down']
+            state = {
+                'zone_id': entry['id'], 'zone': entry['key'], 'camera': {'x': 0, 'y': 0},
+                'npcs': [{
+                    'source_event_id': event['id'], 'pixel_x': 160, 'pixel_y': 24,
+                    'facing': 'down', 'interacted': False,
+                    'motion': {'phase': 'static', 'tick': 0},
+                }],
+            }
+            png = root / 'world.png'
+            grid = strip['frames'][str(frame)]
+            image = Image.new('RGBA', (400, 240), 'white')
+            image.alpha_composite(raster(grid), (160, 24))
+            image.save(png)
+            proof = verify_rendered_poses(root, png, state)['actors'][0]
+            self.assertEqual(proof['dither'], 'event-art')
+            self.assertGreater(proof['opaque_pixels_checked'], 32)
+            shade = Image.new('RGBA', (400, 240), 'white')
+            shade.alpha_composite(shade_raster(grid), (160, 24))
+            shade.save(png)
+            with self.assertRaisesRegex(ProtocolError, 'source pose mismatch'):
+                verify_rendered_poses(root, png, state)
+
+    def test_bellsprout_plan_uses_tackle_and_the_real_wartortle_line(self):
+        import time
+        from tools.harness.cerulean_journey import (
+            SPECIES_BASES, bellsprout_plan, calc_stats, gen5_damage, misty_margin,
+        )
+        ivs = {'hp': 22, 'atk': 9, 'def': 24, 'spa': 16, 'spd': 7, 'spe': 25}
+        evs = {'hp': 25, 'atk': 0, 'def': 53, 'spa': 1, 'spd': 0, 'spe': 28}
+        stats = calc_stats(SPECIES_BASES['wartortle'], 16, ivs, evs, 22)
+        self.assertEqual(stats, {'maxHP': 49, 'atk': 26, 'def': 36, 'spa': 28, 'spd': 34, 'spe': 25})
+        tackles = {gen5_damage(16, 50, 26, 44, roll, False, 1.0) for roll in range(85, 101)}
+        self.assertEqual(tackles, {5, 6})
+        beams = {gen5_damage(21, 65, 50, 34, roll, True, 0.5) for roll in range(85, 101)}
+        self.assertEqual(min(beams), 12)
+        self.assertEqual(max(beams), 15)
+        neutral = {key: 15 for key in ivs}
+        zeros = {key: 0 for key in ivs}
+        margin = misty_margin('bellsprout', 20, neutral, zeros, 0)
+        self.assertEqual(margin['foes'][0]['species'], 'staryu')
+        self.assertEqual(margin['foes'][0]['chosen_move'], 'tackle')
+        self.assertEqual(margin['foes'][0]['hp'], 41)
+        self.assertEqual(margin['foes'][0]['player_damage'], [26, 32])
+        self.assertLess(margin['minimum_rate'], 0.9)
+        self.assertIn('Bubble Beam', margin['harden'])
+        begun = time.perf_counter()
+        plan = bellsprout_plan({
+            'species': 'bellsprout', 'level': 12, 'nature_id': 0,
+            'individuals': {'ivs': neutral, 'evs': zeros},
+        })
+        self.assertLess(time.perf_counter() - begun, 2)
+        self.assertEqual(plan['level'], 23)
+        self.assertEqual(plan['species'], 'weepinbell')
+        self.assertEqual(plan['move'], 'vineWhip')
+        self.assertGreaterEqual(plan['minimum_rate'], 0.9)
+        self.assertEqual(plan['foes'][0]['chosen_move'], 'tackle')
+        strong = bellsprout_plan({
+            'species': 'bellsprout', 'level': 30, 'nature_id': 3,
+            'individuals': {'ivs': {key: 31 for key in ivs}, 'evs': zeros},
+        })
+        self.assertEqual(strong['level'], 30)
+        self.assertLessEqual(strong['level'], 33)
+        self.assertEqual(strong['move'], 'vineWhip')
+        self.assertGreaterEqual(strong['minimum_rate'], 0.9)
+
+    def test_cerulean_phases_buy_catch_and_grind_before_misty(self):
+        from tools.harness.brock_journey import PHASE_NAMES, SLICE_ENDS
+        order = (
+            'nugget-rival', 'cerulean-mart', 'catch-bellsprout',
+            'cerulean-center', 'bellsprout-grind', 'misty',
+        )
+        indexes = [PHASE_NAMES.index(name) for name in order]
+        self.assertEqual(indexes, sorted(indexes))
+        self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('brock') + 1], 'route3-2')
+        self.assertEqual(PHASE_NAMES[-1], 'misty')
+        self.assertNotIn('misty', SLICE_ENDS)
+        for name in order[:-1]:
+            self.assertIn(name, SLICE_ENDS)
+
+    def _source_model(self, name):
+        from tools.harness.brock_journey import SourceGeometry
+        repo = Path(__file__).resolve().parents[2]
+        manifest = json.loads((repo / 'Source/data/sourceMaps.json').read_text())
+        compact = json.loads((repo / 'Source/data/sourceMapCache/compact.json').read_text())
+        entry = manifest['maps'][name]
+        raw = json.loads((repo / 'Source' / entry['path']).read_text())
+        desc = compact['maps'][name]
+        tiles = [[compact['tiles'][desc['palette'][int(row[x:x + 2], 16) - 1]]
+                  for x in range(0, len(row), 2)] for row in desc['tile_rows']]
+        collision = [[1 if str(y * entry['width'] + x + 1) in desc['blocked'] else tile['collision']
+                      for x, tile in enumerate(row)] for y, row in enumerate(tiles)]
+        events = {kind: [dict(event, x=event['x'] + entry['padding']) for event in values]
+                  for kind, values in raw['events'].items()}
+        model = SourceGeometry(
+            entry['id'], collision,
+            [[tile['terrain']['grass'] for tile in row] for row in tiles],
+            [[tile['terrain']['foot_tile'] for tile in row] for row in tiles],
+            raw['directional_rules']['ledges'], raw['directional_rules']['forbidden_tile_pairs'], events)
+        model.padding = entry['padding']
+        model.signs = {point for point in model.signs if model.collision[point[1]][point[0]]}
+        model.counter_feet = tuple(raw['tileset']['counter_tiles'])
+        return model
+
+    def test_route24_entrances_have_no_grass_lane_outside_sight(self):
+        from tools.harness.brock_journey import route_blocks, training_lane
+        repo = Path(__file__).resolve().parents[2]
+        export = json.loads((repo / 'Source/dev/ceruleanJourney.json').read_text())
+        model = self._source_model('Route24')
+        trainers = [row for row in export['trainers'].values() if row.get('map_id') == model.name]
+        blocked = route_blocks({model.name: model}, trainers, set())[model.name]
+        for origin in ((10, 35), (11, 35), (13, 35), (14, 35)):
+            with self.assertRaisesRegex(ProtocolError, 'no reachable reciprocal source grass lane'):
+                training_lane(model, origin, blocked)
+        route25 = self._source_model('Route25')
+        trainers25 = [row for row in export['trainers'].values() if row.get('map_id') == route25.name]
+        blocked25 = route_blocks({route25.name: route25}, trainers25, set())[route25.name]
+        self.assertEqual(training_lane(route25, (0, 4), blocked25), ((2, 4), (2, 5)))
+        for goal in ((19, 4), (19, 5), (19, 6)):
+            with self.assertRaisesRegex(ProtocolError, 'no source-valid Brock path'):
+                model.path((10, 35), {goal}, blocked)
+
+    def test_misty_approaches_are_inside_the_other_gym_trainer_sight(self):
+        from tools.harness.brock_journey import route_blocks
+        repo = Path(__file__).resolve().parents[2]
+        export = json.loads((repo / 'Source/dev/ceruleanJourney.json').read_text())
+        model = self._source_model('CeruleanGym')
+        trainers = [row for row in export['trainers'].values() if row.get('map_id') == model.name]
+        blocked = route_blocks({model.name: model}, trainers, set())[model.name]
+        misty = next(event for event in model.events['objects'] if event['id'].endswith(':objects:1'))
+        approaches = set(model.approaches((misty['x'], misty['y'])))
+        self.assertTrue(approaches)
+        for origin in ((5, 13), (6, 13)):
+            with self.assertRaisesRegex(ProtocolError, 'no source-valid Brock path'):
+                model.path(origin, approaches, blocked)
+
     def test_rate_drops_a_collapsed_teardown_sample_and_never_publishes_zero(self):
         from tools.harness.restarting import bytes_per_minute
         grown = [

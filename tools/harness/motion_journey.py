@@ -240,6 +240,20 @@ def shade_raster(grid):
     return image
 
 
+def content_draws_pose_image(hashes, qualified, profile):
+    """True when this profile's content owner draws through CeruleanContent.poseImage.
+
+    The owner is data/vermilionPreparation/packages.json (actor_owner and
+    actor_profile). That is the package record, not a list of map names.
+    A fixture that never hashed the record keeps the event-art proof.
+    """
+    relative = 'data/vermilionPreparation/packages.json'
+    if relative not in hashes:
+        return False
+    record = qualified(relative)
+    return record.get('actor_owner') == 'CeruleanContent' and record.get('actor_profile') == profile
+
+
 def verify_rendered_poses(build_evidence,png,state):
     """Exact opaque source-sprite pixels at the observed rendered positions."""
     from PIL import Image
@@ -297,6 +311,9 @@ def verify_rendered_poses(build_evidence,png,state):
         if opened.size!=(400,240)or opened.format!='PNG':raise ProtocolError('invalid first-world PNG')
         image=opened.convert('RGBA')
     cx,cy=math.floor(state['camera']['x']),math.floor(state['camera']['y'])
+    # CeruleanContent.poseImage bakes SpriteFactory Shade for every actor.
+    # Pewter and Viridian keep event-art, including the talked-to Shade exception.
+    pose_image = content_draws_pose_image(hashes, qualified, profile)
     proofs=[]
     for npc in state['npcs']:
         motion=npc.get('motion');identity=npc.get('source_event_id')
@@ -340,10 +357,11 @@ def verify_rendered_poses(build_evidence,png,state):
             grid = strip['frames'][str(frame)]
             if len(grid) != 16 or any(len(row) != 16 or set(row) - set('.12#w') for row in grid):
                 raise ValueError('invalid grid')
-            # A trainer who has been talked to stays facing the player. That
-            # frame is the Shade image. Everyone else keeps the event-art proof.
+            # CeruleanContent.poseImage is Shade whether or not the actor was
+            # talked to. Other maps keep event-art, except a talked-to trainer
+            # who stays on the Shade frame from that conversation.
             talked = npc.get('interacted') is True
-            expected = shade_raster(grid) if talked else raster(grid)
+            expected = shade_raster(grid) if pose_image or talked else raster(grid)
         except (KeyError, ValueError) as error:
             raise ProtocolError('unqualified source pose frame: ' + identity + ' ' + pose + ' ' + direction) from error
         flip = not fixed and (direction == 'right' or pose == 'alternate' and direction in ('up', 'down'))
@@ -356,7 +374,7 @@ def verify_rendered_poses(build_evidence,png,state):
                     if image.getpixel((sx,sy))!=pixel:raise ProtocolError('first-world PNG source pose mismatch: '+identity+' at '+str((sx,sy)))
                     checked+=1
         if motion['phase']=='moving'and checked<32:raise ProtocolError('moving source actor is not sufficiently visible for exact pose proof')
-        proofs.append({'id':identity,'source_sprite':events[identity]['sprite'],'source_frame':frame,'flip_x':bool(flip),'pose':pose,'native_tick':tick,'opaque_pixels_checked':checked,'dither':'shade-phase-0' if talked else 'event-art'})
+        proofs.append({'id':identity,'source_sprite':events[identity]['sprite'],'source_frame':frame,'flip_x':bool(flip),'pose':pose,'native_tick':tick,'opaque_pixels_checked':checked,'dither':'shade-phase-0' if pose_image or talked else 'event-art'})
     if not proofs:raise ProtocolError('no actual source poses qualified in first-world PNG')
     return {'method':'exact-source-opaque-RGBA','actors':proofs,'png_sha256':hashlib.sha256(Path(png).read_bytes()).hexdigest()}
 

@@ -8,12 +8,14 @@ import copy
 import hashlib
 import heapq
 import json
+import math
 import re
+from functools import lru_cache
 from pathlib import Path
 
 from tools.harness.brock_journey import (
     BrockJourney, CERULEAN_PHASES, FAMILIES, LEGACY_SEGMENTS, NaturalBlackout, PHASE_NAMES,
-    SourceGeometry, boolean_map,
+    SourceGeometry, boolean_map, route_blocks, training_lane,
 )
 from tools.harness.journeys import DIRECTIONS, lookup
 from tools.harness.parcel_journey import load_geometry, sequence, REVISION
@@ -52,6 +54,189 @@ FULL_BAG = ("potion", "superPotion", "hyperPotion", "maxPotion", "fullRestore",
             "revive", "maxRevive", "antidote", "burnHeal", "iceHeal", "awakening",
             "parlyzHeal", "fullHeal", "ether", "maxEther", "elixir", "maxElixir",
             "pokeBall", "greatBall", "ultraBall")
+# Gen 5 nature signs, specimenData.natures order. One boost and one cut.
+NATURE_SIGNS = (
+    (0, 0, 0, 0, 0), (1, -1, 0, 0, 0), (1, 0, 0, 0, -1), (1, 0, -1, 0, 0), (1, 0, 0, -1, 0),
+    (-1, 1, 0, 0, 0), (0, 0, 0, 0, 0), (0, 1, 0, 0, -1), (0, 1, -1, 0, 0), (0, 1, 0, -1, 0),
+    (-1, 0, 0, 0, 1), (0, -1, 0, 0, 1), (0, 0, 0, 0, 0), (0, 0, -1, 0, 1), (0, 0, 0, -1, 1),
+    (-1, 0, 1, 0, 0), (0, -1, 1, 0, 0), (0, 0, 1, 0, -1), (0, 0, 0, 0, 0), (0, 0, 1, -1, 0),
+    (-1, 0, 0, 1, 0), (0, -1, 0, 1, 0), (0, 0, 0, 1, -1), (0, 0, -1, 1, 0), (0, 0, 0, 0, 0),
+)
+NATURE_NAMES = (
+    "Hardy", "Lonely", "Brave", "Adamant", "Naughty", "Bold", "Docile", "Relaxed", "Impish", "Lax",
+    "Timid", "Hasty", "Serious", "Jolly", "Naive", "Modest", "Mild", "Quiet", "Bashful", "Rash",
+    "Calm", "Gentle", "Sassy", "Careful", "Quirky",
+)
+STAT_KEYS = ("atk", "def", "spa", "spd", "spe")
+SPECIES_BASES = {
+    "bellsprout": {"hp": 50, "atk": 75, "def": 35, "spa": 70, "spd": 30, "spe": 40},
+    "weepinbell": {"hp": 65, "atk": 90, "def": 50, "spa": 85, "spd": 45, "spe": 55},
+    "staryu": {"hp": 30, "atk": 45, "def": 55, "spa": 70, "spd": 55, "spe": 85},
+    "starmie": {"hp": 60, "atk": 75, "def": 85, "spa": 100, "spd": 85, "spe": 115},
+    "wartortle": {"hp": 59, "atk": 63, "def": 80, "spa": 65, "spd": 80, "spe": 58},
+}
+BLUE_IVS = {"hp": 16, "atk": 18, "def": 16, "spa": 16, "spd": 16, "spe": 16}
+ZERO_EVS = {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+# Misty's layers are {1, 3}. Layer 2, the one that prefers Harden, is off.
+# Water is 0.5 into grass, so Tackle (matchup 1) outscores Water Gun and
+# Bubble Beam. writeThird replaces Starmie's Harden with Bubble Beam, so
+# Harden is not a battle move. Both foes therefore use only Tackle.
+MISTY_FOES = (
+    {"species": "staryu", "level": 18, "moves": ("tackle", "waterGun"), "chosen": "tackle"},
+    {"species": "starmie", "level": 21, "moves": ("tackle", "waterGun", "bubbleBeam"), "chosen": "tackle"},
+)
+# Neutral, Adamant, Impish, Lax. Impish/Lax raise Defense. Adamant raises Attack.
+MISTY_NATURES = (0, 3, 8, 9)
+VINE_WHIP_PP = 15
+GRASS_MAPS = ("Route24", "Route25")
+
+
+def calc_stats(bases, level, ivs, evs, nature):
+    """IndividualStats.calculate plus Specimen.stat. Integer, matching Lua //."""
+    if nature not in range(25):
+        raise ProtocolError("invalid nature for a Misty projection: " + str(nature))
+
+    def core(base, iv, ev):
+        return ((2 * base + iv + (ev // 4)) * level) // 100
+
+    stats = {"maxHP": core(bases["hp"], ivs["hp"], evs["hp"]) + level + 10}
+    for index, key in enumerate(STAT_KEYS):
+        raw = core(bases[key], ivs[key], evs[key]) + 5
+        sign = NATURE_SIGNS[nature][index]
+        if sign == 1:
+            raw = raw * 110 // 100
+        elif sign == -1:
+            raw = raw * 90 // 100
+        stats[key] = raw
+    return stats
+
+
+def gen5_damage(level, power, atk, defense, roll, stab, effectiveness):
+    """calcDamage with no crit, weather, burn, or ability. Rolls are 85..100."""
+    base = math.floor(math.floor(math.floor(2 * level / 5 + 2) * power * atk / defense) / 50) + 2
+    damage = math.floor(base * roll / 100)
+    if stab:
+        damage = math.floor(damage * 1.5)
+    damage = math.floor(damage * effectiveness)
+    if effectiveness == 0:
+        return 0
+    return max(1, damage)
+
+
+def _roll_weights(level, power, atk, defense, stab, effectiveness):
+    weights = {}
+    for roll in range(85, 101):
+        damage = gen5_damage(level, power, atk, defense, roll, stab, effectiveness)
+        weights[damage] = weights.get(damage, 0) + 1
+    return tuple(sorted(weights.items()))
+
+
+def _win_fraction(player_hp, player_spe, player_hits, foes):
+    """Share of 85..100 roll pairs where Vine Whip KOs both before we faint.
+
+    A speed tie lets the foe move first. No potions and no crits. Out of
+    Vine Whip PP is a loss.
+    """
+    @lru_cache(maxsize=None)
+    def prob(index, foe_hp, my_hp, turn, swings):
+        if my_hp <= 0 or swings >= VINE_WHIP_PP:
+            return 0.0
+        if index >= len(foes):
+            return 1.0
+        if turn == 0:
+            total = 0.0
+            for damage, count in player_hits[index]:
+                left = foe_hp - damage
+                if left <= 0:
+                    if index + 1 >= len(foes):
+                        total += count
+                    else:
+                        nxt = 0 if player_spe > foes[index + 1]["spe"] else 1
+                        total += count * prob(index + 1, foes[index + 1]["hp"], my_hp, nxt, swings + 1)
+                else:
+                    total += count * prob(index, left, my_hp, 1, swings + 1)
+            return total / 16
+        total = 0.0
+        for damage, count in foes[index]["hits"]:
+            left = my_hp - damage
+            if left > 0:
+                total += count * prob(index, foe_hp, left, 0, swings)
+        return total / 16
+
+    first = 0 if player_spe > foes[0]["spe"] else 1
+    return prob(0, foes[0]["hp"], player_hp, first, 0)
+
+
+def _projected_species(species, level):
+    if species == "weepinbell":
+        return "weepinbell"
+    if species == "bellsprout" and level >= 21:
+        return "weepinbell"
+    if species == "bellsprout":
+        return "bellsprout"
+    raise ProtocolError("Misty plan requires the caught Bellsprout: " + str(species))
+
+
+def _move_for(level):
+    # Razor Leaf at 33 is the grass physical move the scorer would pick.
+    # Below that, Vine Whip outscores Acid and every status powder.
+    return ("razorLeaf", 55) if level >= 33 else ("vineWhip", 35)
+
+
+def misty_margin(species, level, ivs, evs, nature):
+    """90% table for one real Bellsprout at one level. Staryu is first."""
+    projected = _projected_species(species, level)
+    ours = calc_stats(SPECIES_BASES[projected], level, ivs, evs, nature)
+    move, power = _move_for(level)
+    rows = []
+    for foe in MISTY_FOES:
+        stats = calc_stats(SPECIES_BASES[foe["species"]], foe["level"], BLUE_IVS, ZERO_EVS, 0)
+        vine = _roll_weights(level, power, ours["atk"], stats["def"], True, 2.0)
+        tackle = _roll_weights(foe["level"], 50, stats["atk"], ours["def"], False, 1.0)
+        rows.append({
+            "species": foe["species"], "level": foe["level"], "moves": list(foe["moves"]),
+            "chosen_move": foe["chosen"], "hp": stats["maxHP"], "atk": stats["atk"],
+            "def": stats["def"], "spe": stats["spe"],
+            "tackle": [tackle[0][0], tackle[-1][0]],
+            "player_move": move, "player_damage": [vine[0][0], vine[-1][0]],
+        })
+    rates = {}
+    for foe_nature in MISTY_NATURES:
+        adjusted = []
+        vines = []
+        for foe in MISTY_FOES:
+            stats = calc_stats(SPECIES_BASES[foe["species"]], foe["level"], BLUE_IVS, ZERO_EVS, foe_nature)
+            tackle = _roll_weights(foe["level"], 50, stats["atk"], ours["def"], False, 1.0)
+            vine = _roll_weights(level, power, ours["atk"], stats["def"], True, 2.0)
+            adjusted.append({"hp": stats["maxHP"], "spe": stats["spe"], "hits": tackle})
+            vines.append(vine)
+        rates[NATURE_NAMES[foe_nature]] = _win_fraction(ours["maxHP"], ours["spe"], vines, adjusted)
+    return {
+        "level": level, "species": projected, "move": move, "stats": ours,
+        "foes": rows, "rates": rates,
+        "neutral_rate": rates["Hardy"], "minimum_rate": min(rates.values()),
+        "harden": "Starmie slot 3 is Bubble Beam; Harden is not in the battle",
+    }
+
+
+def bellsprout_plan(mon):
+    """Lowest level whose worst checked nature still wins 90% of the rolls."""
+    if not isinstance(mon, dict) or mon.get("species") not in ("bellsprout", "weepinbell"):
+        raise ProtocolError("Misty plan requires the caught Bellsprout")
+    individuals = mon.get("individuals") or {}
+    ivs, evs = individuals.get("ivs"), individuals.get("evs")
+    nature = mon.get("nature_id")
+    if not isinstance(ivs, dict) or not isinstance(evs, dict) or type(nature) is not int:
+        raise ProtocolError("caught Bellsprout is missing IVs, EVs, or nature")
+    chosen = None
+    for level in range(mon["level"], 41):
+        margin = misty_margin(mon["species"], level, ivs, evs, nature)
+        if margin["minimum_rate"] >= 0.9:
+            chosen = margin
+            break
+    if chosen is None:
+        raise ProtocolError("no Bellsprout level through 40 wins 90% of Misty rolls without a Potion")
+    return chosen
 
 
 def cerulean_resume(prior):
@@ -526,8 +711,11 @@ class CeruleanJourney(BrockJourney):
             "pewter-side-center": self._phase_pewter_side_center,
             "moon-rocket": self._phase_moon_rocket,
             "moon-fossil": self._phase_moon_fossil,
-            "cerulean-center": self._phase_cerulean_center,
             "nugget-rival": self._phase_nugget_rival,
+            "cerulean-mart": self._phase_cerulean_mart,
+            "catch-bellsprout": self._phase_catch_bellsprout,
+            "cerulean-center": self._phase_cerulean_center,
+            "bellsprout-grind": self._phase_bellsprout_grind,
             "misty": self._phase_misty,
         }.get(name)
         if method is None:
@@ -568,22 +756,220 @@ class CeruleanJourney(BrockJourney):
         self.fossil_exclusion()
         self.checkpoint("cerulean-fossil-choice")
 
-    def _phase_cerulean_center(self):
-        self.travel(self.zone("CeruleanCity"))
-        self.heal_here("CeruleanPokecenter")
-        self.stock_up("CeruleanMart")
+    def _bellsprout_index(self):
+        matches = [i for i, mon in enumerate(self.party(), 1) if mon.get("species") in ("bellsprout", "weepinbell")]
+        if len(matches) > 1:
+            raise ProtocolError("more than one Bellsprout in the party")
+        return matches[0] if matches else None
+
+    def _require_vine_whip(self, mon):
+        moves = mon.get("moves") or []
+        if "vineWhip" in moves:
+            return
+        if mon.get("level", 0) >= 33 and "razorLeaf" in moves:
+            return
+        raise ProtocolError("caught Bellsprout has no Vine Whip")
+
+    def _lead_bellsprout(self):
+        index = self._bellsprout_index()
+        if index is None:
+            raise ProtocolError("the party has no Bellsprout")
+        if index != 1:
+            self.field_swap(index, 1)
+        self._require_vine_whip(self.party()[0])
+        return self.party()[0]
+
+    def _block_trainers(self):
+        defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
+        self._route_blocks = route_blocks(self.models, self.source_trainers.values(), defeated)
+
+    def _store_plan(self, plan):
+        self._misty_plan = plan
+        self.summary["misty_plan"] = plan
+
+    def _plan_for(self, mon):
+        individuals = mon.get("individuals") or {}
+        signature = (
+            mon.get("species"), mon.get("level"), mon.get("nature_id"),
+            json.dumps(individuals.get("ivs"), sort_keys=True),
+            json.dumps(individuals.get("evs"), sort_keys=True),
+        )
+        if signature == getattr(self, "_plan_signature", None) and isinstance(getattr(self, "_misty_plan", None), dict):
+            return self._misty_plan
+        plan = bellsprout_plan(mon)
+        self._plan_signature = signature
+        self._store_plan(plan)
+        return plan
+
+    def _on_grass_map(self):
+        return self.state.get("zone_id") in {self.zone(name) for name in GRASS_MAPS}
+
+    def _path_error(self, error):
+        text = str(error)
+        return "no bounded" in text or "no source-valid" in text or "no reachable" in text
+
+    def _reach_grass(self):
+        """Route 24, then Route 25. A missing lane is not a reason to fight."""
+        self._block_trainers()
+        for name in GRASS_MAPS:
+            zone = self.zone(name)
+            if self.state.get("zone_id") != zone:
+                try:
+                    self.travel(zone)
+                except ProtocolError as error:
+                    if self._path_error(error):
+                        continue
+                    raise
+            if self.state.get("zone_id") != zone:
+                continue
+            try:
+                return training_lane(self.model(), self.position(), self.occupied())
+            except ProtocolError as error:
+                if str(error) != "no reachable reciprocal source grass lane":
+                    raise
+        raise ProtocolError("no grass lane outside trainer sight on Route 24 or 25")
+
+    def _needs_center(self, mon):
+        return mon["hp"] * 2 <= mon["maxHP"] or mon.get("status") not in (None, "none")
+
+    def _grass_until(self, done, capture):
+        self._wild_only = True
+        self._suppress_medicine = True
+        self._allowed_trainer = None
+        self._block_trainers()
+        lane = None
+        visits = 0
+        try:
+            while not done():
+                self.segment_gate(battle=True)
+                if len(self.summary["training"]) >= self.config.get("max_training_battles", 256):
+                    raise ProtocolError("real training budget exhausted before target")
+                if self._needs_center(self.party()[0]):
+                    self.training_mode = None
+                    self.heal_here("CeruleanPokecenter")
+                    lane = None
+                if capture and self.quantity("pokeBall") <= 0:
+                    raise ProtocolError("Poké Balls ran out before a Bellsprout was caught")
+                if not self._on_grass_map() or lane is None:
+                    lane = self._reach_grass()
+                if capture:
+                    self.capture_pending = True
+                    self._catch_species = "bellsprout"
+                    self.training_mode = "capture"
+                else:
+                    self.training_mode = "train"
+                goal = lane[1] if self.position() == lane[0] else lane[0]
+                self.navigate(goal)
+                visits += 1
+                if visits > self.config.get("max_steps", 5000):
+                    raise ProtocolError("grass traversal bound exhausted")
+        finally:
+            self.training_mode = None
+            self.capture_pending = False
+            self._catch_species = None
+            self._wild_only = False
+            self._suppress_medicine = False
+
+    def battle_preparation_action(self, battle, options):
+        species = getattr(self, "_catch_species", None)
+        if species and self.training_mode == "capture" and battle.get("trainerName") is None:
+            enemy = (battle.get("enemy") or {}).get("species")
+            if enemy != species:
+                self.flee()
+                self.capture_escape = True
+                return True
+        return super().battle_preparation_action(battle, options)
 
     def _phase_nugget_rival(self):
         if not self.defeated(BRIDGE_RIVAL):
             self.fight(BRIDGE_RIVAL)
 
+    def _phase_cerulean_mart(self):
+        # Balls for the Bellsprout. stock_up stays the antidote and potion buy.
+        target = 10
+        zone = self.zone("CeruleanMart")
+        clerk = zone + ":objects:1"
+        self.require_shop_stock(clerk, "pokeBall")
+        price = self.export["shops"][clerk]["prices"]["pokeBall"]
+        if self.quantity("pokeBall") >= target:
+            return
+        self.travel(zone)
+        count = min(target - self.quantity("pokeBall"), self.inventory()["money"] // price)
+        if count:
+            self.buy_item(clerk, "pokeBall", count, price)
+        if self.quantity("pokeBall") < 1:
+            raise ProtocolError("observed money cannot buy a Poké Ball")
+
+    def _phase_catch_bellsprout(self):
+        if self._bellsprout_index():
+            self._lead_bellsprout()
+            return
+        if self.quantity("pokeBall") < 1:
+            raise ProtocolError("Poké Balls are required to catch a Bellsprout")
+        if len(self.party()) >= 6:
+            raise ProtocolError("party is full; cannot catch a Bellsprout")
+
+        def done():
+            return self._bellsprout_index() is not None and not self.capture_pending
+
+        self._grass_until(done, capture=True)
+        self._lead_bellsprout()
+
+    def _phase_cerulean_center(self):
+        # The 90% table uses the healed Bellsprout that was just caught.
+        self.travel(self.zone("CeruleanCity"))
+        self.heal_here("CeruleanPokecenter")
+        mon = self._lead_bellsprout()
+        plan = self._plan_for(mon)
+        if plan["minimum_rate"] < 0.9:
+            raise ProtocolError("Bellsprout plan is under 90%")
+        self.checkpoint("cerulean-bellsprout-plan")
+
+    def _phase_bellsprout_grind(self):
+        mon = self._lead_bellsprout()
+        plan = self._plan_for(mon)
+        if mon["level"] >= plan["level"]:
+            return
+
+        def done():
+            lead = self.party()[0]
+            if lead.get("species") not in ("bellsprout", "weepinbell"):
+                raise ProtocolError("Bellsprout left the lead during the grind")
+            fresh = self._plan_for(lead)
+            return lead["level"] >= fresh["level"]
+
+        self._grass_until(done, capture=False)
+
     def _phase_misty(self):
-        if not self.defeated(MISTY):
-            self.fight(MISTY)
-        if not all(self.flag(flag) for flag in ("BADGE_CASCADE", "EVENT_BEAT_MISTY", "EVENT_GOT_TM11")) or self.quantity("tm11") != 1:
-            raise ProtocolError("Misty source badge/TM11 transaction incomplete")
-        self.repeat_trainer(MISTY)
-        self.checkpoint("cerulean-misty-badge-tm11")
+        # Other gym trainers stay optional. Their sight stays blocked, so a
+        # path that only exists by fighting them stops here.
+        self._block_trainers()
+        mon = self._lead_bellsprout()
+        if mon["hp"] != mon["maxHP"] or mon.get("status") not in (None, "none") or mon.get("pp") != mon.get("maxPP"):
+            self.heal_here("CeruleanPokecenter")
+            mon = self._lead_bellsprout()
+        plan = self._plan_for(mon)
+        if mon["level"] < plan["level"] or plan["minimum_rate"] < 0.9:
+            raise ProtocolError("Misty requires the 90% Bellsprout level from the center save")
+        self._suppress_medicine = True
+        self._wild_only = True
+        self._allowed_trainer = MISTY
+        try:
+            if not self.defeated(MISTY):
+                try:
+                    self.fight(MISTY)
+                except ProtocolError as error:
+                    if self._path_error(error):
+                        raise ProtocolError("no path to Misty outside the other gym trainers' sight") from error
+                    raise
+            if not all(self.flag(flag) for flag in ("BADGE_CASCADE", "EVENT_BEAT_MISTY", "EVENT_GOT_TM11")) or self.quantity("tm11") != 1:
+                raise ProtocolError("Misty source badge/TM11 transaction incomplete")
+            self.repeat_trainer(MISTY)
+            self.checkpoint("cerulean-misty-badge-tm11")
+        finally:
+            self._suppress_medicine = False
+            self._wild_only = False
+            self._allowed_trainer = None
 
     def save(self, label=None):
         if self.config.get("segment") == "brock":
@@ -746,6 +1132,9 @@ class CeruleanJourney(BrockJourney):
 
     def battle(self, name, strategy="attack", expected=None):
         trainer_id = lookup(self.state, "event.id")
+        if getattr(self, "_wild_only", False) and lookup(self.state, "battle.trainerName"):
+            if trainer_id != getattr(self, "_allowed_trainer", None):
+                raise ProtocolError("wild-only stretch started a trainer battle: " + str(trainer_id))
         if self.stage == "cerulean" and lookup(self.state, "battle.trainerName"):
             definition = self.source_trainers.get(trainer_id)
             observed = lookup(self.state, "event.trainer.definition")
