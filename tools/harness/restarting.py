@@ -405,12 +405,17 @@ def check_owner(owner, data):
 
 
 def stop_owned(process, owner, data):
-    """Only a Popen handle created by this job is signalled; confirm exit."""
+    """SIGTERM, then wait for docker stop. SIGKILL only after that wait.
+
+    The capped launcher handles SIGTERM with docker stop -t 2 and docker rm.
+    A 3s wait expired on the fat slices and the following SIGKILL was return -9.
+    """
     check_owner(owner, data)
     if process.poll() is None:
+        from tools.harness.run import SIMULATOR_SHUTDOWN_SECONDS
         process.terminate()
         try:
-            process.wait(timeout=3)
+            process.wait(timeout=SIMULATOR_SHUTDOWN_SECONDS)
         except subprocess.TimeoutExpired:
             process.kill()
             try:
@@ -1910,6 +1915,11 @@ def run(args, scenario, metadata, output, data, owner, runner):
                         sequence = client.sequence
                         record['last_sequence'] = sequence
                         record['status'] = 'quiescent'; publish()
+                        # Freeze the rate before docker stop. Samples taken while
+                        # the container is exiting can zero the first segment.
+                        rate_samples = list(guard.samples) if guard is not None else ()
+                        if guard is not None:
+                            guard.stop.set()
                         record['returncode'] = stop_owned(process, owner, data)
                         record['status'] = 'exited'
                         prior_pid = process.pid
@@ -1920,11 +1930,11 @@ def run(args, scenario, metadata, output, data, owner, runner):
                         if guard is not None and guard.peak_bytes:
                             record['simulator_memory_bytes'] = guard.peak_bytes
                         if guard is not None:
-                            measured = bytes_per_minute(guard.samples)
+                            measured = bytes_per_minute(rate_samples)
                             if measured is not None:
                                 record['bytes_per_minute'] = measured
                                 record['mib_per_minute'] = round(measured / (1024 * 1024), 3)
-                            remember_segment_rate(output, guard.samples, generation)
+                            remember_segment_rate(output, rate_samples, generation)
                         atomic_json(evidence / 'process.json', record); publish()
                         unexpected_streak = 0
                         if route_done:

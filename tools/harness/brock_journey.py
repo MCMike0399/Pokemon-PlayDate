@@ -396,6 +396,239 @@ class SourceGeometry(Geometry):
         raise ProtocolError(f'no source-valid Brock path in {self.name}: {origin}->{sorted(goals)}')
 
 
+_FACING_DELTA = {'UP': (0, -1), 'DOWN': (0, 1), 'LEFT': (-1, 0), 'RIGHT': (1, 0)}
+
+
+def project_warp_arrival(models, zone_id, event, doors):
+    """Where this source warp lands. The target map has to be loaded."""
+    destination = event['destination']
+    constant = destination.get('map')
+    if destination['kind'] == 'last_outdoor_map':
+        gates = {MAPS['ViridianForestSouthGate'], MAPS['ViridianForestNorthGate']}
+        constant = 'ROUTE_2' if zone_id in gates else 'PEWTER_CITY' if str(zone_id).startswith('pokered:PEWTER_') else 'VIRIDIAN_CITY'
+    target = next((model for model in models.values() if getattr(model, 'source_data', {}).get('source_map_constant') == constant), None)
+    if target is None:
+        raise ProtocolError('unsupported source warp: ' + str(constant))
+    try:
+        arrival = target.events['warps'][destination['warp_index'] - 1]
+    except (IndexError, KeyError, TypeError) as error:
+        raise ProtocolError('source warp arrival missing') from error
+    x, y = arrival['x'], arrival['y']
+    tileset = target.source_data['tileset']['constant']
+    if target.feet[y][x] in (doors or {}).get(tileset, []):
+        y += 1
+    if not target.inside((x, y)) or target.collision[y][x]:
+        raise ProtocolError('source warp arrival blocked')
+    return target.name, (x, y)
+
+
+def project_slice_edge(models, zone_id, point, direction, model=None):
+    """Source connection arrival, or None when this edge has no slice header.
+
+    Horizontal connections stay unimplemented. A missing target map is an
+    error so a live cross does not fall through to a different seam.
+    The lab publishes pokered:OAKS_LAB while its grid is stored as oaks_lab,
+    so a live cross passes the model it already resolved.
+    """
+    if model is None:
+        model = models[zone_id]
+    cardinal = {'up': 'north', 'down': 'south', 'left': 'west', 'right': 'east'}[direction]
+    header = next((row for row in getattr(model, 'source_data', {}).get('connections', []) if row['direction'] == cardinal), None)
+    if not header or header['target_header'] not in ALL_NAMES:
+        return None
+    target_id = ALL_NAMES[header['target_header']]
+    if target_id not in models:
+        raise ProtocolError('source connection target is not loaded')
+    target = models[target_id]
+    if direction not in {'up', 'down'}:
+        raise ProtocolError('bounded slice has no implemented horizontal connection')
+    if point[1] != (0 if direction == 'up' else model.height - 1):
+        raise ProtocolError('connection requires real edge cell')
+    arrival = (point[0] + header['entry_lateral_adjustment_cells'], target.height - 1 if direction == 'up' else 0)
+    if not target.inside(arrival) or target.collision[arrival[1]][arrival[0]]:
+        raise ProtocolError('source connection target blocked')
+    return target_id, arrival
+
+
+def route_blocks(models, trainers, defeated):
+    """Object tiles, plus sight of trainers that are still active.
+
+    A defeated trainer keeps the tile he stands on and loses his sight line,
+    so a beaten forest Bug Catcher does not start another battle.
+    """
+    defeated = set(defeated or ())
+    blocked = {zone: {(event['x'], event['y']) for event in model.events.get('objects', [])} for zone, model in models.items()}
+    for trainer in trainers or ():
+        model = models.get(trainer.get('map_id'))
+        if model is None:
+            continue
+        tile = (trainer['x'] + getattr(model, 'padding', 0), trainer['y'])
+        if model.inside(tile):
+            blocked[model.name].add(tile)
+        if trainer.get('id') in defeated or trainer.get('talk_only'):
+            continue
+        span = trainer.get('sight_range_cells') or 0
+        delta = _FACING_DELTA.get(trainer.get('facing_source'))
+        if type(span) is not int or isinstance(span, bool) or span <= 0 or delta is None:
+            continue
+        for distance in range(1, span + 1):
+            cell = (tile[0] + delta[0] * distance, tile[1] + delta[1] * distance)
+            if not model.inside(cell) or model.collision[cell[1]][cell[0]]:
+                break
+            blocked[model.name].add(cell)
+    return blocked
+
+
+def _portal_costs(model, origin, tiles, occupied):
+    """Cost to step onto each portal. A warp tile can be entered, not crossed."""
+    tiles = set(tiles)
+    warp_goals = tiles & model.warps
+    occupied = set(occupied)
+    blocked = occupied | model.warps | model.signs
+    blocked.discard(origin)
+    queue, cost, found = [(0, origin)], {origin: 0}, {}
+    if origin in tiles:
+        found[origin] = 0
+    while queue and len(found) < len(tiles):
+        distance, point = heapq.heappop(queue)
+        if distance != cost[point]:
+            continue
+        for direction, (dx, dy) in DIRECTIONS.items():
+            step = model.terrain_step(point, direction)
+            if step is None:
+                continue
+            if step.kind == 'ledge' and (point[0] + dx, point[1] + dy) in occupied:
+                continue
+            dest = step.destination
+            entering = dest in warp_goals and dest != origin
+            if dest in blocked and not entering:
+                continue
+            step_cost = distance + (2 if step.kind == 'ledge' else 1) + 8 * int(model.grass[dest[1]][dest[0]])
+            if dest in tiles and step_cost < found.get(dest, float('inf')):
+                found[dest] = step_cost
+            if entering or step_cost >= cost.get(dest, float('inf')):
+                continue
+            cost[dest] = step_cost
+            heapq.heappush(queue, (step_cost, dest))
+    return found
+
+
+def _map_portals(models, zone, origin, occupied, doors):
+    """Warp and connection exits reachable without crossing another warp."""
+    model = models[zone]
+    blocks = occupied.get(zone, ())
+    candidates = []
+    for event in model.events.get('warps', []):
+        tile = (event['x'], event['y'])
+        try:
+            arrival = project_warp_arrival(models, zone, event, doors)
+        except ProtocolError:
+            continue
+        if arrival is None or arrival == (zone, origin):
+            continue
+        candidates.append((tile, {'kind': 'warp', 'from_zone': zone, 'tile': tile, 'event_id': event['id'], 'to_zone': arrival[0], 'arrival': arrival[1]}))
+    for direction, cardinal in (('up', 'north'), ('down', 'south')):
+        if not any(row.get('direction') == cardinal for row in getattr(model, 'source_data', {}).get('connections', [])):
+            continue
+        y = 0 if direction == 'up' else model.height - 1
+        for x in range(model.width):
+            if model.collision[y][x]:
+                continue
+            tile = (x, y)
+            try:
+                arrival = project_slice_edge(models, zone, tile, direction)
+            except ProtocolError:
+                continue
+            if arrival is None or arrival == (zone, origin):
+                continue
+            candidates.append((tile, {'kind': 'cross', 'from_zone': zone, 'tile': tile, 'direction': direction, 'to_zone': arrival[0], 'arrival': arrival[1]}))
+    if not candidates:
+        return []
+    costs = _portal_costs(model, origin, {tile for tile, _leg in candidates}, blocks)
+    ready = []
+    for tile, leg in candidates:
+        if tile in costs:
+            ready.append((costs[tile], leg))
+    return ready
+
+
+def plan_cross_map(models, start_zone, start, goal_zone, goals=None, trainers=(), defeated=(), doors=None):
+    """Legs from a tile to a map. Each leg is one warp or one connection edge.
+
+    The single-map walker still treats other warps as walls. This search only
+    steps onto one warp or edge, then continues from the arrival the source
+    header names.
+    """
+    if start_zone not in models or goal_zone not in models:
+        raise ProtocolError('cross-map route map is not loaded')
+    start, doors = tuple(start), doors or {}
+    goal_cells = None if goals is None else {tuple(cell) for cell in goals}
+    if not models[start_zone].inside(start):
+        raise ProtocolError('cross-map route starts outside ' + start_zone)
+    occupied = route_blocks(models, trainers, defeated)
+
+    def inside_goal(zone, cell):
+        if zone != goal_zone:
+            return False
+        if goal_cells is None or cell in goal_cells:
+            return True
+        allow = set(goal_cells) & models[zone].warps
+        try:
+            models[zone].path(cell, goal_cells, occupied.get(zone, ()), allow_warps=allow)
+        except ProtocolError as error:
+            if str(error).startswith('no source-valid '):
+                return False
+            raise
+        return True
+
+    if inside_goal(start_zone, start):
+        return []
+    queue, best, previous, depth = [(0, (start_zone, start))], {(start_zone, start): 0}, {}, {(start_zone, start): 0}
+    reached = {start_zone}
+    while queue:
+        if len(best) > 48:
+            raise ProtocolError('cross-map route expanded too many maps from ' + start_zone)
+        total, key = heapq.heappop(queue)
+        if total != best.get(key):
+            continue
+        zone, cell = key
+        if inside_goal(zone, cell):
+            legs = []
+            while key in previous:
+                key, leg = previous[key]
+                legs.append(leg)
+            return list(reversed(legs))
+        for step_cost, leg in _map_portals(models, zone, cell, occupied, doors):
+            nxt = (leg['to_zone'], leg['arrival'])
+            candidate = total + step_cost + 1
+            if candidate < best.get(nxt, float('inf')):
+                best[nxt] = candidate
+                previous[nxt] = (key, leg)
+                depth[nxt] = depth[key] + 1
+                reached.add(leg['to_zone'])
+                heapq.heappush(queue, (candidate, nxt))
+    dead = max(depth, key=depth.get)
+    unresolved = {}
+    for zone in reached:
+        for event in models[zone].events.get('warps', []):
+            try:
+                project_warp_arrival(models, zone, event, doors)
+            except ProtocolError as error:
+                unresolved.setdefault(zone, str(error))
+                break
+    stuck = next((zone for zone in sorted(unresolved) if zone != start_zone), None)
+    if stuck is None:
+        where = f'missing leg at {dead[0]} {dead[1]}'
+    else:
+        where = f'missing leg at {stuck}: {unresolved[stuck]}'
+    outgoing = sorted({leg['to_zone'] for _cost, leg in _map_portals(models, dead[0], dead[1], occupied, doors)})
+    names = ', '.join(sorted(reached))
+    exits = ', '.join(outgoing) if outgoing else 'none'
+    raise ProtocolError(
+        f'no cross-map route from {start_zone} {start} to {goal_zone}; '
+        f'{where}; reached [{names}]; outgoing maps: {exits}')
+
+
 def load_models(build, require_authored=True):
     build=Path(build);models=load_geometry(build, require_authored=require_authored);manifest=json.loads((build/'source-manifest.json').read_text())
     def read(relative):
@@ -812,17 +1045,10 @@ class BrockJourney(ParcelJourney):
         zone=self.state['zone_id'];point=self.position()
         if zone=='pallet_town' and direction=='up' and point[1]==0 and point[0] in (9,10):
             return project_connection(self.models,zone,point,direction)
-        model=self.model();source=getattr(model,'source_data',{})
-        cardinal={'up':'north','down':'south','left':'west','right':'east'}
-        header=next((c for c in source.get('connections',[])if c['direction']==cardinal[direction]),None)
-        if header and header['target_header']in ALL_NAMES:
-            target_id=ALL_NAMES[header['target_header']];target=self.models[target_id]
-            if direction not in {'up','down'}:raise ProtocolError('bounded slice has no implemented horizontal connection')
-            if point[1]!=(0 if direction=='up'else model.height-1):raise ProtocolError('connection requires real edge cell')
-            target_point=(point[0]+header['entry_lateral_adjustment_cells'],target.height-1 if direction=='up'else 0)
-            if not target.inside(target_point)or target.collision[target_point[1]][target_point[0]]:raise ProtocolError('source connection target blocked')
-            return target_id,target_point
-        return project_connection(self.models,self.state['zone_id'],point,direction)
+        projected=project_slice_edge(self.models,zone,point,direction,model=self.model())
+        if projected is not None:
+            return projected
+        return project_connection(self.models,zone,point,direction)
 
     def cross(self,direction,zone,destination):
         # The door label stays pallet_town. Story doors publish that id.
@@ -833,15 +1059,7 @@ class BrockJourney(ParcelJourney):
         self.require(zone_id=arrival_zone_id(zone,destination,origin=before),**{'player.x':destination[0],'player.y':destination[1]})
 
     def warp_projection(self,event):
-        destination=event['destination'];constant=destination.get('map')
-        if destination['kind']=='last_outdoor_map':
-            constant='ROUTE_2'if self.state['zone_id']in {MAPS['ViridianForestSouthGate'],MAPS['ViridianForestNorthGate']}else 'PEWTER_CITY'if self.state['zone_id'].startswith('pokered:PEWTER_')else 'VIRIDIAN_CITY'
-        target=next((m for m in self.models.values()if getattr(m,'source_data',{}).get('source_map_constant')==constant),None)
-        if target is None:raise ProtocolError('unsupported source warp: '+str(constant))
-        arrival=target.events['warps'][destination['warp_index']-1];x,y=arrival['x'],arrival['y']
-        if target.feet[y][x]in self.doors.get(target.source_data['tileset']['constant'],[]):y+=1
-        if not target.inside((x,y))or target.collision[y][x]:raise ProtocolError('source warp arrival blocked')
-        return target.name,(x,y)
+        return project_warp_arrival(self.models,self.state['zone_id'],event,self.doors)
 
     def warp(self,target_id,event_id=None):
         candidates=[]
@@ -949,8 +1167,9 @@ class BrockJourney(ParcelJourney):
         if mon['hp']*3<mon['maxHP']*2 or mon['status']not in {'none',None}or damage_pp<8:
             original=self.state['zone_id'];point=self.position()
             if original==MAPS['ViridianForest']:
-                self.warp(MAPS['ViridianForestSouthGate']);self.warp(MAPS['Route2']);self.navigate((8,71));self.cross('down',PARCEL_NAMES['ViridianCity'],(18,0))
-                self.center(PARCEL_NAMES['ViridianCity']);self.navigate((18,0));self.cross('up',MAPS['Route2'],(8,71));self.warp(MAPS['ViridianForestSouthGate']);self.warp(original)
+                self.follow_route(PARCEL_NAMES['ViridianCity'])
+                self.center(PARCEL_NAMES['ViridianCity'])
+                self.follow_route(original,{point})
             elif original==MAPS['PewterGym']:
                 self.warp(MAPS['PewterCity']);self.center(MAPS['PewterCity']);self.warp(original)
             else:raise ProtocolError('no reviewed real-input Center recovery from current map')
@@ -1015,6 +1234,9 @@ class BrockJourney(ParcelJourney):
                     x,y=motion.get(prefix+'_x'),motion.get(prefix+'_y')
                     if type(x)is not int or type(y)is not int:raise ProtocolError('native moving NPC reservation coordinates required')
                     cells.add((x,y))
+        extra=getattr(self,'_route_blocks',None)
+        if extra:
+            cells.update(extra.get(self.state.get('zone_id'),()))
         return cells
 
     def starter_index(self):
@@ -1135,23 +1357,26 @@ class BrockJourney(ParcelJourney):
     def reach_training_zone(self,zone):
         current=self.state['zone_id']
         if current==zone:return
-        if current==PARCEL_NAMES['ViridianCity']:
-            self.navigate((18,0));self.cross('up',MAPS['Route2'],(8,71))
-        elif current==MAPS['PewterCity']:
-            self.navigate((18,35));self.cross('down',MAPS['Route2'],(8,0))
-        elif current==MAPS['PewterGym']:
-            self.warp(MAPS['PewterCity']);self.reach_training_zone(zone);return
-        if zone==MAPS['ViridianForest']:
-            gate=MAPS['ViridianForestNorthGate']if self.position()[1]<36 else MAPS['ViridianForestSouthGate']
-            self.warp(gate);self.warp(zone)
-        elif self.state['zone_id']!=zone:raise ProtocolError('unsupported real training recovery path')
+        known={PARCEL_NAMES['ViridianCity'],MAPS['PewterCity'],MAPS['PewterGym'],MAPS['Route2'],MAPS['ViridianForest'],MAPS['ViridianForestSouthGate'],MAPS['ViridianForestNorthGate']}
+        if current not in known or zone not in {MAPS['Route2'],MAPS['ViridianForest']}:
+            raise ProtocolError('unsupported real training recovery path')
+        if current not in self.models or zone not in self.models:
+            raise ProtocolError('unsupported real training recovery path')
+        self.follow_route(zone)
 
     def training_center(self,replenish=False):
         zone=self.state['zone_id'];self.training_mode=None
-        if zone==MAPS['ViridianForest']:self.warp(MAPS['ViridianForestSouthGate']);self.warp(MAPS['Route2'])
+        city=PARCEL_NAMES['ViridianCity']
+        reviewed={MAPS['ViridianForest'],MAPS['Route2'],MAPS['ViridianForestSouthGate'],MAPS['ViridianForestNorthGate'],city}
+        if zone not in reviewed:raise ProtocolError('training Center route left reviewed slice')
+        # A model-less double still walks the south edge. Live maps plan across warps.
+        if city in self.models and zone in self.models and zone!=city:
+            self.follow_route(city)
+        elif zone==MAPS['ViridianForest']:
+            self.warp(MAPS['ViridianForestSouthGate']);self.warp(MAPS['Route2'])
         if self.state['zone_id']==MAPS['Route2']:
-            self.navigate((8,71));self.cross('down',PARCEL_NAMES['ViridianCity'],(18,0))
-        if self.state['zone_id']!=PARCEL_NAMES['ViridianCity']:raise ProtocolError('training Center route left reviewed slice')
+            self.navigate((8,71));self.cross('down',city,(18,0))
+        if self.state['zone_id']!=city:raise ProtocolError('training Center route left reviewed slice')
         self.center(PARCEL_NAMES['ViridianCity'])
         primary=self.starter_index()
         if self.party()[primary-1]['hp']>0 and lookup(self.state,'session.party.active')!=primary:
@@ -1200,11 +1425,46 @@ class BrockJourney(ParcelJourney):
         self.summary['preparation']={'starter':self.starter,'level_target':level,'party':self.party(),'training_battles':len(self.summary['training']),'training_limit':self.config.get('max_training_battles',256)}
         self.checkpoint('prepared-level-'+str(level))
 
+    def follow_route(self,zone,goals=None):
+        """Walk one source leg at a time, then plan the next from the arrival."""
+        if goals is not None:
+            goals={tuple(cell) for cell in goals}
+        defeated={trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
+        self._route_blocks=route_blocks(self.models,self.source_trainers.values(),defeated)
+        try:
+            for _ in range(12):
+                here=self.state['zone_id']
+                if here==zone and (not goals or self.position() in goals):
+                    return
+                plan=plan_cross_map(self.models,here,self.position(),zone,goals,trainers=self.source_trainers.values(),defeated=defeated,doors=self.doors)
+                if not plan:
+                    if goals:
+                        self.navigate(goals)
+                    return
+                self._take_leg(plan[0])
+            raise ProtocolError('cross-map route exceeded leg bound')
+        finally:
+            self._route_blocks={}
+
+    def _take_leg(self,leg):
+        if self.state['zone_id']!=leg['from_zone']:
+            raise ProtocolError('cross-map leg left '+leg['from_zone'])
+        if leg['kind']=='warp':
+            self.warp(leg['to_zone'],event_id=leg['event_id'])
+            arrival=leg['arrival']
+            self.require(zone_id=leg['to_zone'],**{'player.x':arrival[0],'player.y':arrival[1]})
+        elif leg['kind']=='cross':
+            if self.position()!=leg['tile']:
+                self.navigate(leg['tile'])
+            self.cross(leg['direction'],leg['to_zone'],leg['arrival'])
+        else:
+            raise ProtocolError('unknown cross-map leg')
+
     def return_to_pewter(self):
-        if self.state['zone_id']==MAPS['ViridianForest']:
-            self.warp(MAPS['ViridianForestNorthGate']);self.warp(MAPS['Route2'])
-        if self.state['zone_id']==MAPS['Route2']:
-            self.navigate((8,0));self.cross('up',MAPS['PewterCity'],(18,35))
+        allowed={MAPS['ViridianForest'],MAPS['ViridianForestSouthGate'],MAPS['ViridianForestNorthGate'],MAPS['Route2'],MAPS['PewterCity']}
+        if self.state['zone_id'] not in allowed:
+            raise ProtocolError('unsupported real return to Pewter')
+        self.follow_route(MAPS['PewterCity'])
         if self.state['zone_id']!=MAPS['PewterCity']:raise ProtocolError('unsupported real return to Pewter')
         self.center(MAPS['PewterCity'])
 

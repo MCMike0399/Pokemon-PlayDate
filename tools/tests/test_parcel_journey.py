@@ -1451,6 +1451,118 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertEqual(visits[-1][0], (29, 13))
         self.assertEqual(city.collision[7][14], 1)
 
+    def _route_models(self):
+        from tools.harness.brock_journey import MAPS, SourceGeometry
+        root = Path(__file__).resolve().parents[2] / 'Source' / 'data' / 'pewterSlice'
+        compact = json.loads((root / 'compact.json').read_text())
+        doors = json.loads((root / 'doors.json').read_text())['tilesets']
+        trainers = json.loads((root / 'trainers.json').read_text())['trainers']
+        models = {}
+        for name in ('Route2', 'ViridianForest', 'ViridianForestSouthGate', 'ViridianForestNorthGate', 'PewterCity'):
+            data = json.loads((root / (name + '.json')).read_text())
+            models[data['id']] = SourceGeometry.imported(data, compact['maps'][name])
+        return models, doors, trainers
+
+    def test_route2_south_plans_through_the_forest_gates_to_pewter(self):
+        from tools.harness.brock_journey import FOREST, MAPS, plan_cross_map, project_slice_edge
+        models, doors, trainers = self._route_models()
+        plan = plan_cross_map(
+            models, MAPS['Route2'], (8, 49), MAPS['PewterCity'],
+            trainers=trainers, defeated=FOREST, doors=doors)
+        self.assertEqual([leg['to_zone'] for leg in plan], [
+            MAPS['ViridianForestSouthGate'], MAPS['ViridianForest'],
+            MAPS['ViridianForestNorthGate'], MAPS['Route2'], MAPS['PewterCity'],
+        ])
+        self.assertEqual([leg['kind'] for leg in plan], ['warp', 'warp', 'warp', 'warp', 'cross'])
+        route = models[MAPS['Route2']]
+        south = { (event['x'], event['y']) for event in route.events['warps']
+                  if event['destination'].get('map') == 'VIRIDIAN_FOREST_SOUTH_GATE' }
+        north = { (event['x'], event['y']) for event in route.events['warps']
+                  if event['destination'].get('map') == 'VIRIDIAN_FOREST_NORTH_GATE' }
+        self.assertIn(plan[0]['tile'], south)
+        self.assertTrue(plan[3]['arrival'] in north or (plan[3]['arrival'][0], plan[3]['arrival'][1] - 1) in north)
+        self.assertEqual(plan[-1]['direction'], 'up')
+        self.assertEqual(plan[-1]['tile'][1], 0)
+        self.assertEqual(
+            project_slice_edge(models, plan[-1]['from_zone'], plan[-1]['tile'], 'up'),
+            (MAPS['PewterCity'], plan[-1]['arrival']))
+
+    def test_missing_forest_leg_names_the_gate_it_cannot_leave(self):
+        from tools.harness.brock_journey import FOREST, MAPS, plan_cross_map
+        models, doors, trainers = self._route_models()
+        gate = models[MAPS['ViridianForestSouthGate']]
+        for event in gate.events['warps']:
+            if event['destination'].get('map') == 'VIRIDIAN_FOREST':
+                event['destination'] = dict(event['destination'], map='MISSING_FOREST_LEG')
+        with self.assertRaises(ProtocolError) as caught:
+            plan_cross_map(
+                models, MAPS['Route2'], (8, 49), MAPS['PewterCity'],
+                trainers=trainers, defeated=FOREST, doors=doors)
+        message = str(caught.exception)
+        self.assertIn('missing leg', message)
+        self.assertIn(MAPS['ViridianForestSouthGate'], message)
+        self.assertIn(MAPS['PewterCity'], message)
+        self.assertNotRegex(message, r'reached \[[^\]]*pokered:VIRIDIAN_FOREST[,\]]')
+        self.assertNotIn('no source-valid Brock path', message)
+
+    def test_planned_yield_waits_for_simulator_shutdown_before_sigkill(self):
+        from tools.harness import restarting
+        from tools.harness.protocol import OwnerLock
+        from tools.harness.run import SIMULATOR_SHUTDOWN_SECONDS
+        data = Path(tempfile.mkdtemp())
+
+        class Exits:
+            def __init__(self):
+                self.events = []
+                self.waits = []
+                self.returncode = None
+            def poll(self):
+                return self.returncode
+            def terminate(self):
+                self.events.append('terminate')
+            def kill(self):
+                self.events.append('kill')
+            def wait(self, timeout):
+                self.waits.append(timeout)
+                self.returncode = -15
+                return -15
+
+        with OwnerLock(data / 'owner.lock') as owner:
+            process = Exits()
+            code = restarting.stop_owned(process, owner, data)
+        self.assertEqual(code, -15)
+        self.assertEqual(process.events, ['terminate'])
+        self.assertEqual(process.waits, [SIMULATOR_SHUTDOWN_SECONDS])
+        self.assertGreaterEqual(SIMULATOR_SHUTDOWN_SECONDS, 65)
+
+    def test_shutdown_timeout_kills_only_after_that_wait(self):
+        import subprocess
+        from tools.harness import restarting
+        from tools.harness.protocol import OwnerLock
+        from tools.harness.run import SIMULATOR_SHUTDOWN_SECONDS
+        data = Path(tempfile.mkdtemp())
+
+        class Stuck:
+            def __init__(self):
+                self.events = []
+                self.waits = []
+            def poll(self):
+                return None
+            def terminate(self):
+                self.events.append('terminate')
+            def kill(self):
+                self.events.append('kill')
+            def wait(self, timeout):
+                self.waits.append(timeout)
+                raise subprocess.TimeoutExpired('owned', timeout)
+
+        with OwnerLock(data / 'owner.lock') as owner:
+            process = Stuck()
+            with self.assertRaises(restarting.UnconfirmedExit):
+                restarting.stop_owned(process, owner, data)
+        self.assertEqual(process.events, ['terminate', 'kill'])
+        self.assertEqual(process.waits, [SIMULATOR_SHUTDOWN_SECONDS, 3])
+
 
 if __name__ == "__main__":
     unittest.main()
