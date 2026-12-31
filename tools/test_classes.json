@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1888,
+    "pure-host": 1890,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1295,6 +1295,8 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_planned_yield_waits_for_simulator_shutdown_before_sigkill": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_preparation_and_each_trainer_save_in_separate_slices": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_rate_drops_a_collapsed_teardown_sample_and_never_publishes_zero": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_ready_wartortle_skips_the_grind": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_receipt_party_clears_the_gym_without_a_grind": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_route24_entrances_have_no_grass_lane_outside_sight": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_route24_from_cerulean_plans_the_bridge_then_reaches_grass": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_route2_south_plans_through_the_forest_gates_to_pewter": "pure-host",

@@ -2302,6 +2302,113 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertEqual(strong['move'], 'vineWhip')
         self.assertGreaterEqual(strong['minimum_rate'], 0.9)
 
+    def _receipt_party(self):
+        def mon(species, level, nature, ivs, evs, moves):
+            return {
+                'species': species, 'level': level, 'nature_id': nature, 'moves': moves,
+                'individuals': {'ivs': ivs, 'evs': evs},
+            }
+        return [
+            mon('bellsprout', 13, 22,
+                {'hp': 12, 'atk': 26, 'def': 29, 'spa': 24, 'spd': 27, 'spe': 29},
+                {'hp': 1, 'atk': 1, 'def': 0, 'spa': 0, 'spd': 0, 'spe': 0},
+                ['vineWhip', 'growth', 'wrap']),
+            mon('rattata', 8, 11,
+                {'hp': 16, 'atk': 4, 'def': 16, 'spa': 18, 'spd': 11, 'spe': 23},
+                {'hp': 0, 'atk': 0, 'def': 0, 'spa': 1, 'spd': 0, 'spe': 2},
+                ['tackle', 'tailWhip', 'quickAttack']),
+            mon('wartortle', 26, 22,
+                {'hp': 22, 'atk': 9, 'def': 24, 'spa': 16, 'spd': 7, 'spe': 25},
+                {'hp': 37, 'atk': 49, 'def': 68, 'spa': 5, 'spd': 0, 'spe': 57},
+                ['tackle', 'bite', 'bubble', 'waterGun']),
+        ]
+
+    def test_receipt_party_clears_the_gym_without_a_grind(self):
+        from tools.harness.cerulean_journey import (
+            GYM_BASES, SPECIES_BASES, _line_at, calc_stats, party_gym_plan,
+        )
+        party = self._receipt_party()
+        wartortle = party[2]['individuals']
+        self.assertEqual(
+            calc_stats(SPECIES_BASES['wartortle'], 26, wartortle['ivs'], wartortle['evs'], 22),
+            {'maxHP': 74, 'atk': 43, 'def': 57, 'spa': 43, 'spd': 52, 'spe': 40})
+        bellsprout = party[0]['individuals']
+        self.assertEqual(
+            calc_stats(SPECIES_BASES['bellsprout'], 13, bellsprout['ivs'], bellsprout['evs'], 22)['maxHP'],
+            37)
+        rattata = party[1]['individuals']
+        self.assertEqual(
+            calc_stats(GYM_BASES['rattata'], 8, rattata['ivs'], rattata['evs'], 11)['maxHP'],
+            24)
+        plan = party_gym_plan(party)
+        self.assertTrue(plan['ready'])
+        self.assertEqual(plan['lead'], 'wartortle')
+        self.assertEqual(plan['level'], 26)
+        self.assertEqual(plan['minimum_rate'], 1.0)
+        self.assertIs(plan['potions'], False)
+        self.assertNotIn('grind_level', plan)
+        lines = {line['species']: line for line in plan['lines']}
+        self.assertLess(lines['bellsprout']['minimum_rate'], 0.9)
+        self.assertLess(lines['rattata']['minimum_rate'], 0.9)
+        self.assertEqual(lines['wartortle']['party_index'], 3)
+        battles = {battle['name']: battle for battle in lines['wartortle']['battles']}
+        self.assertEqual(battles['jr']['foes'], [{
+            'species': 'goldeen', 'level': 19, 'hp': 49,
+            'player_move': 'bite', 'chosen_move': 'peck',
+            'player_damage': [18, 22], 'foe_damage': [4, 5],
+        }])
+        self.assertEqual(battles['swimmer']['foes'], [
+            {'species': 'horsea', 'level': 16, 'hp': 38,
+             'player_move': 'bite', 'chosen_move': 'bubble',
+             'player_damage': [19, 23], 'foe_damage': [1, 2]},
+            {'species': 'shellder', 'level': 16, 'hp': 38,
+             'player_move': 'waterGun', 'chosen_move': 'tackle',
+             'player_damage': [18, 21], 'foe_damage': [4, 5]},
+        ])
+        self.assertEqual(battles['misty']['foes'], [
+            {'species': 'staryu', 'level': 18, 'hp': 41,
+             'player_move': 'bite', 'chosen_move': 'tackle',
+             'player_damage': [20, 24], 'foe_damage': [4, 5]},
+            {'species': 'starmie', 'level': 21, 'hp': 59,
+             'player_move': 'bite', 'chosen_move': 'tackle',
+             'player_damage': [26, 32], 'foe_damage': [7, 9]},
+        ])
+        for battle in battles.values():
+            self.assertEqual(battle['minimum_rate'], 1.0)
+            self.assertTrue(all(rate == 1.0 for rate in battle['rates'].values()))
+        solo = party_gym_plan([party[0]])
+        self.assertFalse(solo['ready'])
+        self.assertEqual(solo['grind_species'], 'bellsprout')
+        self.assertEqual(solo['grind_level'], 21)
+        self.assertIs(solo['potions'], False)
+        self.assertGreaterEqual(solo['minimum_rate'], 0.9)
+        self.assertEqual(_line_at(party[0], 21)['projected'], 'weepinbell')
+        self.assertFalse(_line_at(party[0], 20)['ready'])
+
+    def test_ready_wartortle_skips_the_grind(self):
+        from tools.harness.cerulean_journey import CeruleanJourney
+        party = self._receipt_party()
+        journey = CeruleanJourney.__new__(CeruleanJourney)
+        journey.summary = {}
+        journey.party = lambda: party
+        swapped = []
+
+        def field_swap(index, target=1):
+            swapped.append((index, target))
+            party.insert(target - 1, party.pop(index - 1))
+
+        journey.field_swap = field_swap
+
+        def grass(*args, **kwargs):
+            raise AssertionError('a ready line walked the grass')
+
+        journey._grass_until = grass
+        journey._phase_bellsprout_grind()
+        self.assertEqual(swapped, [(3, 1)])
+        self.assertEqual(party[0]['species'], 'wartortle')
+        self.assertTrue(journey.summary['misty_plan']['ready'])
+        self.assertEqual(journey.summary['misty_plan']['lead'], 'wartortle')
+
     def test_cerulean_phases_buy_catch_and_grind_before_misty(self):
         from tools.harness.brock_journey import PHASE_NAMES, SLICE_ENDS
         from tools.harness.restarting import packet_keys_ok

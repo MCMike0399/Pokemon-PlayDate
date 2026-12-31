@@ -153,15 +153,15 @@ def _roll_weights(level, power, atk, defense, stab, effectiveness):
     return tuple(sorted(weights.items()))
 
 
-def _win_fraction(player_hp, player_spe, player_hits, foes):
-    """Share of 85..100 roll pairs where Vine Whip KOs both before we faint.
+def _win_fraction(player_hp, player_spe, player_hits, foes, pp=VINE_WHIP_PP):
+    """Share of 85..100 roll pairs where our hits KO the foes before we faint.
 
     A speed tie lets the foe move first. No potions and no crits. Out of
-    Vine Whip PP is a loss.
+    the passed PP is a loss. Callers that omit it keep Vine Whip's 15.
     """
     @lru_cache(maxsize=None)
     def prob(index, foe_hp, my_hp, turn, swings):
-        if my_hp <= 0 or swings >= VINE_WHIP_PP:
+        if my_hp <= 0 or swings >= pp:
             return 0.0
         if index >= len(foes):
             return 1.0
@@ -259,6 +259,327 @@ def bellsprout_plan(mon):
     if chosen is None:
         raise ProtocolError("no Bellsprout level through 40 wins 90% of Misty rolls without a Potion")
     return chosen
+
+
+# Species the live party can grind, plus the Cerulean Gym roster. Bases already
+# in SPECIES_BASES stay there. This overlay is only the ones that table adds.
+GYM_BASES = {
+    "blastoise": {"hp": 79, "atk": 83, "def": 100, "spa": 85, "spd": 105, "spe": 78},
+    "rattata": {"hp": 30, "atk": 56, "def": 35, "spa": 25, "spd": 35, "spe": 72},
+    "raticate": {"hp": 55, "atk": 81, "def": 60, "spa": 50, "spd": 70, "spe": 97},
+    "goldeen": {"hp": 45, "atk": 67, "def": 60, "spa": 35, "spd": 50, "spe": 63},
+    "horsea": {"hp": 30, "atk": 40, "def": 70, "spa": 70, "spd": 25, "spe": 60},
+    "shellder": {"hp": 30, "atk": 65, "def": 100, "spa": 45, "spd": 25, "spe": 40},
+}
+SPECIES_TYPES = {
+    "bellsprout": ("grass", "poison"), "weepinbell": ("grass", "poison"),
+    "wartortle": ("water",), "blastoise": ("water",),
+    "rattata": ("normal",), "raticate": ("normal",),
+    "goldeen": ("water",), "horsea": ("water",), "shellder": ("water",),
+    "staryu": ("water",), "starmie": ("water", "psychic"),
+}
+SPECIES_FAMILY = {
+    "bellsprout": ("bellsprout", "weepinbell", "victreebel"),
+    "weepinbell": ("weepinbell", "victreebel"),
+    "wartortle": ("wartortle", "blastoise"),
+    "blastoise": ("blastoise",),
+    "rattata": ("rattata", "raticate"),
+    "raticate": ("raticate",),
+}
+# Gen 5 chart from Source/data/typechart.lua. A missing pair is 1.
+TYPE_CHART = {
+    "normal": {"ghost": 0.0, "rock": 0.5, "steel": 0.5},
+    "fire": {"bug": 2.0, "dragon": 0.5, "fire": 0.5, "grass": 2.0, "ice": 2.0, "rock": 0.5, "steel": 2.0, "water": 0.5},
+    "water": {"dragon": 0.5, "fire": 2.0, "grass": 0.5, "ground": 2.0, "rock": 2.0, "water": 0.5},
+    "electric": {"dragon": 0.5, "electric": 0.5, "flying": 2.0, "grass": 0.5, "ground": 0.0, "water": 2.0},
+    "grass": {"bug": 0.5, "dragon": 0.5, "fire": 0.5, "flying": 0.5, "grass": 0.5, "ground": 2.0, "poison": 0.5, "rock": 2.0, "steel": 0.5, "water": 2.0},
+    "ice": {"dragon": 2.0, "fire": 0.5, "flying": 2.0, "grass": 2.0, "ground": 2.0, "ice": 0.5, "steel": 0.5, "water": 0.5},
+    "fighting": {"bug": 0.5, "dark": 2.0, "flying": 0.5, "ghost": 0.0, "ice": 2.0, "normal": 2.0, "poison": 0.5, "psychic": 0.5, "rock": 2.0, "steel": 2.0},
+    "poison": {"ghost": 0.5, "grass": 2.0, "ground": 0.5, "poison": 0.5, "rock": 0.5, "steel": 0.0},
+    "ground": {"bug": 0.5, "electric": 2.0, "fire": 2.0, "flying": 0.0, "grass": 0.5, "poison": 2.0, "rock": 2.0, "steel": 2.0},
+    "flying": {"bug": 2.0, "electric": 0.5, "fighting": 2.0, "grass": 2.0, "rock": 0.5, "steel": 0.5},
+    "psychic": {"dark": 0.0, "fighting": 2.0, "poison": 2.0, "psychic": 0.5, "steel": 0.5},
+    "bug": {"dark": 2.0, "fighting": 0.5, "fire": 0.5, "flying": 0.5, "ghost": 0.5, "grass": 2.0, "poison": 0.5, "psychic": 2.0, "steel": 0.5},
+    "rock": {"bug": 2.0, "fighting": 0.5, "fire": 2.0, "flying": 2.0, "ground": 0.5, "ice": 2.0, "steel": 0.5},
+    "ghost": {"dark": 0.5, "ghost": 2.0, "normal": 0.0, "psychic": 2.0, "steel": 0.5},
+    "dragon": {"dragon": 2.0, "steel": 0.5},
+    "dark": {"dark": 0.5, "fighting": 0.5, "ghost": 2.0, "psychic": 2.0, "steel": 0.5},
+    "steel": {"electric": 0.5, "fire": 0.5, "ice": 2.0, "rock": 2.0, "steel": 0.5, "water": 0.5},
+}
+GYM_MOVES = {
+    "tackle": {"type": "normal", "category": "physical", "power": 50, "accuracy": 100, "pp": 35},
+    "bite": {"type": "dark", "category": "physical", "power": 60, "accuracy": 100, "pp": 25},
+    "waterGun": {"type": "water", "category": "special", "power": 40, "accuracy": 100, "pp": 25},
+    "bubble": {"type": "water", "category": "special", "power": 20, "accuracy": 100, "pp": 30},
+    "bubbleBeam": {"type": "water", "category": "special", "power": 65, "accuracy": 100, "pp": 20},
+    "vineWhip": {"type": "grass", "category": "physical", "power": 35, "accuracy": 100, "pp": 15},
+    "wrap": {"type": "normal", "category": "physical", "power": 15, "accuracy": 90, "pp": 20},
+    "peck": {"type": "flying", "category": "physical", "power": 35, "accuracy": 100, "pp": 35},
+    "quickAttack": {"type": "normal", "category": "physical", "power": 40, "accuracy": 100, "pp": 30},
+    "tailWhip": {"type": "normal", "category": "status", "power": 0, "accuracy": 100, "pp": 30},
+    "growth": {"type": "normal", "category": "status", "power": 0, "accuracy": 0, "pp": 40},
+    "supersonic": {"type": "normal", "category": "status", "power": 0, "accuracy": 55, "pp": 20},
+    "withdraw": {"type": "water", "category": "status", "power": 0, "accuracy": 0, "pp": 40},
+}
+# Jr is layer 1 only. The swimmer and Misty are layers 1 and 3. The swimmer's
+# sight does not cover the walk to Misty; he is still part of this 90% gate.
+GYM_TRAINERS = (
+    {"name": "jr", "layers": (1,), "foes": (
+        {"species": "goldeen", "level": 19, "moves": ("peck", "tailWhip", "supersonic")},
+    )},
+    {"name": "swimmer", "layers": (1, 3), "foes": (
+        {"species": "horsea", "level": 16, "moves": ("bubble",)},
+        {"species": "shellder", "level": 16, "moves": ("tackle", "withdraw")},
+    )},
+    {"name": "misty", "layers": (1, 3), "foes": (
+        {"species": "staryu", "level": 18, "moves": ("tackle", "waterGun")},
+        {"species": "starmie", "level": 21, "moves": ("tackle", "waterGun", "bubbleBeam")},
+    )},
+)
+
+
+def type_matchup(move_type, defend_types):
+    mult = 1.0
+    for defend in defend_types:
+        mult *= TYPE_CHART.get(move_type, {}).get(defend, 1.0)
+    return mult
+
+
+def _species_bases(species):
+    bases = SPECIES_BASES.get(species) or GYM_BASES.get(species)
+    if bases is None:
+        raise ProtocolError("gym table has no bases for " + str(species))
+    return bases
+
+
+def _battle_species(species, level):
+    """Level-up bases only. The party species stays the lead key."""
+    if species == "bellsprout" and level >= 21:
+        return "weepinbell"
+    if species == "wartortle" and level >= 36:
+        return "blastoise"
+    if species == "rattata" and level >= 20:
+        return "raticate"
+    return species
+
+
+def _move_info(key):
+    info = GYM_MOVES.get(key)
+    if info is None:
+        raise ProtocolError("gym table has no move: " + str(key))
+    return info
+
+
+def _player_choice(moves, level, ours, our_types, foe_stats, foe_types):
+    """choose_move at neutral stages: higher score, then the earlier slot."""
+    best = None
+    for index, key in enumerate(moves, 1):
+        info = _move_info(key)
+        if info["category"] == "status" or info["power"] <= 0:
+            score = 0.0
+        else:
+            effectiveness = type_matchup(info["type"], foe_types)
+            if effectiveness == 0:
+                score = 0.0
+            else:
+                attack = ours["atk" if info["category"] == "physical" else "spa"]
+                defense = foe_stats["def" if info["category"] == "physical" else "spd"]
+                stab = 1.5 if info["type"] in our_types else 1.0
+                accuracy = info["accuracy"]
+                base = ((2 * level / 5 + 2) * info["power"] * attack / defense / 50 + 2)
+                hit = 1 if accuracy == 0 else accuracy / 100
+                score = base * effectiveness * stab * hit
+        rank = (score, -index)
+        if best is None or rank > best[0]:
+            best = (rank, key)
+    if best is None or best[0][0] <= 0:
+        raise ProtocolError("no damaging move for the gym table")
+    return best[1]
+
+
+def _foe_threat(info, matchup, foe_level, foe_stats, foe_types, player_stats):
+    if info["category"] == "status" or info["power"] <= 0 or matchup == 0:
+        return (0, 0)
+    attack = foe_stats["atk" if info["category"] == "physical" else "spa"]
+    defense = player_stats["def" if info["category"] == "physical" else "spd"]
+    stab = info["type"] in foe_types
+    total = 0
+    worst = 0
+    for roll in range(85, 101):
+        damage = gen5_damage(foe_level, info["power"], attack, defense, roll, stab, matchup)
+        total += damage
+        if damage > worst:
+            worst = damage
+    return (total, worst)
+
+
+def _foe_choice(moves, layers, player_types, foe_level, foe_stats, foe_types, player_stats):
+    """Trainer layers on a fresh target. A tie takes the hardest damaging hit."""
+    enabled = set(layers)
+    scored = []
+    for index, key in enumerate(moves):
+        info = _move_info(key)
+        score = 10
+        matchup = type_matchup(info["type"], player_types) if info["category"] != "status" else 1.0
+        if info["category"] != "status" and matchup == 0:
+            score += 5
+        if 3 in enabled:
+            if info["category"] != "status" and matchup == 0:
+                score += 5
+            elif info["category"] != "status" and matchup < 1:
+                if any(
+                    _move_info(other)["category"] != "status"
+                    and type_matchup(_move_info(other)["type"], player_types) >= 1
+                    for other in moves
+                ):
+                    score += 1
+            elif matchup > 1:
+                score -= 1
+        scored.append((score, index, key, info, matchup))
+    minimum = min(row[0] for row in scored)
+    tied = [row for row in scored if row[0] == minimum]
+    damaging = [row for row in tied if row[3]["category"] != "status" and row[3]["power"] > 0]
+    pool = damaging if damaging else tied
+    chosen = max(pool, key=lambda row: (
+        _foe_threat(row[3], row[4], foe_level, foe_stats, foe_types, player_stats), -row[1]))
+    return chosen[2]
+
+
+def _require_accurate(key):
+    info = _move_info(key)
+    if info["category"] != "status" and info["accuracy"] != 100:
+        raise ProtocolError("gym table move is not accuracy 100: " + key)
+    return info
+
+
+def _member_build(mon):
+    individuals = mon.get("individuals") or {}
+    ivs, evs = individuals.get("ivs"), individuals.get("evs")
+    nature = mon.get("nature_id")
+    moves = mon.get("moves")
+    if not isinstance(ivs, dict) or not isinstance(evs, dict) or type(nature) is not int:
+        raise ProtocolError("gym plan member is missing IVs, EVs, or nature")
+    if not isinstance(moves, list) or not moves or not isinstance(mon.get("species"), str):
+        raise ProtocolError("gym plan member has no species or moves")
+    if type(mon.get("level")) is not int:
+        raise ProtocolError("gym plan member is missing a level")
+    return ivs, evs, nature, moves
+
+
+def _trainer_outcome(mon, level, trainer):
+    """One full-HP trainer. Foes carry no HP between trainers. No potions."""
+    ivs, evs, nature, moves = _member_build(mon)
+    projected = _battle_species(mon["species"], level)
+    ours = calc_stats(_species_bases(projected), level, ivs, evs, nature)
+    our_types = SPECIES_TYPES[projected]
+    rates = {}
+    shown = None
+    for foe_nature in MISTY_NATURES:
+        player_hits = []
+        foes = []
+        pps = []
+        rows = []
+        for foe in trainer["foes"]:
+            stats = calc_stats(_species_bases(foe["species"]), foe["level"], BLUE_IVS, ZERO_EVS, foe_nature)
+            foe_types = SPECIES_TYPES[foe["species"]]
+            player_key = _player_choice(moves, level, ours, our_types, stats, foe_types)
+            foe_key = _foe_choice(
+                foe["moves"], trainer["layers"], our_types, foe["level"], stats, foe_types, ours)
+            pinfo = _require_accurate(player_key)
+            finfo = _require_accurate(foe_key)
+            peff = type_matchup(pinfo["type"], foe_types)
+            feff = type_matchup(finfo["type"], our_types)
+            patk = ours["atk" if pinfo["category"] == "physical" else "spa"]
+            pdef = stats["def" if pinfo["category"] == "physical" else "spd"]
+            fatk = stats["atk" if finfo["category"] == "physical" else "spa"]
+            fdef = ours["def" if finfo["category"] == "physical" else "spd"]
+            player_weights = _roll_weights(level, pinfo["power"], patk, pdef, pinfo["type"] in our_types, peff)
+            foe_weights = _roll_weights(
+                foe["level"], finfo["power"], fatk, fdef, finfo["type"] in foe_types, feff)
+            player_hits.append(player_weights)
+            foes.append({"hp": stats["maxHP"], "spe": stats["spe"], "hits": foe_weights})
+            pps.append(pinfo["pp"])
+            if foe_nature == 0:
+                rows.append({
+                    "species": foe["species"], "level": foe["level"], "hp": stats["maxHP"],
+                    "player_move": player_key, "chosen_move": foe_key,
+                    "player_damage": [player_weights[0][0], player_weights[-1][0]],
+                    "foe_damage": [foe_weights[0][0], foe_weights[-1][0]],
+                })
+        rates[NATURE_NAMES[foe_nature]] = _win_fraction(
+            ours["maxHP"], ours["spe"], player_hits, foes, min(pps))
+        if foe_nature == 0:
+            shown = rows
+    return {
+        "name": trainer["name"], "minimum_rate": min(rates.values()),
+        "rates": rates, "foes": shown,
+    }
+
+
+def _line_at(mon, level, battles=None):
+    if battles is None:
+        battles = [_trainer_outcome(mon, level, trainer) for trainer in GYM_TRAINERS]
+    minimum = min(battle["minimum_rate"] for battle in battles)
+    return {
+        "species": mon["species"],
+        "projected": _battle_species(mon["species"], level),
+        "level": level,
+        "minimum_rate": minimum,
+        "ready": minimum >= 0.9,
+        "battles": battles,
+    }
+
+
+def _clears(mon, level):
+    """True once every gym battle, including the swimmer, is at least 90%."""
+    rates = []
+    for trainer in GYM_TRAINERS:
+        rate = _trainer_outcome(mon, level, trainer)["minimum_rate"]
+        if rate < 0.9:
+            return False
+        rates.append(rate)
+    return min(rates) >= 0.9
+
+
+def party_gym_plan(party):
+    """90% table for this party against Jr, the swimmer, and Misty.
+
+    No Potion stalling. Current moves only, with level-up bases. A ready line
+    is one whose worst checked nature clears every battle. The published foe
+    rows are the neutral nature.
+    """
+    if not isinstance(party, list) or not party:
+        raise ProtocolError("gym plan requires the party")
+    lines = []
+    for index, mon in enumerate(party, 1):
+        line = _line_at(mon, mon["level"])
+        line["party_index"] = index
+        lines.append(line)
+    ready = [line for line in lines if line["ready"]]
+    if ready:
+        chosen = max(ready, key=lambda line: (line["minimum_rate"], -line["party_index"]))
+        return {
+            "ready": True, "lead": chosen["species"], "level": chosen["level"],
+            "minimum_rate": chosen["minimum_rate"], "potions": False, "lines": lines,
+        }
+    best = None
+    for index, mon in enumerate(party, 1):
+        for level in range(mon["level"] + 1, 41):
+            if not _clears(mon, level):
+                continue
+            rate = _line_at(mon, level)["minimum_rate"]
+            rank = (level - mon["level"], level, index)
+            if best is None or rank < best[0]:
+                best = (rank, mon["species"], level, rate)
+            break
+    if best is None:
+        raise ProtocolError(
+            "no party line through level 40 wins 90% of the gym and Misty without a Potion")
+    _, species, level, rate = best
+    return {
+        "ready": False, "lead": species, "level": level, "minimum_rate": rate,
+        "grind_species": species, "grind_level": level, "potions": False, "lines": lines,
+    }
 
 
 def cerulean_resume(prior):
@@ -1106,6 +1427,8 @@ class CeruleanJourney(BrockJourney):
                     self.training_mode = None
                     self.heal_here("CeruleanPokecenter")
                     lane = None
+                    if done():
+                        return
                 if capture and self.quantity("pokeBall") <= 0:
                     raise ProtocolError("Poké Balls ran out before a Bellsprout was caught")
                 if not self._on_grass_map() or lane is None:
@@ -1237,39 +1560,77 @@ class CeruleanJourney(BrockJourney):
     def _required_level(self, mon):
         return max(GRIND_FLOOR, self._plan_for(mon)["level"])
 
+    def _party_plan(self):
+        party = self.party()
+        signature = []
+        for mon in party:
+            individuals = mon.get("individuals") or {}
+            signature.append((
+                mon.get("species"), mon.get("level"), mon.get("nature_id"),
+                json.dumps(individuals.get("ivs"), sort_keys=True),
+                json.dumps(individuals.get("evs"), sort_keys=True),
+                tuple(mon.get("moves") or ()),
+            ))
+        signature = tuple(signature)
+        cached = getattr(self, "_misty_plan", None)
+        if signature == getattr(self, "_party_plan_signature", None) and isinstance(cached, dict) and "lines" in cached:
+            return cached
+        plan = party_gym_plan(party)
+        self._party_plan_signature = signature
+        self._store_plan(plan)
+        return plan
+
+    def _lead_species(self, species):
+        family = SPECIES_FAMILY.get(species, (species,))
+        matches = [i for i, mon in enumerate(self.party(), 1) if mon.get("species") in family]
+        if len(matches) != 1:
+            raise ProtocolError("planned lead is not one party member: " + str(species))
+        if matches[0] != 1:
+            self.field_swap(matches[0], 1)
+        return self.party()[0]
+
     def _phase_bellsprout_grind(self):
-        mon = self._lead_bellsprout()
-        if mon["level"] >= self._required_level(mon):
+        # A line that already clears Jr, the swimmer, and Misty does not grind.
+        plan = self._party_plan()
+        if plan["ready"]:
+            self._lead_species(plan["lead"])
             return
+        species = plan["grind_species"]
+        family = SPECIES_FAMILY.get(species, (species,))
+        self._lead_species(species)
 
         def done():
             lead = self.party()[0]
-            if lead.get("species") not in ("bellsprout", "weepinbell"):
-                raise ProtocolError("Bellsprout left the lead during the grind")
-            return lead["level"] >= self._required_level(lead)
+            if lead.get("species") not in family:
+                raise ProtocolError("grind lead left the front of the party")
+            return self._party_plan()["ready"]
 
         self._grass_until(done, capture=False)
 
     def _phase_cerulean_center(self):
-        # Recompute the 90% table from the healed party after the grind.
+        # Recompute the 90% table from the healed party. A Center visit is the recheck.
         self.heal_here("CeruleanPokecenter")
-        mon = self._lead_bellsprout()
-        plan = self._plan_for(mon)
-        if mon["level"] < max(GRIND_FLOOR, plan["level"]) or plan["minimum_rate"] < 0.9:
-            raise ProtocolError("Bellsprout plan is under 90%")
-        self.checkpoint("cerulean-bellsprout-plan")
+        plan = self._party_plan()
+        if not plan["ready"]:
+            raise ProtocolError("party plan is under 90%")
+        self._lead_species(plan["lead"])
+        self.checkpoint("cerulean-party-plan")
 
     def _phase_misty(self):
         # Gym trainers whose sight still covers this path were the previous phase.
-        # Anyone left undefeated stays blocked.
+        # Anyone left undefeated stays blocked. The swimmer is not on that path.
         self._block_trainers()
-        mon = self._lead_bellsprout()
+        plan = self._party_plan()
+        if not plan["ready"]:
+            raise ProtocolError("Misty requires the 90% party line from the center save")
+        self._lead_species(plan["lead"])
+        mon = self.party()[0]
         if mon["hp"] != mon["maxHP"] or mon.get("status") not in (None, "none") or mon.get("pp") != mon.get("maxPP"):
             self.heal_here("CeruleanPokecenter")
-            mon = self._lead_bellsprout()
-        plan = self._plan_for(mon)
-        if mon["level"] < plan["level"] or plan["minimum_rate"] < 0.9:
-            raise ProtocolError("Misty requires the 90% Bellsprout level from the center save")
+            plan = self._party_plan()
+            if not plan["ready"]:
+                raise ProtocolError("Misty requires the 90% party line from the center save")
+            self._lead_species(plan["lead"])
         self._suppress_medicine = True
         self._wild_only = True
         self._allowed_trainer = MISTY
