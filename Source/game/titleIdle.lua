@@ -372,35 +372,39 @@ function TitleIdle.nextTile(text, index)
     return nextIndex, sheet, glyph
 end
 
+-- Built once. glyph() used to allocate both tables on every character.
+local glyphExtra <const> = {
+    [" "] = 0x7f - 0x60,
+    ["┌"] = 0x79 - 0x60, ["─"] = 0x7a - 0x60, ["┐"] = 0x7b - 0x60,
+    ["│"] = 0x7c - 0x60, ["└"] = 0x7d - 0x60, ["┘"] = 0x7e - 0x60,
+}
+local glyphFont <const> = {
+    ["▶"] = 0xed - 0x80, ["▷"] = 0xec - 0x80, ["▼"] = 0xee - 0x80,
+    ["é"] = 0xba - 0x80, ["¥"] = 0xf0 - 0x80, [":"] = 0x9c - 0x80,
+    [";"] = 0x9d - 0x80, ["["] = 0x9e - 0x80, ["]"] = 0x9f - 0x80,
+    ["-"] = 0xe3 - 0x80, ["."] = 0xe8 - 0x80,
+    ["'"] = 0xe0 - 0x80, ["?"] = 0xe6 - 0x80, ["!"] = 0xe7 - 0x80,
+    ["("] = 0x9a - 0x80, [")"] = 0x9b - 0x80,
+    ["♂"] = 0xef - 0x80, ["×"] = 0xf1 - 0x80,
+    ["/"] = 0xf3 - 0x80, [","] = 0xf4 - 0x80, ["♀"] = 0xf5 - 0x80,
+}
+
 function TitleIdle.glyph(char)
     if TitleIdle.LIGATURES[char] then return "font", TitleIdle.LIGATURES[char] end
     if char == "PK" then return "font", 0xe1 - 0x80 end
     if char == "MN" then return "font", 0xe2 - 0x80 end
     if char == "ED" then return "ed", 0 end
-    local extra = {
-        [" "] = 0x7f - 0x60,
-        ["┌"] = 0x79 - 0x60, ["─"] = 0x7a - 0x60, ["┐"] = 0x7b - 0x60,
-        ["│"] = 0x7c - 0x60, ["└"] = 0x7d - 0x60, ["┘"] = 0x7e - 0x60,
-    }
-    if extra[char] then return "extra", extra[char] end
-    local font = {
-        ["▶"] = 0xed - 0x80, ["▷"] = 0xec - 0x80, ["▼"] = 0xee - 0x80,
-        ["é"] = 0xba - 0x80, ["¥"] = 0xf0 - 0x80, [":"] = 0x9c - 0x80,
-        [";"] = 0x9d - 0x80, ["["] = 0x9e - 0x80, ["]"] = 0x9f - 0x80,
-        ["-"] = 0xe3 - 0x80, ["."] = 0xe8 - 0x80,
-        ["'"] = 0xe0 - 0x80, ["?"] = 0xe6 - 0x80, ["!"] = 0xe7 - 0x80,
-        ["("] = 0x9a - 0x80, [")"] = 0x9b - 0x80,
-        ["♂"] = 0xef - 0x80, ["×"] = 0xf1 - 0x80,
-        ["/"] = 0xf3 - 0x80, [","] = 0xf4 - 0x80, ["♀"] = 0xf5 - 0x80,
-    }
-    if font[char] then return "font", font[char] end
+    local extra = glyphExtra[char]
+    if extra then return "extra", extra end
+    local font = glyphFont[char]
+    if font then return "font", font end
     local byte = char:byte()
     if byte and #char == 1 then
         if byte >= 65 and byte <= 90 then return "font", byte - 65 end
         if byte >= 97 and byte <= 122 then return "font", 0x20 + (byte - 97) end
         if byte >= 48 and byte <= 57 then return "font", (0xf6 - 0x80) + (byte - 48) end
     end
-    return "extra", extra[" "]
+    return "extra", glyphExtra[" "]
 end
 
 TitleIdle.CURSOR = "▶"

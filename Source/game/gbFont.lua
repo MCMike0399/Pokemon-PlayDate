@@ -164,16 +164,36 @@ function GbFont.drawBox(box)
     end
 end
 
--- One naming-screen cell. PK, MN and ED are single tiles, not two letters.
-function GbFont.drawCell(token, x, y)
-    GbFont.load()
-    local sheetName, index = TitleIdle.glyph(token)
-    local sheet = sheets[sheetName]
-    local columns = sheetName == "ed" and 1 or 16
-    local sx = (index % columns) * 8
-    local sy = math.floor(index / columns) * 8
+-- 16x16 2x blits, keyed by the source tile and never returned. A cached
+-- bake is made only from a canonical context (no offset, copy mode, clip
+-- covering the tile) and clears offset, clip, stencil, and draw mode so
+-- the stored pixels cannot keep the first caller's state. Any other
+-- context draws a fresh image with that state left in place, which is
+-- what an uncached bake did. drawCell keeps the ed sheet at one column.
+-- drawTight stays on the 16-column grid.
+local tightCache = {}
+
+local function tightStateIsCanonical()
+    local ox, oy = gfx.getDrawOffset()
+    if ox ~= 0 or oy ~= 0 then return false end
+    if gfx.getImageDrawMode() ~= gfx.kDrawModeCopy then return false end
+    local x, y, w, h = gfx.getClipRect()
+    if w > 0 and h > 0 then
+        if x > 0 or y > 0 or x + w <= 15 or y + h <= 15 then return false end
+    end
+    return true
+end
+
+local function freshTight(sheetName, sx, sy, isolate)
+    local sheet = GbFont.load()[sheetName]
     local image = gfx.image.new(16, 16, gfx.kColorWhite)
     gfx.pushContext(image)
+    if isolate then
+        gfx.setDrawOffset(0, 0)
+        gfx.clearClipRect()
+        gfx.clearStencil()
+        gfx.setImageDrawMode(gfx.kDrawModeCopy)
+    end
     gfx.setColor(gfx.kColorBlack)
     for py = 0, 15 do
         local sourceY = sy + math.floor(py / 2)
@@ -185,32 +205,35 @@ function GbFont.drawCell(token, x, y)
         end
     end
     gfx.popContext()
+    return image
+end
+
+local function drawScaled2x(sheetName, index, columns, x, y)
+    local sx = (index % columns) * 8
+    local sy = math.floor(index / columns) * 8
+    local key = sheetName .. ":" .. sx .. ":" .. sy
+    local isolate = tightStateIsCanonical()
+    local image = isolate and tightCache[key] or nil
+    if not image then
+        image = freshTight(sheetName, sx, sy, isolate)
+        if isolate then tightCache[key] = image end
+    end
     image:draw(x, y)
+end
+
+-- One naming-screen cell. PK, MN and ED are single tiles, not two letters.
+function GbFont.drawCell(token, x, y)
+    local sheetName, index = TitleIdle.glyph(token)
+    local columns = sheetName == "ed" and 1 or 16
+    drawScaled2x(sheetName, index, columns, x, y)
 end
 
 -- Tight 2x of the 8x8 tile, for a line that is not one glyph per cell.
 function GbFont.drawTight(text, x, y)
-    GbFont.load()
     local cursor, index = x, 1
     while index <= #text do
         local nextIndex, sheetName, glyph = TitleIdle.nextTile(text, index)
-        local sheet = sheets[sheetName]
-        local sx = (glyph % 16) * 8
-        local sy = math.floor(glyph / 16) * 8
-        local image = gfx.image.new(16, 16, gfx.kColorWhite)
-        gfx.pushContext(image)
-        gfx.setColor(gfx.kColorBlack)
-        for py = 0, 15 do
-            local sourceY = sy + math.floor(py / 2)
-            for px = 0, 15 do
-                local sourceX = sx + math.floor(px / 2)
-                if sheet:sample(sourceX, sourceY) == gfx.kColorBlack then
-                    gfx.drawPixel(px, py)
-                end
-            end
-        end
-        gfx.popContext()
-        image:draw(cursor, y)
+        drawScaled2x(sheetName, glyph, 16, cursor, y)
         cursor = cursor + 16
         index = nextIndex
     end
