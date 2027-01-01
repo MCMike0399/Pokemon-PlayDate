@@ -3925,6 +3925,13 @@ class CeruleanJourney(BrockJourney):
             if self.config.get("segment") == "brock":
                 raise SegmentYield()
         while not self._past_tunnel():
+            # A wild battle sends party slot 1. The grind left Spearow there,
+            # and Rock Tunnel Geodude is rock. Wartortle has to occupy slot 1.
+            if self.config.get("segment") == "brock":
+                water = next((mon for mon in self.party()
+                              if mon.get("species") in SQUIRTLE_LINE and mon.get("hp", 0) > 0), None)
+                if water is not None and self.party()[0].get("species") not in SQUIRTLE_LINE:
+                    self._lead_species(water["species"])
             self._rest_tunnel_lead()
             self._tunnel_ladder()
         self.heal_here("LavenderPokecenter")
@@ -4533,8 +4540,11 @@ class CeruleanJourney(BrockJourney):
             goals = set(model.approaches((event["x"], event["y"])))
         # Heal before the sight walk is marked, so the Center path is an
         # ordinary route and does not stop on this trainer's door.
-        if engaging:
+        if engaging and trainer_id != GRASS_WALL:
+            # Opening the party menu twice, Wartortle then the bird, makes the
+            # second B miss pause. The wall only swaps the bird into slot 1.
             self._lead_past_surge()
+        if engaging:
             self._face_grass_wall(trainer_id)
         if engaging and self.prepare_lead():
             raise SegmentYield()
