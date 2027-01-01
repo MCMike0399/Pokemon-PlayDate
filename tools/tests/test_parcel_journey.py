@@ -1108,6 +1108,7 @@ class BrockSegmentTests(unittest.TestCase):
         empty = "Brock world capture lacks visible source actors"
         nobody = "no actual source poses qualified in first-world PNG"
         clipped = "moving source actor is not sufficiently visible for exact pose proof"
+        missing = "missing first-world source sprite: SPRITE_SILPH_WORKER_F"
         messages = []
 
         def parent(self, label, kind):
@@ -1133,6 +1134,8 @@ class BrockSegmentTests(unittest.TestCase):
                 bare = journey.capture_presentation("brock-game-saved-nobody", "world")
                 messages.append(clipped)
                 walker = journey.capture_presentation("brock-game-saved-walker", "world")
+                messages.append(missing)
+                gym = journey.capture_presentation("brock-game-saved-gym", "world")
             self.assertEqual(proof["kind"], "world-basic")
             self.assertEqual(proof["pose_unqualified"], message)
             self.assertEqual(quiet["kind"], "world-basic")
@@ -1144,7 +1147,10 @@ class BrockSegmentTests(unittest.TestCase):
             self.assertEqual(walker["kind"], "world-basic")
             self.assertEqual(walker["world_proof"], clipped)
             self.assertNotIn("pose_unqualified", walker)
-            self.assertEqual(journey.summary["presentation_evidence"], [proof, quiet, bare, walker])
+            self.assertEqual(gym["kind"], "world-basic")
+            self.assertEqual(gym["world_proof"], missing)
+            self.assertNotIn("pose_unqualified", gym)
+            self.assertEqual(journey.summary["presentation_evidence"], [proof, quiet, bare, walker, gym])
 
             def mismatch(self, label, kind):
                 raise ProtocolError("first-world PNG source pose mismatch: blue")

@@ -4753,16 +4753,19 @@ class CeruleanJourney(BrockJourney):
                 # save on an empty street has no actor inside the frame. No
                 # actor record raises before the visible-pixel check. A walker
                 # clipped by the frame matches the pixels that are on screen
-                # and then fails the 32-pixel count. The menu save is the
-                # panel. A real pose mismatch still stops.
+                # and then fails the 32-pixel count. Erika's source sprite is
+                # SPRITE_SILPH_WORKER_F, which the first-world packages do not
+                # carry, so a gym save has no pose witness either. The menu
+                # save is the panel. A real pose mismatch still stops.
                 text = str(error)
                 blue = text.startswith("unqualified source pose policy: SPRITE_BLUE ")
+                missing = text.startswith("missing first-world source sprite: ")
                 empty = text in {
                     "Brock world capture lacks visible source actors",
                     "no actual source poses qualified in first-world PNG",
                     "moving source actor is not sufficiently visible for exact pose proof",
                 }
-                if kind != "world" or not (blue or empty):
+                if kind != "world" or not (blue or empty or missing):
                     raise
                 from tools.harness.brock_capture import identify, qualify
                 path = self.frames_dir / (label + ".png")
