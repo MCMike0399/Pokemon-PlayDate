@@ -3444,6 +3444,15 @@ class BrockSegmentTests(unittest.TestCase):
         south_exit = next(event for event in route10.events["warps"] if event["source_index"] == 3)
         south_road = driver("pokered:ROUTE_10", (south_exit["x"], south_exit["y"]))
         self.assertTrue(south_road._on_route10_south())
+        gym_door = driver("pokered:VERMILION_GYM", (5, 1))
+        gym_door.vermilion = json.loads((repo / "Source/dev/vermilionJourney.json").read_text())
+        self.assertTrue(gym_door._vermilion_tree_gap("pokered:ROCK_TUNNEL_POKECENTER"))
+        tree_model, tree_cell = gym_door._vermilion_tree_cell()
+        tree_model.collision[tree_cell[1]][tree_cell[0]] = 0
+        route9 = gym_door._east_needed_sites("pokered:ROCK_TUNNEL_POKECENTER")
+        self.assertEqual([(site["zone_id"], site["tx"], site["ty"]) for site in route9],
+                         [("pokered:ROUTE_9", 5, 8)])
+        tree_model.collision[tree_cell[1]][tree_cell[0]] = 1
         opener = CeruleanJourney.__new__(CeruleanJourney)
         opener.config = {"segment": "brock"}
         opener._celadon_ready = True

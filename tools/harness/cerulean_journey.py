@@ -2761,11 +2761,36 @@ class CeruleanJourney(BrockJourney):
         finally:
             self._route_blocks = saved
 
+    def _east_trees_need_vermilion(self, target_id, goal=None):
+        """True when an east Cut still needs the Vermilion tree open beside it.
+
+        Called with that city cell already open. Rock Tunnel is behind both
+        trees: opening either one alone does not leave the gym door.
+        """
+        sites = [site for site in self._east_sites() if not self._site_is_open(site)]
+        if not sites:
+            return False
+        snapshot = self._collision_snapshot(sites)
+        model, cell = self._vermilion_tree_cell()
+        try:
+            for site in sites:
+                self._write_site(site, "after")
+            if not self._sight_free_reaches(target_id, goal):
+                return False
+            model.collision[cell[1]][cell[0]] = 1
+            try:
+                return not self._sight_free_reaches(target_id, goal)
+            finally:
+                model.collision[cell[1]][cell[0]] = 0
+        finally:
+            self._restore_snapshot(snapshot)
+
     def _vermilion_tree_gap(self, target_id, goal=None):
-        """True when only the Vermilion Cut tree stands between here and target.
+        """True when the Vermilion Cut tree is still between here and target.
 
         A city reload restores the source tree, so an open host cell from an
-        earlier visit is sealed again once we have left Vermilion City.
+        earlier visit is sealed again once we have left Vermilion City. The
+        tree can be necessary together with a later east tree.
         """
         if not self._vermilion_cut_ready():
             return False
@@ -2778,7 +2803,11 @@ class CeruleanJourney(BrockJourney):
         model, cell = self._vermilion_tree_cell()
         model.collision[cell[1]][cell[0]] = 0
         try:
-            return self._sight_free_reaches(target_id, goal)
+            if self._sight_free_reaches(target_id, goal):
+                return True
+            if not getattr(self, "_celadon_ready", False):
+                return False
+            return self._east_trees_need_vermilion(target_id, goal)
         finally:
             model.collision[cell[1]][cell[0]] = 1
 
@@ -2787,6 +2816,10 @@ class CeruleanJourney(BrockJourney):
             return
         if self._vermilion_tree_gap(target_id, goal):
             self._cut_vermilion_tree()
+            # The gym door and the Route 9 tree are separate slices.
+            if (self.config.get("segment") == "brock" and getattr(self, "_celadon_ready", False)
+                    and self._east_needed_sites(target_id, goal)):
+                raise SegmentYield()
 
     def _cut_user(self):
         party = self.party()
