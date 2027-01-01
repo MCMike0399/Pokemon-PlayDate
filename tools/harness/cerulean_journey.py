@@ -4300,9 +4300,17 @@ class CeruleanJourney(BrockJourney):
             choice = ("center",)
         if choice is None:
             return False
+        # A sight line or a resealed Cut can hide every Center. The fight that
+        # opens one is this slice; stopping here leaves the paralyzed lead stuck.
+        try:
+            name = self._reachable_center_name()
+        except ProtocolError as error:
+            if not str(error).startswith("no bounded staged source route"):
+                raise
+            return False
         self._healing = True
         try:
-            self.heal_here(self._reachable_center_name())
+            self.heal_here(name)
         finally:
             self._healing = False
         return True
@@ -4327,14 +4335,22 @@ class CeruleanJourney(BrockJourney):
             if name != preferred)
         failure = None
         for name in names:
+            zone = self.zone(name)
+            # Continue reloads Cut tiles. The Center west of Route 9 is behind
+            # the tree the last slice already walked through.
+            snapshot = self._preview_east_cuts(zone) if getattr(self, "_celadon_ready", False) else []
             try:
-                self.route_portal(self.zone(name))
+                self.route_portal(zone)
             except ProtocolError as error:
                 if not str(error).startswith("no bounded staged source route"):
                     raise
                 failure = error
                 continue
-            return name
+            else:
+                return name
+            finally:
+                if snapshot:
+                    self._restore_snapshot(snapshot)
         raise failure
 
     def heal_here(self, name):

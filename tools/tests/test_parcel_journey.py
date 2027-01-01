@@ -3523,6 +3523,20 @@ class BrockSegmentTests(unittest.TestCase):
         ]
         lead._lead_past_surge()
         self.assertEqual(swapped, ["wartortle"])
+        from tools.harness.brock_journey import ProtocolError
+        blocked = CeruleanJourney.__new__(CeruleanJourney)
+        blocked.config = {"segment": "brock"}
+        blocked._healing = False
+        blocked._celadon_ready = True
+
+        def no_center():
+            raise ProtocolError("no bounded staged source route to ('pokered:CELADON_POKECENTER', None)")
+
+        blocked._reachable_center_name = no_center
+        blocked.party = lambda: [{"species": "wartortle", "hp": 38, "maxHP": 85, "status": "paralyze"}]
+        blocked.quantity = lambda _item: 0
+        blocked.state = {"session": {"party": {"active": 1}}}
+        self.assertFalse(blocked.prepare_lead())
 
     def test_erika_phase_saves_at_the_door_before_the_battle(self):
         from tools.harness.brock_journey import SegmentYield
