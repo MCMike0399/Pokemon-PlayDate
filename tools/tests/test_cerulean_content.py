@@ -232,10 +232,13 @@ class CeruleanContentTests(unittest.TestCase):
                     check(child)
         check(self.events)
         from tools.generate_vermilion_preparation import text_recipes as vermilion_recipes
+        from tools.generate_viridian_slice import text_recipes as viridian_recipes
         self.check_semicolon_comments(generator.text_recipes)
         self.check_semicolon_comments(vermilion_recipes)
+        # Viridian labels are only `_Name::`. A private `Name:` does not end a body.
+        self.check_semicolon_comments(viridian_recipes, private_labels=False)
 
-    def check_semicolon_comments(self, parse):
+    def check_semicolon_comments(self, parse, *, private_labels=True):
         # A semicolon inside quotes is text. A semicolon outside quotes is a comment.
         quoted = parse('_Sample::\n\ttext "Diary; Sept. 1"\n\tdone\n')
         self.assertEqual(quoted['_Sample'][0]['op'], 'text')
@@ -246,9 +249,10 @@ class CeruleanContentTests(unittest.TestCase):
         self.assertEqual((both['_Sample'][0]['op'], both['_Sample'][0]['text']), ('text', 'Diary; Sept. 1'))
         commented = parse('_Sample::\n\ttext "Hello" ; say "no"\n\tdone\n')
         self.assertEqual((commented['_Sample'][0]['op'], commented['_Sample'][0]['text']), ('text', 'Hello'))
-        labels = parse('_First::\n\ttext "one"\nPrivate: ; "not text"\n\ttext "hidden"\n_Second:: ; next\n\ttext "two"\n')
-        self.assertEqual([row.get('text') for row in labels['_First']], ['one'])
-        self.assertEqual([row.get('text') for row in labels['_Second']], ['two'])
+        if private_labels:
+            labels = parse('_First::\n\ttext "one"\nPrivate: ; "not text"\n\ttext "hidden"\n_Second:: ; next\n\ttext "two"\n')
+            self.assertEqual([row.get('text') for row in labels['_First']], ['one'])
+            self.assertEqual([row.get('text') for row in labels['_Second']], ['two'])
         diary = parse((self.reference / 'text/PokemonMansionB1F.asm').read_text())
         row = diary['_PokemonMansionB1FDiaryText'][0]
         self.assertEqual((row['op'], row['text']), ('text', 'Diary; Sept. 1'))

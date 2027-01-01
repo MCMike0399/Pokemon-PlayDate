@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.flower_phase import (installed_flower_hash, same_decoded_bytes, same_manifest_entries,
                                same_provenance)
 from tools.generate_kanto_maps import Reference, REVISION, decode_map, records, integer
-from tools.generate_viridian_slice import sprite_data
+from tools.generate_viridian_slice import sprite_data, strip_comment
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN = ROOT / 'tools/references/cerulean-content.json'
@@ -99,17 +99,6 @@ def sections(text):
     matches = list(re.finditer(r'^(\w+)::?\s*$', text, re.M))
     return {m[1]: text[m.end():matches[i + 1].start() if i + 1 < len(matches) else len(text)]
             for i, m in enumerate(matches)}
-
-
-def strip_comment(line):
-    """Cut at the first semicolon that is outside double quotes."""
-    quoted = False
-    for index, char in enumerate(line):
-        if char == '"':
-            quoted = not quoted
-        elif char == ';' and not quoted:
-            return line[:index]
-    return line
 
 
 def text_recipes(text):
