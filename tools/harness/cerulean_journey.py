@@ -120,6 +120,24 @@ CELADON_SIDE = {
     "pokered:CELADON_CHIEF_HOUSE", "pokered:GAME_CORNER", "pokered:GAME_CORNER_PRIZE_ROOM",
     "pokered:CELADON_HOTEL",
 }
+# The east walk. SS Anne, Diglett's Cave, Route 11, and the Saffron gates are
+# closer than Rock Tunnel, so a full Kanto search fills the 2048-node budget
+# and spends the slice clock before the first step. The mart elevator and the
+# Power Plant stay out; their doors are already skipped.
+EAST_CORRIDOR = frozenset({
+    "pokered:VERMILION_GYM", "pokered:VERMILION_CITY", "pokered:VERMILION_POKECENTER",
+    "pokered:VERMILION_MART", "pokered:ROUTE_6", "pokered:UNDERGROUND_PATH_ROUTE_6",
+    "pokered:UNDERGROUND_PATH_NORTH_SOUTH", "pokered:UNDERGROUND_PATH_ROUTE_5",
+    "pokered:ROUTE_5", "pokered:CERULEAN_CITY", "pokered:CERULEAN_POKECENTER",
+    "pokered:CERULEAN_MART", "pokered:ROUTE_9", "pokered:ROUTE_10",
+    "pokered:ROCK_TUNNEL_POKECENTER", "pokered:ROCK_TUNNEL_1F", "pokered:ROCK_TUNNEL_B1F",
+    "pokered:LAVENDER_TOWN", "pokered:LAVENDER_POKECENTER", "pokered:LAVENDER_MART",
+    "pokered:ROUTE_8", "pokered:UNDERGROUND_PATH_ROUTE_8", "pokered:UNDERGROUND_PATH_WEST_EAST",
+    "pokered:UNDERGROUND_PATH_ROUTE_7", "pokered:ROUTE_7", "pokered:CELADON_CITY",
+    "pokered:CELADON_POKECENTER", "pokered:CELADON_GYM", "pokered:CELADON_MART_1F",
+    "pokered:CELADON_MART_2F", "pokered:CELADON_MART_3F", "pokered:CELADON_MART_4F",
+    "pokered:CELADON_MART_5F", "pokered:CELADON_MART_ROOF",
+})
 # Cut targets in walk order. A later tree is cut only once every earlier
 # needed tree is already open. Field cells are unpadded; padding is added to x.
 EAST_CUT_ORDER = (
@@ -3882,6 +3900,9 @@ class CeruleanJourney(BrockJourney):
         start = (self.state["zone_id"], self.position())
         self._route_itinerary = None
         self._route_goal_origin = None
+        # Only the east road answers an east goal. Other rooms stay unexpanded.
+        corridor = (getattr(self, "_celadon_ready", False) and target_id in EAST_CORRIDOR
+                    and start[0] in EAST_CORRIDOR)
         queue, best, serial = [(0, 0, start, [])], {start: 0}, 0
         while queue and len(best) <= 2048:
             cost, _, node, itinerary = heapq.heappop(queue)
@@ -3920,11 +3941,21 @@ class CeruleanJourney(BrockJourney):
                     pass
             for point, kind, detail in self.portals(model):
                 try:
-                    path = model.path(origin, {point}, occupied, {point})
-                    if kind == "warp":
-                        destination = self.project_warp(model, detail)
+                    if corridor:
+                        if kind == "warp":
+                            destination = self.project_warp(model, detail)
+                        else:
+                            destination = detail[1]
+                        if (not isinstance(destination, tuple) or len(destination) != 2
+                                or destination[0] not in EAST_CORRIDOR):
+                            continue
+                        path = model.path(origin, {point}, occupied, {point})
                     else:
-                        destination = detail[1]
+                        path = model.path(origin, {point}, occupied, {point})
+                        if kind == "warp":
+                            destination = self.project_warp(model, detail)
+                        else:
+                            destination = detail[1]
                 except ProtocolError:
                     continue
                 candidate = cost + len(path) + 2

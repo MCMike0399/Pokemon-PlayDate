@@ -3358,7 +3358,8 @@ class BrockSegmentTests(unittest.TestCase):
         from pathlib import Path
         from tools.harness.brock_journey import SegmentYield
         from tools.harness.cerulean_journey import (
-            CELADON_SIDE, CeruleanJourney, east_trainer_row, east_zone_overlap, nearest_center_name,
+            CELADON_SIDE, EAST_CORRIDOR, CeruleanJourney, east_trainer_row, east_zone_overlap,
+            nearest_center_name,
         )
         self.assertEqual(east_zone_overlap(), set())
         self.assertEqual(nearest_center_name("pokered:ROUTE_9"), "RockTunnelPokecenter")
@@ -3452,6 +3453,9 @@ class BrockSegmentTests(unittest.TestCase):
         route9 = gym_door._east_needed_sites("pokered:ROCK_TUNNEL_POKECENTER")
         self.assertEqual([(site["zone_id"], site["tx"], site["ty"]) for site in route9],
                          [("pokered:ROUTE_9", 5, 8)])
+        self.assertIn("pokered:ROCK_TUNNEL_POKECENTER", gym_door._route_zones)
+        self.assertTrue(gym_door._route_zones <= EAST_CORRIDOR)
+        self.assertNotIn("pokered:SS_ANNE_1F", gym_door._route_zones)
         tree_model.collision[tree_cell[1]][tree_cell[0]] = 1
         opener = CeruleanJourney.__new__(CeruleanJourney)
         opener.config = {"segment": "brock"}
