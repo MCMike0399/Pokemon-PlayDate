@@ -2824,13 +2824,16 @@ class CeruleanJourney(BrockJourney):
             except ProtocolError as error:
                 # Blue's protected greyhair dither has no pose witness, and a
                 # save on an empty street has no actor inside the frame. No
-                # actor record raises before the visible-pixel check. The menu
-                # save is the panel. A real pose mismatch still stops.
+                # actor record raises before the visible-pixel check. A walker
+                # clipped by the frame matches the pixels that are on screen
+                # and then fails the 32-pixel count. The menu save is the
+                # panel. A real pose mismatch still stops.
                 text = str(error)
                 blue = text.startswith("unqualified source pose policy: SPRITE_BLUE ")
                 empty = text in {
                     "Brock world capture lacks visible source actors",
                     "no actual source poses qualified in first-world PNG",
+                    "moving source actor is not sufficiently visible for exact pose proof",
                 }
                 if kind != "world" or not (blue or empty):
                     raise
