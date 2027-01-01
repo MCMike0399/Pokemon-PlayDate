@@ -3135,6 +3135,60 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertNotIn("pokered:DIGLETTS_CAVE_ROUTE_2", journey._route_zones)
         self.assertNotIn("pokered:ROUTE_2", journey._route_zones)
 
+    def test_trash_can_waits_until_the_hidden_dispatch_is_visible(self):
+        from tools.harness.brock_journey import ProtocolError
+        from tools.harness.cerulean_journey import CeruleanJourney
+        can_id = "pokered:VERMILION_GYM:hidden_events:4"
+
+        def journey():
+            driver = CeruleanJourney.__new__(CeruleanJourney)
+            driver.state = {
+                "root": "overworld",
+                "event": {"id": "none"},
+                "player": {"x": 2, "y": 6, "facing": "left"},
+            }
+            driver.model = lambda: type("Model", (), {
+                "padding": 1,
+                "approaches": lambda self, point: {(2, 6)},
+            })()
+            driver.navigate = lambda goals: None
+            driver.face = lambda direction: None
+            driver.drain = lambda: drained.append(driver.state["event"]["id"])
+            return driver
+
+        drained = []
+        opened = journey()
+
+        def send_late(*commands):
+            if commands == ("wait 2",):
+                opened.state = {
+                    "root": "dialog",
+                    "event": {"id": can_id, "phase": "dialog"},
+                    "player": opened.state["player"],
+                }
+            return opened.state
+
+        opened.send = send_late
+        opened._inspect_can({"id": can_id, "index": 0, "x": 1, "y": 7})
+        self.assertEqual(drained, [can_id])
+
+        drained.clear()
+        wrong = journey()
+
+        def send_wrong(*commands):
+            if commands[:1] == ("press a",):
+                wrong.state = {
+                    "root": "dialog",
+                    "event": {"id": "pokered:VERMILION_GYM:objects:2"},
+                    "player": wrong.state["player"],
+                }
+            return wrong.state
+
+        wrong.send = send_wrong
+        with self.assertRaisesRegex(ProtocolError, "actual hidden can dispatch differs"):
+            wrong._inspect_can({"id": can_id, "index": 0, "x": 1, "y": 7})
+        self.assertEqual(drained, [])
+
     def test_beaten_anne_rival_leaves_the_captain_door(self):
         import tempfile
         from tools.harness.brock_journey import ProtocolError

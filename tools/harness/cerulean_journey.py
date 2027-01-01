@@ -2481,7 +2481,15 @@ class CeruleanJourney(BrockJourney):
         if direction is None:
             raise ProtocolError("no adjacent source can pose")
         self.face(direction)
-        self.send("press a")
+        # A is consumed before the trash script publishes its id. The gym
+        # opened the faced can two frames later, still on that same tile.
+        self.send("press a", "wait 4")
+        for _ in range(8):
+            if lookup(self.state, "event.id") == can["id"]:
+                break
+            if self.state.get("root") not in ("overworld", "dialog", "event"):
+                break
+            self.send("wait 2")
         if lookup(self.state, "event.id") != can["id"]:
             raise ProtocolError("actual hidden can dispatch differs")
         self.drain()
