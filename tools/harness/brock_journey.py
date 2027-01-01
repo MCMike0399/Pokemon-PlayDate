@@ -61,13 +61,16 @@ FOREST_BY_PHASE={'forest-'+trainer.rsplit(':',1)[1]: trainer for trainer in FORE
 # Route 3 objects 2..9, the Pewter-side Center, Mt Moon, Route 4, a Cerulean
 # heal, then the Mart. The rival, Nugget Bridge, and the Route 24 Rocket come
 # before the Bellsprout. The grind floors at level 23, the Center recomputes
-# the 90% table, then the gym trainers, then Misty. Each one menu-saves except
-# Misty, who saves once the Cascade Badge is in the menu.
+# the 90% table, then the gym trainers, then Misty. Vermilion follows: Bill,
+# the burgled house, the underground, the ship, Cut, and Lt. Surge. Each one
+# menu-saves except Surge, who saves once the Thunder Badge is in the menu.
 ROUTE3_PHASES=tuple('route3-%d'%index for index in range(2,10))
 CERULEAN_PHASES=ROUTE3_PHASES+(
     'pewter-side-center','moon-rocket','moon-fossil','route4','cerulean-heal',
     'cerulean-mart','nugget-bridge','catch-bellsprout','bellsprout-grind',
     'cerulean-center','gym-trainers','misty',
+    'bill','burgled-rocket','route5','underground','route6',
+    'vermilion-center','vermilion-mart','ss-anne','teach-cut','surge-prep','surge',
 )
 PHASE_NAMES=(
     'parcel-received','parcel-delivered','parcel-ready','viridian-houses','route2-capture',
@@ -78,10 +81,11 @@ PHASE_NAMES=(
 # When one of these phases returns, menu-save before the next phase. The clock
 # yield still splits a long phase such as the level grind. A fight is never in the
 # same slice as level-8 preparation. Brock's own save is the menu save before Route 3.
+# Misty saves before Bill. Surge's own save is the Thunder Badge.
 SLICE_ENDS=frozenset({
     'route2-capture','forest-approach',*FOREST_BY_PHASE,
     'prepared','pewter-houses','gym-jr','brock',
-    *(name for name in CERULEAN_PHASES if name!='misty'),
+    *(name for name in CERULEAN_PHASES if name!='surge'),
 })
 LEGACY_SEGMENTS={'forest':'forest-approach'}
 WITNESS_NAMES=('capture','preparation_switch','forest_potion')
@@ -444,7 +448,7 @@ def choose_battle_medicine(mon, inventory):
     return None
 
 
-def choose_move(moves,level=None):
+def choose_move(moves,level=None,enemy_hp=None):
     moves=sequence(moves,'battle.legal_moves');indices=set();ranked=[]
     for move in moves:
         if not isinstance(move,dict)or type(move.get('index'))is not int:raise ProtocolError('actual legal move descriptor required')
@@ -454,12 +458,15 @@ def choose_move(moves,level=None):
     best=max(ranked,key=lambda x:x[:2])
     if best[0]<=0:return None
     # A ghost is immune to Normal. Keep the last Fire PP for that, and spend
-    # Slash or Strength on anything those moves can still hit.
+    # Slash or Strength on anything those moves can still hit. Spend the
+    # reserve when only it can finish the Pokemon that is out: Tackle that
+    # leaves a Pidgey standing costs another poison tick.
     if best[2].get('pp',99)<=8:
         abundant=[row for row in ranked if row[0]>0 and row[2].get('pp',0)>=10 and row[2]['index']!=best[2]['index']]
         if abundant:
             alt=max(abundant,key=lambda row:row[:2])
-            if alt[0]*2>=best[0]:return alt[2]
+            finishing=type(enemy_hp) is int and enemy_hp>0 and best[0]>=enemy_hp>alt[0]
+            if not finishing and alt[0]*2>=best[0]:return alt[2]
     return best[2]
 
 
@@ -1112,7 +1119,7 @@ class BrockJourney(ParcelJourney):
                     if self.training_mode=='capture'and self.capture_pending:
                         damaging=[move for move in legal if move_score(move,battle['player']['level'])>0]
                         selected=min(damaging,key=lambda move:(move_score(move,battle['player']['level']),move['index']))if damaging else None
-                    else:selected=choose_move(legal,battle['player']['level'])
+                    else:selected=choose_move(legal,battle['player']['level'],(battle.get('enemy') or {}).get('hp'))
                     if selected is None and not legal:
                         # No PP left. Cancel the move list; FIGHT uses Struggle.
                         self._force_struggle=True
@@ -1368,7 +1375,9 @@ class BrockJourney(ParcelJourney):
     def medicine(self,item):
         quantity=self.quantity(item)
         if quantity<=0:raise ProtocolError('required field medicine absent')
-        self.send('press b');self.pause_option('ITEM');self.send('press a')
+        # Closing the bag consumes B until both buttons are up. Another press
+        # in that window never opens the pause menu, so the next item waits.
+        self.send('wait 8','press b');self.pause_option('ITEM');self.send('press a')
         index=next(i for i,s in enumerate(sequence(self.inventory()['slots'],'inventory.slots'),1)if s['id']==item)
         self.select('bag.selected',index);self.send('press a');self.require(**{'bag.phase':'actions'})
         self.select('bag.menu.selected',1);self.send('press a');self.require(root='party')
