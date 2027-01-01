@@ -3478,6 +3478,17 @@ class BrockSegmentTests(unittest.TestCase):
             "pokered:ROUTE_9:objects:2",
             "pokered:ROUTE_9:objects:9",
         ])
+        city_model, city_cell = gym_door._vermilion_tree_cell()
+        city_model.collision[city_cell[1]][city_cell[0]] = 1
+        opened = [row[:] for row in city_model.collision]
+        opened[city_cell[1]][city_cell[0]] = 0
+
+        resumed = driver("pokered:VERMILION_CITY", (15, 19))
+        resumed.vermilion = gym_door.vermilion
+        resumed.client = object()
+        resumed.observe = lambda _name: {"zone_id": "pokered:VERMILION_CITY", "collision": opened}
+        self.assertFalse(resumed._vermilion_tree_gap("pokered:ROCK_TUNNEL_POKECENTER"))
+        self.assertTrue(resumed._vermilion_tree_open)
         tree_model.collision[tree_cell[1]][tree_cell[0]] = 1
         opener = CeruleanJourney.__new__(CeruleanJourney)
         opener.config = {"segment": "brock"}

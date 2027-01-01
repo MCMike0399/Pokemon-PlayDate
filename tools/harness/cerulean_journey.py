@@ -2803,8 +2803,17 @@ class CeruleanJourney(BrockJourney):
         model, cell = self._vermilion_tree_cell()
         model.collision[cell[1]][cell[0]] = 1
 
+    def _refresh_vermilion_tree(self):
+        """A resumed save can already be past the tree. The host grid still has the source tile."""
+        if self.client is None or self.state.get("zone_id") != self.zone("VermilionCity"):
+            return
+        self._apply_vermilion_world()
+        _model, cell = self._vermilion_tree_cell()
+        self._vermilion_tree_open = _model.collision[cell[1]][cell[0]] == 0
+
     def _sync_vermilion_tree(self):
         if self.state.get("zone_id") == self.zone("VermilionCity"):
+            self._refresh_vermilion_tree()
             return
         if getattr(self, "_vermilion_tree_open", False):
             self._seal_vermilion_tree()
