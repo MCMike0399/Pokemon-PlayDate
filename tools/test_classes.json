@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1905,
+    "pure-host": 1909,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1284,11 +1284,14 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_diglett_cave_reaches_the_gym_through_the_cut_tree": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_durable_hashes_keep_the_save_and_ignore_handshake_checksums": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_easing_camera_matches_the_rounded_draw_offset": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_east_road_skips_saffron_and_cuts_the_gym_tree": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_enemy_flee_counts_toward_the_cap_and_does_not_save_early": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_erika_phase_saves_at_the_door_before_the_battle": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_forty_segment_groups_validate_and_forty_one_do_not": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_fossil_room_heals_at_cerulean_when_the_nerd_closes_the_cave": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_gym_plans_the_jr_trainer_before_misty": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_heavy_lock_probe_sees_a_held_lock_and_a_free_one": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_hm05_is_not_cheap_for_four_pokemon": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_identity_problems_names_the_saved_fields": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_identity_stripped_pdx_ignores_stamps_and_an_old_receipt_follows_it": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_interruptions_are_not_passes_or_game_failures": "pure-host",
@@ -1322,6 +1325,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_surge_slice_saves_inside_the_gym_and_at_the_center": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_talked_to_trainer_keeps_the_facing_toward_the_player": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_text_confirmed_fight_backs_out_before_a_low_hp_ball": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_thunder_party_needs_ice_beam_and_level_36": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_ticket_hides_the_doorstep_guard_and_opens_the_house": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_trash_can_waits_until_the_hidden_dispatch_is_visible": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_untalked_route3_youngster_uses_the_content_owner_shade": "pure-host",

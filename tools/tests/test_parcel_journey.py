@@ -1108,6 +1108,7 @@ class BrockSegmentTests(unittest.TestCase):
         empty = "Brock world capture lacks visible source actors"
         nobody = "no actual source poses qualified in first-world PNG"
         clipped = "moving source actor is not sufficiently visible for exact pose proof"
+        missing = "missing first-world source sprite: SPRITE_SILPH_WORKER_F"
         messages = []
 
         def parent(self, label, kind):
@@ -1133,6 +1134,8 @@ class BrockSegmentTests(unittest.TestCase):
                 bare = journey.capture_presentation("brock-game-saved-nobody", "world")
                 messages.append(clipped)
                 walker = journey.capture_presentation("brock-game-saved-walker", "world")
+                messages.append(missing)
+                gym = journey.capture_presentation("brock-game-saved-gym", "world")
             self.assertEqual(proof["kind"], "world-basic")
             self.assertEqual(proof["pose_unqualified"], message)
             self.assertEqual(quiet["kind"], "world-basic")
@@ -1144,7 +1147,10 @@ class BrockSegmentTests(unittest.TestCase):
             self.assertEqual(walker["kind"], "world-basic")
             self.assertEqual(walker["world_proof"], clipped)
             self.assertNotIn("pose_unqualified", walker)
-            self.assertEqual(journey.summary["presentation_evidence"], [proof, quiet, bare, walker])
+            self.assertEqual(gym["kind"], "world-basic")
+            self.assertEqual(gym["world_proof"], missing)
+            self.assertNotIn("pose_unqualified", gym)
+            self.assertEqual(journey.summary["presentation_evidence"], [proof, quiet, bare, walker, gym])
 
             def mismatch(self, label, kind):
                 raise ProtocolError("first-world PNG source pose mismatch: blue")
@@ -1286,15 +1292,16 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertEqual(PHASE_NAMES[route + 1], 'forest-approach')
         self.assertEqual(LEGACY_SEGMENTS['forest'], 'forest-approach')
         self.assertNotIn('forest', PHASE_NAMES)
-        for name in ('route2-capture', 'forest-approach', 'forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr', 'brock', 'route3-2', 'misty', 'surge'):
-            if name == 'surge':
+        for name in ('route2-capture', 'forest-approach', 'forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr', 'brock', 'route3-2', 'misty', 'surge', 'erika'):
+            if name == 'erika':
                 self.assertNotIn(name, SLICE_ENDS)
             else:
                 self.assertIn(name, SLICE_ENDS)
         self.assertNotIn('parcel-received', SLICE_ENDS)
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('brock') + 1], 'route3-2')
-        self.assertEqual(PHASE_NAMES[-1], 'surge')
+        self.assertEqual(PHASE_NAMES[-1], 'erika')
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('misty') + 1], 'bill')
+        self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('surge') + 1], 'route9')
         base = {'schema': 1, 'kind': 'brock-saved', 'build_id': 'b', 'session_id': 's', 'state': {'zone_id': 'x'}}
         self.assertTrue(packet_keys_ok({**base, 'segment': 'route2-capture', 'segment_complete': False}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'forest'}))
@@ -1312,7 +1319,8 @@ class BrockSegmentTests(unittest.TestCase):
             self.assertEqual(journey._resume_index({'segment': 'brock', 'segment_complete': True}), PHASE_NAMES.index('route3-2'))
             self.assertEqual(journey._resume_index({'segment': 'route3-2', 'segment_complete': False}), PHASE_NAMES.index('route3-2'))
             self.assertEqual(journey._resume_index({'segment': 'misty', 'segment_complete': True}), PHASE_NAMES.index('bill'))
-            self.assertEqual(journey._resume_index({'segment': 'surge', 'segment_complete': True}), len(PHASE_NAMES))
+            self.assertEqual(journey._resume_index({'segment': 'surge', 'segment_complete': True}), PHASE_NAMES.index('route9'))
+            self.assertEqual(journey._resume_index({'segment': 'erika', 'segment_complete': True}), len(PHASE_NAMES))
             ran = []
             saved = {}
             journey._resume_at = 0
@@ -2434,13 +2442,16 @@ class BrockSegmentTests(unittest.TestCase):
             'bellsprout-grind', 'cerulean-center', 'gym-trainers', 'misty',
             'bill', 'burgled-rocket', 'route5', 'underground', 'route6',
             'vermilion-center', 'vermilion-mart', 'ss-anne', 'teach-cut', 'surge-prep', 'surge',
+            'route9', 'rock-tunnel', 'lavender', 'celadon-road', 'celadon-center',
+            'celadon-mart', 'erika-prep', 'erika',
         )
         indexes = [PHASE_NAMES.index(name) for name in order]
         self.assertEqual(indexes, sorted(indexes))
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('brock') + 1], 'route3-2')
-        self.assertEqual(PHASE_NAMES[-1], 'surge')
+        self.assertEqual(PHASE_NAMES[-1], 'erika')
         self.assertIn('misty', SLICE_ENDS)
-        self.assertNotIn('surge', SLICE_ENDS)
+        self.assertIn('surge', SLICE_ENDS)
+        self.assertNotIn('erika', SLICE_ENDS)
         self.assertNotIn('nugget-rival', PHASE_NAMES)
         for name in order[:-1]:
             self.assertIn(name, SLICE_ENDS)
@@ -2448,6 +2459,8 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertTrue(packet_keys_ok({**base, 'segment': 'nugget-bridge', 'segment_complete': False}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'gym-trainers', 'segment_complete': False}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'surge-prep', 'segment_complete': False}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'route9', 'segment_complete': False}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'erika', 'segment_complete': True}))
         self.assertFalse(packet_keys_ok({**base, 'segment': 'nugget-rival'}))
 
     def _badge_party(self):
@@ -3252,6 +3265,551 @@ class BrockSegmentTests(unittest.TestCase):
                 healing._phase_surge()
         self.assertEqual(entered, ["gym"])
         self.assertEqual(healed, ["VermilionPokecenter"])
+
+    def _thunder_party(self):
+        """Vermilion Gym menu save. Diglett leads. Do not grind him for Erika."""
+        def mon(species, level, nature, ivs, evs, moves):
+            return {
+                "species": species, "level": level, "nature_id": nature, "moves": moves,
+                "individuals": {"ivs": ivs, "evs": evs},
+            }
+        return [
+            mon("diglett", 22, 0,
+                {"hp": 4, "atk": 28, "def": 23, "spa": 2, "spd": 25, "spe": 28},
+                {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 24},
+                ["scratch", "growl", "dig"]),
+            mon("rattata", 10, 11,
+                {"hp": 16, "atk": 4, "def": 16, "spa": 18, "spd": 11, "spe": 23},
+                {"hp": 0, "atk": 0, "def": 0, "spa": 1, "spd": 0, "spe": 4},
+                ["tackle", "tailWhip", "quickAttack"]),
+            mon("bellsprout", 13, 22,
+                {"hp": 12, "atk": 26, "def": 29, "spa": 24, "spd": 27, "spe": 29},
+                {"hp": 1, "atk": 1, "def": 0, "spa": 0, "spd": 0, "spe": 0},
+                ["vineWhip", "growth", "wrap", "cut"]),
+            mon("wartortle", 30, 22,
+                {"hp": 22, "atk": 9, "def": 24, "spa": 16, "spd": 7, "spe": 25},
+                {"hp": 40, "atk": 57, "def": 74, "spa": 12, "spd": 3, "spe": 79},
+                ["tackle", "bite", "bubble", "waterGun"]),
+        ]
+
+    def test_thunder_party_needs_ice_beam_and_level_36(self):
+        from tools.harness.cerulean_journey import (
+            ERIKA_NOTES, ERIKA_TRAINERS, SPECIES_BASES, _erika_taught, _line_at, calc_stats,
+            party_erika_plan,
+        )
+        party = self._thunder_party()
+        wartortle = party[3]
+        stats = wartortle["individuals"]
+        self.assertEqual(
+            calc_stats(SPECIES_BASES["wartortle"], 30, stats["ivs"], stats["evs"], 22)["maxHP"], 85)
+        taught, replaced = _erika_taught(wartortle, 30)
+        self.assertEqual(replaced, "tackle")
+        self.assertEqual(taught["moves"], ["iceBeam", "bite", "bubble", "waterGun"])
+        early = _line_at(taught, 30, trainers=ERIKA_TRAINERS, assume_hit=True)
+        self.assertFalse(early["ready"])
+        self.assertEqual(early["minimum_rate"], 0.0)
+        by_name = {battle["name"]: battle for battle in early["battles"]}
+        self.assertEqual(by_name["erika"]["minimum_rate"], 0.0)
+        self.assertTrue(all(by_name[name]["minimum_rate"] == 1.0
+                            for name in ("lass", "beauty", "jr", "beauty-2", "lass-2", "beauty-3", "cooltrainer")))
+        plan = party_erika_plan(party)
+        self.assertFalse(plan["ready"])
+        self.assertEqual(plan["lead"], "wartortle")
+        self.assertEqual(plan["level"], 36)
+        self.assertEqual(plan["minimum_rate"], 1.0)
+        self.assertEqual(plan["grind_species"], "wartortle")
+        self.assertEqual(plan["grind_level"], 36)
+        self.assertEqual(plan["teach"], "iceBeam")
+        self.assertEqual(plan["replace"], "tackle")
+        self.assertNotIn("catch", plan)
+        for key, text in ERIKA_NOTES.items():
+            self.assertEqual(plan[key], text)
+        self.assertTrue(all(line["minimum_rate"] == 0.0 and not line["ready"] for line in plan["lines"]))
+        erika = {battle["name"]: battle for battle in plan["battles"]}["erika"]
+        foes = {row["species"]: row for row in erika["foes"]}
+        self.assertEqual(foes["victreebel"]["player_damage"], [88, 104])
+        self.assertEqual(foes["victreebel"]["foe_damage"], [32, 38])
+        self.assertEqual(foes["victreebel"]["chosen_move"], "razorLeaf")
+        self.assertEqual(foes["tangela"]["chosen_move"], "bind")
+        self.assertEqual(foes["tangela"]["foe_damage"], [2, 3])
+        self.assertEqual(foes["vileplume"]["chosen_move"], "petalDance")
+        self.assertEqual(foes["vileplume"]["foe_damage"], [60, 72])
+        self.assertTrue(all(row["assumes_hit"] for row in foes.values()))
+
+    def test_hm05_is_not_cheap_for_four_pokemon(self):
+        import json
+        from pathlib import Path
+        from tools.harness.brock_journey import ProtocolError
+        from tools.harness.cerulean_journey import CeruleanJourney, flash_plan, hm05_threshold
+        export = json.loads((Path(__file__).resolve().parents[2] / "Source/dev/vermilionJourney.json").read_text())
+        self.assertEqual(hm05_threshold(export), 10)
+        plan = flash_plan(0, 4, 10)
+        self.assertFalse(plan["cheap"])
+        self.assertFalse(plan["use_flash"])
+        self.assertFalse(plan["walk_route2"])
+        cheap = flash_plan(0, 10, 10)
+        self.assertTrue(cheap["walk_route2"])
+        self.assertFalse(cheap["use_flash"])
+        driver = CeruleanJourney.__new__(CeruleanJourney)
+        driver.vermilion = export
+        driver.summary = {}
+        driver.client = None
+        driver.party = lambda: [{"species": "species-%d" % index} for index in range(10)]
+        driver.quantity = lambda item: 0
+        with self.assertRaisesRegex(ProtocolError, "HM05 is cheap enough to leave the east road"):
+            driver._note_flash()
+
+    def test_east_road_skips_saffron_and_cuts_the_gym_tree(self):
+        import json
+        from pathlib import Path
+        from tools.harness.brock_journey import SegmentYield
+        from tools.harness.cerulean_journey import (
+            CELADON_SIDE, EAST_CORRIDOR, CeruleanJourney, east_trainer_row, east_zone_overlap,
+            nearest_center_name,
+        )
+        self.assertEqual(east_zone_overlap(), set())
+        self.assertEqual(nearest_center_name("pokered:ROUTE_9"), "RockTunnelPokecenter")
+        self.assertEqual(nearest_center_name("pokered:ROUTE_8"), "LavenderPokecenter")
+        self.assertEqual(nearest_center_name("pokered:CELADON_CITY"), "CeladonPokecenter")
+        self.assertIn("pokered:CELADON_GYM", CELADON_SIDE)
+        repo = Path(__file__).resolve().parents[2]
+        package = json.loads((repo / "Source/data/contentCache/package-1-trainers-trainers.json").read_text())
+        digest = package["records"]["pokered:CELADON_GYM:objects:1"]
+        raw = (repo / "Source/data/contentCache/chunks-v2" / digest[:2] / (digest + ".json")).read_bytes()
+        row = east_trainer_row("pokered:CELADON_GYM:objects:1", digest, raw, digest)
+        self.assertEqual([mon["species"] for mon in row["party"]], ["victreebel", "tangela", "vileplume"])
+        self.assertEqual(row["payout"], 2871)
+        self.assertTrue(row["talk_only"])
+        with self.assertRaisesRegex(Exception, "chunk hash differs"):
+            east_trainer_row("pokered:CELADON_GYM:objects:1", digest, raw, "0" * 64)
+        models, manifest, compact = self._kanto_models()
+
+        def beside(model, cell):
+            x, y = cell
+            for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                point = (x + dx, y + dy)
+                if model.inside(point) and not model.collision[point[1]][point[0]] and point not in model.warps:
+                    return point
+            raise AssertionError(cell)
+
+        def driver(zone, point):
+            journey = CeruleanJourney.for_segment(
+                None, __import__("tempfile").mkdtemp(), {"name": "brock-continue", "segment": "brock"})
+            journey.models = models
+            journey.map_manifest = manifest
+            journey.doors = compact["door_tiles"]
+            journey.source_trainers = {}
+            journey._celadon_ready = True
+            journey._thirsty_gates = True
+            journey.field_moves = json.loads((repo / "Source/data/fieldMoves.json").read_text())
+            journey._bind_east_sites()
+            journey.state = {
+                "zone_id": zone,
+                "player": {"x": point[0], "y": point[1], "facing": "down"},
+                "npcs": [],
+                "session": {"flags": {"trainers": {}, "quest": {}}},
+            }
+            return journey
+
+        route8 = models["pokered:ROUTE_8"]
+        entrance = next(event for event in route8.events["warps"] if event["source_index"] == 5)
+        walking = driver("pokered:ROUTE_8", beside(route8, (entrance["x"], entrance["y"])))
+        walking.route_portal("pokered:CELADON_POKECENTER")
+        zones = walking._route_zones
+        self.assertIn("pokered:UNDERGROUND_PATH_WEST_EAST", zones)
+        self.assertNotIn("pokered:SAFFRON_CITY", zones)
+        self.assertFalse(any(zone.endswith("_GATE") for zone in zones))
+        mart = models["pokered:CELADON_MART_1F"]
+        stair = next(event for event in mart.events["warps"] if event["source_index"] == 5)
+        roof = driver("pokered:CELADON_MART_1F", beside(mart, (stair["x"], stair["y"])))
+        roof.route_portal("pokered:CELADON_MART_ROOF")
+        self.assertIn("pokered:CELADON_MART_5F", roof._route_zones)
+        self.assertNotIn("pokered:CELADON_MART_ELEVATOR", roof._route_zones)
+        city = models["pokered:CELADON_CITY"]
+        center = next(event for event in city.events["warps"] if event["source_index"] == 6)
+        gym = driver("pokered:CELADON_CITY", beside(city, (center["x"], center["y"])))
+        tree = next(site for site in gym._east_sites()
+                    if site["zone_id"] == "pokered:CELADON_CITY" and (site["tx"], site["ty"]) == (35, 32))
+        self.assertFalse(gym._site_is_open(tree))
+        needed = gym._east_needed_sites("pokered:CELADON_GYM")
+        self.assertEqual([(site["zone_id"], site["tx"], site["ty"]) for site in needed],
+                         [("pokered:CELADON_CITY", 35, 32)])
+        self.assertFalse(gym._site_is_open(tree))
+        self.assertEqual(city.collision[tree["target"][1]][tree["target"][0]], 1)
+        # Each gym tree reaches Erika, so a one-at-a-time close reports that
+        # none is required. The door save then has no path. The open route
+        # steps on the south tree only.
+        door = driver("pokered:CELADON_GYM", (5, 17))
+        gym_cache = repo / "Source/data/contentCache"
+        gym_rows = {}
+        for index in range(1, 8):
+            package = gym_cache / ("package-%d-trainers-trainers.json" % index)
+            if not package.is_file():
+                continue
+            for trainer_id, digest in json.loads(package.read_text())["records"].items():
+                if not trainer_id.startswith("pokered:CELADON_GYM:"):
+                    continue
+                raw = (gym_cache / "chunks-v2" / digest[:2] / (digest + ".json")).read_bytes()
+                gym_rows[trainer_id] = east_trainer_row(trainer_id, digest, raw, digest)
+        door.source_trainers = gym_rows
+        door.state["npcs"] = [
+            {"x": event["x"], "y": event["y"]}
+            for event in models["pokered:CELADON_GYM"].events["objects"]
+        ]
+        goals = door._erika_goals()
+        self.assertEqual([(site["zone_id"], site["tx"], site["ty"])
+                          for site in door._east_needed_sites("pokered:CELADON_GYM", goals)],
+                         [("pokered:CELADON_GYM", 5, 7)])
+        self.assertEqual(door._required_fights("pokered:CELADON_GYM", goals), [
+            "pokered:CELADON_GYM:objects:2",
+            "pokered:CELADON_GYM:objects:3",
+            "pokered:CELADON_GYM:objects:5",
+            "pokered:CELADON_GYM:objects:8",
+        ])
+        self.assertFalse(any(door._site_is_open(site) for site in door._east_sites()
+                             if site["zone_id"] == "pokered:CELADON_GYM"))
+        # North of the wall, the sight-free route still names the south tree.
+        # The Cooltrainer closes that gap. The left tree is the exit.
+        north = driver("pokered:CELADON_GYM", (4, 4))
+        north.source_trainers = gym_rows
+        north.state["npcs"] = door.state["npcs"]
+        for index in (2, 3, 5, 7):
+            north.state["session"]["flags"]["trainers"][
+                "pokered:CELADON_GYM:objects:%d" % index] = True
+        north._block_trainers()
+        center_needed = north._east_needed_sites("pokered:CELADON_POKECENTER")
+        self.assertEqual([(site["zone_id"], site["tx"], site["ty"]) for site in center_needed],
+                         [("pokered:CELADON_CITY", 35, 32), ("pokered:CELADON_GYM", 5, 7)])
+        chosen = north._cut_site_for_walk(center_needed, "pokered:CELADON_POKECENTER", None)
+        self.assertEqual((chosen["zone_id"], chosen["tx"], chosen["ty"]),
+                         ("pokered:CELADON_GYM", 2, 4))
+        self.assertFalse(any(north._site_is_open(site) for site in north._east_sites()
+                             if site["zone_id"] == "pokered:CELADON_GYM"
+                             or (site["tx"], site["ty"]) == (35, 32)))
+        # One step west of that tree, the door is already open. The south
+        # tree is only on the all-open shortcut, and its far tile is sight.
+        past = driver("pokered:CELADON_GYM", (2, 4))
+        past.source_trainers = gym_rows
+        past.state["npcs"] = door.state["npcs"]
+        past.state["session"]["flags"]["trainers"] = dict(
+            north.state["session"]["flags"]["trainers"])
+        past._block_trainers()
+        past_needed = past._east_needed_sites("pokered:CELADON_POKECENTER")
+        past_cut = past._cut_site_for_walk(past_needed, "pokered:CELADON_POKECENTER", None)
+        self.assertEqual((past_cut["zone_id"], past_cut["tx"], past_cut["ty"]),
+                         ("pokered:CELADON_CITY", 35, 32))
+        tunnel = models["pokered:ROCK_TUNNEL_B1F"]
+        warps = {event["source_index"]: (event["x"], event["y"]) for event in tunnel.events["warps"]}
+        north = driver("pokered:ROCK_TUNNEL_B1F", warps[1])
+        self.assertEqual(north._b1f_warp(), 2)
+        south = driver("pokered:ROCK_TUNNEL_B1F", warps[3])
+        self.assertEqual(south._b1f_warp(), 4)
+        floor = models["pokered:ROCK_TUNNEL_1F"]
+        floor_warps = {event["source_index"]: (event["x"], event["y"]) for event in floor.events["warps"]}
+        for index, choice in ((1, 5), (5, 5), (6, 7), (7, 7), (3, 3), (8, 3)):
+            stood = driver("pokered:ROCK_TUNNEL_1F", floor_warps[index])
+            self.assertEqual(stood._tunnel_1f_choice(), choice)
+        tunnel_cache = repo / "Source/data/contentCache"
+        tunnel_roster = {}
+        for index in range(1, 8):
+            package = tunnel_cache / ("package-%d-trainers-trainers.json" % index)
+            if not package.is_file():
+                continue
+            for trainer_id, digest in json.loads(package.read_text())["records"].items():
+                if not trainer_id.startswith("pokered:ROCK_TUNNEL_1F:"):
+                    continue
+                raw = (tunnel_cache / "chunks-v2" / digest[:2] / (digest + ".json")).read_bytes()
+                tunnel_roster[trainer_id] = east_trainer_row(trainer_id, digest, raw, digest)
+        blocked = driver("pokered:ROCK_TUNNEL_1F", floor_warps[8])
+        blocked.source_trainers = tunnel_roster
+        blocked.state["session"]["flags"]["trainers"]["pokered:ROCK_TUNNEL_1F:objects:4"] = True
+        blocked._block_trainers()
+        self.assertIsNone(blocked._tunnel_1f_choice())
+        self.assertEqual(blocked._tunnel_1f_blocked()[:3], [
+            "pokered:ROCK_TUNNEL_1F:objects:5",
+            "pokered:ROCK_TUNNEL_1F:objects:7",
+            "pokered:ROCK_TUNNEL_1F:objects:6",
+        ])
+        route10 = models["pokered:ROUTE_10"]
+        south_exit = next(event for event in route10.events["warps"] if event["source_index"] == 3)
+        south_road = driver("pokered:ROUTE_10", (south_exit["x"], south_exit["y"]))
+        self.assertTrue(south_road._on_route10_south())
+        center_model = models["pokered:ROCK_TUNNEL_POKECENTER"]
+        center_door = next(event for event in center_model.events["warps"] if event["source_index"] == 1)
+        tunnel_door = next(event for event in route10.events["warps"] if event["source_index"] == 2)
+        at_center = driver("pokered:ROCK_TUNNEL_POKECENTER", (center_door["x"], center_door["y"]))
+        at_center.route_portal("pokered:ROUTE_10", {(tunnel_door["x"], tunnel_door["y"])})
+        self.assertIn("pokered:ROUTE_10", at_center._route_zones)
+        gym_door = driver("pokered:VERMILION_GYM", (5, 1))
+        gym_door.vermilion = json.loads((repo / "Source/dev/vermilionJourney.json").read_text())
+        self.assertTrue(gym_door._vermilion_tree_gap("pokered:ROCK_TUNNEL_POKECENTER"))
+        tree_model, tree_cell = gym_door._vermilion_tree_cell()
+        tree_model.collision[tree_cell[1]][tree_cell[0]] = 0
+        route9 = gym_door._east_needed_sites("pokered:ROCK_TUNNEL_POKECENTER")
+        self.assertEqual([(site["zone_id"], site["tx"], site["ty"]) for site in route9],
+                         [("pokered:ROUTE_9", 5, 8)])
+        self.assertIn("pokered:ROCK_TUNNEL_POKECENTER", gym_door._route_zones)
+        self.assertTrue(gym_door._route_zones <= EAST_CORRIDOR)
+        self.assertNotIn("pokered:SS_ANNE_1F", gym_door._route_zones)
+        roster = {}
+        cache = repo / "Source/data/contentCache"
+        wanted = {"pokered:ROUTE_6", "pokered:ROUTE_9", "pokered:ROUTE_10", "pokered:CERULEAN_CITY",
+                  "pokered:VERMILION_CITY"}
+        for index in range(1, 8):
+            package = cache / ("package-%d-trainers-trainers.json" % index)
+            if not package.is_file():
+                continue
+            for trainer_id, digest in json.loads(package.read_text())["records"].items():
+                if trainer_id.rsplit(":objects:", 1)[0] not in wanted:
+                    continue
+                raw = (cache / "chunks-v2" / digest[:2] / (digest + ".json")).read_bytes()
+                roster[trainer_id] = east_trainer_row(trainer_id, digest, raw, digest)
+        gym_door.source_trainers = roster
+        self.assertEqual(gym_door._required_fights("pokered:ROCK_TUNNEL_POKECENTER"), [
+            "pokered:ROUTE_6:objects:4",
+            "pokered:ROUTE_6:objects:5",
+            "pokered:ROUTE_9:objects:1",
+            "pokered:ROUTE_9:objects:5",
+            "pokered:ROUTE_9:objects:2",
+            "pokered:ROUTE_9:objects:9",
+        ])
+        city_model, city_cell = gym_door._vermilion_tree_cell()
+        city_model.collision[city_cell[1]][city_cell[0]] = 1
+        opened = [row[:] for row in city_model.collision]
+        opened[city_cell[1]][city_cell[0]] = 0
+
+        resumed = driver("pokered:VERMILION_CITY", (15, 19))
+        resumed.vermilion = gym_door.vermilion
+        resumed.client = object()
+        resumed.observe = lambda _name: {"zone_id": "pokered:VERMILION_CITY", "collision": opened}
+        self.assertFalse(resumed._vermilion_tree_gap("pokered:ROCK_TUNNEL_POKECENTER"))
+        self.assertTrue(resumed._vermilion_tree_open)
+        tree_model.collision[tree_cell[1]][tree_cell[0]] = 1
+        opener = CeruleanJourney.__new__(CeruleanJourney)
+        opener.config = {"segment": "brock"}
+        opener._celadon_ready = True
+        opener._cutting_tree = False
+        site = {"zone_id": "pokered:CELADON_CITY", "target": (1, 1)}
+        opener._east_needed_sites = lambda *args: [site]
+        cut = []
+        opener._cut_east_site = lambda chosen: cut.append(chosen)
+        opener._step_beyond_cut = lambda cell: None
+        with self.assertRaises(SegmentYield):
+            opener._open_east_tree_toward("pokered:CELADON_GYM")
+        self.assertEqual(cut, [site])
+        # The walk can cut a later tree. The step has to use that tree, not
+        # the earlier city cell, which is outside the gym.
+        picked = {"zone_id": "pokered:CELADON_GYM", "target": (3, 4)}
+        other = {"zone_id": "pokered:CELADON_CITY", "target": (36, 32)}
+        walker = CeruleanJourney.__new__(CeruleanJourney)
+        walker.config = {"segment": "brock"}
+        walker._celadon_ready = True
+        walker._cutting_tree = False
+        walker._east_needed_sites = lambda *args: [other, picked]
+        walker._cut_site_for_walk = lambda needed, target, goal: picked
+        chosen = []
+        stepped = []
+        walker._cut_east_site = lambda item: chosen.append(item)
+        walker._step_beyond_cut = lambda cell: stepped.append(cell)
+        with self.assertRaises(SegmentYield):
+            walker._open_east_tree_toward("pokered:CELADON_POKECENTER")
+        self.assertEqual(chosen, [picked])
+        self.assertEqual(stepped, [(3, 4)])
+        lead = CeruleanJourney.__new__(CeruleanJourney)
+        lead._celadon_ready = True
+        roster = [
+            {"species": "diglett", "hp": 37},
+            {"species": "wartortle", "hp": 85},
+        ]
+        lead.party = lambda: roster
+        swapped = []
+        lead._lead_species = lambda species: swapped.append(species)
+        lead._lead_past_surge()
+        self.assertEqual(swapped, ["wartortle"])
+        roster[:] = [{"species": "wartortle", "hp": 85}]
+        lead._lead_past_surge()
+        self.assertEqual(swapped, ["wartortle"])
+        lead._celadon_ready = False
+        roster[:] = [
+            {"species": "diglett", "hp": 37},
+            {"species": "wartortle", "hp": 85},
+        ]
+        lead._lead_past_surge()
+        self.assertEqual(swapped, ["wartortle"])
+        from tools.harness.brock_journey import ProtocolError
+        blocked = CeruleanJourney.__new__(CeruleanJourney)
+        blocked.config = {"segment": "brock"}
+        blocked._healing = False
+        blocked._celadon_ready = True
+
+        def no_center():
+            raise ProtocolError("no bounded staged source route to ('pokered:CELADON_POKECENTER', None)")
+
+        blocked._reachable_center_name = no_center
+        blocked.party = lambda: [{"species": "wartortle", "hp": 38, "maxHP": 85, "status": "paralyze"}]
+        blocked.quantity = lambda _item: 0
+        blocked.state = {"session": {"party": {"active": 1}}}
+        self.assertFalse(blocked.prepare_lead())
+        rested = CeruleanJourney.__new__(CeruleanJourney)
+        rested.config = {"segment": "brock"}
+        rested._healing = False
+        rested.state = {"session": {"party": {"active": 1}}}
+        rested.party = lambda: [{"species": "wartortle", "hp": 51, "maxHP": 87, "status": "none"}]
+        rested._reachable_center_name = lambda: "RockTunnelPokecenter"
+        healed = []
+        rested.heal_here = lambda name: healed.append(name)
+        with self.assertRaises(SegmentYield):
+            rested._rest_tunnel_lead()
+        self.assertEqual(healed, ["RockTunnelPokecenter"])
+        rested.party = lambda: [{"species": "wartortle", "hp": 87, "maxHP": 87, "status": "none"}]
+        rested._rest_tunnel_lead()
+        self.assertEqual(healed, ["RockTunnelPokecenter"])
+        from tools.harness.cerulean_journey import GRASS_WALL, party_erika_plan, party_tunnel_grass_plan
+
+        def bird(species, level):
+            zeros = {key: 0 for key in ("hp", "atk", "def", "spa", "spd", "spe")}
+            return {
+                "species": species, "level": level, "nature_id": 0,
+                "moves": ["peck", "growl", "leer", "furyAttack"],
+                "individuals": {"ivs": {key: 15 for key in zeros}, "evs": dict(zeros)},
+            }
+
+        thunder = self._thunder_party()
+        caught = party_tunnel_grass_plan(thunder)
+        self.assertFalse(caught["ready"])
+        self.assertEqual(caught["catch"], "spearow")
+        self.assertIsNone(caught["lead"])
+        grown = party_tunnel_grass_plan(thunder + [bird("spearow", 19)])
+        self.assertFalse(grown["ready"])
+        self.assertEqual(grown["reason"], "short fight")
+        fearow = party_tunnel_grass_plan([bird("fearow", 20)])
+        self.assertTrue(fearow["ready"])
+        self.assertEqual(fearow["lead"], "fearow")
+        self.assertEqual(fearow["attacks"], [3, 3])
+        self.assertEqual(fearow["hp_left"], [53, 59])
+        evolved = party_tunnel_grass_plan([bird("spearow", 20)])
+        self.assertTrue(evolved["ready"])
+        self.assertEqual(evolved["projected"], "fearow")
+        self.assertEqual(evolved["attacks"], [3, 3])
+        erika = party_erika_plan(thunder + [bird("fearow", 20)])
+        self.assertEqual(erika["lead"], "wartortle")
+        self.assertEqual(erika["level"], 36)
+        self.assertEqual(erika["teach"], "iceBeam")
+        counter = CeruleanJourney.__new__(CeruleanJourney)
+        counter.config = {"segment": "brock"}
+        counter.summary = {}
+        counter.defeated = lambda trainer: False
+        counter.state = {"zone_id": "pokered:ROCK_TUNNEL_1F"}
+        counter.zone = lambda name: {
+            "RockTunnel1F": "pokered:ROCK_TUNNEL_1F",
+            "RockTunnelB1F": "pokered:ROCK_TUNNEL_B1F",
+        }[name]
+        counter.party = lambda: [bird("fearow", 20)]
+        walked = []
+        counter._walk_to_warp = lambda *args: walked.append(args)
+        counter._prepare_tunnel_counter()
+        self.assertEqual(walked, [])
+        self.assertTrue(counter.summary["tunnel_grass"]["ready"])
+        counter.party = lambda: thunder
+        counter.state = {"zone_id": "pokered:ROCK_TUNNEL_B1F"}
+        counter._block_trainers = lambda *args, **kwargs: None
+        with self.assertRaises(SegmentYield):
+            counter._prepare_tunnel_counter()
+        self.assertEqual(walked, [("RockTunnelB1F", 1, "RockTunnel1F")])
+        swapped = []
+        counter.party = lambda: thunder + [bird("fearow", 20)]
+        counter._lead_species = lambda species: swapped.append(species)
+        self.assertIsNone(counter._face_grass_wall("pokered:ROCK_TUNNEL_1F:objects:4"))
+        self.assertEqual(swapped, [])
+        counter._face_grass_wall(GRASS_WALL)
+        self.assertEqual(swapped, ["fearow"])
+        counter.party = lambda: thunder
+        with self.assertRaisesRegex(ProtocolError, "not a short fight"):
+            counter._face_grass_wall(GRASS_WALL)
+        from tools.harness.cerulean_journey import tunnel_voltorb_cover
+        roster = [
+            {"species": "spearow", "hp": 39},
+            {"species": "wartortle", "hp": 87},
+        ]
+        self.assertEqual(tunnel_voltorb_cover(roster, 1), 2)
+        self.assertIsNone(tunnel_voltorb_cover(roster, 2))
+        self.assertIsNone(tunnel_voltorb_cover(
+            [{"species": "spearow", "hp": 39}, {"species": "wartortle", "hp": 0}], 1))
+        cover = CeruleanJourney.__new__(CeruleanJourney)
+        cover.training_mode = "train"
+        cover._flee_species = frozenset(("voltorb",))
+        cover.party = lambda: roster
+        cover.state = {"session": {"party": {"active": 1}}}
+        switched = []
+        cover.battle_switch = lambda index, options, reason: switched.append((index, reason)) or True
+        cover.flee = lambda: (_ for _ in ()).throw(AssertionError("voltorb run"))
+        battle = {"trainerName": None, "enemy": {"species": "voltorb"}}
+        self.assertTrue(cover.battle_preparation_action(battle, ["FIGHT", "POKEMON"]))
+        self.assertEqual(switched, [(2, "voltorb-cover")])
+        cover.state = {"session": {"party": {"active": 2}}}
+        self.assertFalse(cover.battle_preparation_action(battle, ["FIGHT", "POKEMON"]))
+        self.assertEqual(switched, [(2, "voltorb-cover")])
+        grass = CeruleanJourney.__new__(CeruleanJourney)
+        grass.summary = {"training": []}
+        grass.config = {}
+        grass._block_trainers = lambda *args, **kwargs: None
+        seen = []
+
+        def done():
+            seen.append(grass._suppress_medicine)
+            return True
+
+        grass._grass_until(done, capture=False, medicine=True, heal_any=True)
+        self.assertEqual(seen, [False])
+        grass._grass_until(done, capture=False)
+        self.assertEqual(seen, [False, True])
+
+    def test_erika_phase_saves_at_the_door_before_the_battle(self):
+        from tools.harness.brock_journey import SegmentYield
+        from tools.harness.cerulean_journey import CeruleanJourney
+        outside = CeruleanJourney.__new__(CeruleanJourney)
+        outside.config = {"segment": "brock"}
+        outside.state = {"zone_id": "pokered:CELADON_CITY"}
+        outside.zone = lambda name: "pokered:CELADON_GYM" if name == "CeladonGym" else "pokered:CELADON_CITY"
+        outside._ensure_celadon = lambda: None
+        outside.defeated = lambda trainer: False
+        outside.prepare_lead = lambda: False
+        outside._healing = False
+        outside.party = lambda: [{"pp": {"iceBeam": 10}, "maxPP": {"iceBeam": 10}}]
+        walked = []
+        outside._clear_path = lambda name: walked.append(name)
+        outside.fight = lambda trainer: (_ for _ in ()).throw(AssertionError("battle started"))
+        with self.assertRaises(SegmentYield):
+            outside._phase_erika()
+        self.assertEqual(walked, ["CeladonGym"])
+        hurt = CeruleanJourney.__new__(CeruleanJourney)
+        hurt.config = {"segment": "brock"}
+        hurt.state = {"zone_id": "pokered:CELADON_CITY"}
+        hurt.zone = outside.zone
+        hurt._ensure_celadon = lambda: None
+        hurt.defeated = lambda trainer: False
+        hurt.prepare_lead = lambda: True
+        returned = []
+        hurt._clear_path = lambda name: returned.append(name)
+        with self.assertRaises(SegmentYield):
+            hurt._phase_erika()
+        self.assertEqual(returned, [])
+        short = CeruleanJourney.__new__(CeruleanJourney)
+        short.config = {"segment": "brock"}
+        short.state = {"zone_id": "pokered:CELADON_GYM"}
+        short._ensure_celadon = lambda: None
+        short.defeated = lambda trainer: False
+        short.prepare_lead = lambda: False
+        short._healing = False
+        short.party = lambda: [{"pp": {"iceBeam": 7}, "maxPP": {"iceBeam": 10}}]
+        healed = []
+        short.heal_here = lambda name: healed.append(name)
+        short._clear_path = lambda name: returned.append(name)
+        short.fight = lambda trainer: (_ for _ in ()).throw(AssertionError("battle started"))
+        with self.assertRaises(SegmentYield):
+            short._phase_erika()
+        self.assertEqual(healed, ["CeladonPokecenter"])
+        self.assertEqual(returned, [])
 
     def test_beaten_anne_rival_leaves_the_captain_door(self):
         import tempfile
