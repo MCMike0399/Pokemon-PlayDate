@@ -4338,7 +4338,7 @@ class CeruleanJourney(BrockJourney):
             zone = self.zone(name)
             # Continue reloads Cut tiles. The Center west of Route 9 is behind
             # the tree the last slice already walked through.
-            snapshot = self._preview_east_cuts(zone) if getattr(self, "_celadon_ready", False) else []
+            snapshot = self._preview_east_cuts(zone, None) if getattr(self, "_celadon_ready", False) else []
             try:
                 self.route_portal(zone)
             except ProtocolError as error:
