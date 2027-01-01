@@ -3557,6 +3557,68 @@ class BrockSegmentTests(unittest.TestCase):
         rested.party = lambda: [{"species": "wartortle", "hp": 87, "maxHP": 87, "status": "none"}]
         rested._rest_tunnel_lead()
         self.assertEqual(healed, ["RockTunnelPokecenter"])
+        from tools.harness.cerulean_journey import GRASS_WALL, party_erika_plan, party_tunnel_grass_plan
+
+        def bird(species, level):
+            zeros = {key: 0 for key in ("hp", "atk", "def", "spa", "spd", "spe")}
+            return {
+                "species": species, "level": level, "nature_id": 0,
+                "moves": ["peck", "growl", "leer", "furyAttack"],
+                "individuals": {"ivs": {key: 15 for key in zeros}, "evs": dict(zeros)},
+            }
+
+        thunder = self._thunder_party()
+        caught = party_tunnel_grass_plan(thunder)
+        self.assertFalse(caught["ready"])
+        self.assertEqual(caught["catch"], "spearow")
+        self.assertIsNone(caught["lead"])
+        grown = party_tunnel_grass_plan(thunder + [bird("spearow", 19)])
+        self.assertFalse(grown["ready"])
+        self.assertEqual(grown["reason"], "short fight")
+        fearow = party_tunnel_grass_plan([bird("fearow", 20)])
+        self.assertTrue(fearow["ready"])
+        self.assertEqual(fearow["lead"], "fearow")
+        self.assertEqual(fearow["attacks"], [3, 3])
+        self.assertEqual(fearow["hp_left"], [53, 59])
+        evolved = party_tunnel_grass_plan([bird("spearow", 20)])
+        self.assertTrue(evolved["ready"])
+        self.assertEqual(evolved["projected"], "fearow")
+        self.assertEqual(evolved["attacks"], [3, 3])
+        erika = party_erika_plan(thunder + [bird("fearow", 20)])
+        self.assertEqual(erika["lead"], "wartortle")
+        self.assertEqual(erika["level"], 36)
+        self.assertEqual(erika["teach"], "iceBeam")
+        counter = CeruleanJourney.__new__(CeruleanJourney)
+        counter.config = {"segment": "brock"}
+        counter.summary = {}
+        counter.defeated = lambda trainer: False
+        counter.state = {"zone_id": "pokered:ROCK_TUNNEL_1F"}
+        counter.zone = lambda name: {
+            "RockTunnel1F": "pokered:ROCK_TUNNEL_1F",
+            "RockTunnelB1F": "pokered:ROCK_TUNNEL_B1F",
+        }[name]
+        counter.party = lambda: [bird("fearow", 20)]
+        walked = []
+        counter._walk_to_warp = lambda *args: walked.append(args)
+        counter._prepare_tunnel_counter()
+        self.assertEqual(walked, [])
+        self.assertTrue(counter.summary["tunnel_grass"]["ready"])
+        counter.party = lambda: thunder
+        counter.state = {"zone_id": "pokered:ROCK_TUNNEL_B1F"}
+        counter._block_trainers = lambda *args, **kwargs: None
+        with self.assertRaises(SegmentYield):
+            counter._prepare_tunnel_counter()
+        self.assertEqual(walked, [("RockTunnelB1F", 1, "RockTunnel1F")])
+        swapped = []
+        counter.party = lambda: thunder + [bird("fearow", 20)]
+        counter._lead_species = lambda species: swapped.append(species)
+        self.assertIsNone(counter._face_grass_wall("pokered:ROCK_TUNNEL_1F:objects:4"))
+        self.assertEqual(swapped, [])
+        counter._face_grass_wall(GRASS_WALL)
+        self.assertEqual(swapped, ["fearow"])
+        counter.party = lambda: thunder
+        with self.assertRaisesRegex(ProtocolError, "not a short fight"):
+            counter._face_grass_wall(GRASS_WALL)
 
     def test_erika_phase_saves_at_the_door_before_the_battle(self):
         from tools.harness.brock_journey import SegmentYield

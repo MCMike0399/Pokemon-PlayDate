@@ -181,6 +181,8 @@ REPEL_STOCK = 5
 ANNE_RIVAL = sid("SS_ANNE_2F", 2)
 SURGE = sid("VERMILION_GYM", 1)
 ERIKA = sid("CELADON_GYM", 1)
+# B1F Jr. Trainer with Oddish and Bulbasaur. Her sight is the only way through.
+GRASS_WALL = sid("ROCK_TUNNEL_B1F", 6)
 CAPTAIN = sid("SS_ANNE_CAPTAINS_ROOM", 1)
 THIEF = sid("CERULEAN_CITY", 2)
 SAILOR = sid("VERMILION_CITY", 3)
@@ -408,6 +410,9 @@ ERIKA_BASES = {
     "bulbasaur": {"hp": 45, "atk": 49, "def": 49, "spa": 65, "spd": 65, "spe": 45},
     "ivysaur": {"hp": 60, "atk": 62, "def": 63, "spa": 80, "spd": 80, "spe": 60},
     "exeggcute": {"hp": 60, "atk": 40, "def": 80, "spa": 60, "spd": 45, "spe": 40},
+    # Route 10 counter for the tunnel grass wall. Not an Erika candidate.
+    "spearow": {"hp": 40, "atk": 60, "def": 30, "spa": 31, "spd": 31, "spe": 70},
+    "fearow": {"hp": 65, "atk": 90, "def": 65, "spa": 61, "spd": 61, "spe": 100},
 }
 SPECIES_TYPES = {
     "bellsprout": ("grass", "poison"), "weepinbell": ("grass", "poison"),
@@ -423,6 +428,7 @@ SPECIES_TYPES = {
     "tangela": ("grass",),
     "bulbasaur": ("grass", "poison"), "ivysaur": ("grass", "poison"),
     "exeggcute": ("grass", "psychic"),
+    "spearow": ("normal", "flying"), "fearow": ("normal", "flying"),
 }
 SPECIES_FAMILY = {
     "bellsprout": ("bellsprout", "weepinbell", "victreebel"),
@@ -433,6 +439,8 @@ SPECIES_FAMILY = {
     "raticate": ("raticate",),
     "diglett": ("diglett", "dugtrio"),
     "dugtrio": ("dugtrio",),
+    "spearow": ("spearow", "fearow"),
+    "fearow": ("fearow",),
 }
 # Gen 5 chart from Source/data/typechart.lua. A missing pair is 1.
 TYPE_CHART = {
@@ -492,6 +500,8 @@ GYM_MOVES = {
     "stunSpore": {"type": "grass", "category": "status", "power": 0, "accuracy": 75, "pp": 30},
     "sleepPowder": {"type": "grass", "category": "status", "power": 0, "accuracy": 75, "pp": 15},
     "leechSeed": {"type": "grass", "category": "status", "power": 0, "accuracy": 90, "pp": 10},
+    "leer": {"type": "normal", "category": "status", "power": 0, "accuracy": 100, "pp": 30},
+    "furyAttack": {"type": "normal", "category": "physical", "power": 15, "accuracy": 85, "pp": 20},
     "hypnosis": {"type": "psychic", "category": "status", "power": 0, "accuracy": 60, "pp": 20},
     "reflect": {"type": "psychic", "category": "status", "power": 0, "accuracy": 0, "pp": 20},
 }
@@ -612,6 +622,8 @@ def _battle_species(species, level):
         return "raticate"
     if species == "diglett" and level >= 26:
         return "dugtrio"
+    if species == "spearow" and level >= 20:
+        return "fearow"
     return species
 
 
@@ -1023,6 +1035,10 @@ def party_erika_plan(party):
         raise ProtocolError("erika plan requires the party")
     lines = []
     for index, mon in enumerate(party, 1):
+        # The Route 10 bird is only the tunnel grass wall. Erika still grinds
+        # the Squirtle line, and the gym fight puts that line back in front.
+        if mon.get("species") in SPECIES_FAMILY["spearow"]:
+            continue
         line = _line_at(mon, mon["level"], trainers=ERIKA_TRAINERS, assume_hit=True)
         line["party_index"] = index
         lines.append(line)
@@ -1040,6 +1056,8 @@ def party_erika_plan(party):
         key=lambda index: 0 if party[index].get("species") in SQUIRTLE_LINE else 1)
     for index in order:
         mon = party[index]
+        if mon.get("species") in SPECIES_FAMILY["spearow"]:
+            continue
         found = _first_erika_level(mon, None if best is None else best[0][0])
         if found is None:
             continue
@@ -1062,6 +1080,138 @@ def party_erika_plan(party):
         plan["teach"] = "iceBeam"
         plan["replace"] = replaced
     return plan
+
+
+# Measured 76ad733e process 0003 snapshots, not neutral trainer IVs.
+# Oddish def 32 / Bulbasaur def 33. A neutral Bulbasaur would be easier.
+TUNNEL_GRASS_FOES = (
+    {"species": "oddish", "level": 22, "hp": 55, "atk": 30, "def": 32, "spa": 36, "spd": 40, "spe": 21,
+     "moves": ("absorb", "poisonPowder", "stunSpore", "sleepPowder")},
+    {"species": "bulbasaur", "level": 22, "hp": 55, "atk": 30, "def": 33, "spa": 33, "spd": 37, "spe": 28,
+     "moves": ("growl", "leechSeed", "vineWhip", "poisonPowder")},
+)
+TUNNEL_ATTACK_CAP = 8
+TUNNEL_ROLL = 85
+_STAGE_NUM = (2, 2, 2, 2, 2, 2, 2, 3, 4, 5, 6, 7, 8)
+_STAGE_DEN = (8, 7, 6, 5, 4, 3, 2, 2, 2, 2, 2, 2, 2)
+
+
+def _stage_stat(stat, stage):
+    stage = max(-6, min(6, stage))
+    return math.floor(stat * _STAGE_NUM[stage + 6] / _STAGE_DEN[stage + 6])
+
+
+def _tunnel_one(player, foe):
+    """One foe, roll 85 both sides. Growl twice, then Leech Seed, then damage.
+
+    Powders are not hits. Leech ticks at the end of the round it lands.
+    Absorb heals half the damage. More than 8 pecks, or a faint, is not a
+    short fight.
+    """
+    hp = foe["hp"]
+    mine = player["maxHP"]
+    stage = 0
+    growls = 2 if "growl" in foe["moves"] else 0
+    seed_left = "leechSeed" in foe["moves"]
+    seeded = False
+    attacks = 0
+    player_first = player["spe"] > foe["spe"]
+    damaging = "vineWhip" if "vineWhip" in foe["moves"] else "absorb"
+
+    def peck():
+        nonlocal hp, attacks
+        attacks += 1
+        atk = _stage_stat(player["atk"], stage)
+        hp -= gen5_damage(player["level"], 35, atk, foe["def"], TUNNEL_ROLL, True, 2.0)
+
+    def foe_act():
+        nonlocal stage, growls, seed_left, seeded, mine, hp
+        if growls:
+            stage = max(-6, stage - 1)
+            growls -= 1
+            return
+        if seed_left:
+            seed_left = False
+            seeded = True
+            return
+        info = GYM_MOVES[damaging]
+        if info["category"] == "physical":
+            attack, defense = foe["atk"], player["def"]
+        else:
+            attack, defense = foe["spa"], player["spd"]
+        effect = type_matchup(info["type"], ("normal", "flying"))
+        damage = gen5_damage(foe["level"], info["power"], attack, defense, TUNNEL_ROLL, True, effect)
+        mine -= damage
+        if damaging == "absorb" and damage > 0:
+            hp = min(foe["hp"], hp + damage // 2)
+
+    def tick():
+        nonlocal mine, hp
+        if not seeded or mine <= 0 or hp <= 0:
+            return
+        sap = max(1, player["maxHP"] // 8)
+        mine -= sap
+        hp = min(foe["hp"], hp + sap)
+
+    for _ in range(TUNNEL_ATTACK_CAP + 1):
+        for action in ((peck, foe_act) if player_first else (foe_act, peck)):
+            if hp <= 0 or mine <= 0:
+                break
+            action()
+            if attacks > TUNNEL_ATTACK_CAP:
+                return {"ko": False, "attacks": attacks, "hp_left": max(0, mine)}
+        if hp <= 0:
+            return {"ko": True, "attacks": attacks, "hp_left": mine}
+        tick()
+        if mine <= 0:
+            return {"ko": False, "attacks": attacks, "hp_left": 0}
+    return {"ko": False, "attacks": attacks, "hp_left": max(0, mine)}
+
+
+def party_tunnel_grass_plan(party):
+    """Short peck race against the measured Rock Tunnel grass wall.
+
+    A wild Spearow loses to Vine Whip plus Leech Seed. Fearow at the level-20
+    evolution clears both foes in three low rolls. Status is not assumed to land.
+    The caught specimen is scored from its own IVs. No bird means catch one.
+    """
+    if not isinstance(party, list) or not party:
+        raise ProtocolError("tunnel grass plan requires the party")
+    family = SPECIES_FAMILY["spearow"]
+    birds = [mon for mon in party if mon.get("species") in family]
+    if len(birds) > 1:
+        raise ProtocolError("tunnel grass plan found more than one Spearow")
+    if not birds:
+        return {
+            "ready": False, "lead": None, "catch": "spearow", "attacks": None,
+            "reason": "no flying counter", "foes": [],
+        }
+    mon = birds[0]
+    ivs, evs, nature, moves = _member_build(mon)
+    projected = _battle_species(mon["species"], mon["level"])
+    stats = calc_stats(_species_bases(projected), mon["level"], ivs, evs, nature)
+    base = {
+        "ready": False, "lead": mon["species"], "projected": projected,
+        "level": mon["level"], "catch": None, "move": "peck", "roll": TUNNEL_ROLL,
+        "cap": TUNNEL_ATTACK_CAP, "stats": stats,
+    }
+    if "peck" not in moves:
+        return dict(base, attacks=None, reason="no peck", foes=[])
+    player = {
+        "level": mon["level"], "maxHP": stats["maxHP"], "atk": stats["atk"],
+        "def": stats["def"], "spd": stats["spd"], "spe": stats["spe"],
+    }
+    rows = []
+    for foe in TUNNEL_GRASS_FOES:
+        row = _tunnel_one(player, foe)
+        row["species"] = foe["species"]
+        rows.append(row)
+    ready = all(row["ko"] and row["attacks"] <= TUNNEL_ATTACK_CAP for row in rows)
+    return dict(
+        base, ready=ready, attacks=[row["attacks"] for row in rows],
+        hp_left=[row["hp_left"] for row in rows], foes=rows,
+        reason=None if ready else "short fight",
+    )
 
 
 def celadon_mart_stock(text):
@@ -2243,6 +2393,14 @@ class CeruleanJourney(BrockJourney):
             if enemy != species:
                 self.flee()
                 self.capture_escape = True
+                return True
+        # Route 10 is full of Voltorb. A Flying lead takes 2x from it, and a
+        # blackout on this segment does not menu-save.
+        fleeing = getattr(self, "_flee_species", None)
+        if fleeing and self.training_mode == "train" and battle.get("trainerName") is None:
+            enemy = (battle.get("enemy") or {}).get("species")
+            if enemy in fleeing:
+                self.flee()
                 return True
         return super().battle_preparation_action(battle, options)
 
@@ -3629,6 +3787,81 @@ class CeruleanJourney(BrockJourney):
             self._healing = False
         raise SegmentYield()
 
+    def _train_tunnel_bird(self):
+        """Catch a Spearow on north Route 10 and grind it until the grass wall is short."""
+        family = SPECIES_FAMILY["spearow"]
+
+        def bird():
+            matches = [mon for mon in self.party() if mon.get("species") in family]
+            if len(matches) > 1:
+                raise ProtocolError("tunnel grass plan found more than one Spearow")
+            return matches[0] if matches else None
+
+        if bird() is None:
+            if len(self.party()) >= 6:
+                raise ProtocolError("party is full; cannot catch a Spearow")
+            if self.quantity("pokeBall") < 1:
+                raise ProtocolError("Poké Balls are required to catch a Spearow")
+
+            def caught():
+                return bird() is not None and not self.capture_pending
+
+            self._grass_until(
+                caught, capture=True, center="RockTunnelPokecenter",
+                species="spearow", grass_maps=("Route10",))
+        self._lead_species("spearow")
+        self._flee_species = frozenset(("voltorb",))
+        try:
+            def trained():
+                lead = self.party()[0]
+                if lead.get("species") not in family:
+                    raise ProtocolError("grind lead left the front of the party")
+                current = party_tunnel_grass_plan(self.party())
+                self.summary["tunnel_grass"] = current
+                return current["ready"]
+
+            self._grass_until(
+                trained, capture=False, center="RockTunnelPokecenter",
+                species="spearow", grass_maps=("Route10",))
+        finally:
+            self._flee_species = None
+        self.heal_here("RockTunnelPokecenter")
+        self._lead_species("wartortle")
+        raise SegmentYield()
+
+    def _prepare_tunnel_counter(self):
+        """Leave the grass wall until a Fearow can end it inside one slice.
+
+        Warp 2 is the only exit from that B1F room and it requires this trainer.
+        The north door is the other way out. The grind yields before the fight.
+        """
+        if self.config.get("segment") != "brock" or self.defeated(GRASS_WALL):
+            return
+        plan = party_tunnel_grass_plan(self.party())
+        self.summary["tunnel_grass"] = plan
+        if plan["ready"]:
+            return
+        zone = self.state.get("zone_id")
+        if zone == self.zone("RockTunnelB1F"):
+            self._block_trainers()
+            self._walk_to_warp("RockTunnelB1F", 1, "RockTunnel1F")
+            raise SegmentYield()
+        if zone == self.zone("RockTunnel1F"):
+            self._walk_to_warp("RockTunnel1F", 1, "Route10")
+        if self.state.get("zone_id") in set(DARK_TUNNELS):
+            raise ProtocolError("tunnel grass counter is still underground")
+        self._train_tunnel_bird()
+
+    def _face_grass_wall(self, trainer_id):
+        """Wartortle leads the walk. Only this trainer sends the bird in."""
+        if trainer_id != GRASS_WALL:
+            return None
+        plan = party_tunnel_grass_plan(self.party())
+        self.summary["tunnel_grass"] = plan
+        if not plan.get("ready"):
+            raise ProtocolError("Rock Tunnel grass wall is not a short fight")
+        return self._lead_species(plan["lead"])
+
     def _phase_rock_tunnel(self):
         self._ensure_celadon()
         self._note_flash()
@@ -3639,6 +3872,8 @@ class CeruleanJourney(BrockJourney):
         if self._past_tunnel():
             self.heal_here("LavenderPokecenter")
             return
+        # A hurt party, or no bird yet, must not walk back onto the grass wall.
+        self._prepare_tunnel_counter()
         if self.state.get("zone_id") not in set(DARK_TUNNELS):
             self._rest_tunnel_lead()
             self._walk_to_warp("Route10", 2, "RockTunnel1F")
@@ -4256,6 +4491,7 @@ class CeruleanJourney(BrockJourney):
         # ordinary route and does not stop on this trainer's door.
         if engaging:
             self._lead_past_surge()
+            self._face_grass_wall(trainer_id)
         if engaging and self.prepare_lead():
             raise SegmentYield()
         if engaging:
