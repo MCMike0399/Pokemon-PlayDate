@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""The Victory Road 2F puzzle boulder stays visible.
+"""Victory Road 2F boulder 3 follows its toggle.
 
-Pokered always places boulder 3 at (23, 16). That is the boulder pushed
-west onto the switch at (9, 16). The 3F hole lands on 2F at (22, 16).
-
-Route 23 still sets TOGGLE_VICTORY_ROAD_2F_BOULDER, and that flag no
-longer hides objects:13. The 3F hole boulder, objects:10, stays tied to
-its own toggle.
+Pokered places boulder 3 at (23, 16). That is the boulder the 3F hole
+reveals, and the one pushed west onto the switch at (9, 16). Route 23
+still sets TOGGLE_VICTORY_ROAD_2F_BOULDER, and that flag hides
+objects:13 until the hole clears it. The 3F hole boulder, objects:10,
+stays tied to its own toggle.
 """
 
 import unittest
@@ -25,9 +24,10 @@ def visibility(text):
 
 
 class VictoryBoulderTests(unittest.TestCase):
-    def test_puzzle_boulder_is_not_hidden_by_the_route_23_toggle(self):
+    def test_puzzle_boulder_hides_on_the_route_23_toggle(self):
         text = STORY.read_text()
-        self.assertNotIn(HIDE, visibility(text))
+        self.assertIn(HIDE, visibility(text))
+        self.assertIn('id = "TOGGLE_VICTORY_ROAD_2F_BOULDER", equals = false', visibility(text))
         self.assertIn("TOGGLE_VICTORY_ROAD_2F_BOULDER", text)
         self.assertIn("setQuestFlag(data.route23.hide_toggle, true)", text)
         self.assertIn('"pokered:VICTORY_ROAD_2F:objects:13"', text)

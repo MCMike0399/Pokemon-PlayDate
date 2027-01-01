@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1923,
+    "pure-host": 1924,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1030,7 +1030,7 @@
     "tools.tests.test_lane_e_type_display_names.TypeDisplayNameTests.test_drawn_strings_have_no_unescaped_markup": "pure-host",
     "tools.tests.test_lane_e_type_display_names.TypeDisplayNameTests.test_hall_card_prints_the_psychic_display_name": "pure-host",
     "tools.tests.test_lane_e_victory_boulder.VictoryBoulderTests.test_hole_boulder_stays_on_its_own_toggle": "pure-host",
-    "tools.tests.test_lane_e_victory_boulder.VictoryBoulderTests.test_puzzle_boulder_is_not_hidden_by_the_route_23_toggle": "pure-host",
+    "tools.tests.test_lane_e_victory_boulder.VictoryBoulderTests.test_puzzle_boulder_hides_on_the_route_23_toggle": "pure-host",
     "tools.tests.test_lane_e_viridian_sleepy_retrigger_heap.SleepyRetriggerHeapTest.test_retriggers_stay_near_the_first_heap": "simulator",
     "tools.tests.test_lane_e_x_items.XItemTests.test_live_x_items_raise_one_stage_in_battle_only": "pure-host",
     "tools.tests.test_lane_e_x_items.XItemTests.test_notes_patch_is_the_handoff": "pure-host",
@@ -1147,6 +1147,7 @@
     "tools.tests.test_m1_harness_cadence.HarnessCadenceTests.test_quick_press_waits_trace_once_per_30_frames_and_the_next_read_is_fresh": "pure-host",
     "tools.tests.test_m1_residency_plateau.ResidencyPlateauTest.test_fifty_maps_plateau_on_the_second_lap": "simulator",
     "tools.tests.test_m1_residency_plateau.ResidencyPlateauTest.test_fly_drops_the_same_departed_resources_as_a_door": "pure-host",
+    "tools.tests.test_m2_route20_vr_boulder.VictoryRoadBoulderToggleTests.test_boulder_3_shows_on_the_hole_and_hides_on_route_23": "pure-host",
     "tools.tests.test_map_generator.GeneratorTests.test_all_source_png_filters_preserve_four_shades": "pure-host",
     "tools.tests.test_map_generator.GeneratorTests.test_bad_png_crc_and_alpha_are_rejected": "pure-host",
     "tools.tests.test_map_generator.GeneratorTests.test_blue_selection_is_explicit_and_unknown_condition_fails": "pure-host",
