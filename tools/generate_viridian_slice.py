@@ -14,13 +14,23 @@ REVISION='af519899719f0754965776faac0e836a3b906e6d'
 def load():
  spec=importlib.util.spec_from_file_location('base_generator',ROOT/'tools/generate_kanto_maps.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 
+def strip_comment(line):
+    """Cut at the first semicolon that is outside double quotes."""
+    quoted = False
+    for index, char in enumerate(line):
+        if char == '"':
+            quoted = not quoted
+        elif char == ';' and not quoted:
+            return line[:index]
+    return line
+
 def text_recipes(text):
  result={};label=None
  for number,line in enumerate(text.splitlines(),1):
   found=re.match(r'^(_\w+)::',line)
   if found:label=found[1];result[label]=[];continue
   if label:
-   clean=line.split(';',1)[0].strip()
+   clean=strip_comment(line).strip()
    if not clean:continue
    match=re.fullmatch(r'(text|line|cont|para|next)\s+"(.*)"',clean)
    if match:result[label].append({'op':match[1],'text':match[2],'source_line':number})
