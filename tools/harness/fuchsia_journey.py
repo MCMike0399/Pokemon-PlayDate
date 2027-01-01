@@ -533,12 +533,36 @@ def _tower_scenes(self):
     return _cj().StagedSource(self.build_evidence).read("data/towerStory/scenes.json")["scenes"]
 
 
+def _rival_class(source):
+    """OPP_RIVAL2 from the content cache. The journey image drops trainers.json."""
+    digest = None
+    for index in range(1, 8):
+        relative = "data/contentCache/package-%d-trainers-rival_classes.json" % index
+        records = source.read(relative).get("records")
+        found = records.get("OPP_RIVAL2") if isinstance(records, dict) else None
+        if not isinstance(found, str) or len(found) != 64:
+            raise ProtocolError("tower rival class package is missing: " + relative)
+        if digest is None:
+            digest = found
+        elif found != digest:
+            raise ProtocolError("tower rival class packages disagree")
+    chunk_rel = "data/contentCache/chunks-v2/%s/%s.json" % (digest[:2], digest)
+    path = source.build / "Source" / chunk_rel
+    raw = path.read_bytes() if path.is_file() else b""
+    if not raw or hashlib.sha256(raw).hexdigest() != source.manifest.get(chunk_rel):
+        raise ProtocolError("tower rival class chunk is missing")
+    classes = json.loads(raw)
+    if classes.get("name") != "RIVAL2" or type(classes.get("base_money")) is not int:
+        raise ProtocolError("tower rival class chunk is missing")
+    return classes
+
+
 def _bind_tower_rival(self):
-    """Tower Blue is the starter's OPP_RIVAL2 party, not a content-cache row."""
+    """Tower Blue is the starter's OPP_RIVAL2 party, not a content-cache trainer row."""
     cerulean = _cj()
     source = cerulean.StagedSource(self.build_evidence)
     scene = source.read("data/towerStory/scenes.json")["scenes"]["rival"]
-    classes = source.read("data/midgameSouth/trainers.json")["rival_classes"]["OPP_RIVAL2"]
+    classes = _rival_class(source)
     indices = scene.get("rival_party_indices")
     parties = classes.get("parties")
     if not isinstance(indices, dict) or not isinstance(parties, list):
