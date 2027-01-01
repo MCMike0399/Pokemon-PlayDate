@@ -1338,7 +1338,7 @@ def install(cls):
         "_tower_floor", "_ensure_tower_floor", "_tower_scenes", "_bind_tower_rival",
         "_wake_route12", "_open_walk", "_enter_route14", "_finish_to_fuchsia",
         "_inside_safari", "_safari_admit", "_safari_rank", "_safari_leg_done", "_at_safari_start",
-        "_safari_legs", "_fixed_hideout", "_fixed_leg", "_fixed_warp", "_play_direction",
+        "_safari_legs", "_remember_script", "_fixed_hideout", "_fixed_leg", "_fixed_warp", "_play_direction",
         "_source_waypoint", "_ensure_owner_map", "_owner_mapping", "_require_event",
         "_visit_event", "_background", "_pickup", "_event_offer", "_use_item",
         "_teach_machine", "_move_index", "_use_field", "_push_boulder", "_pond_surf",
