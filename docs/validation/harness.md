@@ -36,8 +36,11 @@ Scenario sets containing only journeys use the `journey` harness profile. It
 keeps input, snapshots, captures and reset support, but does not import or compile
 contract suites or catalog exporters. The existing Day Care contract source is
 kept for the journey dependency hash, but is not imported or executed. Driver
-JSON data remains available. Full snapshots and trace rows are written on command
-completion and every 30 frames; heartbeats, every gameplay frame, input handling,
+JSON data remains available. The #70 cadence is the authority for journey-profile
+snapshots: the request's final command and a read command (await, assert, snapshot,
+gamestate, state, pokemon, shot, or observe) record a full snapshot, and a periodic
+trace row is written at most once per 30 frames. An intermediate press or wait
+completion does not force a trace row. Heartbeats, every gameplay frame, input handling,
 named captures and recordings keep their original cadence. Transitions wait for
 the next trace row. Contract/catalog command builds retain the full overlay and
 per-frame trace. Journey reply boundaries release completed request tables and
