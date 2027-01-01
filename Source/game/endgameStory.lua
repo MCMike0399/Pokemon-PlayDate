@@ -37,10 +37,12 @@ local VISIBILITY <const> = {
     ["pokered:POWER_PLANT:objects:7"] = {{group = "quest", id = "EVENT_BEAT_POWER_PLANT_VOLTORB_6", equals = false}},
     ["pokered:POWER_PLANT:objects:8"] = {{group = "quest", id = "EVENT_BEAT_POWER_PLANT_VOLTORB_7", equals = false}},
     ["pokered:POWER_PLANT:objects:9"] = {{group = "quest", id = "EVENT_BEAT_ZAPDOS", equals = false}},
-    -- Pokered always places the 2F puzzle boulder (objects:13) at (23, 16).
-    -- Route 23 sets TOGGLE_VICTORY_ROAD_2F_BOULDER on the way in, so hiding
-    -- objects:13 on that flag removed the only boulder that can reach the
-    -- switch at (9, 16). The 3F hole boulder stays on its own toggle.
+    -- af519899 InitializeToggleableObjectsFlags hides only OFF objects.
+    -- VICTORYROAD2F_BOULDER3 is ON, so a new game leaves objects:13 shown.
+    -- Route23SetVictoryRoadBoulders HideObject sets this flag, and the 3F
+    -- hole ShowObject clears it. The boulder at (23, 16) stays hidden until
+    -- that hole. The 3F hole boulder stays on its own toggle.
+    ["pokered:VICTORY_ROAD_2F:objects:13"] = {{group = "quest", id = "TOGGLE_VICTORY_ROAD_2F_BOULDER", equals = false}},
     ["pokered:VICTORY_ROAD_3F:objects:10"] = {{group = "quest", id = "TOGGLE_VICTORY_ROAD_3F_BOULDER", equals = false}},
     ["pokered:CHAMPIONS_ROOM:objects:2"] = {{group = "quest", id = OAK_SHOW, equals = true}},
 }
