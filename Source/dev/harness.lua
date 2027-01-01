@@ -822,20 +822,26 @@ function Harness.afterFrame(game, runtimeError)
     if tick % 15 == 0 then
         publish("heartbeat.json", { status = "alive", active_id = request and request.id, command = index })
     end
-    -- A journey trace samples tick 1 and every 30 frames. Completion does not
+    -- A journey trace samples tick 1 and every 60 frames. Completion does not
     -- force another row: press finishes in one frame and wait finishes on its
     -- last frame, and that was building a full snapshot on frames the host
-    -- does not read. The driver reads result.json after the request. That
-    -- final snapshot, plus await, assert, shot, observe, and a state request,
-    -- still sample on the frame they complete. A request that contains one of
-    -- those reads keeps every command result on that same fresh graph, because
-    -- the host can read an earlier result in the batch. Other finished
-    -- commands keep the settled player and zone. Transitions wait for the
-    -- next trace row. The 13000 KiB guard still picks the full graph or the
-    -- settled stub on each frame that records one.
+    -- does not read. Those periodic rows keep the fields the trace readers
+    -- use. The driver reads result.json after the request. That final
+    -- snapshot, plus await, assert, shot, observe, and a state request, still
+    -- sample the full graph on the frame they complete. A request that
+    -- contains one of those reads keeps every command result on that same
+    -- fresh graph, because the host can read an earlier result in the batch.
+    -- Other finished commands keep the settled player and zone. A recording
+    -- with no current command still traces every frame, and that row stays a
+    -- full graph. Transitions wait for the next trace row. The 13000 KiB
+    -- guard still picks the full graph or the settled stub on each frame that
+    -- records a full graph.
     local commandNow = request and commands and commands[index]
     local profile = config.journey_profile
-    local traceDue = not profile or tick == 1 or tick % 30 == 0
+    -- 60 frames is one periodic sample. Recording and non-profile traces stay
+    -- on their own cadence below.
+    local tracePeriod = 60
+    local traceDue = not profile or tick == 1 or tick % tracePeriod == 0
         or (request ~= nil and commandNow == nil)
     local reported = commandNow ~= nil and complete == true
     local deepRead = false
@@ -878,19 +884,79 @@ function Harness.afterFrame(game, runtimeError)
             performance = { heap_kib = collectgarbage("count") },
         }
     end
+    -- Periodic journey rows are the sample nobody awaits. Keep the fields
+    -- profile_motion and the midgame trace walk actually read, and do not
+    -- build the diagnostics graph for them.
+    local function slimTraceSnapshot(worldGame)
+        local player = worldGame.player
+        local root = worldGame.machine
+        local world = root:get("overworld")
+        local sub = world and world.sub
+        local exploring = root:getCurrent() == "overworld" and root:depth() == 1
+            and sub and sub:getCurrent() == "explore"
+        local actors = {}
+        local manager = worldGame.npcManager
+        local motion = manager and manager.motion
+        local npcs = manager and manager.npcs
+        if motion and motion.actor and npcs then
+            for _, npc in ipairs(npcs) do
+                local value = motion:actor(npc)
+                if type(value) == "table" then
+                    actors[#actors + 1] = { phase = value.phase }
+                end
+            end
+        end
+        return {
+            root = root:getCurrent(),
+            zone_id = currentZone and currentZone.stableID,
+            player = player and {
+                x = player.gridX, y = player.gridY,
+                settled = not player.isMoving,
+            } or { present = false },
+            performance = { heap_kib = collectgarbage("count") },
+            world_motion = {
+                paused = not exploring,
+                live = { actors = actors },
+            },
+        }
+    end
     local heapNow = collectgarbage("count")
-    local snapOk, snapshot = false, {}
-    local takeFull = traceDue or readerNeedsFull
-    if takeFull and (tick == 1 or heapNow < 13000) then
-        snapOk, snapshot = pcall(HarnessDiagnostics.snapshot, game)
-        if not snapOk then snapshot = {} end
-    elseif reported then
-        snapOk, snapshot = pcall(settledCommandSnapshot, game)
-        if not snapOk then snapshot = {} end
+    local recordingTail = request ~= nil and commandNow == nil
+    local slimPeriodic = profile and traceDue and not recordingTail
+    local snapshot = {}
+    local function takeDiagnostics()
+        local ok, value = pcall(HarnessDiagnostics.snapshot, game)
+        if not ok then return {} end
+        return value
+    end
+    local function takeSettled()
+        local ok, value = pcall(settledCommandSnapshot, game)
+        if not ok then return {} end
+        return value
+    end
+    local traceSnapshot
+    if slimPeriodic then
+        -- The periodic row is a new table. A command that finishes on the
+        -- same frame keeps its own graph, so a later rewrite cannot alias.
+        if reported and readerNeedsFull and (tick == 1 or heapNow < 13000) then
+            snapshot = takeDiagnostics()
+        elseif reported then
+            snapshot = takeSettled()
+        end
+        local ok, value = pcall(slimTraceSnapshot, game)
+        traceSnapshot = ok and value or {}
+    else
+        local takeFull = traceDue or readerNeedsFull
+        if takeFull and (tick == 1 or heapNow < 13000) then
+            snapshot = takeDiagnostics()
+        elseif reported then
+            snapshot = takeSettled()
+        end
+        traceSnapshot = snapshot
     end
     if traceDue then
         local event = envelope({ active_id = request and request.id, command = request and index,
-            input = Autopilot.inputSnapshot(), transitions = transitions, snapshot = snapshot })
+            input = Autopilot.inputSnapshot(), transitions = transitions, snapshot = traceSnapshot })
         transitions = {}
         if not traceFile then
             local opened, handle = pcall(playdate.file.open, "trace.jsonl", playdate.file.kFileAppend)
