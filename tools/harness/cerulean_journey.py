@@ -2096,6 +2096,9 @@ class CeruleanJourney(BrockJourney):
             # The captain's HM is a gift, not part of the rival's menu save.
             if self._segment_save_due():
                 raise SegmentYield()
+            # Blue is authored on this warp. A beaten trainer keeps that tile,
+            # and he has already left, so the door is the only way in.
+            self._release_captain_door()
             self.travel(self.zone("SSAnneCaptainsRoom"))
             self.reward(CAPTAIN, "hm01", "EVENT_GOT_HM01")
             self.interact(source_id=CAPTAIN)
@@ -2103,6 +2106,24 @@ class CeruleanJourney(BrockJourney):
                 raise ProtocolError("repeated source gift duplicated item: hm01")
         if not self.flag("EVENT_SS_ANNE_LEFT"):
             self._depart_anne()
+
+    def _release_captain_door(self):
+        """Drop Blue's authored tile once the source has hidden him.
+
+        That tile is the captain's warp. Leaving it blocked makes the room
+        unreachable. A rival who has not been fought still stands there.
+        """
+        if not self.defeated(ANNE_RIVAL):
+            return
+        self._block_trainers()
+        deck = self.zone("SSAnne2F")
+        model = self.models[deck]
+        door = next((event for event in model.events["warps"] if event.get("id") == deck + ":warps:9"), None)
+        if door is None:
+            raise ProtocolError("captain door warp missing on S.S. Anne 2F")
+        tiles = self._route_blocks.get(deck)
+        if tiles is not None:
+            tiles.discard((door["x"], door["y"]))
 
     def _depart_anne(self):
         if self.flag("EVENT_SS_ANNE_LEFT"):

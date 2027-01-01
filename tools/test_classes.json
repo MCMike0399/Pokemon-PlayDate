@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1899,
+    "pure-host": 1900,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1265,6 +1265,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_b2f_stair_pocket_plans_the_rockets_on_the_other_side": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_badge_party_needs_a_diglett_for_surge": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_battle_potion_only_under_35_when_the_enemy_hit_could_ko": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_beaten_anne_rival_leaves_the_captain_door": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_bellsprout_plan_uses_tackle_and_the_real_wartortle_line": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_bill_pc_waits_for_the_deferred_hidden_dispatch": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_blackout_restarts_from_the_last_menu_save_and_does_not_save": "pure-host",

@@ -3075,6 +3075,57 @@ class BrockSegmentTests(unittest.TestCase):
             models[entry["id"]] = model
         return models, manifest, compact
 
+    def test_beaten_anne_rival_leaves_the_captain_door(self):
+        import tempfile
+        from tools.harness.brock_journey import ProtocolError
+        from tools.harness.cerulean_journey import CeruleanJourney
+        models, manifest, compact = self._kanto_models()
+        deck_id = "pokered:SS_ANNE_2F"
+        rival_id = deck_id + ":objects:2"
+        deck = models[deck_id]
+        door = next(event for event in deck.events["warps"] if event["id"] == deck_id + ":warps:9")
+        point = (door["x"], door["y"])
+        rival = next(event for event in deck.events["objects"] if event["id"] == rival_id)
+        self.assertEqual((rival["x"], rival["y"]), point)
+
+        def driver(beaten):
+            journey = CeruleanJourney.for_segment(
+                None, tempfile.mkdtemp(), {"name": "brock-continue", "segment": "brock"})
+            journey.models = models
+            journey.map_manifest = manifest
+            journey.doors = compact["door_tiles"]
+            journey.source_trainers = {
+                rival_id: {
+                    "id": rival_id,
+                    "map_id": deck_id,
+                    "x": rival["x"] - deck.padding,
+                    "y": rival["y"],
+                },
+            }
+            journey.state = {
+                "zone_id": deck_id,
+                "player": {"x": point[0], "y": point[1] + 4, "facing": "up"},
+                "npcs": [{"x": 3, "y": 11}],
+                "session": {"flags": {"trainers": {rival_id: beaten}, "quest": {}}},
+            }
+            return journey
+
+        closed = driver(True)
+        closed._block_trainers()
+        self.assertIn(point, closed._route_blocks[deck_id])
+        with self.assertRaisesRegex(ProtocolError, "no bounded staged source route"):
+            closed.route_portal("pokered:SS_ANNE_CAPTAINS_ROOM")
+        closed._release_captain_door()
+        self.assertNotIn(point, closed._route_blocks[deck_id])
+        portal = closed.route_portal("pokered:SS_ANNE_CAPTAINS_ROOM")
+        self.assertEqual(portal[0], point)
+        self.assertEqual(portal[1], "warp")
+        self.assertEqual(portal[3][0], "pokered:SS_ANNE_CAPTAINS_ROOM")
+        standing = driver(False)
+        standing._block_trainers()
+        standing._release_captain_door()
+        self.assertIn(point, standing._route_blocks[deck_id])
+
     def test_collected_dome_fossil_opens_the_b2f_exit(self):
         import json
         from pathlib import Path
