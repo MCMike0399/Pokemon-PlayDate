@@ -2803,10 +2803,10 @@ class CeruleanJourney(BrockJourney):
         model, cell = self._vermilion_tree_cell()
         model.collision[cell[1]][cell[0]] = 0
         try:
-            if self._sight_free_reaches(target_id, goal):
-                return True
+            # A Vermilion-only miss walks the whole map budget. The east trees
+            # answer the same question with one hit and one doorstep miss.
             if not getattr(self, "_celadon_ready", False):
-                return False
+                return self._sight_free_reaches(target_id, goal)
             return self._east_trees_need_vermilion(target_id, goal)
         finally:
             model.collision[cell[1]][cell[0]] = 1
@@ -3178,14 +3178,55 @@ class CeruleanJourney(BrockJourney):
             if self._site_is_open(site):
                 opened[self._site_key(site)] = site
 
+    def _site_blocks_found_route(self, site, itinerary, target_id, goal, goal_origin):
+        """True when this closed site cuts a leg of the route just found.
+
+        One map crossing is enough. A second full-map search for each tree
+        spends the slice clock before the first step.
+        """
+        zone = site["zone_id"]
+        model = self.models[zone]
+        roster = [row for row in self.source_trainers.values()
+                  if isinstance(row, dict) and isinstance(row.get("id"), str)]
+        blocks = route_blocks(
+            self.models, roster, {row["id"] for row in roster}, self._floor_objects())
+        start = self.state.get("zone_id")
+        current_zone, current_cell = start, self.position()
+        legs = []
+        for point, _kind, _detail, destination in itinerary:
+            if current_zone == zone:
+                legs.append((current_cell, {point}, {point}))
+            if not (isinstance(destination, tuple) and len(destination) == 2
+                    and isinstance(destination[0], str)):
+                break
+            current_zone, current_cell = destination
+        if goal is not None and zone == target_id and goal_origin is not None:
+            goals = goal if isinstance(goal, set) else {goal}
+            legs.append((goal_origin, goals, set()))
+        if not legs:
+            return False
+        brock = self.config.get("segment") == "brock"
+        for origin, goals, allow in legs:
+            if brock and zone == start:
+                occupied = self.occupied()
+            elif brock:
+                occupied = set(blocks.get(zone, ()))
+            else:
+                occupied = self.occupied() if zone == start else set()
+            try:
+                model.path(origin, goals, occupied, allow)
+            except ProtocolError as error:
+                if self._path_error(error):
+                    return True
+                raise
+        return False
+
     def _east_needed_sites(self, target_id, goal=None):
         """Trees that still block this path, earliest first. None when trees are not the gap."""
         if not getattr(self, "_celadon_ready", False):
             return []
         self._sync_east_trees()
         self._refresh_cut_maps()
-        if self._sight_free_reaches(target_id, goal):
-            return []
         sites = [site for site in self._east_sites() if not self._site_is_open(site)]
         if not sites:
             return []
@@ -3195,13 +3236,16 @@ class CeruleanJourney(BrockJourney):
                 self._write_site(site, "after")
             if not self._sight_free_reaches(target_id, goal):
                 return []
+            itinerary = list(self._route_itinerary or [])
+            origin = self._route_goal_origin
             needed = []
             for site in sites:
                 self._write_site(site, "source")
-                blocked = not self._sight_free_reaches(target_id, goal)
-                self._write_site(site, "after")
-                if blocked:
-                    needed.append(site)
+                try:
+                    if self._site_blocks_found_route(site, itinerary, target_id, goal, origin):
+                        needed.append(site)
+                finally:
+                    self._write_site(site, "after")
             return needed
         finally:
             self._restore_snapshot(snapshot)
@@ -3836,6 +3880,8 @@ class CeruleanJourney(BrockJourney):
         corridor. The node retains exact arrival cells and warp source indices.
         """
         start = (self.state["zone_id"], self.position())
+        self._route_itinerary = None
+        self._route_goal_origin = None
         queue, best, serial = [(0, 0, start, [])], {start: 0}, 0
         while queue and len(best) <= 2048:
             cost, _, node, itinerary = heapq.heappop(queue)
@@ -3861,6 +3907,8 @@ class CeruleanJourney(BrockJourney):
                 try:
                     extra = len(model.path(origin, goal, occupied)) if goal is not None else 0
                     self._route_steps = cost + extra
+                    self._route_itinerary = list(itinerary)
+                    self._route_goal_origin = origin
                     zones = {start[0], target_id}
                     for leg in itinerary:
                         arrived = leg[3]
