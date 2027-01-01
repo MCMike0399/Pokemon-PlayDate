@@ -2424,7 +2424,11 @@ class CeruleanJourney(BrockJourney):
             trainers = [row for row in self.source_trainers.values() if row.get("map_id") == target_id]
             defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
             if self._floor_reaches(model, goal, trainers, defeated):
-                return plan_required_fights(model, self.position(), goal, trainers, defeated)
+                # A taken item is floor. The reach check already drops it; the
+                # fight plan has to use the same tiles or it asks for a trainer
+                # after the room is open.
+                return plan_required_fights(
+                    model, self.position(), goal, trainers, defeated, self._floor_objects())
         roster = [row for row in self.source_trainers.values()
                   if isinstance(row, dict) and isinstance(row.get("id"), str)]
         defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}

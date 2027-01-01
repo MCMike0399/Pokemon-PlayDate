@@ -185,6 +185,8 @@ def _phase_tower_ghost(self):
         event = next(item for item in self.model().events["objects"] if item.get("id") == candy)
         self._fight_blocking(self.model().approaches((event["x"], event["y"])))
     self._pickup(candy, "rareCandy")
+    # The north approach only continues south once the candy tile is floor.
+    self._block_trainers()
     ghost = self._tower_scenes()["ghost"]
     pad = self.model().padding
     self._fight_blocking({(10 + pad, 15)})
