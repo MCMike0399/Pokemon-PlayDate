@@ -1375,7 +1375,9 @@ class BrockJourney(ParcelJourney):
     def medicine(self,item):
         quantity=self.quantity(item)
         if quantity<=0:raise ProtocolError('required field medicine absent')
-        self.send('press b');self.pause_option('ITEM');self.send('press a')
+        # Closing the bag consumes B until both buttons are up. Another press
+        # in that window never opens the pause menu, so the next item waits.
+        self.send('wait 8','press b');self.pause_option('ITEM');self.send('press a')
         index=next(i for i,s in enumerate(sequence(self.inventory()['slots'],'inventory.slots'),1)if s['id']==item)
         self.select('bag.selected',index);self.send('press a');self.require(**{'bag.phase':'actions'})
         self.select('bag.menu.selected',1);self.send('press a');self.require(root='party')
