@@ -109,12 +109,15 @@ def _phase_hideout_giovanni(self):
     giovanni = _sid("ROCKET_HIDEOUT_B4F", 1)
     if self.quantity("silphScope") >= 1 and self.defeated(giovanni):
         return
-    b4 = self.zone("RocketHideoutB4F")
-    if self.state.get("zone_id") != b4:
+    # The stairwell that holds the Lift Key does not connect to the east
+    # room. The cabin lands there. Both Rockets unlock Giovanni's door, and
+    # that door is applied the next time B4F loads.
+    pending = [trainer for trainer in (_sid("ROCKET_HIDEOUT_B4F", 2), _sid("ROCKET_HIDEOUT_B4F", 3))
+               if not self.defeated(trainer)]
+    if pending and not self._b4f_reaches(pending[0]):
         self._reach_elevator()
         self._ride_hideout_floor("B4F")
-    for index in (2, 3):
-        trainer = _sid("ROCKET_HIDEOUT_B4F", index)
+    for trainer in pending:
         if not self.defeated(trainer):
             self._yield_fight(trainer)
     if not self.defeated(giovanni):
@@ -462,6 +465,36 @@ def _enter_hideout(self):
         self.warp(self.zone("RocketHideoutB1F"), "pokered:GAME_CORNER:warps:3")
 
 
+def _warp_cells(self, event_id):
+    event = next((item for item in self.model().events["warps"] if item.get("id") == event_id), None)
+    if event is None:
+        raise ProtocolError("fixed source warp is absent: " + event_id)
+    return {(event["x"], event["y"])}
+
+
+def _cells_reachable(self, goals):
+    if self.state.get("zone_id") != self.zone("RocketHideoutB4F"):
+        return False
+    try:
+        self.model().path(self.position(), set(goals), self.occupied(), allow_warps=set(goals))
+    except ProtocolError as error:
+        if not str(error).startswith("no source-valid"):
+            raise
+        return False
+    return True
+
+
+def _b4f_reaches(self, trainer_id):
+    """True when this B4F tile can walk up to that Rocket."""
+    if self.state.get("zone_id") != self.zone("RocketHideoutB4F"):
+        return False
+    model = self.model()
+    event = next((item for item in model.events["objects"] if item.get("id") == trainer_id), None)
+    if event is None:
+        raise ProtocolError("hideout rocket is absent: " + trainer_id)
+    return self._cells_reachable(set(model.approaches((event["x"], event["y"]))))
+
+
 def _reach_b4f_stairs(self):
     b4 = self.zone("RocketHideoutB4F")
     if self.state.get("zone_id") == b4:
@@ -481,9 +514,15 @@ def _reach_elevator(self):
     if self.state.get("zone_id") == cabin:
         return
     if self.state.get("zone_id") == self.zone("RocketHideoutB4F"):
-        self.warp(cabin)
-        self.require(zone_id=cabin)
-        return
+        # The west stairwell cannot see the cabin. Leave by the stairs.
+        if not self._b4f_reaches(_sid("ROCKET_HIDEOUT_B4F", 2)) and not self._cells_reachable(
+                self._warp_cells("pokered:ROCKET_HIDEOUT_B4F:warps:2")
+                | self._warp_cells("pokered:ROCKET_HIDEOUT_B4F:warps:3")):
+            self.warp(self.zone("RocketHideoutB3F"), "pokered:ROCKET_HIDEOUT_B4F:warps:1")
+        else:
+            self.warp(cabin)
+            self.require(zone_id=cabin)
+            return
     if not self._zone_in(("RocketHideoutB1F", "RocketHideoutB2F", "RocketHideoutB3F")):
         self._enter_hideout()
     if self.state.get("zone_id") == self.zone("RocketHideoutB1F"):
@@ -1334,7 +1373,8 @@ def install(cls):
         "_phase_fuchsia_road", "_phase_safari", "_phase_strength", "_phase_koga_prep", "_phase_koga",
         "_ensure_fuchsia", "_set_leg", "_zone_in", "_yield_fight", "_heal_if_hurt",
         "_stock_antidotes", "_stock_lavender", "_inject_mart", "_enter_hideout",
-        "_reach_b4f_stairs", "_reach_elevator", "_ride_hideout_floor", "_exit_hideout_lift",
+        "_reach_b4f_stairs", "_warp_cells", "_cells_reachable", "_b4f_reaches",
+        "_reach_elevator", "_ride_hideout_floor", "_exit_hideout_lift",
         "_tower_floor", "_ensure_tower_floor", "_tower_scenes", "_bind_tower_rival",
         "_wake_route12", "_open_walk", "_enter_route14", "_finish_to_fuchsia",
         "_inside_safari", "_safari_admit", "_safari_rank", "_safari_leg_done", "_at_safari_start",
