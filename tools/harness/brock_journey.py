@@ -62,8 +62,10 @@ FOREST_BY_PHASE={'forest-'+trainer.rsplit(':',1)[1]: trainer for trainer in FORE
 # heal, then the Mart. The rival, Nugget Bridge, and the Route 24 Rocket come
 # before the Bellsprout. The grind floors at level 23, the Center recomputes
 # the 90% table, then the gym trainers, then Misty. Vermilion follows: Bill,
-# the burgled house, the underground, the ship, Cut, and Lt. Surge. Each one
-# menu-saves except Surge, who saves once the Thunder Badge is in the menu.
+# the burgled house, the underground, the ship, Cut, and Lt. Surge. Celadon
+# follows that Thunder Badge save: Route 9, Rock Tunnel, Lavender, the west
+# underground, the Dept. Store, the Erika grind, then Erika. Each one
+# menu-saves. Erika's own save is the Rainbow Badge.
 ROUTE3_PHASES=tuple('route3-%d'%index for index in range(2,10))
 CERULEAN_PHASES=ROUTE3_PHASES+(
     'pewter-side-center','moon-rocket','moon-fossil','route4','cerulean-heal',
@@ -71,6 +73,8 @@ CERULEAN_PHASES=ROUTE3_PHASES+(
     'cerulean-center','gym-trainers','misty',
     'bill','burgled-rocket','route5','underground','route6',
     'vermilion-center','vermilion-mart','ss-anne','teach-cut','surge-prep','surge',
+    'route9','rock-tunnel','lavender','celadon-road','celadon-center',
+    'celadon-mart','erika-prep','erika',
 )
 PHASE_NAMES=(
     'parcel-received','parcel-delivered','parcel-ready','viridian-houses','route2-capture',
@@ -81,11 +85,12 @@ PHASE_NAMES=(
 # When one of these phases returns, menu-save before the next phase. The clock
 # yield still splits a long phase such as the level grind. A fight is never in the
 # same slice as level-8 preparation. Brock's own save is the menu save before Route 3.
-# Misty saves before Bill. Surge's own save is the Thunder Badge.
+# Misty saves before Bill. Surge saves before Route 9. Erika's own save is the
+# Rainbow Badge, so her phase is the last one and is not a slice end.
 SLICE_ENDS=frozenset({
     'route2-capture','forest-approach',*FOREST_BY_PHASE,
     'prepared','pewter-houses','gym-jr','brock',
-    *(name for name in CERULEAN_PHASES if name!='surge'),
+    *(name for name in CERULEAN_PHASES if name!='erika'),
 })
 LEGACY_SEGMENTS={'forest':'forest-approach'}
 WITNESS_NAMES=('capture','preparation_switch','forest_potion')

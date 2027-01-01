@@ -1286,15 +1286,16 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertEqual(PHASE_NAMES[route + 1], 'forest-approach')
         self.assertEqual(LEGACY_SEGMENTS['forest'], 'forest-approach')
         self.assertNotIn('forest', PHASE_NAMES)
-        for name in ('route2-capture', 'forest-approach', 'forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr', 'brock', 'route3-2', 'misty', 'surge'):
-            if name == 'surge':
+        for name in ('route2-capture', 'forest-approach', 'forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr', 'brock', 'route3-2', 'misty', 'surge', 'erika'):
+            if name == 'erika':
                 self.assertNotIn(name, SLICE_ENDS)
             else:
                 self.assertIn(name, SLICE_ENDS)
         self.assertNotIn('parcel-received', SLICE_ENDS)
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('brock') + 1], 'route3-2')
-        self.assertEqual(PHASE_NAMES[-1], 'surge')
+        self.assertEqual(PHASE_NAMES[-1], 'erika')
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('misty') + 1], 'bill')
+        self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('surge') + 1], 'route9')
         base = {'schema': 1, 'kind': 'brock-saved', 'build_id': 'b', 'session_id': 's', 'state': {'zone_id': 'x'}}
         self.assertTrue(packet_keys_ok({**base, 'segment': 'route2-capture', 'segment_complete': False}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'forest'}))
@@ -1312,7 +1313,8 @@ class BrockSegmentTests(unittest.TestCase):
             self.assertEqual(journey._resume_index({'segment': 'brock', 'segment_complete': True}), PHASE_NAMES.index('route3-2'))
             self.assertEqual(journey._resume_index({'segment': 'route3-2', 'segment_complete': False}), PHASE_NAMES.index('route3-2'))
             self.assertEqual(journey._resume_index({'segment': 'misty', 'segment_complete': True}), PHASE_NAMES.index('bill'))
-            self.assertEqual(journey._resume_index({'segment': 'surge', 'segment_complete': True}), len(PHASE_NAMES))
+            self.assertEqual(journey._resume_index({'segment': 'surge', 'segment_complete': True}), PHASE_NAMES.index('route9'))
+            self.assertEqual(journey._resume_index({'segment': 'erika', 'segment_complete': True}), len(PHASE_NAMES))
             ran = []
             saved = {}
             journey._resume_at = 0
@@ -2434,13 +2436,16 @@ class BrockSegmentTests(unittest.TestCase):
             'bellsprout-grind', 'cerulean-center', 'gym-trainers', 'misty',
             'bill', 'burgled-rocket', 'route5', 'underground', 'route6',
             'vermilion-center', 'vermilion-mart', 'ss-anne', 'teach-cut', 'surge-prep', 'surge',
+            'route9', 'rock-tunnel', 'lavender', 'celadon-road', 'celadon-center',
+            'celadon-mart', 'erika-prep', 'erika',
         )
         indexes = [PHASE_NAMES.index(name) for name in order]
         self.assertEqual(indexes, sorted(indexes))
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('brock') + 1], 'route3-2')
-        self.assertEqual(PHASE_NAMES[-1], 'surge')
+        self.assertEqual(PHASE_NAMES[-1], 'erika')
         self.assertIn('misty', SLICE_ENDS)
-        self.assertNotIn('surge', SLICE_ENDS)
+        self.assertIn('surge', SLICE_ENDS)
+        self.assertNotIn('erika', SLICE_ENDS)
         self.assertNotIn('nugget-rival', PHASE_NAMES)
         for name in order[:-1]:
             self.assertIn(name, SLICE_ENDS)
@@ -2448,6 +2453,8 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertTrue(packet_keys_ok({**base, 'segment': 'nugget-bridge', 'segment_complete': False}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'gym-trainers', 'segment_complete': False}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'surge-prep', 'segment_complete': False}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'route9', 'segment_complete': False}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'erika', 'segment_complete': True}))
         self.assertFalse(packet_keys_ok({**base, 'segment': 'nugget-rival'}))
 
     def _badge_party(self):
@@ -3252,6 +3259,218 @@ class BrockSegmentTests(unittest.TestCase):
                 healing._phase_surge()
         self.assertEqual(entered, ["gym"])
         self.assertEqual(healed, ["VermilionPokecenter"])
+
+    def _thunder_party(self):
+        """Vermilion Gym menu save. Diglett leads. Do not grind him for Erika."""
+        def mon(species, level, nature, ivs, evs, moves):
+            return {
+                "species": species, "level": level, "nature_id": nature, "moves": moves,
+                "individuals": {"ivs": ivs, "evs": evs},
+            }
+        return [
+            mon("diglett", 22, 0,
+                {"hp": 4, "atk": 28, "def": 23, "spa": 2, "spd": 25, "spe": 28},
+                {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 24},
+                ["scratch", "growl", "dig"]),
+            mon("rattata", 10, 11,
+                {"hp": 16, "atk": 4, "def": 16, "spa": 18, "spd": 11, "spe": 23},
+                {"hp": 0, "atk": 0, "def": 0, "spa": 1, "spd": 0, "spe": 4},
+                ["tackle", "tailWhip", "quickAttack"]),
+            mon("bellsprout", 13, 22,
+                {"hp": 12, "atk": 26, "def": 29, "spa": 24, "spd": 27, "spe": 29},
+                {"hp": 1, "atk": 1, "def": 0, "spa": 0, "spd": 0, "spe": 0},
+                ["vineWhip", "growth", "wrap", "cut"]),
+            mon("wartortle", 30, 22,
+                {"hp": 22, "atk": 9, "def": 24, "spa": 16, "spd": 7, "spe": 25},
+                {"hp": 40, "atk": 57, "def": 74, "spa": 12, "spd": 3, "spe": 79},
+                ["tackle", "bite", "bubble", "waterGun"]),
+        ]
+
+    def test_thunder_party_needs_ice_beam_and_level_36(self):
+        from tools.harness.cerulean_journey import (
+            ERIKA_NOTES, ERIKA_TRAINERS, SPECIES_BASES, _erika_taught, _line_at, calc_stats,
+            party_erika_plan,
+        )
+        party = self._thunder_party()
+        wartortle = party[3]
+        stats = wartortle["individuals"]
+        self.assertEqual(
+            calc_stats(SPECIES_BASES["wartortle"], 30, stats["ivs"], stats["evs"], 22)["maxHP"], 85)
+        taught, replaced = _erika_taught(wartortle, 30)
+        self.assertEqual(replaced, "tackle")
+        self.assertEqual(taught["moves"], ["iceBeam", "bite", "bubble", "waterGun"])
+        early = _line_at(taught, 30, trainers=ERIKA_TRAINERS, assume_hit=True)
+        self.assertFalse(early["ready"])
+        self.assertEqual(early["minimum_rate"], 0.0)
+        by_name = {battle["name"]: battle for battle in early["battles"]}
+        self.assertEqual(by_name["erika"]["minimum_rate"], 0.0)
+        self.assertTrue(all(by_name[name]["minimum_rate"] == 1.0
+                            for name in ("lass", "beauty", "jr", "beauty-2", "lass-2", "beauty-3", "cooltrainer")))
+        plan = party_erika_plan(party)
+        self.assertFalse(plan["ready"])
+        self.assertEqual(plan["lead"], "wartortle")
+        self.assertEqual(plan["level"], 36)
+        self.assertEqual(plan["minimum_rate"], 1.0)
+        self.assertEqual(plan["grind_species"], "wartortle")
+        self.assertEqual(plan["grind_level"], 36)
+        self.assertEqual(plan["teach"], "iceBeam")
+        self.assertEqual(plan["replace"], "tackle")
+        self.assertNotIn("catch", plan)
+        for key, text in ERIKA_NOTES.items():
+            self.assertEqual(plan[key], text)
+        self.assertTrue(all(line["minimum_rate"] == 0.0 and not line["ready"] for line in plan["lines"]))
+        erika = {battle["name"]: battle for battle in plan["battles"]}["erika"]
+        foes = {row["species"]: row for row in erika["foes"]}
+        self.assertEqual(foes["victreebel"]["player_damage"], [88, 104])
+        self.assertEqual(foes["victreebel"]["foe_damage"], [32, 38])
+        self.assertEqual(foes["victreebel"]["chosen_move"], "razorLeaf")
+        self.assertEqual(foes["tangela"]["chosen_move"], "bind")
+        self.assertEqual(foes["tangela"]["foe_damage"], [2, 3])
+        self.assertEqual(foes["vileplume"]["chosen_move"], "petalDance")
+        self.assertEqual(foes["vileplume"]["foe_damage"], [60, 72])
+        self.assertTrue(all(row["assumes_hit"] for row in foes.values()))
+
+    def test_hm05_is_not_cheap_for_four_pokemon(self):
+        import json
+        from pathlib import Path
+        from tools.harness.brock_journey import ProtocolError
+        from tools.harness.cerulean_journey import CeruleanJourney, flash_plan, hm05_threshold
+        export = json.loads((Path(__file__).resolve().parents[2] / "Source/dev/vermilionJourney.json").read_text())
+        self.assertEqual(hm05_threshold(export), 10)
+        plan = flash_plan(0, 4, 10)
+        self.assertFalse(plan["cheap"])
+        self.assertFalse(plan["use_flash"])
+        self.assertFalse(plan["walk_route2"])
+        cheap = flash_plan(0, 10, 10)
+        self.assertTrue(cheap["walk_route2"])
+        self.assertFalse(cheap["use_flash"])
+        driver = CeruleanJourney.__new__(CeruleanJourney)
+        driver.vermilion = export
+        driver.summary = {}
+        driver.client = None
+        driver.party = lambda: [{"species": "species-%d" % index} for index in range(10)]
+        driver.quantity = lambda item: 0
+        with self.assertRaisesRegex(ProtocolError, "HM05 is cheap enough to leave the east road"):
+            driver._note_flash()
+
+    def test_east_road_skips_saffron_and_cuts_the_gym_tree(self):
+        import json
+        from pathlib import Path
+        from tools.harness.brock_journey import SegmentYield
+        from tools.harness.cerulean_journey import (
+            CELADON_SIDE, CeruleanJourney, east_trainer_row, east_zone_overlap, nearest_center_name,
+        )
+        self.assertEqual(east_zone_overlap(), set())
+        self.assertEqual(nearest_center_name("pokered:ROUTE_9"), "RockTunnelPokecenter")
+        self.assertEqual(nearest_center_name("pokered:ROUTE_8"), "LavenderPokecenter")
+        self.assertEqual(nearest_center_name("pokered:CELADON_CITY"), "CeladonPokecenter")
+        self.assertIn("pokered:CELADON_GYM", CELADON_SIDE)
+        repo = Path(__file__).resolve().parents[2]
+        package = json.loads((repo / "Source/data/contentCache/package-1-trainers-trainers.json").read_text())
+        digest = package["records"]["pokered:CELADON_GYM:objects:1"]
+        raw = (repo / "Source/data/contentCache/chunks-v2" / digest[:2] / (digest + ".json")).read_bytes()
+        row = east_trainer_row("pokered:CELADON_GYM:objects:1", digest, raw, digest)
+        self.assertEqual([mon["species"] for mon in row["party"]], ["victreebel", "tangela", "vileplume"])
+        self.assertEqual(row["payout"], 2871)
+        self.assertTrue(row["talk_only"])
+        with self.assertRaisesRegex(Exception, "chunk hash differs"):
+            east_trainer_row("pokered:CELADON_GYM:objects:1", digest, raw, "0" * 64)
+        models, manifest, compact = self._kanto_models()
+
+        def beside(model, cell):
+            x, y = cell
+            for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                point = (x + dx, y + dy)
+                if model.inside(point) and not model.collision[point[1]][point[0]] and point not in model.warps:
+                    return point
+            raise AssertionError(cell)
+
+        def driver(zone, point):
+            journey = CeruleanJourney.for_segment(
+                None, __import__("tempfile").mkdtemp(), {"name": "brock-continue", "segment": "brock"})
+            journey.models = models
+            journey.map_manifest = manifest
+            journey.doors = compact["door_tiles"]
+            journey.source_trainers = {}
+            journey._celadon_ready = True
+            journey._thirsty_gates = True
+            journey.field_moves = json.loads((repo / "Source/data/fieldMoves.json").read_text())
+            journey._bind_east_sites()
+            journey.state = {
+                "zone_id": zone,
+                "player": {"x": point[0], "y": point[1], "facing": "down"},
+                "npcs": [],
+                "session": {"flags": {"trainers": {}, "quest": {}}},
+            }
+            return journey
+
+        route8 = models["pokered:ROUTE_8"]
+        entrance = next(event for event in route8.events["warps"] if event["source_index"] == 5)
+        walking = driver("pokered:ROUTE_8", beside(route8, (entrance["x"], entrance["y"])))
+        walking.route_portal("pokered:CELADON_POKECENTER")
+        zones = walking._route_zones
+        self.assertIn("pokered:UNDERGROUND_PATH_WEST_EAST", zones)
+        self.assertNotIn("pokered:SAFFRON_CITY", zones)
+        self.assertFalse(any(zone.endswith("_GATE") for zone in zones))
+        mart = models["pokered:CELADON_MART_1F"]
+        stair = next(event for event in mart.events["warps"] if event["source_index"] == 5)
+        roof = driver("pokered:CELADON_MART_1F", beside(mart, (stair["x"], stair["y"])))
+        roof.route_portal("pokered:CELADON_MART_ROOF")
+        self.assertIn("pokered:CELADON_MART_5F", roof._route_zones)
+        self.assertNotIn("pokered:CELADON_MART_ELEVATOR", roof._route_zones)
+        city = models["pokered:CELADON_CITY"]
+        center = next(event for event in city.events["warps"] if event["source_index"] == 6)
+        gym = driver("pokered:CELADON_CITY", beside(city, (center["x"], center["y"])))
+        tree = next(site for site in gym._east_sites()
+                    if site["zone_id"] == "pokered:CELADON_CITY" and (site["tx"], site["ty"]) == (35, 32))
+        self.assertFalse(gym._site_is_open(tree))
+        needed = gym._east_needed_sites("pokered:CELADON_GYM")
+        self.assertEqual([(site["zone_id"], site["tx"], site["ty"]) for site in needed],
+                         [("pokered:CELADON_CITY", 35, 32)])
+        self.assertFalse(gym._site_is_open(tree))
+        self.assertEqual(city.collision[tree["target"][1]][tree["target"][0]], 1)
+        tunnel = models["pokered:ROCK_TUNNEL_B1F"]
+        warps = {event["source_index"]: (event["x"], event["y"]) for event in tunnel.events["warps"]}
+        north = driver("pokered:ROCK_TUNNEL_B1F", warps[1])
+        self.assertEqual(north._b1f_warp(), 2)
+        south = driver("pokered:ROCK_TUNNEL_B1F", warps[3])
+        self.assertEqual(south._b1f_warp(), 4)
+        floor = models["pokered:ROCK_TUNNEL_1F"]
+        floor_warps = {event["source_index"]: (event["x"], event["y"]) for event in floor.events["warps"]}
+        for index, choice in ((1, 5), (5, 5), (6, 7), (7, 7), (3, 3), (8, 3)):
+            stood = driver("pokered:ROCK_TUNNEL_1F", floor_warps[index])
+            self.assertEqual(stood._tunnel_1f_choice(), choice)
+        route10 = models["pokered:ROUTE_10"]
+        south_exit = next(event for event in route10.events["warps"] if event["source_index"] == 3)
+        south_road = driver("pokered:ROUTE_10", (south_exit["x"], south_exit["y"]))
+        self.assertTrue(south_road._on_route10_south())
+        opener = CeruleanJourney.__new__(CeruleanJourney)
+        opener.config = {"segment": "brock"}
+        opener._celadon_ready = True
+        opener._cutting_tree = False
+        site = {"zone_id": "pokered:CELADON_CITY"}
+        opener._east_needed_sites = lambda *args: [site]
+        cut = []
+        opener._cut_east_site = lambda chosen: cut.append(chosen)
+        with self.assertRaises(SegmentYield):
+            opener._open_east_tree_toward("pokered:CELADON_GYM")
+        self.assertEqual(cut, [site])
+
+    def test_erika_phase_saves_at_the_door_before_the_battle(self):
+        from tools.harness.brock_journey import SegmentYield
+        from tools.harness.cerulean_journey import CeruleanJourney
+        outside = CeruleanJourney.__new__(CeruleanJourney)
+        outside.config = {"segment": "brock"}
+        outside.state = {"zone_id": "pokered:CELADON_CITY"}
+        outside.zone = lambda name: "pokered:CELADON_GYM" if name == "CeladonGym" else "pokered:CELADON_CITY"
+        outside._ensure_celadon = lambda: None
+        outside.defeated = lambda trainer: False
+        walked = []
+        outside._clear_path = lambda name: walked.append(name)
+        outside.fight = lambda trainer: (_ for _ in ()).throw(AssertionError("battle started"))
+        with self.assertRaises(SegmentYield):
+            outside._phase_erika()
+        self.assertEqual(walked, ["CeladonGym"])
 
     def test_beaten_anne_rival_leaves_the_captain_door(self):
         import tempfile

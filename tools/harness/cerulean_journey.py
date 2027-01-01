@@ -95,11 +95,74 @@ VERMILION_SIDE = {
     "pokered:SS_ANNE_CAPTAINS_ROOM", "pokered:SS_ANNE_KITCHEN",
     "pokered:SS_ANNE_1F_ROOMS", "pokered:SS_ANNE_2F_ROOMS", "pokered:SS_ANNE_B1F_ROOMS",
 }
+# East of Cerulean. The sides stay disjoint from each other and from the
+# earlier roads, so a Vermilion walk never heals at Lavender or Celadon.
+ROCK_TUNNEL_SIDE = {
+    "pokered:ROUTE_9", "pokered:ROUTE_10", "pokered:ROCK_TUNNEL_1F",
+    "pokered:ROCK_TUNNEL_B1F", "pokered:ROCK_TUNNEL_POKECENTER", "pokered:POWER_PLANT",
+}
+LAVENDER_SIDE = {
+    "pokered:LAVENDER_TOWN", "pokered:LAVENDER_POKECENTER", "pokered:LAVENDER_MART",
+    "pokered:ROUTE_8", "pokered:ROUTE_8_GATE", "pokered:UNDERGROUND_PATH_ROUTE_8",
+    "pokered:POKEMON_TOWER_1F", "pokered:POKEMON_TOWER_2F", "pokered:POKEMON_TOWER_3F",
+    "pokered:POKEMON_TOWER_4F", "pokered:POKEMON_TOWER_5F", "pokered:POKEMON_TOWER_6F",
+    "pokered:POKEMON_TOWER_7F", "pokered:MR_FUJIS_HOUSE", "pokered:LAVENDER_CUBONE_HOUSE",
+    "pokered:NAME_RATERS_HOUSE",
+}
+CELADON_SIDE = {
+    "pokered:ROUTE_7", "pokered:ROUTE_7_GATE", "pokered:UNDERGROUND_PATH_ROUTE_7",
+    "pokered:UNDERGROUND_PATH_WEST_EAST", "pokered:CELADON_CITY", "pokered:CELADON_GYM",
+    "pokered:CELADON_POKECENTER", "pokered:CELADON_MART_1F", "pokered:CELADON_MART_2F",
+    "pokered:CELADON_MART_3F", "pokered:CELADON_MART_4F", "pokered:CELADON_MART_5F",
+    "pokered:CELADON_MART_ROOF", "pokered:CELADON_MART_ELEVATOR", "pokered:CELADON_DINER",
+    "pokered:CELADON_MANSION_1F", "pokered:CELADON_MANSION_2F", "pokered:CELADON_MANSION_3F",
+    "pokered:CELADON_MANSION_ROOF", "pokered:CELADON_MANSION_ROOF_HOUSE",
+    "pokered:CELADON_CHIEF_HOUSE", "pokered:GAME_CORNER", "pokered:GAME_CORNER_PRIZE_ROOM",
+    "pokered:CELADON_HOTEL",
+}
+# Cut targets in walk order. A later tree is cut only once every earlier
+# needed tree is already open. Field cells are unpadded; padding is added to x.
+EAST_CUT_ORDER = (
+    ("pokered:CERULEAN_CITY", 19, 28),
+    ("pokered:ROUTE_9", 5, 8),
+    ("pokered:ROUTE_8", 41, 10),
+    ("pokered:ROUTE_8", 29, 12),
+    ("pokered:CELADON_CITY", 35, 32),
+    ("pokered:CELADON_CITY", 47, 20),
+    ("pokered:CELADON_GYM", 5, 7),
+    ("pokered:CELADON_GYM", 2, 4),
+    ("pokered:CELADON_GYM", 7, 5),
+)
+# Stairs only. The elevator and the city roof door stay out of ordinary trips.
+MART_STAIRS = {
+    "CELADON_MART_1F": frozenset({1, 2, 3, 4, 5}),
+    "CELADON_MART_2F": frozenset({1, 2}),
+    "CELADON_MART_3F": frozenset({1, 2}),
+    "CELADON_MART_4F": frozenset({1, 2}),
+    "CELADON_MART_5F": frozenset({1, 2}),
+    "CELADON_MART_ROOF": frozenset({1}),
+}
+THIRSTY_DESTINATIONS = frozenset({
+    "ROUTE_5_GATE", "ROUTE_6_GATE", "ROUTE_7_GATE", "ROUTE_8_GATE", "SAFFRON_CITY",
+})
+EAST_TRAINER_MAPS = frozenset({
+    "pokered:ROUTE_9", "pokered:ROUTE_10", "pokered:ROCK_TUNNEL_1F",
+    "pokered:ROCK_TUNNEL_B1F", "pokered:ROUTE_8", "pokered:ROUTE_7",
+    "pokered:LAVENDER_TOWN", "pokered:CELADON_CITY", "pokered:CELADON_GYM",
+})
+GUARD_DRINK_FLAG = "pokered:wStatusFlags1:BIT_GAVE_SAFFRON_GUARDS_DRINK"
+GUARD_DRINKS = ("freshWater", "sodaPop", "lemonade")
+DARK_TUNNELS = ("pokered:ROCK_TUNNEL_1F", "pokered:ROCK_TUNNEL_B1F")
+# 2F has no plain Potion, Repel, or Poké Ball. Status stays under a small
+# reserve. The optional stock keeps a few thousand yen for a blackout.
+MART_STATUS = (("burnHeal", 5, 200), ("antidote", 5, 200))
+MART_OPTIONAL = (("superPotion", 4, 2000), ("superRepel", 3, 2000), ("greatBall", 5, 2000))
 # Potions are a Cerulean Mart item. Vermilion sells Repels, not Potions.
 ROAD_POTIONS = 10
 REPEL_STOCK = 5
 ANNE_RIVAL = sid("SS_ANNE_2F", 2)
 SURGE = sid("VERMILION_GYM", 1)
+ERIKA = sid("CELADON_GYM", 1)
 CAPTAIN = sid("SS_ANNE_CAPTAINS_ROOM", 1)
 THIEF = sid("CERULEAN_CITY", 2)
 SAILOR = sid("VERMILION_CITY", 3)
@@ -317,6 +380,17 @@ SURGE_BASES = {
     "diglett": {"hp": 10, "atk": 55, "def": 25, "spa": 35, "spd": 45, "spe": 95},
     "dugtrio": {"hp": 35, "atk": 80, "def": 50, "spa": 50, "spd": 70, "spe": 120},
 }
+# Celadon overlay. Misty and Surge rows stay in their own tables.
+ERIKA_BASES = {
+    "oddish": {"hp": 45, "atk": 50, "def": 55, "spa": 75, "spd": 65, "spe": 30},
+    "gloom": {"hp": 60, "atk": 65, "def": 70, "spa": 85, "spd": 75, "spe": 40},
+    "vileplume": {"hp": 75, "atk": 80, "def": 85, "spa": 100, "spd": 90, "spe": 50},
+    "victreebel": {"hp": 80, "atk": 105, "def": 65, "spa": 100, "spd": 60, "spe": 70},
+    "tangela": {"hp": 65, "atk": 55, "def": 115, "spa": 100, "spd": 40, "spe": 60},
+    "bulbasaur": {"hp": 45, "atk": 49, "def": 49, "spa": 65, "spd": 65, "spe": 45},
+    "ivysaur": {"hp": 60, "atk": 62, "def": 63, "spa": 80, "spd": 80, "spe": 60},
+    "exeggcute": {"hp": 60, "atk": 40, "def": 80, "spa": 60, "spd": 45, "spe": 40},
+}
 SPECIES_TYPES = {
     "bellsprout": ("grass", "poison"), "weepinbell": ("grass", "poison"),
     "wartortle": ("water",), "blastoise": ("water",),
@@ -326,6 +400,11 @@ SPECIES_TYPES = {
     "pikachu": ("electric",), "raichu": ("electric",), "voltorb": ("electric",),
     "magnemite": ("electric", "steel"),
     "diglett": ("ground",), "dugtrio": ("ground",),
+    "oddish": ("grass", "poison"), "gloom": ("grass", "poison"),
+    "vileplume": ("grass", "poison"), "victreebel": ("grass", "poison"),
+    "tangela": ("grass",),
+    "bulbasaur": ("grass", "poison"), "ivysaur": ("grass", "poison"),
+    "exeggcute": ("grass", "psychic"),
 }
 SPECIES_FAMILY = {
     "bellsprout": ("bellsprout", "weepinbell", "victreebel"),
@@ -383,6 +462,20 @@ GYM_MOVES = {
     "screech": {"type": "normal", "category": "status", "power": 0, "accuracy": 85, "pp": 40},
     "thunderWave": {"type": "electric", "category": "status", "power": 0, "accuracy": 100, "pp": 20},
     "sandAttack": {"type": "ground", "category": "status", "power": 0, "accuracy": 100, "pp": 15},
+    "iceBeam": {"type": "ice", "category": "special", "power": 95, "accuracy": 100, "pp": 10},
+    "absorb": {"type": "grass", "category": "special", "power": 20, "accuracy": 100, "pp": 25},
+    "megaDrain": {"type": "grass", "category": "special", "power": 40, "accuracy": 100, "pp": 15},
+    "razorLeaf": {"type": "grass", "category": "physical", "power": 55, "accuracy": 95, "pp": 25},
+    "petalDance": {"type": "grass", "category": "special", "power": 120, "accuracy": 100, "pp": 10},
+    "constrict": {"type": "normal", "category": "physical", "power": 10, "accuracy": 100, "pp": 35},
+    "bind": {"type": "normal", "category": "physical", "power": 15, "accuracy": 85, "pp": 20},
+    "barrage": {"type": "normal", "category": "physical", "power": 15, "accuracy": 85, "pp": 20},
+    "poisonPowder": {"type": "poison", "category": "status", "power": 0, "accuracy": 75, "pp": 35},
+    "stunSpore": {"type": "grass", "category": "status", "power": 0, "accuracy": 75, "pp": 30},
+    "sleepPowder": {"type": "grass", "category": "status", "power": 0, "accuracy": 75, "pp": 15},
+    "leechSeed": {"type": "grass", "category": "status", "power": 0, "accuracy": 90, "pp": 10},
+    "hypnosis": {"type": "psychic", "category": "status", "power": 0, "accuracy": 60, "pp": 20},
+    "reflect": {"type": "psychic", "category": "status", "power": 0, "accuracy": 0, "pp": 20},
 }
 # Pokered learnsets, not the B2W2 strings. writeThird puts Thunderbolt in
 # Raichu's third slot (lone skip 2, party index 3). Voltorb learns Selfdestruct
@@ -408,6 +501,57 @@ SURGE_TRAINERS = (
         {"species": "raichu", "level": 24, "moves": ("thunderShock", "growl", "thunderbolt")},
     )},
 )
+# Pokered learnsets. Erika is layers 1 and 3. writeThird puts Mega Drain in
+# Vileplume's third slot (gym leader 4, lone skip 2, party index 3). The other
+# gym trainers are not leaders, so they keep movesAtLevel. Razor Leaf is
+# accuracy 95 and critStage 1. Bind and Barrage are accuracy 85. Barrage's
+# 2–5 hits are scored as one hit of power 15. The Erika path assumes those
+# hits land and does not roll a crit.
+ERIKA_TRAINERS = (
+    {"name": "lass", "layers": (1,), "foes": (
+        {"species": "bellsprout", "level": 23, "moves": ("wrap", "poisonPowder", "sleepPowder", "stunSpore")},
+        {"species": "weepinbell", "level": 23, "moves": ("wrap", "poisonPowder", "sleepPowder", "stunSpore")},
+    )},
+    {"name": "beauty", "layers": (1, 3), "foes": (
+        {"species": "oddish", "level": 21, "moves": ("absorb", "poisonPowder", "stunSpore", "sleepPowder")},
+        {"species": "bellsprout", "level": 21, "moves": ("wrap", "poisonPowder", "sleepPowder", "stunSpore")},
+        {"species": "oddish", "level": 21, "moves": ("absorb", "poisonPowder", "stunSpore", "sleepPowder")},
+        {"species": "bellsprout", "level": 21, "moves": ("wrap", "poisonPowder", "sleepPowder", "stunSpore")},
+    )},
+    {"name": "jr", "layers": (1,), "foes": (
+        {"species": "bulbasaur", "level": 24, "moves": ("growl", "leechSeed", "vineWhip", "poisonPowder")},
+        {"species": "ivysaur", "level": 24, "moves": ("growl", "leechSeed", "vineWhip", "poisonPowder")},
+    )},
+    {"name": "beauty-2", "layers": (1, 3), "foes": (
+        {"species": "bellsprout", "level": 24, "moves": ("wrap", "poisonPowder", "sleepPowder", "stunSpore")},
+        {"species": "bellsprout", "level": 24, "moves": ("wrap", "poisonPowder", "sleepPowder", "stunSpore")},
+    )},
+    {"name": "lass-2", "layers": (1,), "foes": (
+        {"species": "oddish", "level": 23, "moves": ("absorb", "poisonPowder", "stunSpore", "sleepPowder")},
+        {"species": "gloom", "level": 23, "moves": ("absorb", "poisonPowder", "stunSpore", "sleepPowder")},
+    )},
+    {"name": "beauty-3", "layers": (1, 3), "foes": (
+        {"species": "exeggcute", "level": 26, "moves": ("barrage", "hypnosis", "reflect")},
+    )},
+    {"name": "cooltrainer", "layers": (1, 3), "foes": (
+        {"species": "weepinbell", "level": 24, "moves": ("wrap", "poisonPowder", "sleepPowder", "stunSpore")},
+        {"species": "gloom", "level": 24, "moves": ("absorb", "poisonPowder", "stunSpore", "sleepPowder")},
+        {"species": "ivysaur", "level": 24, "moves": ("growl", "leechSeed", "vineWhip", "poisonPowder")},
+    )},
+    {"name": "erika", "layers": (1, 3), "foes": (
+        {"species": "victreebel", "level": 29, "moves": ("razorLeaf", "wrap", "poisonPowder", "sleepPowder")},
+        {"species": "tangela", "level": 24, "moves": ("constrict", "bind")},
+        {"species": "vileplume", "level": 29, "moves": ("petalDance", "poisonPowder", "megaDrain", "sleepPowder")},
+    )},
+)
+HM_SLOTS = ("cut", "fly", "surf", "strength", "flash")
+SQUIRTLE_LINE = ("squirtle", "wartortle", "blastoise")
+ERIKA_NOTES = {
+    "potions": False,
+    "accuracy": "a move under accuracy 100 is scored as a hit",
+    "crit": "razorLeaf critStage 1 is not a crit",
+    "barrage": "scored as one hit of power 15, not 2-5",
+}
 # Jr is layer 1 only. The swimmer and Misty are layers 1 and 3. The swimmer's
 # sight does not cover the walk to Misty; he is still part of this 90% gate.
 GYM_TRAINERS = (
@@ -433,7 +577,8 @@ def type_matchup(move_type, defend_types):
 
 
 def _species_bases(species):
-    bases = SPECIES_BASES.get(species) or GYM_BASES.get(species) or SURGE_BASES.get(species)
+    bases = (SPECIES_BASES.get(species) or GYM_BASES.get(species) or SURGE_BASES.get(species)
+             or ERIKA_BASES.get(species))
     if bases is None:
         raise ProtocolError("gym table has no bases for " + str(species))
     return bases
@@ -555,8 +700,13 @@ def _member_build(mon):
     return ivs, evs, nature, moves
 
 
-def _trainer_outcome(mon, level, trainer):
-    """One full-HP trainer. Foes carry no HP between trainers. No potions."""
+def _trainer_outcome(mon, level, trainer, assume_hit=False):
+    """One full-HP trainer. Foes carry no HP between trainers. No potions.
+
+    assume_hit is the Erika path only. A move under accuracy 100 is scored as
+    a hit across the full 85–100 roll. Surge and Misty still require accuracy
+    100 and reject the table otherwise.
+    """
     ivs, evs, nature, moves = _member_build(mon)
     projected = _battle_species(mon["species"], level)
     ours = calc_stats(_species_bases(projected), level, ivs, evs, nature)
@@ -574,8 +724,8 @@ def _trainer_outcome(mon, level, trainer):
             player_key = _player_choice(moves, level, ours, our_types, stats, foe_types)
             foe_key = _foe_choice(
                 foe["moves"], trainer["layers"], our_types, foe["level"], stats, foe_types, ours)
-            pinfo = _require_accurate(player_key)
-            finfo = _require_accurate(foe_key)
+            pinfo = _move_info(player_key) if assume_hit else _require_accurate(player_key)
+            finfo = _move_info(foe_key) if assume_hit else _require_accurate(foe_key)
             peff = type_matchup(pinfo["type"], foe_types)
             feff = type_matchup(finfo["type"], our_types)
             patk = ours["atk" if pinfo["category"] == "physical" else "spa"]
@@ -589,12 +739,17 @@ def _trainer_outcome(mon, level, trainer):
             foes.append({"hp": stats["maxHP"], "spe": stats["spe"], "hits": foe_weights})
             pps.append(pinfo["pp"])
             if foe_nature == 0:
-                rows.append({
+                row = {
                     "species": foe["species"], "level": foe["level"], "hp": stats["maxHP"],
                     "player_move": player_key, "chosen_move": foe_key,
                     "player_damage": [player_weights[0][0], player_weights[-1][0]],
                     "foe_damage": [foe_weights[0][0], foe_weights[-1][0]],
-                })
+                }
+                if assume_hit:
+                    row["player_accuracy"] = pinfo["accuracy"]
+                    row["foe_accuracy"] = finfo["accuracy"]
+                    row["assumes_hit"] = True
+                rows.append(row)
         rates[NATURE_NAMES[foe_nature]] = _win_fraction(
             ours["maxHP"], ours["spe"], player_hits, foes, min(pps))
         if foe_nature == 0:
@@ -605,10 +760,10 @@ def _trainer_outcome(mon, level, trainer):
     }
 
 
-def _line_at(mon, level, battles=None, trainers=None):
+def _line_at(mon, level, battles=None, trainers=None, assume_hit=False):
     if battles is None:
         roster = GYM_TRAINERS if trainers is None else trainers
-        battles = [_trainer_outcome(mon, level, trainer) for trainer in roster]
+        battles = [_trainer_outcome(mon, level, trainer, assume_hit=assume_hit) for trainer in roster]
     minimum = min(battle["minimum_rate"] for battle in battles)
     return {
         "species": mon["species"],
@@ -787,6 +942,163 @@ def party_surge_plan(party, candidate=None):
         plan["candidate_level"] = caught["level"]
         plan["candidate_rate"] = caught["minimum_rate"]
     return plan
+
+
+def _erika_taught(mon, level):
+    """Ice Beam over the first non-HM on the Squirtle line. Other species stay."""
+    moves = list(mon.get("moves") or [])
+    if mon.get("species") not in SQUIRTLE_LINE or "iceBeam" in moves:
+        return None
+    slot = next((index for index, key in enumerate(moves) if key not in HM_SLOTS), None)
+    if slot is None:
+        return None
+    replaced = moves[slot]
+    moves[slot] = "iceBeam"
+    return dict(mon, level=level, moves=moves), replaced
+
+
+def _first_erika_level(mon, max_gap=None):
+    """Smallest level at or above the current one that clears Erika's gym.
+
+    The Squirtle line is also scored with Ice Beam in the first non-HM slot.
+    A ready current moveset wins over a teach at the same level. max_gap stops
+    the search once another line already wins with a shorter climb.
+    """
+    start = mon["level"]
+    best = None
+    for level in range(start, 41):
+        gap = level - start
+        if max_gap is not None and gap > max_gap:
+            break
+        if best is not None and gap > best[0][0]:
+            break
+        probes = [(dict(mon, level=level), None)]
+        taught = _erika_taught(mon, level)
+        if taught is not None:
+            probes.append(taught)
+        for probe, replaced in probes:
+            if level == start and replaced is None:
+                continue
+            penalty = 0 if replaced is None else 1
+            if best is not None and (gap, penalty) > best[0][:2]:
+                continue
+            line = _line_at(probe, level, trainers=ERIKA_TRAINERS, assume_hit=True)
+            if not line["ready"]:
+                continue
+            rank = (gap, penalty, -line["minimum_rate"])
+            if best is None or rank < best[0]:
+                best = (rank, level, line, replaced)
+        if best is not None and best[1] == level and best[0][1] == 0:
+            break
+    return best
+
+
+def party_erika_plan(party):
+    """90% table for this party against Erika and the gym trainers on her path.
+
+    Grass is 2x into Wartortle and resists Diglett. No Potion stalling and no
+    crits. A speed tie lets the foe move first. Moves under accuracy 100 are
+    scored as hits. Barrage is one hit of power 15. No catch unless Ice Beam
+    on the Squirtle line never reaches 90% by level 40.
+    """
+    if not isinstance(party, list) or not party:
+        raise ProtocolError("erika plan requires the party")
+    lines = []
+    for index, mon in enumerate(party, 1):
+        line = _line_at(mon, mon["level"], trainers=ERIKA_TRAINERS, assume_hit=True)
+        line["party_index"] = index
+        lines.append(line)
+    ready = [line for line in lines if line["ready"]]
+    if ready:
+        chosen = max(ready, key=lambda line: (line["minimum_rate"], -line["party_index"]))
+        return {
+            "ready": True, "lead": chosen["species"], "level": chosen["level"],
+            "minimum_rate": chosen["minimum_rate"], "lines": lines,
+            "battles": chosen["battles"], **ERIKA_NOTES,
+        }
+    best = None
+    order = sorted(
+        range(len(party)),
+        key=lambda index: 0 if party[index].get("species") in SQUIRTLE_LINE else 1)
+    for index in order:
+        mon = party[index]
+        found = _first_erika_level(mon, None if best is None else best[0][0])
+        if found is None:
+            continue
+        rank, level, line, replaced = found
+        gap, penalty, _rate_key = rank
+        full = (gap, penalty, index)
+        if best is not None and full >= best[0]:
+            continue
+        best = (full, mon["species"], level, line["minimum_rate"], replaced, line["battles"])
+    if best is None:
+        raise ProtocolError(
+            "no party line through level 40 wins 90% of Erika's gym without a Potion")
+    _, species, level, rate, replaced, battles = best
+    plan = {
+        "ready": False, "lead": species, "level": level, "minimum_rate": rate,
+        "grind_species": species, "grind_level": level, "lines": lines,
+        "battles": battles, **ERIKA_NOTES,
+    }
+    if replaced is not None:
+        plan["teach"] = "iceBeam"
+        plan["replace"] = replaced
+    return plan
+
+
+def celadon_mart_stock(text):
+    """2F clerk stock and prices from items.lua. The table uses bracket keys."""
+    if not isinstance(text, str) or "celadonMart2FClerk1Text" not in text:
+        raise ProtocolError("Celadon Mart stock is missing from items.lua")
+    prices = {}
+    for name, price in re.findall(r'\n\s+(\w+) = \{[^}]*\["price"\] = (\d+)', text):
+        prices[name] = int(price)
+    listed = re.search(r'celadonMart2FClerk1Text = \{([^}]+)\}', text)
+    if listed is None:
+        raise ProtocolError("Celadon 2F clerk stock is missing from items.lua")
+    stock = re.findall(r'"(\w+)"', listed.group(1))
+    if not stock or any(item not in prices or prices[item] <= 0 for item in stock):
+        raise ProtocolError("Celadon 2F clerk price is missing")
+    return stock, {item: prices[item] for item in stock}
+
+
+def flash_plan(quantity, owned, threshold):
+    """HM05 is cheap only at the Route 2 aide's threshold. This route does not walk there.
+
+    use_flash stays false: Rock Tunnel darkness is a palette offset, and a
+    cheap aide still raises instead of leaving the east road.
+    """
+    if type(threshold) is not int or isinstance(threshold, bool) or threshold != 10:
+        raise ProtocolError("HM05 aide threshold is not 10")
+    if type(quantity) is not int or isinstance(quantity, bool) or quantity < 0:
+        raise ProtocolError("HM05 quantity is not a count")
+    if type(owned) is not int or isinstance(owned, bool) or owned < 0:
+        raise ProtocolError("owned species count is not a count")
+    cheap = quantity == 0 and owned >= threshold
+    return {
+        "cheap": cheap, "use_flash": False, "walk_route2": cheap,
+        "threshold": threshold, "owned": owned, "quantity": quantity,
+    }
+
+
+def hm05_threshold(export):
+    """The Vermilion export's Route 2 aide. The only accepted threshold is 10."""
+    found = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            if node.get("item") == "hm05" and "threshold" in node:
+                found.append(node["threshold"])
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(export)
+    if found != [10]:
+        raise ProtocolError("HM05 aide threshold is not 10: " + str(found))
+    return 10
 
 
 def anne_rival_row(definition, starter):
@@ -1197,7 +1509,72 @@ def nearest_center_name(zone_id):
         return "CeruleanPokecenter"
     if zone_id in VERMILION_SIDE:
         return "VermilionPokecenter"
+    if zone_id in ROCK_TUNNEL_SIDE:
+        return "RockTunnelPokecenter"
+    if zone_id in LAVENDER_SIDE:
+        return "LavenderPokecenter"
+    if zone_id in CELADON_SIDE:
+        return "CeladonPokecenter"
     raise ProtocolError("no Pokémon Center on this side of the route: " + str(zone_id))
+
+
+def east_zone_overlap():
+    """Map ids claimed by two Centers. Empty when the east roads are disjoint."""
+    sides = (MOON_SIDE, CERULEAN_SIDE, VERMILION_SIDE, ROCK_TUNNEL_SIDE, LAVENDER_SIDE, CELADON_SIDE)
+    overlap = set()
+    for index, left in enumerate(sides):
+        for right in sides[index + 1:]:
+            overlap.update(left & right)
+    return overlap
+
+
+def east_trainer_row(trainer_id, digest, raw, manifest_digest):
+    """One content-cache trainer. The chunk has no schema, so the hash is the check."""
+    if not isinstance(trainer_id, str) or ":objects:" not in trainer_id:
+        raise ProtocolError("east trainer id is not an object: " + str(trainer_id))
+    if not isinstance(digest, str) or len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
+        raise ProtocolError("east trainer digest is not a hash: " + trainer_id)
+    if not isinstance(raw, (bytes, bytearray)):
+        raise ProtocolError("east trainer chunk is not bytes: " + trainer_id)
+    actual = hashlib.sha256(raw).hexdigest()
+    if actual != digest or manifest_digest != digest:
+        raise ProtocolError("east trainer chunk hash differs: " + trainer_id)
+    row = json.loads(raw)
+    party = row.get("party") if isinstance(row, dict) else None
+    payout = row.get("payout") if isinstance(row, dict) else None
+    if (row.get("id") != trainer_id or row.get("map_id") != trainer_id.rsplit(":objects:", 1)[0]
+            or not isinstance(party, list) or not party
+            or type(payout) is not int or isinstance(payout, bool)):
+        raise ProtocolError("east trainer row is not a party: " + trainer_id)
+    for mon in party:
+        level = mon.get("level") if isinstance(mon, dict) else None
+        if not isinstance(mon, dict) or not isinstance(mon.get("species"), str) or type(level) is not int or isinstance(level, bool):
+            raise ProtocolError("east trainer party differs: " + trainer_id)
+    return row
+
+
+def load_east_trainer_rows(source, maps=EAST_TRAINER_MAPS):
+    """Trainers on the east road. Rows already in an export stay untouched."""
+    wanted = set(maps)
+    found = {}
+    for index in range(1, 8):
+        relative = f"data/contentCache/package-{index}-trainers-trainers.json"
+        records = source.read(relative).get("records")
+        if not isinstance(records, dict):
+            raise ProtocolError("trainer package records missing: " + relative)
+        for trainer_id, digest in records.items():
+            if not isinstance(trainer_id, str) or ":objects:" not in trainer_id:
+                continue
+            map_id = trainer_id.rsplit(":objects:", 1)[0]
+            if map_id not in wanted or trainer_id in found:
+                continue
+            chunk_rel = f"data/contentCache/chunks-v2/{digest[:2]}/{digest}.json"
+            path = source.build / "Source" / chunk_rel
+            if not path.is_file():
+                raise ProtocolError("east trainer chunk missing: " + trainer_id)
+            found[trainer_id] = east_trainer_row(
+                trainer_id, digest, path.read_bytes(), source.manifest.get(chunk_rel))
+    return found
 
 
 def first_fossil_text(offers=FOSSIL_TEXT):
@@ -1436,6 +1813,14 @@ class CeruleanJourney(BrockJourney):
             "teach-cut": self._phase_teach_cut,
             "surge-prep": self._phase_surge_prep,
             "surge": self._phase_surge,
+            "route9": self._phase_route9,
+            "rock-tunnel": self._phase_rock_tunnel,
+            "lavender": self._phase_lavender,
+            "celadon-road": self._phase_celadon_road,
+            "celadon-center": self._phase_celadon_center,
+            "celadon-mart": self._phase_celadon_mart,
+            "erika-prep": self._phase_erika_prep,
+            "erika": self._phase_erika,
         }.get(name)
         if method is None:
             raise ProtocolError("unknown Brock segment phase: " + str(name))
@@ -1625,11 +2010,14 @@ class CeruleanJourney(BrockJourney):
         defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
         fought = []
         # The Vermilion tree is collision, not a trainer. Planning may cross
-        # it; the walk seals it again and Cut opens the real tile.
+        # it; the walk seals it again and Cut opens the real tile. East trees
+        # work the same way: the preview opens every tree the path needs, and
+        # the walk cuts the earliest one before the next slice.
         tree_model, tree_cell = None, None
         if self._vermilion_tree_gap(target_id, goal):
             tree_model, tree_cell = self._vermilion_tree_cell()
             tree_model.collision[tree_cell[1]][tree_cell[0]] = 0
+        east_snapshot = self._preview_east_cuts(target_id, goal)
         try:
             # One sight-free route names the maps that can block it. Searching
             # every Kanto trainer spends the slice clock before the first Rocket.
@@ -1668,6 +2056,7 @@ class CeruleanJourney(BrockJourney):
                 fought.append(best[1])
             raise ProtocolError("required-fight plan did not reach the goal")
         finally:
+            self._restore_snapshot(east_snapshot)
             if tree_model is not None:
                 tree_model.collision[tree_cell[1]][tree_cell[0]] = 1
             self._block_trainers()
@@ -2593,6 +2982,723 @@ class CeruleanJourney(BrockJourney):
             self._wild_only = False
             self._allowed_trainer = None
 
+    def _hashed_text(self, relative):
+        source = StagedSource(self.build_evidence)
+        path = source.build / "Source" / relative
+        if not path.is_file():
+            raise ProtocolError("missing/changed staged source dependency: " + relative)
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != source.manifest.get(relative):
+            raise ProtocolError("missing/changed staged source dependency: " + relative)
+        return raw.decode("utf-8")
+
+    def _ensure_celadon(self):
+        """Load the east road onto this segment. Vermilion phases never call this."""
+        self._ensure_vermilion()
+        if getattr(self, "_celadon_ready", False):
+            return
+        source = StagedSource(self.build_evidence)
+        known = {entry["id"] for entry in self.map_manifest["maps"].values()}
+        missing = (ROCK_TUNNEL_SIDE | LAVENDER_SIDE | CELADON_SIDE) - known
+        if missing:
+            raise ProtocolError("east center table names a missing map: " + ", ".join(sorted(missing)))
+        overlap = east_zone_overlap()
+        if overlap:
+            raise ProtocolError("center sides overlap: " + ", ".join(sorted(overlap)))
+        guards = source.read("data/saffronGuards/guards.json")
+        if guards.get("flag") != GUARD_DRINK_FLAG or set(guards.get("drinks") or ()) != set(GUARD_DRINKS):
+            raise ProtocolError("Saffron guard drink flag differs")
+        policy = source.read("data/celadonServices/policy.json")["policy"]
+        drink = next((row for row in policy.get("drinks") or () if row.get("item") == "freshWater"), None)
+        if (not isinstance(drink, dict) or drink.get("price") != 200 or drink.get("tm") != "tm13"
+                or drink.get("flag") != "EVENT_GOT_TM13"):
+            raise ProtocolError("source Fresh Water/TM13 exchange unavailable")
+        self._fresh_water = drink
+        self.field_moves = source.read("data/fieldMoves.json")
+        self._bind_east_sites()
+        stock, prices = celadon_mart_stock(self._hashed_text("data/items.lua"))
+        plain = [item for item in ("potion", "repel", "pokeBall") if item in stock]
+        if plain:
+            raise ProtocolError("Celadon 2F stock includes a plain item: " + ", ".join(plain))
+        clerk = self.zone("CeladonMart2F") + ":objects:1"
+        self.export.setdefault("shops", {})[clerk] = {
+            "stock": list(stock), "prices": dict(prices), "sell_prices": {},
+        }
+        self.summary["celadon_mart"] = {
+            "stock": list(stock), "prices": prices,
+            "substituted": ["potion", "repel", "pokeBall"],
+        }
+        added = 0
+        for trainer_id, row in load_east_trainer_rows(source).items():
+            if trainer_id in self.source_trainers:
+                continue
+            self.source_trainers[trainer_id] = row
+            added += 1
+        self.summary["east_trainers"] = added
+        owned = len({mon.get("species") for mon in self.party() if isinstance(mon.get("species"), str)})
+        plan = flash_plan(self.quantity("hm05"), owned, hm05_threshold(self.vermilion))
+        if plan["walk_route2"]:
+            raise ProtocolError("HM05 is cheap enough to leave the east road for Route 2")
+        self._flash_plan = plan
+        opened = self.flag(GUARD_DRINK_FLAG) or self.flag("BIT_GAVE_SAFFRON_GUARDS_DRINK")
+        # A drink in the bag is the TM13 exchange, not a gate ticket. The gates
+        # stay shut until the source flag is set.
+        self._thirsty_gates = not opened
+        self.summary["saffron_guards"] = {
+            "flag": GUARD_DRINK_FLAG, "open": bool(opened),
+            "drinks": {item: self.quantity(item) for item in GUARD_DRINKS},
+        }
+        self._celadon_ready = True
+
+    def _bind_east_sites(self):
+        moves = getattr(self, "field_moves", None)
+        tiles = moves.get("tiles") if isinstance(moves, dict) else None
+        maps = moves.get("maps") if isinstance(moves, dict) else None
+        if not isinstance(tiles, dict) or not isinstance(maps, dict):
+            raise ProtocolError("field move export is missing")
+        if list(moves.get("dark_maps") or ()) != list(DARK_TUNNELS):
+            raise ProtocolError("Rock Tunnel darkness maps differ: " + str(moves.get("dark_maps")))
+        sites = []
+        for zone_id, tx, ty in EAST_CUT_ORDER:
+            body = maps.get(zone_id)
+            found = [site for site in (body or {}).get("sites") or []
+                     if (site.get("targets") or [{}])[0].get("x") == tx
+                     and (site.get("targets") or [{}])[0].get("y") == ty]
+            if len(found) != 1:
+                raise ProtocolError("east Cut target missing: " + zone_id + " " + str((tx, ty)))
+            model = self.models[zone_id]
+            cells = []
+            for cell in found[0]["cells"]:
+                after = tiles.get(cell.get("after"), {}).get("collision")
+                if after not in (0, 1):
+                    raise ProtocolError("east Cut tile has no collision: " + str(cell.get("after")))
+                x = cell["x"] + model.padding
+                y = cell["y"]
+                if not model.inside((x, y)):
+                    raise ProtocolError("east Cut cell is off the map: " + zone_id)
+                cells.append({
+                    "x": x, "y": y, "source": model.collision[y][x],
+                    "after": after, "key": cell["after"],
+                })
+            sites.append({
+                "zone_id": zone_id, "tx": tx, "ty": ty, "cells": cells,
+                "target": (tx + model.padding, ty),
+            })
+        self._east_site_cache = sites
+        self._east_open = {}
+
+    def _east_sites(self):
+        sites = getattr(self, "_east_site_cache", None)
+        if not sites:
+            raise ProtocolError("east Cut sites are not loaded")
+        return sites
+
+    def _site_key(self, site):
+        return (site["zone_id"], site["tx"], site["ty"])
+
+    def _site_is_open(self, site):
+        model = self.models[site["zone_id"]]
+        return all(model.collision[cell["y"]][cell["x"]] == cell["after"] for cell in site["cells"])
+
+    def _write_site(self, site, kind):
+        model = self.models[site["zone_id"]]
+        for cell in site["cells"]:
+            model.collision[cell["y"]][cell["x"]] = cell[kind]
+
+    def _collision_snapshot(self, sites):
+        saved = []
+        for site in sites:
+            model = self.models[site["zone_id"]]
+            for cell in site["cells"]:
+                saved.append((model, cell["x"], cell["y"], model.collision[cell["y"]][cell["x"]]))
+        return saved
+
+    def _restore_snapshot(self, saved):
+        for model, x, y, value in saved or ():
+            model.collision[y][x] = value
+
+    def _sync_east_trees(self):
+        """Leaving a map reloads its trees. Seal the host cells to match."""
+        zone = self.state.get("zone_id")
+        opened = getattr(self, "_east_open", None) or {}
+        for key, site in list(opened.items()):
+            if site["zone_id"] == zone:
+                continue
+            self._write_site(site, "source")
+            del opened[key]
+        self._east_open = opened
+
+    def _refresh_cut_maps(self):
+        """Trust the live grid when this process is standing on a Cut map."""
+        if self.client is None:
+            return
+        zone = self.state.get("zone_id")
+        sites = [site for site in self._east_sites() if site["zone_id"] == zone]
+        if not sites:
+            return
+        self._apply_vermilion_world()
+        opened = getattr(self, "_east_open", None)
+        if opened is None:
+            opened = {}
+            self._east_open = opened
+        for site in sites:
+            if self._site_is_open(site):
+                opened[self._site_key(site)] = site
+
+    def _east_needed_sites(self, target_id, goal=None):
+        """Trees that still block this path, earliest first. None when trees are not the gap."""
+        if not getattr(self, "_celadon_ready", False):
+            return []
+        self._sync_east_trees()
+        self._refresh_cut_maps()
+        if self._sight_free_reaches(target_id, goal):
+            return []
+        sites = [site for site in self._east_sites() if not self._site_is_open(site)]
+        if not sites:
+            return []
+        snapshot = self._collision_snapshot(sites)
+        try:
+            for site in sites:
+                self._write_site(site, "after")
+            if not self._sight_free_reaches(target_id, goal):
+                return []
+            needed = []
+            for site in sites:
+                self._write_site(site, "source")
+                blocked = not self._sight_free_reaches(target_id, goal)
+                self._write_site(site, "after")
+                if blocked:
+                    needed.append(site)
+            return needed
+        finally:
+            self._restore_snapshot(snapshot)
+
+    def _preview_east_cuts(self, target_id, goal):
+        needed = self._east_needed_sites(target_id, goal)
+        if not needed:
+            return []
+        snapshot = self._collision_snapshot(needed)
+        for site in needed:
+            self._write_site(site, "after")
+        return snapshot
+
+    def _open_east_tree_toward(self, target_id, goal=None):
+        if getattr(self, "_cutting_tree", False) or not getattr(self, "_celadon_ready", False):
+            return
+        needed = self._east_needed_sites(target_id, goal)
+        if not needed:
+            return
+        self._cut_east_site(needed[0])
+        if self.config.get("segment") == "brock":
+            raise SegmentYield()
+
+    def _cut_east_site(self, site):
+        """Cut one authored tree and keep the slice on that map."""
+        self._cutting_tree = True
+        try:
+            index = self._cut_user()
+            if self.state.get("zone_id") != site["zone_id"]:
+                self.travel(site["zone_id"])
+            if self.state.get("zone_id") != site["zone_id"]:
+                raise ProtocolError("Cut left its map: " + site["zone_id"])
+            cell = site["target"]
+            self.navigate(set(self.model().approaches(cell)))
+            direction = next((name for name, (dx, dy) in DIRECTIONS.items()
+                              if (self.position()[0] + dx, self.position()[1] + dy) == cell), None)
+            if direction is None:
+                raise ProtocolError("no actual adjacent tree pose")
+            self.face(direction)
+            self.send("press b")
+            self.pause_option("POKEMON")
+            self.send("press a")
+            self.require(root="party")
+            self.select("party_ui.selected", index)
+            self.send("press a")
+            options = sequence(lookup(self.state, "party_ui.menu.options"), "actual field actions")
+            if options.count("CUT") != 1:
+                raise ProtocolError("actual party field menu lacks CUT")
+            self.select("party_ui.menu.selected", options.index("CUT") + 1)
+            self.send("press a")
+            self.require(root="fieldMove", **{"field_move.phase": "confirm"})
+            self.select("field_move.menu.selected", 2)
+            self.send("press a")
+            self.require(**{"field_move.phase": "announce"})
+            count = getattr(self, "_east_cuts", 0) + 1
+            self._east_cuts = count
+            self.checkpoint("celadon-field-cut-announce-" + str(count))
+            self.send("press a", "record celadon-cut-effect-" + str(count) + " 12")
+            self.require(root="overworld", **{"field_move.lastResult.ok": True})
+            self._apply_vermilion_world()
+            if not self._site_is_open(site):
+                raise ProtocolError("actual Cut source block differs from declared replacement")
+            self._east_open[self._site_key(site)] = site
+            self.checkpoint("celadon-field-cut-tree-" + str(count))
+        finally:
+            self._cutting_tree = False
+
+    def _skip_east_warp(self, model, event):
+        """Power Plant, the mart elevator, the 5F door, and thirsty Saffron gates."""
+        if not getattr(self, "_celadon_ready", False):
+            return False
+        source = (getattr(model, "source_data", None) or {}).get("source_map_constant")
+        destination = event.get("destination") or {}
+        dest = destination.get("map")
+        if source == "ROUTE_10" and dest == "POWER_PLANT":
+            return True
+        if source == "CELADON_CITY" and dest == "CELADON_MART_5F":
+            return True
+        allowed = MART_STAIRS.get(source)
+        if allowed is not None and event.get("source_index") not in allowed:
+            return True
+        if getattr(self, "_thirsty_gates", False) and dest in THIRSTY_DESTINATIONS:
+            return True
+        return False
+
+    def _warp_event(self, map_name, index):
+        model = self.models[self.zone(map_name)]
+        event = next((item for item in model.events["warps"] if item.get("source_index") == index), None)
+        if event is None:
+            raise ProtocolError("missing source warp " + map_name + ":" + str(index))
+        return event
+
+    def _warp_reachable(self, map_name, index):
+        event = self._warp_event(map_name, index)
+        model = self.models[self.zone(map_name)]
+        cell = (event["x"], event["y"])
+        try:
+            model.path(self.position(), {cell}, self.occupied(), {cell})
+        except ProtocolError as error:
+            if self._path_error(error):
+                return False
+            raise
+        return True
+
+    def _on_route10_south(self):
+        if self.state.get("zone_id") != self.zone("Route10"):
+            return False
+        return self._warp_reachable("Route10", 3) and not self._warp_reachable("Route10", 2)
+
+    def _past_tunnel(self):
+        zone = self.state.get("zone_id")
+        if zone in LAVENDER_SIDE or zone in CELADON_SIDE:
+            return True
+        return self._on_route10_south()
+
+    def _reachable_warp_indexes(self, map_name):
+        model = self.models[self.zone(map_name)]
+        found = []
+        for event in model.events["warps"]:
+            cell = (event["x"], event["y"])
+            try:
+                model.path(self.position(), {cell}, self.occupied(), {cell})
+            except ProtocolError as error:
+                if self._path_error(error):
+                    continue
+                raise
+            found.append(event.get("source_index"))
+        return found
+
+    def _tunnel_1f_choice(self, indexes=None):
+        """The ladder in this 1F room. North goes down, the middle goes down, south leaves."""
+        if indexes is None:
+            indexes = self._reachable_warp_indexes("RockTunnel1F")
+        indexes = set(indexes)
+        if 5 in indexes and not ({6, 7, 3, 8} & indexes):
+            return 5
+        if 7 in indexes and not ({1, 5, 3, 8} & indexes):
+            return 7
+        if 3 in indexes and not ({1, 5, 6, 7} & indexes):
+            return 3
+        return None
+
+    def _b1f_paths(self):
+        cached = getattr(self, "_b1f_path_cache", None)
+        if cached is not None:
+            return cached
+        model = self.models[self.zone("RockTunnelB1F")]
+        warps = {event["source_index"]: (event["x"], event["y"]) for event in model.events["warps"]}
+        allow = set(warps.values())
+        path12 = model.path(warps[1], {warps[2]}, set(), allow)
+        path34 = model.path(warps[3], {warps[4]}, set(), allow)
+        cells12 = {step.destination for step in path12} | {warps[1]}
+        cells34 = {step.destination for step in path34} | {warps[3]}
+        self._b1f_path_cache = (cells12, cells34, warps)
+        return self._b1f_path_cache
+
+    def _b1f_warp(self):
+        """Warp 2 on the north ladder path, warp 4 on the south. Closer path wins."""
+        cells12, cells34, _warps = self._b1f_paths()
+        point = self.position()
+
+        def distance(cells):
+            return min(abs(point[0] - cell[0]) + abs(point[1] - cell[1]) for cell in cells)
+
+        left, right = distance(cells12), distance(cells34)
+        if left < right:
+            return 2
+        if right < left:
+            return 4
+        raise ProtocolError("Rock Tunnel B1F cell is not closer to one ladder path")
+
+    def _walk_to_warp(self, map_name, index, destination_name):
+        """Fight one sight blocker, then take this warp. A win ends the slice."""
+        dest = self.zone(destination_name)
+        if self.state.get("zone_id") == dest:
+            return
+        zone = self.zone(map_name)
+        event = self._warp_event(map_name, index)
+        cell = (event["x"], event["y"])
+        if self.state.get("zone_id") != zone:
+            pending = self._required_fights(zone, {cell})
+            if pending:
+                self.fight(pending[0])
+                raise SegmentYield()
+            self._block_trainers()
+            self.travel(zone)
+        if self.state.get("zone_id") == dest:
+            return
+        if self.state.get("zone_id") != zone:
+            raise ProtocolError("tunnel approach left " + map_name)
+        pending = self._required_fights(zone, {cell})
+        if pending:
+            self.fight(pending[0])
+            raise SegmentYield()
+        self._block_trainers()
+        self.warp(dest, event_id=event["id"])
+        if self.state.get("zone_id") != dest:
+            raise ProtocolError("tunnel warp did not arrive: " + destination_name)
+
+    def _tunnel_ladder(self):
+        zone = self.state.get("zone_id")
+        if zone == self.zone("RockTunnel1F"):
+            choice = self._tunnel_1f_choice()
+            if choice is None:
+                ladders = {(self._warp_event("RockTunnel1F", index)["x"],
+                            self._warp_event("RockTunnel1F", index)["y"]) for index in (5, 7, 3)}
+                pending = self._required_fights(zone, ladders)
+                if not pending:
+                    raise ProtocolError("Rock Tunnel 1F room has no ladder")
+                self.fight(pending[0])
+                raise SegmentYield()
+            self._walk_to_warp("RockTunnel1F", choice, "Route10" if choice == 3 else "RockTunnelB1F")
+            return
+        if zone == self.zone("RockTunnelB1F"):
+            self._walk_to_warp("RockTunnelB1F", self._b1f_warp(), "RockTunnel1F")
+            return
+        raise ProtocolError("Rock Tunnel ladder is on another floor")
+
+    def _note_flash(self):
+        plan = getattr(self, "_flash_plan", None)
+        if plan is None:
+            owned = len({mon.get("species") for mon in self.party()})
+            plan = flash_plan(self.quantity("hm05"), owned, hm05_threshold(self.vermilion))
+            if plan["walk_route2"]:
+                raise ProtocolError("HM05 is cheap enough to leave the east road for Route 2")
+            self._flash_plan = plan
+        recorded = self.summary.get("flash")
+        if isinstance(recorded, dict) and recorded.get("darkened") is not None:
+            return
+        darkened = None
+        if self.client is not None and self.state.get("zone_id") in set(DARK_TUNNELS):
+            try:
+                observed = self.observe("midgame-state")
+                field = observed.get("fieldWorld") if isinstance(observed, dict) else None
+                if isinstance(field, dict) and "mapPalOffset" in field:
+                    darkened = field["mapPalOffset"]
+            except ProtocolError:
+                darkened = None
+        self.summary["flash"] = dict(plan, darkened=darkened, use_flash=False, skipped=True)
+
+    def _phase_route9(self):
+        self._ensure_celadon()
+        if self.state.get("zone_id") == self.zone("RockTunnelPokecenter"):
+            self.heal_here("RockTunnelPokecenter")
+            return
+        self._clear_path("RockTunnelPokecenter")
+
+    def _phase_rock_tunnel(self):
+        self._ensure_celadon()
+        self._note_flash()
+        if self._past_tunnel():
+            self.heal_here("LavenderPokecenter")
+            return
+        if self.state.get("zone_id") not in set(DARK_TUNNELS):
+            self._walk_to_warp("Route10", 2, "RockTunnel1F")
+            self._note_flash()
+            if self.config.get("segment") == "brock":
+                raise SegmentYield()
+        while not self._past_tunnel():
+            self._tunnel_ladder()
+        self.heal_here("LavenderPokecenter")
+
+    def _phase_lavender(self):
+        # The tower, the Cubone house, and the name rater are not on this road.
+        self._ensure_celadon()
+        if self.state.get("zone_id") != self.zone("LavenderPokecenter"):
+            self.heal_here("LavenderPokecenter")
+
+    def _phase_celadon_road(self):
+        self._ensure_celadon()
+        self._clear_path("CeladonPokecenter")
+
+    def _phase_celadon_center(self):
+        self._ensure_celadon()
+        self.heal_here("CeladonPokecenter")
+
+    def _squirtle_index(self):
+        family = FAMILIES[self.starter]
+        matches = [i for i, mon in enumerate(self.party(), 1) if mon.get("species") in family]
+        if len(matches) != 1:
+            raise ProtocolError("equipment preparation requires exactly one earned Squirtle-family starter")
+        return matches[0]
+
+    def _background(self, stable):
+        event = next((item for item in self.model().events.get("background_events", [])
+                      if item.get("id") == stable), None)
+        if event is None:
+            raise ProtocolError("source background interaction missing: " + stable)
+        approaches = self.model().approaches((event["x"], event["y"]))
+        self.navigate(set(approaches))
+        facing = approaches.get(self.position())
+        if facing is None:
+            raise ProtocolError("no adjacent source background pose: " + stable)
+        self.face(facing)
+        self.send("press a", "wait 2")
+        self.drain()
+
+    def _celadon_menu(self, stable, choices, background=False):
+        self.celadon_choices = list(choices)
+        try:
+            if background:
+                self._background(stable)
+            else:
+                self.interact(source_id=stable)
+            if self.celadon_choices:
+                raise ProtocolError("Celadon service ended before its fixed UI choices: " + stable)
+        finally:
+            self.celadon_choices = []
+
+    def _buy_fresh_water(self):
+        drink = self._fresh_water
+        if self.quantity("freshWater") >= 1 or self.flag(drink["flag"]):
+            return
+        if self.inventory()["money"] < drink["price"]:
+            raise ProtocolError("earned money cannot afford Fresh Water")
+        before = self.quantity("freshWater")
+        money = self.inventory()["money"]
+        self._celadon_menu(
+            "pokered:CELADON_MART_ROOF:background_events:1",
+            ["FRESH WATER  ¥" + str(drink["price"])], background=True)
+        if self.quantity("freshWater") != before + 1 or self.inventory()["money"] != money - drink["price"]:
+            raise ProtocolError("actual Fresh Water purchase did not conserve money/items")
+
+    def _exchange_fresh_water(self):
+        drink = self._fresh_water
+        if self.flag(drink["flag"]):
+            return
+        if self.quantity("freshWater") < 1:
+            raise ProtocolError("Fresh Water is missing before the TM13 exchange")
+        before_water = self.quantity("freshWater")
+        before_tm = self.quantity("tm13")
+        money = self.inventory()["money"]
+        self._celadon_menu(sid("CELADON_MART_ROOF", 2), ["YES", "FRESH WATER"])
+        if (not self.flag(drink["flag"]) or self.quantity("freshWater") != before_water - 1
+                or self.quantity("tm13") != before_tm + 1 or self.inventory()["money"] != money):
+            raise ProtocolError("actual Fresh Water exchange did not grant exactly TM13")
+
+    def _teach_ice_beam(self):
+        index = self._squirtle_index()
+        mon = self.party()[index - 1]
+        if "iceBeam" in (mon.get("moves") or []):
+            return index
+        if self.quantity("tm13") < 1:
+            raise ProtocolError("earned rooftop TM13 missing")
+        quantity = self.quantity("tm13")
+        before_moves = list(mon.get("moves") or [])
+        replace = next((slot for slot, key in enumerate(before_moves) if key not in HM_SLOTS), None)
+        if replace is None:
+            raise ProtocolError("no replaceable Ice Beam slot")
+        expected = list(before_moves)
+        expected[replace] = "iceBeam"
+        self.send("press b")
+        self.pause_option("ITEM")
+        self.send("press a")
+        self.require(root="bag", **{"bag.phase": "list"})
+        selected = next((i for i, slot in enumerate(self.inventory()["slots"], 1) if slot["id"] == "tm13"), None)
+        if selected is None:
+            raise ProtocolError("earned rooftop TM13 missing from Bag")
+        self.select("bag.selected", selected)
+        self.send("press a")
+        self.require(**{"bag.phase": "actions"})
+        self.select("bag.menu.selected", 1)
+        self.send("press a")
+        self.require(root="party")
+        self.select("party_ui.selected", index)
+        self.send("press a")
+        self.require(root="learning")
+        for _ in range(160):
+            if self.state.get("root") != "learning":
+                break
+            if lookup(self.state, "learning.input_blocked"):
+                self.send("wait 2")
+                continue
+            phase = lookup(self.state, "learning.phase")
+            if phase == "message":
+                if lookup(self.state, "learning.dialog_ready"):
+                    self.send("press a")
+                else:
+                    self.send("wait 3")
+            elif phase == "ask":
+                self.select("learning.selected", 1)
+                self.send("press a")
+            elif phase == "replace":
+                known = sequence(lookup(self.state, "learning.known_moves"), "known moves")
+                slot = next((i for i, move in enumerate(known, 1) if move["key"] not in HM_SLOTS), None)
+                if slot is None:
+                    raise ProtocolError("no replaceable Ice Beam slot")
+                self.select("learning.selected", slot)
+                self.send("press a")
+            elif phase == "confirm":
+                self.select("learning.selected", 1)
+                self.send("press a")
+            elif phase == "idle":
+                self.send("wait 2")
+            else:
+                raise ProtocolError("unexpected Teaching phase: " + str(phase))
+        else:
+            raise ProtocolError("Teaching input bound exhausted")
+        after = self.party()[index - 1]
+        if list(after.get("moves") or []) != expected or self.quantity("tm13") != quantity:
+            raise ProtocolError("actual Ice Beam teaching consumed TM13 or replaced a different slot")
+        self.send("press b")
+        self.require(root="overworld")
+        self.checkpoint("celadon-ice-beam")
+        return index
+
+    def _buy_reserved(self, clerk, item, target, reserve):
+        self.require_shop_stock(clerk, item)
+        price = self.export["shops"][clerk]["prices"][item]
+        have = self.quantity(item)
+        if have >= target:
+            return 0
+        room = max(0, self.inventory()["money"] - reserve) // price
+        count = min(target - have, room)
+        if count <= 0:
+            return 0
+        self.buy_item(clerk, item, count, price)
+        return count
+
+    def _phase_celadon_mart(self):
+        self._ensure_celadon()
+        index = self._squirtle_index()
+        drink = self._fresh_water
+        if not (self.flag(drink["flag"]) and "iceBeam" in (self.party()[index - 1].get("moves") or [])):
+            self.travel(self.zone("CeladonMartRoof"))
+            self._buy_fresh_water()
+            self._exchange_fresh_water()
+            self._teach_ice_beam()
+        zone = self.zone("CeladonMart2F")
+        clerk = zone + ":objects:1"
+        self.travel(zone)
+        bought = {}
+        for item, target, reserve in MART_STATUS:
+            bought[item] = self._buy_reserved(clerk, item, target, reserve)
+            if self.quantity(item) < 1:
+                raise ProtocolError("wallet cannot stock " + item)
+        for item, target, reserve in MART_OPTIONAL:
+            bought[item] = self._buy_reserved(clerk, item, target, reserve)
+        note = self.summary.setdefault("celadon_mart", {})
+        note["bought"] = bought
+        note["money"] = self.inventory()["money"]
+
+    def _phase_erika_prep(self):
+        self._ensure_celadon()
+        plan = party_erika_plan(self.party())
+        self.summary["erika_plan"] = plan
+        if plan.get("teach") == "iceBeam":
+            mon = self.party()[self._squirtle_index() - 1]
+            if "iceBeam" not in (mon.get("moves") or []):
+                raise ProtocolError("Erika grind requires Ice Beam on the Squirtle line before the grass")
+        if plan["ready"]:
+            self._lead_species(plan["lead"])
+            return
+        species = plan["grind_species"]
+        family = SPECIES_FAMILY.get(species, (species,))
+        self._lead_species(species)
+        self._clear_path("Route7")
+
+        def trained():
+            lead = self.party()[0]
+            if lead.get("species") not in family:
+                raise ProtocolError("grind lead left the front of the party")
+            current = party_erika_plan(self.party())
+            self.summary["erika_plan"] = current
+            return current["ready"]
+
+        self._grass_until(
+            trained, capture=False, center="CeladonPokecenter",
+            species=species, grass_maps=("Route7",))
+
+    def _erika_goals(self):
+        model = self.models[self.zone("CeladonGym")]
+        event = next(item for item in model.events["objects"] if item["id"] == ERIKA)
+        return set(model.approaches((event["x"], event["y"])))
+
+    def _require_rainbow_badge(self):
+        if (not all(self.flag(flag) for flag in ("BADGE_RAINBOW", "EVENT_BEAT_ERIKA", "EVENT_GOT_TM21"))
+                or self.quantity("tm21") < 1):
+            raise ProtocolError("actual Erika win/badge/TM21 transaction missing")
+
+    def _phase_erika(self):
+        self._ensure_celadon()
+        if self.defeated(ERIKA):
+            self._require_rainbow_badge()
+            self.checkpoint("celadon-erika-badge-tm21")
+            return
+        if self.state.get("zone_id") != self.zone("CeladonGym"):
+            self._clear_path("CeladonGym")
+            if self.config.get("segment") == "brock":
+                raise SegmentYield()
+        pending = self._required_fights(self.zone("CeladonGym"), self._erika_goals())
+        if pending:
+            self.fight(pending[0])
+            raise SegmentYield()
+        plan = party_erika_plan(self.party())
+        self.summary["erika_plan"] = plan
+        if not plan["ready"]:
+            raise ProtocolError("Erika requires the 90% party line from the center save")
+        if plan.get("teach") == "iceBeam":
+            raise ProtocolError("Erika grind requires Ice Beam on the Squirtle line before the grass")
+        self._lead_species(plan["lead"])
+        mon = self.party()[0]
+        if mon["hp"] != mon["maxHP"] or mon.get("status") not in (None, "none") or mon.get("pp") != mon.get("maxPP"):
+            self.heal_here("CeladonPokecenter")
+            plan = party_erika_plan(self.party())
+            self.summary["erika_plan"] = plan
+            if not plan["ready"]:
+                raise ProtocolError("Erika requires the 90% party line from the center save")
+            self._lead_species(plan["lead"])
+            if self.config.get("segment") == "brock":
+                raise SegmentYield()
+        self._suppress_medicine = True
+        self._wild_only = True
+        self._allowed_trainer = ERIKA
+        try:
+            if not self.defeated(ERIKA):
+                try:
+                    self.fight(ERIKA)
+                except ProtocolError as error:
+                    if self._path_error(error):
+                        raise ProtocolError("no path to Erika outside the other gym trainers' sight") from error
+                    raise
+            self._require_rainbow_badge()
+            self.repeat_trainer(ERIKA)
+            self.checkpoint("celadon-erika-badge-tm21")
+        finally:
+            self._suppress_medicine = False
+            self._wild_only = False
+            self._allowed_trainer = None
+
     def save(self, label=None):
         if self.config.get("segment") == "brock":
             return BrockJourney.save(self, label)
@@ -2608,6 +3714,18 @@ class CeruleanJourney(BrockJourney):
     def advance_event(self, stop_phase=None):
         # Called by the small root Brock drain hook. Everything else stays with
         # the reviewed bounded battle/dialog/learning/evolution implementation.
+        # The roof machine is celadon-menu, not the YES/NO story choice.
+        if self.state.get("root") == "event" and lookup(self.state, "event.phase") == "celadon-menu":
+            options = sequence(lookup(self.state, "event.menu.options"), "Celadon menu options")
+            choices = getattr(self, "celadon_choices", None)
+            if not choices:
+                raise ProtocolError("unplanned Celadon menu: " + str(options))
+            choice = choices.pop(0)
+            if options.count(choice) != 1:
+                raise ProtocolError("fixed Celadon choice absent: " + choice + ": " + str(options))
+            self.select("event.menu.selected", options.index(choice) + 1)
+            self.send("press a")
+            return True
         if self.state.get("root") != "event" or lookup(self.state, "event.phase") != "story-choice":
             return False
         event_id = lookup(self.state, "event.id")
@@ -2662,6 +3780,8 @@ class CeruleanJourney(BrockJourney):
             point = (event["x"], event["y"])
             inert = getattr(model, "descriptor", {}).get("non_triggering_warps", {})
             if event["id"] not in inert and not model.collision[point[1]][point[0]]:
+                if self._skip_east_warp(model, event):
+                    continue
                 yield point, "warp", event
         if hasattr(model, "descriptor"):
             for direction, (dx, dy) in DIRECTIONS.items():
@@ -2739,6 +3859,7 @@ class CeruleanJourney(BrockJourney):
         if self.config.get("segment") == "brock" and getattr(self, "_route_blocks", None) is None:
             self._block_trainers()
         self._open_vermilion_tree_toward(target_id, goal)
+        self._open_east_tree_toward(target_id, goal)
         for _ in range(self.config.get("max_transitions", 64)):
             try:
                 engaged = getattr(self, "_engaging", None)
@@ -2996,7 +4117,10 @@ class CeruleanJourney(BrockJourney):
         if getattr(self, "_route_blocks", None) is None and getattr(self, "source_trainers", None):
             self._block_trainers()
         names = (preferred,) + tuple(
-            name for name in ("VermilionPokecenter", "CeruleanPokecenter", "MtMoonPokecenter")
+            name for name in (
+                "VermilionPokecenter", "CeruleanPokecenter", "MtMoonPokecenter",
+                "RockTunnelPokecenter", "LavenderPokecenter", "CeladonPokecenter",
+            )
             if name != preferred)
         failure = None
         for name in names:
