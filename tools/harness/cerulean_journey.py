@@ -2534,12 +2534,19 @@ class CeruleanJourney(BrockJourney):
             raise ProtocolError("actual Surge win/badge/TM24 transaction missing")
 
     def _enter_surge_gym(self):
-        if self.state.get("zone_id") != self.zone("VermilionGym"):
+        # The cave walk, the Cut, and the trash cans already filled a slice.
+        # Saving inside the gym keeps the next process on the battle alone.
+        # Walking in with the locks already open saves before that battle too.
+        entered = self.state.get("zone_id") != self.zone("VermilionGym")
+        if entered:
             self._clear_path("VermilionGym")
         if not self.flag("EVENT_2ND_LOCK_OPENED"):
             self._open_surge_locks()
+            entered = True
         else:
             self._apply_vermilion_world()
+        if entered and self.config.get("segment") == "brock":
+            raise SegmentYield()
 
     def _phase_surge(self):
         self._ensure_vermilion()
@@ -2563,6 +2570,9 @@ class CeruleanJourney(BrockJourney):
             if not plan["ready"]:
                 raise ProtocolError("Surge requires the 90% party line from the center save")
             self._lead_species(plan["lead"])
+            # The return Cut and the Surge battle are the next slice.
+            if self.config.get("segment") == "brock":
+                raise SegmentYield()
             self._enter_surge_gym()
         self._suppress_medicine = True
         self._wild_only = True

@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1904,
+    "pure-host": 1905,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1319,6 +1319,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_shutdown_timeout_kills_only_after_that_wait": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_slice_clock_holds_a_new_battle_before_the_six_minute_yield": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_slice_stop_wakes_the_blocked_step_with_the_same_interruption": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_surge_slice_saves_inside_the_gym_and_at_the_center": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_talked_to_trainer_keeps_the_facing_toward_the_player": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_text_confirmed_fight_backs_out_before_a_low_hp_ball": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_ticket_hides_the_doorstep_guard_and_opens_the_house": "pure-host",

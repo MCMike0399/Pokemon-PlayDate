@@ -3189,6 +3189,70 @@ class BrockSegmentTests(unittest.TestCase):
             wrong._inspect_can({"id": can_id, "index": 0, "x": 1, "y": 7})
         self.assertEqual(drained, [])
 
+    def test_surge_slice_saves_inside_the_gym_and_at_the_center(self):
+        from unittest.mock import patch
+        from tools.harness.brock_journey import SegmentYield
+        from tools.harness.cerulean_journey import CeruleanJourney
+
+        def driver():
+            journey = CeruleanJourney.__new__(CeruleanJourney)
+            journey.config = {"segment": "brock"}
+            journey.state = {"zone_id": "pokered:VERMILION_GYM"}
+            journey.zone = lambda name: "pokered:VERMILION_GYM" if name == "VermilionGym" else name
+            return journey
+
+        opened = driver()
+        calls = {"locks": 0, "path": 0, "apply": 0}
+        opened.flag = lambda name: calls["locks"] > 0 if name == "EVENT_2ND_LOCK_OPENED" else False
+
+        def locks():
+            calls["locks"] += 1
+
+        opened._open_surge_locks = locks
+        opened._clear_path = lambda name: calls.__setitem__("path", calls["path"] + 1)
+        opened._apply_vermilion_world = lambda value=None: calls.__setitem__("apply", calls["apply"] + 1)
+        with self.assertRaises(SegmentYield):
+            opened._enter_surge_gym()
+        self.assertEqual((calls["locks"], calls["path"]), (1, 0))
+        opened._enter_surge_gym()
+        self.assertEqual((calls["locks"], calls["apply"]), (1, 1))
+
+        outside = driver()
+        outside.state = {"zone_id": "pokered:VERMILION_POKECENTER"}
+        outside.flag = lambda name: name == "EVENT_2ND_LOCK_OPENED"
+        walked = []
+        outside._clear_path = lambda name: walked.append(name)
+        outside._apply_vermilion_world = lambda value=None: None
+        with self.assertRaises(SegmentYield):
+            outside._enter_surge_gym()
+        self.assertEqual(walked, ["VermilionGym"])
+
+        healing = driver()
+        healing._ensure_vermilion = lambda: None
+        entered = []
+        healing._enter_surge_gym = lambda: entered.append("gym")
+        healing.defeated = lambda trainer: False
+        healing._surge_goals = lambda: set()
+        healing._required_fights = lambda *args: []
+        member = {"species": "diglett", "hp": 22, "maxHP": 34, "status": None, "pp": 4, "maxPP": 10}
+        healing.party = lambda: [member]
+        healed = []
+
+        def heal(name):
+            healed.append(name)
+            member["hp"] = member["maxHP"]
+            member["pp"] = member["maxPP"]
+
+        healing.heal_here = heal
+        healing._lead_species = lambda species: member
+        healing.fight = lambda trainer: (_ for _ in ()).throw(AssertionError("battle started"))
+        with patch("tools.harness.cerulean_journey.party_surge_plan",
+                   return_value={"ready": True, "lead": "diglett"}):
+            with self.assertRaises(SegmentYield):
+                healing._phase_surge()
+        self.assertEqual(entered, ["gym"])
+        self.assertEqual(healed, ["VermilionPokecenter"])
+
     def test_beaten_anne_rival_leaves_the_captain_door(self):
         import tempfile
         from tools.harness.brock_journey import ProtocolError
