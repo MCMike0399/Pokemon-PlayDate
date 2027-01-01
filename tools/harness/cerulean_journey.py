@@ -2822,6 +2822,10 @@ class CeruleanJourney(BrockJourney):
         self.navigate(point)
         self.face(pc["facing"])
         self.send("press a")
+        # Field A can open the hidden PC a few frames later. Another A would
+        # confirm a menu that text is about to show, so the wait stays neutral.
+        if lookup(self.state, "event.id") != PC and self.state.get("root") == "overworld":
+            self.send("wait 12")
         if lookup(self.state, "event.id") != PC:
             raise ProtocolError("Bill PC hidden stable-ID dispatch missing")
         self.drain()

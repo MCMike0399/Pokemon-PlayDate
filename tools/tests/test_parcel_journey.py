@@ -2544,6 +2544,51 @@ class BrockSegmentTests(unittest.TestCase):
         with self.assertRaises(ProtocolError):
             journey._phase_vermilion_mart()
 
+    def test_bill_pc_waits_for_the_deferred_hidden_dispatch(self):
+        from tools.harness.cerulean_journey import CeruleanJourney, PC
+        journey = CeruleanJourney.__new__(CeruleanJourney)
+        journey.state = {'root': 'overworld', 'event': {'id': 'pokered:BILLS_HOUSE:objects:1'}}
+        flags = {'EVENT_BILL_SAID_USE_CELL_SEPARATOR': True}
+        journey.flag = lambda name: flags.get(name, False)
+        journey.zone = lambda name: name
+        journey.travel = lambda zone: None
+        journey.interact = lambda source_id=None: None
+        journey.export = {'bill_pc_player': {'id': PC, 'facing': 'up', 'x': 1, 'y': 5}}
+
+        class Model:
+            padding = 2
+            collision = [[0] * 8 for _ in range(8)]
+
+            def inside(self, point):
+                return True
+
+        journey.model = lambda: Model()
+        journey.navigate = lambda point: None
+        journey.face = lambda facing: None
+        calls = []
+
+        def send(*commands):
+            calls.append(commands)
+            if commands == ('wait 12',):
+                journey.state = {'root': 'event', 'event': {'id': PC, 'phase': 'dialog'}}
+
+        def drain():
+            calls.append(('drain',))
+            flags['EVENT_USED_CELL_SEPARATOR_ON_BILL'] = True
+            flags['EVENT_MET_BILL'] = True
+            flags['EVENT_MET_BILL_2'] = True
+
+        journey.send = send
+        journey.drain = drain
+        journey.checkpoint = lambda name: calls.append(('checkpoint', name))
+        journey.bill_scene()
+        self.assertEqual(calls, [
+            ('press a',),
+            ('wait 12',),
+            ('drain',),
+            ('checkpoint', 'cerulean-bill-restored'),
+        ])
+
     def _source_model(self, name):
         from tools.harness.brock_journey import SourceGeometry
         repo = Path(__file__).resolve().parents[2]
