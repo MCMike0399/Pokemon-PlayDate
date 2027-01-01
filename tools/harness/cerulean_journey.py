@@ -71,7 +71,32 @@ MOON_SIDE = MOON_FLOORS | {
 CERULEAN_SIDE = {
     "pokered:CERULEAN_CITY", "pokered:CERULEAN_GYM", "pokered:CERULEAN_MART",
     "pokered:CERULEAN_POKECENTER", "pokered:ROUTE_24", "pokered:ROUTE_25",
+    "pokered:BILLS_HOUSE", "pokered:CERULEAN_TRASHED_HOUSE", "pokered:BIKE_SHOP",
+    "pokered:ROUTE_5", "pokered:ROUTE_5_GATE", "pokered:DAYCARE",
+    "pokered:UNDERGROUND_PATH_ROUTE_5", "pokered:UNDERGROUND_PATH_NORTH_SOUTH",
 }
+# Route 6 and everything south of it heals at Vermilion. The underground's
+# north half still walks back to Cerulean.
+VERMILION_SIDE = {
+    "pokered:ROUTE_6", "pokered:ROUTE_6_GATE", "pokered:UNDERGROUND_PATH_ROUTE_6",
+    "pokered:VERMILION_CITY", "pokered:VERMILION_POKECENTER", "pokered:VERMILION_MART",
+    "pokered:VERMILION_DOCK", "pokered:VERMILION_GYM", "pokered:VERMILION_PIDGEY_HOUSE",
+    "pokered:VERMILION_TRADE_HOUSE", "pokered:VERMILION_OLD_ROD_HOUSE",
+    "pokered:POKEMON_FAN_CLUB", "pokered:ROUTE_11", "pokered:ROUTE_11_GATE_1F",
+    "pokered:ROUTE_11_GATE_2F", "pokered:DIGLETTS_CAVE", "pokered:DIGLETTS_CAVE_ROUTE_11",
+    "pokered:DIGLETTS_CAVE_ROUTE_2", "pokered:SS_ANNE_1F", "pokered:SS_ANNE_2F",
+    "pokered:SS_ANNE_3F", "pokered:SS_ANNE_B1F", "pokered:SS_ANNE_BOW",
+    "pokered:SS_ANNE_CAPTAINS_ROOM", "pokered:SS_ANNE_KITCHEN",
+    "pokered:SS_ANNE_1F_ROOMS", "pokered:SS_ANNE_2F_ROOMS", "pokered:SS_ANNE_B1F_ROOMS",
+}
+# Potions are a Cerulean Mart item. Vermilion sells Repels, not Potions.
+ROAD_POTIONS = 10
+REPEL_STOCK = 5
+ANNE_RIVAL = sid("SS_ANNE_2F", 2)
+SURGE = sid("VERMILION_GYM", 1)
+CAPTAIN = sid("SS_ANNE_CAPTAINS_ROOM", 1)
+THIEF = sid("CERULEAN_CITY", 2)
+SAILOR = sid("VERMILION_CITY", 3)
 FULL_BAG = ("potion", "superPotion", "hyperPotion", "maxPotion", "fullRestore",
             "revive", "maxRevive", "antidote", "burnHeal", "iceHeal", "awakening",
             "parlyzHeal", "fullHeal", "ether", "maxEther", "elixir", "maxElixir",
@@ -134,7 +159,13 @@ def calc_stats(bases, level, ivs, evs, nature):
 
 
 def gen5_damage(level, power, atk, defense, roll, stab, effectiveness):
-    """calcDamage with no crit, weather, burn, or ability. Rolls are 85..100."""
+    """calcDamage with no crit, weather, burn, or ability. Rolls are 85..100.
+
+    A status move has power 0 and deals no damage. The +2 term is only for a
+    move that already has power.
+    """
+    if power <= 0 or effectiveness == 0:
+        return 0
     base = math.floor(math.floor(math.floor(2 * level / 5 + 2) * power * atk / defense) / 50) + 2
     damage = math.floor(base * roll / 100)
     if stab:
@@ -271,12 +302,24 @@ GYM_BASES = {
     "horsea": {"hp": 30, "atk": 40, "def": 70, "spa": 70, "spd": 25, "spe": 60},
     "shellder": {"hp": 30, "atk": 65, "def": 100, "spa": 45, "spd": 25, "spe": 40},
 }
+# Vermilion overlay. Misty's SPECIES_BASES and GYM_BASES stay the gym keys.
+SURGE_BASES = {
+    "pikachu": {"hp": 35, "atk": 55, "def": 30, "spa": 50, "spd": 40, "spe": 90},
+    "raichu": {"hp": 60, "atk": 90, "def": 55, "spa": 90, "spd": 80, "spe": 100},
+    "voltorb": {"hp": 40, "atk": 30, "def": 50, "spa": 55, "spd": 55, "spe": 100},
+    "magnemite": {"hp": 25, "atk": 35, "def": 70, "spa": 95, "spd": 55, "spe": 45},
+    "diglett": {"hp": 10, "atk": 55, "def": 25, "spa": 35, "spd": 45, "spe": 95},
+    "dugtrio": {"hp": 35, "atk": 80, "def": 50, "spa": 50, "spd": 70, "spe": 120},
+}
 SPECIES_TYPES = {
     "bellsprout": ("grass", "poison"), "weepinbell": ("grass", "poison"),
     "wartortle": ("water",), "blastoise": ("water",),
     "rattata": ("normal",), "raticate": ("normal",),
     "goldeen": ("water",), "horsea": ("water",), "shellder": ("water",),
     "staryu": ("water",), "starmie": ("water", "psychic"),
+    "pikachu": ("electric",), "raichu": ("electric",), "voltorb": ("electric",),
+    "magnemite": ("electric", "steel"),
+    "diglett": ("ground",), "dugtrio": ("ground",),
 }
 SPECIES_FAMILY = {
     "bellsprout": ("bellsprout", "weepinbell", "victreebel"),
@@ -285,6 +328,8 @@ SPECIES_FAMILY = {
     "blastoise": ("blastoise",),
     "rattata": ("rattata", "raticate"),
     "raticate": ("raticate",),
+    "diglett": ("diglett", "dugtrio"),
+    "dugtrio": ("dugtrio",),
 }
 # Gen 5 chart from Source/data/typechart.lua. A missing pair is 1.
 TYPE_CHART = {
@@ -320,7 +365,43 @@ GYM_MOVES = {
     "growth": {"type": "normal", "category": "status", "power": 0, "accuracy": 0, "pp": 40},
     "supersonic": {"type": "normal", "category": "status", "power": 0, "accuracy": 55, "pp": 20},
     "withdraw": {"type": "water", "category": "status", "power": 0, "accuracy": 0, "pp": 40},
+    "scratch": {"type": "normal", "category": "physical", "power": 40, "accuracy": 100, "pp": 35},
+    "cut": {"type": "normal", "category": "physical", "power": 50, "accuracy": 95, "pp": 30},
+    "dig": {"type": "ground", "category": "physical", "power": 80, "accuracy": 100, "pp": 10},
+    "slash": {"type": "normal", "category": "physical", "power": 70, "accuracy": 100, "pp": 20},
+    "earthquake": {"type": "ground", "category": "physical", "power": 100, "accuracy": 100, "pp": 10},
+    "thunderShock": {"type": "electric", "category": "special", "power": 40, "accuracy": 100, "pp": 30},
+    "thunderbolt": {"type": "electric", "category": "special", "power": 95, "accuracy": 100, "pp": 15},
+    "sonicBoom": {"type": "normal", "category": "special", "power": 0, "accuracy": 90, "pp": 20},
+    "growl": {"type": "normal", "category": "status", "power": 0, "accuracy": 100, "pp": 40},
+    "screech": {"type": "normal", "category": "status", "power": 0, "accuracy": 85, "pp": 40},
+    "thunderWave": {"type": "electric", "category": "status", "power": 0, "accuracy": 100, "pp": 20},
+    "sandAttack": {"type": "ground", "category": "status", "power": 0, "accuracy": 100, "pp": 15},
 }
+# Pokered learnsets, not the B2W2 strings. writeThird puts Thunderbolt in
+# Raichu's third slot (lone skip 2, party index 3). Voltorb learns Selfdestruct
+# at 22, so the level-21 set is Tackle, Screech, and Sonic Boom. Magnemite
+# learns Sonic Boom at 21, so the level-20 set is Tackle. Gentleman's first
+# turn is Growl; the continuous rate uses the damaging move every turn.
+SURGE_TRAINERS = (
+    {"name": "gentleman", "layers": (1, 3), "foes": (
+        {"species": "pikachu", "level": 23, "moves": ("thunderShock", "growl", "thunderWave", "quickAttack")},
+    )},
+    {"name": "rocker", "layers": (1, 3), "foes": (
+        {"species": "voltorb", "level": 20, "moves": ("tackle", "screech", "sonicBoom")},
+        {"species": "magnemite", "level": 20, "moves": ("tackle",)},
+        {"species": "voltorb", "level": 20, "moves": ("tackle", "screech", "sonicBoom")},
+    )},
+    {"name": "sailor", "layers": (1, 3), "foes": (
+        {"species": "pikachu", "level": 21, "moves": ("thunderShock", "growl", "thunderWave", "quickAttack")},
+        {"species": "pikachu", "level": 21, "moves": ("thunderShock", "growl", "thunderWave", "quickAttack")},
+    )},
+    {"name": "surge", "layers": (1, 3), "foes": (
+        {"species": "voltorb", "level": 21, "moves": ("tackle", "screech", "sonicBoom")},
+        {"species": "pikachu", "level": 18, "moves": ("thunderShock", "growl", "thunderWave", "quickAttack")},
+        {"species": "raichu", "level": 24, "moves": ("thunderShock", "growl", "thunderbolt")},
+    )},
+)
 # Jr is layer 1 only. The swimmer and Misty are layers 1 and 3. The swimmer's
 # sight does not cover the walk to Misty; he is still part of this 90% gate.
 GYM_TRAINERS = (
@@ -346,7 +427,7 @@ def type_matchup(move_type, defend_types):
 
 
 def _species_bases(species):
-    bases = SPECIES_BASES.get(species) or GYM_BASES.get(species)
+    bases = SPECIES_BASES.get(species) or GYM_BASES.get(species) or SURGE_BASES.get(species)
     if bases is None:
         raise ProtocolError("gym table has no bases for " + str(species))
     return bases
@@ -360,6 +441,8 @@ def _battle_species(species, level):
         return "blastoise"
     if species == "rattata" and level >= 20:
         return "raticate"
+    if species == "diglett" and level >= 26:
+        return "dugtrio"
     return species
 
 
@@ -516,9 +599,10 @@ def _trainer_outcome(mon, level, trainer):
     }
 
 
-def _line_at(mon, level, battles=None):
+def _line_at(mon, level, battles=None, trainers=None):
     if battles is None:
-        battles = [_trainer_outcome(mon, level, trainer) for trainer in GYM_TRAINERS]
+        roster = GYM_TRAINERS if trainers is None else trainers
+        battles = [_trainer_outcome(mon, level, trainer) for trainer in roster]
     minimum = min(battle["minimum_rate"] for battle in battles)
     return {
         "species": mon["species"],
@@ -580,6 +664,138 @@ def party_gym_plan(party):
         "ready": False, "lead": species, "level": level, "minimum_rate": rate,
         "grind_species": species, "grind_level": level, "potions": False, "lines": lines,
     }
+
+
+def _ground_moves(level):
+    """Pokered Diglett moves. Dugtrio at 26 keeps that set, then Slash at 35."""
+    learned = ["scratch"]
+    for learned_level, move in ((15, "growl"), (19, "dig"), (24, "sandAttack")):
+        if level >= learned_level:
+            learned.append(move)
+    if level >= 26:
+        if level >= 35:
+            learned.append("slash")
+        if level >= 47:
+            learned.append("earthquake")
+    else:
+        if level >= 31:
+            learned.append("slash")
+        if level >= 40:
+            learned.append("earthquake")
+    return learned[-4:]
+
+
+def _neutral_individual():
+    keys = ("hp", "atk", "def", "spa", "spd", "spe")
+    return {"ivs": {key: 15 for key in keys}, "evs": {key: 0 for key in keys}}
+
+
+def diglett_candidate(level=19):
+    """A cave Diglett that already knows Dig. Neutral 15 IVs, no EVs.
+
+    The live catch replaces this template with the real IVs before any grind.
+    """
+    if type(level) is not int or level < 19 or level > 40:
+        raise ProtocolError("Diglett candidate needs a level that knows Dig")
+    return {
+        "species": "diglett", "level": level, "nature_id": 0,
+        "moves": _ground_moves(level), "individuals": _neutral_individual(),
+    }
+
+
+def _surge_probe(mon, level):
+    if mon.get("species") in ("diglett", "dugtrio"):
+        return dict(mon, level=level, moves=_ground_moves(level))
+    return mon
+
+
+def _first_surge_level(mon):
+    start = mon["level"]
+    for level in range(start, 41):
+        line = _line_at(_surge_probe(mon, level), level, trainers=SURGE_TRAINERS)
+        if line["ready"]:
+            return line
+    return None
+
+
+def party_surge_plan(party, candidate=None):
+    """90% table for this party against the Vermilion Gym.
+
+    Electric is 2x into Wartortle. No Potion stalling and no crits. A speed
+    tie lets the foe move first. Quick Attack is priority 1, and this rate
+    lets the faster mon move first instead. The published foe rows are the
+    neutral nature. A Diglett candidate is only the catch plan: the real
+    specimen is scored again after it is caught.
+    """
+    if not isinstance(party, list) or not party:
+        raise ProtocolError("surge plan requires the party")
+    lines = []
+    for index, mon in enumerate(party, 1):
+        line = _line_at(mon, mon["level"], trainers=SURGE_TRAINERS)
+        line["party_index"] = index
+        line["gap"] = 0 if line["ready"] else None
+        lines.append(line)
+    ready = [line for line in lines if line["ready"]]
+    notes = {
+        "potions": False,
+        "priority": "quickAttack is priority 1; the rate lets the faster mon move first",
+        "gentleman": "the first turn is Growl; the rate uses the damaging move every turn",
+        "raichu": "slot 3 is Thunderbolt",
+    }
+    if ready:
+        chosen = max(ready, key=lambda line: (line["minimum_rate"], -line["party_index"]))
+        return {
+            "ready": True, "lead": chosen["species"], "level": chosen["level"],
+            "minimum_rate": chosen["minimum_rate"], "lines": lines, **notes,
+        }
+    best = None
+    for index, mon in enumerate(party, 1):
+        found = _first_surge_level(mon)
+        if found is None or found["level"] <= mon["level"]:
+            continue
+        gap = found["level"] - mon["level"]
+        rank = (gap, found["level"], index)
+        if best is None or rank < best[0]:
+            best = (rank, mon["species"], found["level"], found["minimum_rate"], False)
+    caught = None
+    if candidate is not None:
+        if not isinstance(candidate, dict) or candidate.get("species") not in ("diglett", "dugtrio"):
+            raise ProtocolError("surge candidate must be a Diglett")
+        caught = _first_surge_level(candidate)
+        if caught is not None:
+            gap = caught["level"] - candidate["level"]
+            rank = (gap, caught["level"], len(party) + 1)
+            if best is None or rank < best[0]:
+                best = (rank, candidate["species"], caught["level"], caught["minimum_rate"], True)
+    if best is None:
+        raise ProtocolError(
+            "no party line through level 40 wins 90% of the Vermilion Gym without a Potion")
+    _, species, level, rate, catch = best
+    plan = {
+        "ready": False, "lead": species, "level": level, "minimum_rate": rate,
+        "grind_species": species, "grind_level": level, "lines": lines, **notes,
+    }
+    if catch:
+        plan["catch"] = "diglett"
+    if caught is not None:
+        plan["candidate_level"] = caught["level"]
+        plan["candidate_rate"] = caught["minimum_rate"]
+    return plan
+
+
+def anne_rival_row(definition, starter):
+    """The Anne rival's team is the counter-starter, not the flat export row.
+
+    The flat party is the Charmander-starter Wartortle line. A Squirtle save
+    fights Ivysaur. battle() matches party and payout exactly.
+    """
+    parties = definition.get("rival_parties") if isinstance(definition, dict) else None
+    selected = parties.get(starter) if isinstance(parties, dict) else None
+    party = selected.get("party") if isinstance(selected, dict) else None
+    payout = selected.get("payout") if isinstance(selected, dict) else None
+    if not isinstance(party, list) or not party or type(payout) is not int:
+        raise ProtocolError("Anne rival party missing for starter: " + str(starter))
+    return dict(definition, party=copy.deepcopy(party), payout=payout)
 
 
 def cerulean_resume(prior):
@@ -973,6 +1189,8 @@ def nearest_center_name(zone_id):
         return "MtMoonPokecenter"
     if zone_id in CERULEAN_SIDE:
         return "CeruleanPokecenter"
+    if zone_id in VERMILION_SIDE:
+        return "VermilionPokecenter"
     raise ProtocolError("no Pokémon Center on this side of the route: " + str(zone_id))
 
 
@@ -1143,6 +1361,17 @@ class CeruleanJourney(BrockJourney):
             "cerulean-center": self._phase_cerulean_center,
             "gym-trainers": self._phase_gym_trainers,
             "misty": self._phase_misty,
+            "bill": self._phase_bill,
+            "burgled-rocket": self._phase_burgled_rocket,
+            "route5": self._phase_route5,
+            "underground": self._phase_underground,
+            "route6": self._phase_route6,
+            "vermilion-center": self._phase_vermilion_center,
+            "vermilion-mart": self._phase_vermilion_mart,
+            "ss-anne": self._phase_ss_anne,
+            "teach-cut": self._phase_teach_cut,
+            "surge-prep": self._phase_surge_prep,
+            "surge": self._phase_surge,
         }.get(name)
         if method is None:
             raise ProtocolError("unknown Brock segment phase: " + str(name))
@@ -1387,10 +1616,11 @@ class CeruleanJourney(BrockJourney):
         text = str(error)
         return "no bounded" in text or "no source-valid" in text or "no reachable" in text
 
-    def _reach_grass(self):
+    def _reach_grass(self, names=None):
         """Route 24, then Route 25. A missing lane is not a reason to fight."""
+        names = GRASS_MAPS if names is None else names
         self._block_trainers()
-        for name in GRASS_MAPS:
+        for name in names:
             zone = self.zone(name)
             if self.state.get("zone_id") != zone:
                 try:
@@ -1406,12 +1636,14 @@ class CeruleanJourney(BrockJourney):
             except ProtocolError as error:
                 if str(error) != "no reachable reciprocal source grass lane":
                     raise
-        raise ProtocolError("no grass lane outside trainer sight on Route 24 or 25")
+        if names == GRASS_MAPS:
+            raise ProtocolError("no grass lane outside trainer sight on Route 24 or 25")
+        raise ProtocolError("no grass lane outside trainer sight on " + ", ".join(names))
 
     def _needs_center(self, mon):
         return mon["hp"] * 2 <= mon["maxHP"] or mon.get("status") not in (None, "none")
 
-    def _grass_until(self, done, capture):
+    def _grass_until(self, done, capture, center="CeruleanPokecenter", species="bellsprout", grass_maps=None):
         self._wild_only = True
         self._suppress_medicine = True
         self._allowed_trainer = None
@@ -1425,17 +1657,20 @@ class CeruleanJourney(BrockJourney):
                     raise ProtocolError("real training budget exhausted before target")
                 if self._needs_center(self.party()[0]):
                     self.training_mode = None
-                    self.heal_here("CeruleanPokecenter")
+                    self.heal_here(center)
                     lane = None
                     if done():
                         return
                 if capture and self.quantity("pokeBall") <= 0:
-                    raise ProtocolError("Poké Balls ran out before a Bellsprout was caught")
-                if not self._on_grass_map() or lane is None:
-                    lane = self._reach_grass()
+                    raise ProtocolError("Poké Balls ran out before a " + species + " was caught")
+                on_grass = grass_maps is None and self._on_grass_map()
+                if grass_maps is not None:
+                    on_grass = self.state.get("zone_id") in {self.zone(name) for name in grass_maps}
+                if not on_grass or lane is None:
+                    lane = self._reach_grass(grass_maps)
                 if capture:
                     self.capture_pending = True
-                    self._catch_species = "bellsprout"
+                    self._catch_species = species
                     self.training_mode = "capture"
                 else:
                     self.training_mode = "train"
@@ -1651,6 +1886,435 @@ class CeruleanJourney(BrockJourney):
             self._wild_only = False
             self._allowed_trainer = None
 
+    def _ensure_vermilion(self):
+        """Load the Vermilion trainer and shop export onto this Cerulean segment.
+
+        The file hash is the staged manifest check. The projection's extra
+        source pins stay out of this path, and the journey stays brock-saved.
+        """
+        self._ensure_cerulean()
+        if getattr(self, "_vermilion_ready", False):
+            return
+        export = StagedSource(self.build_evidence).read("dev/vermilionJourney.json")
+        trainers = export.get("trainers")
+        scenes = export.get("scenes")
+        species = export.get("cut_species")
+        shops = export.get("shops")
+        if not isinstance(trainers, dict) or ANNE_RIVAL not in trainers:
+            raise ProtocolError("Vermilion trainer export is missing the Anne rival")
+        if not isinstance(scenes, dict) or "trash" not in scenes or "rival" not in scenes:
+            raise ProtocolError("Vermilion scene export is missing the ship or the gym")
+        if not isinstance(species, list) or "bellsprout" not in species:
+            raise ProtocolError("Vermilion Cut species export is missing Bellsprout")
+        if not isinstance(shops, dict):
+            raise ProtocolError("Vermilion shop export is missing")
+        self.vermilion = export
+        merged = copy.deepcopy(trainers)
+        merged[ANNE_RIVAL] = anne_rival_row(merged[ANNE_RIVAL], self.starter)
+        self.source_trainers.update(merged)
+        self.export.setdefault("shops", {}).update(copy.deepcopy(shops))
+        self._vermilion_ready = True
+
+    def _buy_up_to(self, mart_name, item, target, floor=None):
+        zone = self.zone(mart_name)
+        clerk = zone + ":objects:1"
+        self.require_shop_stock(clerk, item)
+        price = self.export["shops"][clerk]["prices"][item]
+        if self.quantity(item) < target:
+            count = min(target - self.quantity(item), self.inventory()["money"] // price)
+            if count:
+                self.travel(zone)
+                count = min(target - self.quantity(item), self.inventory()["money"] // price)
+                if count:
+                    self.buy_item(clerk, item, count, price)
+        if floor is not None and self.quantity(item) < floor:
+            raise ProtocolError("shop cannot fund the " + item + " reserve at " + mart_name)
+
+    def _clear_path(self, map_name, goal=None):
+        """Fight the first sight trainer on this path, then walk it.
+
+        One fight ends the slice. A trainer with no sight cannot open a path;
+        that stop is reported rather than patched in Source.
+        """
+        zone = self.zone(map_name)
+        if isinstance(goal, tuple):
+            goal = {goal}
+        pending = self._required_fights(zone, goal)
+        if pending:
+            self.fight(pending[0])
+            raise SegmentYield()
+        self._block_trainers()
+        self.travel(zone, goal)
+
+    def _phase_bill(self):
+        self._ensure_vermilion()
+        if self.quantity("ssTicket") == 1 and self.flag("EVENT_LEFT_BILLS_HOUSE_AFTER_HELPING"):
+            return
+        # Vermilion Mart does not sell Potion. Buy them here, before Route 25.
+        self._buy_up_to("CeruleanMart", "potion", ROAD_POTIONS, POTION_STOCK)
+        if self.quantity("ssTicket") != 1:
+            self._clear_path("BillsHouse")
+            if not self.flag("EVENT_USED_CELL_SEPARATOR_ON_BILL"):
+                self.bill_scene()
+            self.reward(TICKET, "ssTicket", "EVENT_GOT_SS_TICKET")
+            self.interact(source_id=TICKET)
+            if self.quantity("ssTicket") != 1:
+                raise ProtocolError("repeated Ticket gift duplicated item")
+        self._clear_path("Route25")
+        if not self.flag("EVENT_LEFT_BILLS_HOUSE_AFTER_HELPING"):
+            raise ProtocolError("Bill house departure hook missing")
+
+    def _phase_burgled_rocket(self):
+        # The Rocket starts on the city tiles beside the burgled house. The
+        # house visit is the next slice, after the win has menu-saved.
+        self._ensure_vermilion()
+        if not self.defeated(THIEF):
+            self.fight(THIEF)
+        if (not self.defeated(THIEF) or self.quantity("tm28") != 1
+                or not self.flag("EVENT_BEAT_CERULEAN_ROCKET_THIEF")
+                or not self.flag("TOGGLE_CERULEAN_ROCKET")):
+            raise ProtocolError("burgled house Rocket did not give TM28")
+        if self._segment_save_due():
+            raise SegmentYield()
+        self.travel(self.zone("CeruleanTrashedHouse"))
+
+    def _phase_route5(self):
+        self._ensure_vermilion()
+        self._clear_path("Route5")
+
+    def _phase_underground(self):
+        self._ensure_vermilion()
+        self._clear_path("UndergroundPathRoute6")
+
+    def _phase_route6(self):
+        self._ensure_vermilion()
+        self._clear_path("VermilionCity")
+
+    def _phase_vermilion_center(self):
+        self._ensure_vermilion()
+        self.heal_here("VermilionPokecenter")
+
+    def _phase_vermilion_mart(self):
+        # Repels only. This clerk has no Potion, and a Super Potion is not one.
+        self._ensure_vermilion()
+        floor = 1 if self.quantity("repel") == 0 else None
+        self._buy_up_to("VermilionMart", "repel", REPEL_STOCK, floor)
+
+    def _anne_trigger(self):
+        trigger = self.vermilion["scenes"]["rival"]["variants"][0]["trigger"]
+        model = self.models[self.zone("SSAnne2F")]
+        return (trigger["x"] + model.padding, trigger["y"])
+
+    def _board_anne(self):
+        try:
+            self._clear_path("VermilionDock")
+        except ProtocolError as error:
+            if "no trainer opens a path" not in str(error) and not self._path_error(error):
+                raise
+            # The sailor stands on one dock door. With a ticket he does not
+            # push the player; the other warp is the boarding tile.
+            self.travel(self.zone("VermilionCity"))
+            self.interact(source_id=SAILOR)
+            self.drain()
+            self.travel(self.zone("VermilionDock"))
+        self.travel(self.zone("SSAnne1F"))
+
+    def _reach_anne_rival(self):
+        trigger = self._anne_trigger()
+        if self.state.get("zone_id") != self.zone("SSAnne2F"):
+            self._clear_path("SSAnne1F")
+            self.navigate((3, 7))
+            self.navigate((3, 6))
+            self.warp(self.zone("SSAnne2F"), event_id="pokered:SS_ANNE_1F:warps:9")
+        self._engaging = ANNE_RIVAL
+        try:
+            pending = self._required_fights(self.zone("SSAnne2F"), {trigger})
+            if pending:
+                self.fight(pending[0])
+                raise SegmentYield()
+            self._block_trainers()
+            self.travel(self.zone("SSAnne2F"), {trigger})
+            if not self.defeated(ANNE_RIVAL) and self.position() == trigger:
+                self.send("wait 8")
+                self.drain()
+        finally:
+            self._engaging = None
+        if not self.defeated(ANNE_RIVAL) or not any(
+                row.get("trainer_id") == ANNE_RIVAL and row.get("won")
+                for row in self.summary["source_receipts"]):
+            raise ProtocolError("actual positional Anne rival battle receipt missing")
+
+    def _phase_ss_anne(self):
+        self._ensure_vermilion()
+        if not self.flag("EVENT_GOT_HM01"):
+            if not self.defeated(ANNE_RIVAL):
+                self._board_anne()
+                self._reach_anne_rival()
+            # The captain's HM is a gift, not part of the rival's menu save.
+            if self._segment_save_due():
+                raise SegmentYield()
+            self.travel(self.zone("SSAnneCaptainsRoom"))
+            self.reward(CAPTAIN, "hm01", "EVENT_GOT_HM01")
+            self.interact(source_id=CAPTAIN)
+            if self.quantity("hm01") != 1:
+                raise ProtocolError("repeated source gift duplicated item: hm01")
+        if not self.flag("EVENT_SS_ANNE_LEFT"):
+            self._depart_anne()
+
+    def _depart_anne(self):
+        if self.flag("EVENT_SS_ANNE_LEFT"):
+            return
+        self.travel(self.zone("SSAnne1F"))
+        self.navigate((25, 7))
+        self.navigate((26, 1))
+        self.step(self.model().terrain_step(self.position(), "up"))
+        self.send("wait 2")
+        self.drain()
+        if self.state["zone_id"] == self.zone("VermilionDock"):
+            self.navigate((14, 1))
+            self.step(self.model().terrain_step(self.position(), "up"))
+            self.send("wait 2")
+            self.drain()
+        if self.state["zone_id"] != self.zone("VermilionCity") or not self.flag("EVENT_SS_ANNE_LEFT"):
+            raise ProtocolError("actual post-HM01 ship exit/departure did not commit")
+
+    def _teach_cut(self):
+        species = set(self.vermilion["cut_species"])
+        index = next((i for i, mon in enumerate(self.party(), 1) if mon["species"] == "bellsprout"), None)
+        if index is None:
+            index = next((i for i, mon in enumerate(self.party(), 1) if mon["species"] in species), None)
+        if index is None:
+            raise ProtocolError("no owned Cut user")
+        if "cut" in self.party()[index - 1]["moves"]:
+            return index
+        before = copy.deepcopy(self.party()[index - 1])
+        quantity = self.quantity("hm01")
+        self.send("press b")
+        self.pause_option("ITEM")
+        self.send("press a")
+        self.require(root="bag", **{"bag.phase": "list"})
+        slots = self.inventory()["slots"]
+        selected = next((i for i, slot in enumerate(slots, 1) if slot["id"] == "hm01"), None)
+        if selected is None:
+            raise ProtocolError("actual Captain HM01 missing from Bag")
+        self.select("bag.selected", selected)
+        self.send("press a")
+        self.require(**{"bag.phase": "actions"})
+        self.select("bag.menu.selected", 1)
+        self.send("press a")
+        self.require(root="party")
+        self.select("party_ui.selected", index)
+        self.send("press a")
+        self.require(root="learning")
+        for _ in range(160):
+            if self.state.get("root") != "learning":
+                break
+            if lookup(self.state, "learning.input_blocked"):
+                self.send("wait 2")
+                continue
+            phase = lookup(self.state, "learning.phase")
+            if phase == "message":
+                if lookup(self.state, "learning.dialog_ready"):
+                    self.send("press a")
+                else:
+                    self.send("wait 3")
+            elif phase == "ask":
+                self.select("learning.selected", 1)
+                self.send("press a")
+            elif phase == "replace":
+                known = sequence(lookup(self.state, "learning.known_moves"), "known moves")
+                replace = next((i for i, move in enumerate(known, 1)
+                                if move["key"] not in {"cut", "fly", "surf", "strength", "flash"}), None)
+                if replace is None:
+                    raise ProtocolError("no replaceable Cut slot")
+                self.select("learning.selected", replace)
+                self.send("press a")
+            elif phase == "confirm":
+                self.select("learning.selected", 1)
+                self.send("press a")
+            elif phase == "idle":
+                self.send("wait 2")
+            else:
+                raise ProtocolError("unexpected Teaching phase: " + str(phase))
+        else:
+            raise ProtocolError("Teaching input bound exhausted")
+        mon = self.party()[index - 1]
+        if "cut" not in mon["moves"] or self.quantity("hm01") != quantity or mon["species"] != before["species"]:
+            raise ProtocolError("actual Teaching did not learn reusable HM01")
+        self.send("press b")
+        self.require(root="overworld")
+        self.checkpoint("vermilion-actual-teaching-cut")
+        return index
+
+    def _phase_teach_cut(self):
+        self._ensure_vermilion()
+        if not self.flag("EVENT_SS_ANNE_LEFT"):
+            self._depart_anne()
+        if self.quantity("hm01") != 1 or not self.flag("EVENT_GOT_HM01"):
+            raise ProtocolError("Cut teaching requires the captain's HM01")
+        self._teach_cut()
+
+    def _surge_party_plan(self):
+        owned = any(mon.get("species") in ("diglett", "dugtrio") for mon in self.party())
+        plan = party_surge_plan(self.party(), None if owned else diglett_candidate())
+        self.summary["surge_plan"] = plan
+        return plan
+
+    def _phase_surge_prep(self):
+        # Electric is 2x into Wartortle. Catch and grind only while the live
+        # table is under 90%. The template level is not the live gate.
+        self._ensure_vermilion()
+        plan = self._surge_party_plan()
+        if plan.get("catch") == "diglett":
+            self._clear_path("DiglettsCave")
+
+            def caught():
+                return any(mon.get("species") in ("diglett", "dugtrio") for mon in self.party())
+
+            self._grass_until(
+                caught, capture=True, center="VermilionPokecenter",
+                species="diglett", grass_maps=("DiglettsCave", "Route11"))
+            plan = party_surge_plan(self.party())
+            self.summary["surge_plan"] = plan
+        if plan["ready"]:
+            self._lead_species(plan["lead"])
+            return
+        species = plan["grind_species"]
+        family = SPECIES_FAMILY.get(species, (species,))
+        self._lead_species(species)
+        cave = species in ("diglett", "dugtrio")
+        if cave:
+            self._clear_path("DiglettsCave")
+
+        def trained():
+            lead = self.party()[0]
+            if lead.get("species") not in family:
+                raise ProtocolError("grind lead left the front of the party")
+            current = party_surge_plan(self.party())
+            self.summary["surge_plan"] = current
+            return current["ready"]
+
+        self._grass_until(
+            trained, capture=False,
+            center="VermilionPokecenter" if cave else "CeruleanPokecenter",
+            species=species,
+            grass_maps=("DiglettsCave", "Route11") if cave else None)
+
+    def _apply_vermilion_world(self):
+        value = self.observe("vermilion-world")
+        if value.get("zone_id") != self.state.get("zone_id"):
+            raise ProtocolError("world observation belongs to another map")
+        model = self.model()
+        collision = value.get("collision")
+        if (not isinstance(collision, list) or len(collision) != model.height
+                or any(not isinstance(row, list) or len(row) != model.width
+                       or any(type(cell) is not int or cell not in (0, 1) for cell in row)
+                       for row in collision)):
+            raise ProtocolError("invalid actual world collision observation")
+        model.collision = copy.deepcopy(collision)
+
+    def _inspect_can(self, can):
+        point = (can["x"] + self.model().padding, can["y"])
+        self.navigate(set(self.model().approaches(point)))
+        direction = next((name for name, (dx, dy) in DIRECTIONS.items()
+                          if (self.position()[0] + dx, self.position()[1] + dy) == point), None)
+        if direction is None:
+            raise ProtocolError("no adjacent source can pose")
+        self.face(direction)
+        self.send("press a")
+        if lookup(self.state, "event.id") != can["id"]:
+            raise ProtocolError("actual hidden can dispatch differs")
+        self.drain()
+
+    def _open_surge_locks(self):
+        cans = self.vermilion["scenes"]["trash"]["cans"]
+        table = self.vermilion["scenes"]["trash"]["table"]
+        attempts = 0
+        limit = self.config.get("max_puzzle_attempts", 240)
+        while not self.flag("EVENT_2ND_LOCK_OPENED"):
+            for can in cans:
+                if attempts >= limit:
+                    raise ProtocolError("actual Surge puzzle attempt bound exhausted")
+                self._inspect_can(can)
+                attempts += 1
+                if self._segment_save_due():
+                    raise SegmentYield()
+                if self.flag("EVENT_1ST_LOCK_OPENED"):
+                    candidates = list(dict.fromkeys([0] + table[can["index"]][1:]))
+                    for candidate in candidates:
+                        if attempts >= limit:
+                            raise ProtocolError("actual Surge puzzle attempt bound exhausted")
+                        self._inspect_can(cans[candidate])
+                        attempts += 1
+                        if self._segment_save_due():
+                            raise SegmentYield()
+                        if self.flag("EVENT_2ND_LOCK_OPENED") or not self.flag("EVENT_1ST_LOCK_OPENED"):
+                            break
+                if self.flag("EVENT_2ND_LOCK_OPENED"):
+                    break
+        self._apply_vermilion_world()
+        self.checkpoint("vermilion-surge-switches-open")
+
+    def _surge_goals(self):
+        model = self.models[self.zone("VermilionGym")]
+        event = next(item for item in model.events["objects"] if item["id"] == SURGE)
+        return set(model.approaches((event["x"], event["y"])))
+
+    def _require_thunder_badge(self):
+        if (not all(self.flag(flag) for flag in ("BADGE_THUNDER", "EVENT_BEAT_LT_SURGE", "EVENT_GOT_TM24"))
+                or self.quantity("tm24") != 1):
+            raise ProtocolError("actual Surge win/badge/TM24 transaction missing")
+
+    def _enter_surge_gym(self):
+        if self.state.get("zone_id") != self.zone("VermilionGym"):
+            self._clear_path("VermilionGym")
+        if not self.flag("EVENT_2ND_LOCK_OPENED"):
+            self._open_surge_locks()
+        else:
+            self._apply_vermilion_world()
+
+    def _phase_surge(self):
+        self._ensure_vermilion()
+        self._enter_surge_gym()
+        if self.defeated(SURGE):
+            self._require_thunder_badge()
+            self.checkpoint("vermilion-surge-badge-tm24")
+            return
+        pending = self._required_fights(self.zone("VermilionGym"), self._surge_goals())
+        if pending:
+            self.fight(pending[0])
+            raise SegmentYield()
+        plan = party_surge_plan(self.party())
+        if not plan["ready"]:
+            raise ProtocolError("Surge requires the 90% party line from the center save")
+        self._lead_species(plan["lead"])
+        mon = self.party()[0]
+        if mon["hp"] != mon["maxHP"] or mon.get("status") not in (None, "none") or mon.get("pp") != mon.get("maxPP"):
+            self.heal_here("VermilionPokecenter")
+            plan = party_surge_plan(self.party())
+            if not plan["ready"]:
+                raise ProtocolError("Surge requires the 90% party line from the center save")
+            self._lead_species(plan["lead"])
+            self._enter_surge_gym()
+        self._suppress_medicine = True
+        self._wild_only = True
+        self._allowed_trainer = SURGE
+        try:
+            if not self.defeated(SURGE):
+                try:
+                    self.fight(SURGE)
+                except ProtocolError as error:
+                    if self._path_error(error):
+                        raise ProtocolError("no path to Lt. Surge outside the other gym trainers' sight") from error
+                    raise
+            self._require_thunder_badge()
+            self.repeat_trainer(SURGE)
+            self.checkpoint("vermilion-surge-badge-tm24")
+        finally:
+            self._suppress_medicine = False
+            self._wild_only = False
+            self._allowed_trainer = None
+
     def save(self, label=None):
         if self.config.get("segment") == "brock":
             return BrockJourney.save(self, label)
@@ -1669,7 +2333,7 @@ class CeruleanJourney(BrockJourney):
         if self.state.get("root") != "event" or lookup(self.state, "event.phase") != "story-choice":
             return False
         event_id = lookup(self.state, "event.id")
-        if event_id not in {BILL, NUGGET, *(row[0] for row in FOSSILS.values())}:
+        if event_id not in {BILL, NUGGET, CAPTAIN, SURGE, *(row[0] for row in FOSSILS.values())}:
             raise ProtocolError("unplanned stable story choice: " + str(event_id))
         if sequence(lookup(self.state, "event.menu.options"), "event.menu.options") != ["YES", "NO"]:
             raise ProtocolError("source scene requires actual YES/NO menu")
@@ -1923,7 +2587,7 @@ class CeruleanJourney(BrockJourney):
 
     def _story_goals(self, trainer_id, model):
         """Tiles that start a scripted rival or Rocket, in padded coordinates."""
-        key = {NUGGET: "nugget", BRIDGE_RIVAL: "cerulean"}.get(trainer_id)
+        key = {NUGGET: "nugget", BRIDGE_RIVAL: "cerulean", THIEF: "thief"}.get(trainer_id)
         if key is None:
             return None
         points = ((getattr(self, "route_scenes", None) or {}).get("triggers") or {}).get(key) or []
@@ -2043,7 +2707,8 @@ class CeruleanJourney(BrockJourney):
         if getattr(self, "_route_blocks", None) is None and getattr(self, "source_trainers", None):
             self._block_trainers()
         names = (preferred,) + tuple(
-            name for name in ("MtMoonPokecenter", "CeruleanPokecenter") if name != preferred)
+            name for name in ("VermilionPokecenter", "CeruleanPokecenter", "MtMoonPokecenter")
+            if name != preferred)
         failure = None
         for name in names:
             try:

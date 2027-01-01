@@ -1274,19 +1274,22 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertEqual(PHASE_NAMES[route + 1], 'forest-approach')
         self.assertEqual(LEGACY_SEGMENTS['forest'], 'forest-approach')
         self.assertNotIn('forest', PHASE_NAMES)
-        for name in ('route2-capture', 'forest-approach', 'forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr', 'brock', 'route3-2', 'misty'):
-            if name == 'misty':
+        for name in ('route2-capture', 'forest-approach', 'forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr', 'brock', 'route3-2', 'misty', 'surge'):
+            if name == 'surge':
                 self.assertNotIn(name, SLICE_ENDS)
             else:
                 self.assertIn(name, SLICE_ENDS)
         self.assertNotIn('parcel-received', SLICE_ENDS)
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('brock') + 1], 'route3-2')
-        self.assertEqual(PHASE_NAMES[-1], 'misty')
+        self.assertEqual(PHASE_NAMES[-1], 'surge')
+        self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('misty') + 1], 'bill')
         base = {'schema': 1, 'kind': 'brock-saved', 'build_id': 'b', 'session_id': 's', 'state': {'zone_id': 'x'}}
         self.assertTrue(packet_keys_ok({**base, 'segment': 'route2-capture', 'segment_complete': False}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'forest'}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'forest-2'}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'misty', 'dev_sha256': 'ab' * 32}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'bill', 'segment_complete': False}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'surge', 'segment_complete': True}))
         self.assertFalse(packet_keys_ok({**base, 'segment': 'not-a-phase'}))
         self.assertFalse(packet_keys_ok({**base, 'dev_sha256': 'zz' * 32}))
 
@@ -1296,7 +1299,8 @@ class BrockSegmentTests(unittest.TestCase):
             self.assertEqual(journey._resume_index({'segment': 'route2-capture', 'segment_complete': False}), route)
             self.assertEqual(journey._resume_index({'segment': 'brock', 'segment_complete': True}), PHASE_NAMES.index('route3-2'))
             self.assertEqual(journey._resume_index({'segment': 'route3-2', 'segment_complete': False}), PHASE_NAMES.index('route3-2'))
-            self.assertEqual(journey._resume_index({'segment': 'misty', 'segment_complete': True}), len(PHASE_NAMES))
+            self.assertEqual(journey._resume_index({'segment': 'misty', 'segment_complete': True}), PHASE_NAMES.index('bill'))
+            self.assertEqual(journey._resume_index({'segment': 'surge', 'segment_complete': True}), len(PHASE_NAMES))
             ran = []
             saved = {}
             journey._resume_at = 0
@@ -2416,19 +2420,129 @@ class BrockSegmentTests(unittest.TestCase):
             'route3-3', 'pewter-side-center', 'moon-rocket', 'moon-fossil', 'route4',
             'cerulean-heal', 'cerulean-mart', 'nugget-bridge', 'catch-bellsprout',
             'bellsprout-grind', 'cerulean-center', 'gym-trainers', 'misty',
+            'bill', 'burgled-rocket', 'route5', 'underground', 'route6',
+            'vermilion-center', 'vermilion-mart', 'ss-anne', 'teach-cut', 'surge-prep', 'surge',
         )
         indexes = [PHASE_NAMES.index(name) for name in order]
         self.assertEqual(indexes, sorted(indexes))
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('brock') + 1], 'route3-2')
-        self.assertEqual(PHASE_NAMES[-1], 'misty')
-        self.assertNotIn('misty', SLICE_ENDS)
+        self.assertEqual(PHASE_NAMES[-1], 'surge')
+        self.assertIn('misty', SLICE_ENDS)
+        self.assertNotIn('surge', SLICE_ENDS)
         self.assertNotIn('nugget-rival', PHASE_NAMES)
         for name in order[:-1]:
             self.assertIn(name, SLICE_ENDS)
         base = {'schema': 1, 'kind': 'brock-saved', 'build_id': 'b', 'session_id': 's', 'state': {'zone_id': 'x'}}
         self.assertTrue(packet_keys_ok({**base, 'segment': 'nugget-bridge', 'segment_complete': False}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'gym-trainers', 'segment_complete': False}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'surge-prep', 'segment_complete': False}))
         self.assertFalse(packet_keys_ok({**base, 'segment': 'nugget-rival'}))
+
+    def _badge_party(self):
+        """Cascade Badge menu save. Wartortle leads. Do not reuse the pre-badge helper."""
+        def mon(species, level, nature, ivs, evs, moves):
+            return {
+                'species': species, 'level': level, 'nature_id': nature, 'moves': moves,
+                'individuals': {'ivs': ivs, 'evs': evs},
+            }
+        return [
+            mon('wartortle', 27, 22,
+                {'hp': 22, 'atk': 9, 'def': 24, 'spa': 16, 'spd': 7, 'spe': 25},
+                {'hp': 37, 'atk': 50, 'def': 68, 'spa': 5, 'spd': 0, 'spe': 60},
+                ['tackle', 'bite', 'bubble', 'waterGun']),
+            mon('rattata', 8, 11,
+                {'hp': 16, 'atk': 4, 'def': 16, 'spa': 18, 'spd': 11, 'spe': 23},
+                {'hp': 0, 'atk': 0, 'def': 0, 'spa': 1, 'spd': 0, 'spe': 2},
+                ['tackle', 'tailWhip', 'quickAttack']),
+            mon('bellsprout', 13, 22,
+                {'hp': 12, 'atk': 26, 'def': 29, 'spa': 24, 'spd': 27, 'spe': 29},
+                {'hp': 1, 'atk': 1, 'def': 0, 'spa': 0, 'spd': 0, 'spe': 0},
+                ['vineWhip', 'growth', 'wrap']),
+        ]
+
+    def test_badge_party_needs_a_diglett_for_surge(self):
+        from tools.harness.cerulean_journey import (
+            SPECIES_BASES, SURGE_TRAINERS, _first_surge_level, _line_at, calc_stats,
+            diglett_candidate, party_surge_plan,
+        )
+        party = self._badge_party()
+        wartortle = party[0]['individuals']
+        self.assertEqual(
+            calc_stats(SPECIES_BASES['wartortle'], 27, wartortle['ivs'], wartortle['evs'], 22)['maxHP'],
+            77)
+        plan = party_surge_plan(party, diglett_candidate())
+        self.assertFalse(plan['ready'])
+        self.assertEqual(plan['lead'], 'diglett')
+        self.assertEqual(plan['level'], 22)
+        self.assertEqual(plan['minimum_rate'], 1.0)
+        self.assertEqual(plan['catch'], 'diglett')
+        self.assertEqual(plan['grind_species'], 'diglett')
+        self.assertEqual(plan['grind_level'], 22)
+        self.assertEqual(plan['candidate_level'], 22)
+        self.assertEqual(plan['candidate_rate'], 1.0)
+        self.assertIs(plan['potions'], False)
+        lines = {line['species']: line for line in plan['lines']}
+        self.assertEqual(lines['wartortle']['minimum_rate'], 0.0)
+        self.assertEqual(lines['rattata']['minimum_rate'], 0.0)
+        self.assertEqual(lines['bellsprout']['minimum_rate'], 0.0)
+        surge = {battle['name']: battle for battle in lines['wartortle']['battles']}['surge']
+        self.assertEqual(surge['minimum_rate'], 0.0)
+        self.assertEqual(_first_surge_level(party[2])['level'], 30)
+        self.assertEqual(_first_surge_level(party[0])['level'], 36)
+        self.assertEqual(_first_surge_level(party[1])['level'], 29)
+        early = diglett_candidate(19)
+        self.assertFalse(_line_at(early, 19, trainers=SURGE_TRAINERS)['ready'])
+        almost = diglett_candidate(21)
+        self.assertFalse(_line_at(almost, 21, trainers=SURGE_TRAINERS)['ready'])
+        ready = _line_at(diglett_candidate(22), 22, trainers=SURGE_TRAINERS)
+        self.assertTrue(ready['ready'])
+        self.assertEqual(ready['minimum_rate'], 1.0)
+        raichu = {row['species']: row for row in {battle['name']: battle for battle in ready['battles']}['surge']['foes']}['raichu']
+        self.assertEqual(raichu['chosen_move'], 'growl')
+        self.assertEqual(raichu['foe_damage'], [0, 0])
+        taught = dict(party[2], moves=['vineWhip', 'growth', 'wrap', 'cut'])
+        scored = _line_at(taught, 13, trainers=SURGE_TRAINERS)
+        self.assertTrue(all(row['player_move'] == 'vineWhip' for battle in scored['battles'] for row in battle['foes']))
+
+    def test_anne_rival_for_squirtle_is_ivysaur(self):
+        from tools.harness.cerulean_journey import ANNE_RIVAL, anne_rival_row
+        export = json.loads((Path(__file__).resolve().parents[2] / 'Source/dev/vermilionJourney.json').read_text())
+        row = anne_rival_row(export['trainers'][ANNE_RIVAL], 'squirtle')
+        self.assertEqual(row['payout'], 1300)
+        self.assertEqual(
+            [(mon['species'], mon['level']) for mon in row['party']],
+            [('pidgeotto', 19), ('raticate', 16), ('kadabra', 18), ('ivysaur', 20)])
+        charmander = anne_rival_row(export['trainers'][ANNE_RIVAL], 'charmander')
+        self.assertEqual(charmander['party'][-1]['species'], 'wartortle')
+
+    def test_vermilion_mart_buys_repels(self):
+        from tools.harness.cerulean_journey import CeruleanJourney, ProtocolError
+        journey = CeruleanJourney.__new__(CeruleanJourney)
+        journey.stage = 'cerulean'
+        journey._vermilion_ready = True
+        journey._ensure_vermilion = lambda: None
+        journey.export = {'shops': {'pokered:VERMILION_MART:objects:1': {
+            'stock': ['pokeBall', 'superPotion', 'repel'],
+            'prices': {'repel': 350, 'superPotion': 700},
+        }}}
+        journey.zone = lambda name: {'VermilionMart': 'pokered:VERMILION_MART'}[name]
+        bought = []
+        held = {'repel': 0}
+        journey.quantity = lambda item: held[item]
+        journey.inventory = lambda: {'money': 9055}
+        journey.travel = lambda zone: None
+
+        def buy(clerk, item, count, price):
+            bought.append((item, count, price))
+            held[item] += count
+
+        journey.buy_item = buy
+        journey._phase_vermilion_mart()
+        self.assertEqual(bought, [('repel', 5, 350)])
+        held['repel'] = 0
+        journey.inventory = lambda: {'money': 0}
+        with self.assertRaises(ProtocolError):
+            journey._phase_vermilion_mart()
 
     def _source_model(self, name):
         from tools.harness.brock_journey import SourceGeometry
@@ -2578,6 +2692,10 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertEqual(nearest_center_name("pokered:MT_MOON_1F"), "MtMoonPokecenter")
         self.assertEqual(nearest_center_name("pokered:ROUTE_4"), "MtMoonPokecenter")
         self.assertEqual(nearest_center_name("pokered:CERULEAN_CITY"), "CeruleanPokecenter")
+        self.assertEqual(nearest_center_name("pokered:ROUTE_5"), "CeruleanPokecenter")
+        self.assertEqual(nearest_center_name("pokered:VERMILION_CITY"), "VermilionPokecenter")
+        self.assertEqual(nearest_center_name("pokered:SS_ANNE_2F"), "VermilionPokecenter")
+        self.assertEqual(nearest_center_name("pokered:DIGLETTS_CAVE"), "VermilionPokecenter")
         self.assertTrue(floor_stairs("pokered:MT_MOON_1F", "pokered:MT_MOON_B1F"))
         self.assertFalse(floor_stairs("pokered:MT_MOON_1F", "pokered:MT_MOON_POKECENTER"))
         self.assertEqual(first_fossil_text()["choice"], "dome")

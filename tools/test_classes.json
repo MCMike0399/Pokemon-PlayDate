@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1890,
+    "pure-host": 1893,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1261,7 +1261,9 @@
     "tools.tests.test_npc_trades.NPCTradeDataTests.test_native_xp_order_and_q12_ties_oracle": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_abra_teleport_is_an_enemy_left_run": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_an_unexpected_simulator_exit_retries_once_from_the_same_save": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_anne_rival_for_squirtle_is_ivysaur": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_b2f_stair_pocket_plans_the_rockets_on_the_other_side": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_badge_party_needs_a_diglett_for_surge": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_battle_potion_only_under_35_when_the_enemy_hit_could_ko": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_bellsprout_plan_uses_tackle_and_the_real_wartortle_line": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_blackout_restarts_from_the_last_menu_save_and_does_not_save": "pure-host",
@@ -1311,6 +1313,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_talked_to_trainer_keeps_the_facing_toward_the_player": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_text_confirmed_fight_backs_out_before_a_low_hp_ball": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_untalked_route3_youngster_uses_the_content_owner_shade": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_vermilion_mart_buys_repels": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_wounded_mt_moon_lead_detours_to_the_center": "pure-host",
     "tools.tests.test_parcel_journey.EarlyHouseVisitTests.test_a_missing_cry_fails_and_a_present_cry_is_kept": "pure-host",
     "tools.tests.test_parcel_journey.EarlyHouseVisitTests.test_authored_pages_and_cries_match_the_visit": "pure-host",
