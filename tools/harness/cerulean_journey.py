@@ -574,6 +574,22 @@ ERIKA_TRAINERS = (
 )
 HM_SLOTS = ("cut", "fly", "surf", "strength", "flash")
 SQUIRTLE_LINE = ("squirtle", "wartortle", "blastoise")
+
+
+def tunnel_voltorb_cover(party, active):
+    """Index of the Water mon that should take a Route 10 Voltorb, or None.
+
+    Running fails while Voltorb is faster. Electric is 2x into the Flying
+    grind lead, and the failed escape faints Spearow before the battle ends.
+    """
+    if type(active) is not int or not 1 <= active <= len(party):
+        return None
+    if party[active - 1].get("species") not in SPECIES_FAMILY["spearow"]:
+        return None
+    for index, mon in enumerate(party, 1):
+        if mon.get("species") in SQUIRTLE_LINE and mon.get("hp", 0) > 0:
+            return index
+    return None
 ERIKA_NOTES = {
     "potions": False,
     "accuracy": "a move under accuracy 100 is scored as a hit",
@@ -2343,9 +2359,10 @@ class CeruleanJourney(BrockJourney):
     def _needs_center(self, mon):
         return mon["hp"] * 2 <= mon["maxHP"] or mon.get("status") not in (None, "none")
 
-    def _grass_until(self, done, capture, center="CeruleanPokecenter", species="bellsprout", grass_maps=None):
+    def _grass_until(self, done, capture, center="CeruleanPokecenter", species="bellsprout", grass_maps=None, *, medicine=False, heal_any=False):
         self._wild_only = True
-        self._suppress_medicine = True
+        # The tunnel bird has to finish its own KO. Other grinds still skip potions.
+        self._suppress_medicine = not medicine
         self._allowed_trainer = None
         self._block_trainers()
         lane = None
@@ -2355,7 +2372,12 @@ class CeruleanJourney(BrockJourney):
                 self.segment_gate(battle=True)
                 if len(self.summary["training"]) >= self.config.get("max_training_battles", 256):
                     raise ProtocolError("real training budget exhausted before target")
-                if self._needs_center(self.party()[0]):
+                lead = self.party()[0]
+                if heal_any:
+                    hurt = lead.get("hp") != lead.get("maxHP") or lead.get("status") not in (None, "none")
+                else:
+                    hurt = self._needs_center(lead)
+                if hurt:
                     self.training_mode = None
                     self.heal_here(center)
                     lane = None
@@ -2394,14 +2416,17 @@ class CeruleanJourney(BrockJourney):
                 self.flee()
                 self.capture_escape = True
                 return True
-        # Route 10 is full of Voltorb. A Flying lead takes 2x from it, and a
-        # blackout on this segment does not menu-save.
+        # Route 10 Voltorb outspeeds Spearow. A failed run is an Electric hit,
+        # and a blackout on this segment does not menu-save. Wartortle ends it.
         fleeing = getattr(self, "_flee_species", None)
         if fleeing and self.training_mode == "train" and battle.get("trainerName") is None:
             enemy = (battle.get("enemy") or {}).get("species")
             if enemy in fleeing:
-                self.flee()
-                return True
+                cover = tunnel_voltorb_cover(
+                    self.party(), lookup(self.state, "session.party.active"))
+                if cover is not None and self.battle_switch(cover, options, "voltorb-cover"):
+                    return True
+                return False
         return super().battle_preparation_action(battle, options)
 
     def _phase_nugget_bridge(self):
@@ -3811,10 +3836,27 @@ class CeruleanJourney(BrockJourney):
                 species="spearow", grass_maps=("Route10",))
         self._lead_species("spearow")
         self._flee_species = frozenset(("voltorb",))
+
+        def cover_faint():
+            party = self.party()
+            active = lookup(self.state, "session.party.active")
+            if type(active) is not int:
+                active = 1
+            for index, mon in enumerate(party, 1):
+                if index != active and mon.get("species") in SQUIRTLE_LINE and mon.get("hp", 0) > 0:
+                    return index
+            return next((index for index, mon in enumerate(party, 1)
+                         if index != active and mon.get("hp", 0) > 0), None)
+
+        self.choose_forced_switch = cover_faint
         try:
             def trained():
-                lead = self.party()[0]
-                if lead.get("species") not in family:
+                if bird() is None:
+                    raise ProtocolError("tunnel bird left the party")
+                # Wartortle covers Voltorb, then Spearow has to lead the next step.
+                if self.party()[0].get("species") not in family:
+                    self._lead_species("spearow")
+                if self.party()[0].get("species") not in family:
                     raise ProtocolError("grind lead left the front of the party")
                 current = party_tunnel_grass_plan(self.party())
                 self.summary["tunnel_grass"] = current
@@ -3822,9 +3864,11 @@ class CeruleanJourney(BrockJourney):
 
             self._grass_until(
                 trained, capture=False, center="RockTunnelPokecenter",
-                species="spearow", grass_maps=("Route10",))
+                species="spearow", grass_maps=("Route10",),
+                medicine=True, heal_any=True)
         finally:
             self._flee_species = None
+            self.choose_forced_switch = None
         self.heal_here("RockTunnelPokecenter")
         self._lead_species("wartortle")
         raise SegmentYield()

@@ -3619,6 +3619,43 @@ class BrockSegmentTests(unittest.TestCase):
         counter.party = lambda: thunder
         with self.assertRaisesRegex(ProtocolError, "not a short fight"):
             counter._face_grass_wall(GRASS_WALL)
+        from tools.harness.cerulean_journey import tunnel_voltorb_cover
+        roster = [
+            {"species": "spearow", "hp": 39},
+            {"species": "wartortle", "hp": 87},
+        ]
+        self.assertEqual(tunnel_voltorb_cover(roster, 1), 2)
+        self.assertIsNone(tunnel_voltorb_cover(roster, 2))
+        self.assertIsNone(tunnel_voltorb_cover(
+            [{"species": "spearow", "hp": 39}, {"species": "wartortle", "hp": 0}], 1))
+        cover = CeruleanJourney.__new__(CeruleanJourney)
+        cover.training_mode = "train"
+        cover._flee_species = frozenset(("voltorb",))
+        cover.party = lambda: roster
+        cover.state = {"session": {"party": {"active": 1}}}
+        switched = []
+        cover.battle_switch = lambda index, options, reason: switched.append((index, reason)) or True
+        cover.flee = lambda: (_ for _ in ()).throw(AssertionError("voltorb run"))
+        battle = {"trainerName": None, "enemy": {"species": "voltorb"}}
+        self.assertTrue(cover.battle_preparation_action(battle, ["FIGHT", "POKEMON"]))
+        self.assertEqual(switched, [(2, "voltorb-cover")])
+        cover.state = {"session": {"party": {"active": 2}}}
+        self.assertFalse(cover.battle_preparation_action(battle, ["FIGHT", "POKEMON"]))
+        self.assertEqual(switched, [(2, "voltorb-cover")])
+        grass = CeruleanJourney.__new__(CeruleanJourney)
+        grass.summary = {"training": []}
+        grass.config = {}
+        grass._block_trainers = lambda *args, **kwargs: None
+        seen = []
+
+        def done():
+            seen.append(grass._suppress_medicine)
+            return True
+
+        grass._grass_until(done, capture=False, medicine=True, heal_any=True)
+        self.assertEqual(seen, [False])
+        grass._grass_until(done, capture=False)
+        self.assertEqual(seen, [False, True])
 
     def test_erika_phase_saves_at_the_door_before_the_battle(self):
         from tools.harness.brock_journey import SegmentYield
