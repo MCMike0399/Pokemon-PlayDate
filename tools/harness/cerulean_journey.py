@@ -2015,6 +2015,37 @@ class CeruleanJourney(BrockJourney):
             return False
         return True
 
+    def _fights_along_route(self, itinerary, target_id, goal, goal_origin, roster, defeated):
+        """Trainers whose sight covers a leg of the route just found.
+
+        Nearest on that leg first. The next leg sees them as already fought.
+        """
+        current_zone, current_cell = self.state.get("zone_id"), self.position()
+        legs = []
+        for point, _kind, _detail, destination in itinerary:
+            legs.append((current_zone, current_cell, {point}))
+            if not (isinstance(destination, tuple) and len(destination) == 2
+                    and isinstance(destination[0], str)):
+                break
+            current_zone, current_cell = destination
+        if goal is not None and goal_origin is not None and current_zone == target_id:
+            goals = set(goal) if isinstance(goal, set) else {goal}
+            legs.append((target_id, goal_origin, goals))
+        fought = []
+        done = set(defeated)
+        gone = self._floor_objects()
+        for zone, origin, goals in legs:
+            model = self.models.get(zone)
+            if model is None:
+                raise ProtocolError("route leg map is not loaded: " + str(zone))
+            here = [row for row in roster if row.get("map_id") == zone]
+            pending = plan_required_fights(model, origin, goals, here, done, gone, goals)
+            for trainer_id in pending:
+                if trainer_id not in fought:
+                    fought.append(trainer_id)
+                done.add(trainer_id)
+        return fought
+
     def _required_fights(self, target_id, goal=None):
         """Sight trainers who block this route, nearest first. A clear path is none."""
         if goal is not None and self.state.get("zone_id") == target_id:
@@ -2045,7 +2076,18 @@ class CeruleanJourney(BrockJourney):
             self._route_blocks = route_blocks(self.models, roster, sight_free, self._floor_objects())
             if self._reach_cost(target_id, goal) is None:
                 raise ProtocolError("no trainer opens a path to the required goal")
+            itinerary = list(self._route_itinerary or [])
+            goal_origin = self._route_goal_origin
             zones = self._route_zones or {self.state.get("zone_id"), target_id}
+            # The east road's later trainers are one map each. A world search
+            # per sight line spends the slice before the gym door opens.
+            if getattr(self, "_celadon_ready", False):
+                self._route_blocks = route_blocks(
+                    self.models, roster, defeated, self._floor_objects())
+                if self._reach_cost(target_id, goal) is not None:
+                    return []
+                return self._fights_along_route(
+                    itinerary, target_id, goal, goal_origin, roster, defeated)
             trainers = route_sight_trainers(roster, zones)
             for _ in range(len(trainers) + 1):
                 done = defeated | set(fought)

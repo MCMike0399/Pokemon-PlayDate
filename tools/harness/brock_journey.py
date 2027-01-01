@@ -651,17 +651,19 @@ def route_blocks(models, trainers, defeated, gone=()):
     return blocked
 
 
-def plan_required_fights(model, origin, goals, trainers, defeated=()):
+def plan_required_fights(model, origin, goals, trainers, defeated=(), gone=(), allow_warps=()):
     """Sight trainers who cover the only way from origin to goals, nearest first.
 
     A path that avoids every undefeated sight line is no fights. Otherwise the
     closest trainer who can be reached by opening only his own sight is next.
     A longer southern tile loses to a shorter path. Equal paths take the
     southern tile first, so Nugget Bridge is walked up from Cerulean.
+    gone drops collected objects. allow_warps lets the path step onto a door.
     """
     origin = tuple(origin)
     goals = {tuple(cell) for cell in goals}
     defeated = set(defeated or ())
+    allow_warps = set(allow_warps or ())
     roster = []
     for trainer in trainers or ():
         if not isinstance(trainer, dict) or not isinstance(trainer.get('id'), str):
@@ -672,9 +674,9 @@ def plan_required_fights(model, origin, goals, trainers, defeated=()):
     fought = []
     for _ in range(len(roster) + 1):
         done = defeated | {trainer['id'] for trainer in fought}
-        blocks = route_blocks({model.name: model}, roster, done).get(model.name, set())
+        blocks = route_blocks({model.name: model}, roster, done, gone).get(model.name, set())
         try:
-            model.path(origin, goals, blocks)
+            model.path(origin, goals, blocks, allow_warps)
             return [trainer['id'] for trainer in fought]
         except ProtocolError as error:
             if not str(error).startswith('no source-valid'):
@@ -686,9 +688,9 @@ def plan_required_fights(model, origin, goals, trainers, defeated=()):
             sight = trainer_sight_cells(model, trainer)
             if not sight:
                 continue
-            open_blocks = route_blocks({model.name: model}, roster, done | {trainer['id']}).get(model.name, set())
+            open_blocks = route_blocks({model.name: model}, roster, done | {trainer['id']}, gone).get(model.name, set())
             try:
-                route = model.path(origin, set(sight), open_blocks)
+                route = model.path(origin, set(sight), open_blocks, allow_warps)
             except ProtocolError:
                 continue
             rank = (len(route), -int(trainer.get('y') or 0), int(trainer.get('x') or 0), trainer['id'])

@@ -3456,6 +3456,28 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertIn("pokered:ROCK_TUNNEL_POKECENTER", gym_door._route_zones)
         self.assertTrue(gym_door._route_zones <= EAST_CORRIDOR)
         self.assertNotIn("pokered:SS_ANNE_1F", gym_door._route_zones)
+        roster = {}
+        cache = repo / "Source/data/contentCache"
+        wanted = {"pokered:ROUTE_6", "pokered:ROUTE_9", "pokered:ROUTE_10", "pokered:CERULEAN_CITY",
+                  "pokered:VERMILION_CITY"}
+        for index in range(1, 8):
+            package = cache / ("package-%d-trainers-trainers.json" % index)
+            if not package.is_file():
+                continue
+            for trainer_id, digest in json.loads(package.read_text())["records"].items():
+                if trainer_id.rsplit(":objects:", 1)[0] not in wanted:
+                    continue
+                raw = (cache / "chunks-v2" / digest[:2] / (digest + ".json")).read_bytes()
+                roster[trainer_id] = east_trainer_row(trainer_id, digest, raw, digest)
+        gym_door.source_trainers = roster
+        self.assertEqual(gym_door._required_fights("pokered:ROCK_TUNNEL_POKECENTER"), [
+            "pokered:ROUTE_6:objects:4",
+            "pokered:ROUTE_6:objects:5",
+            "pokered:ROUTE_9:objects:1",
+            "pokered:ROUTE_9:objects:5",
+            "pokered:ROUTE_9:objects:2",
+            "pokered:ROUTE_9:objects:9",
+        ])
         tree_model.collision[tree_cell[1]][tree_cell[0]] = 1
         opener = CeruleanJourney.__new__(CeruleanJourney)
         opener.config = {"segment": "brock"}
