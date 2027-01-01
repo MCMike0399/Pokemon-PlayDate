@@ -3468,6 +3468,24 @@ class BrockSegmentTests(unittest.TestCase):
         ])
         self.assertFalse(any(door._site_is_open(site) for site in door._east_sites()
                              if site["zone_id"] == "pokered:CELADON_GYM"))
+        # North of the wall, the sight-free route still names the south tree.
+        # The Cooltrainer closes that gap. The left tree is the exit.
+        north = driver("pokered:CELADON_GYM", (4, 4))
+        north.source_trainers = gym_rows
+        north.state["npcs"] = door.state["npcs"]
+        for index in (2, 3, 5, 7):
+            north.state["session"]["flags"]["trainers"][
+                "pokered:CELADON_GYM:objects:%d" % index] = True
+        north._block_trainers()
+        center_needed = north._east_needed_sites("pokered:CELADON_POKECENTER")
+        self.assertEqual([(site["zone_id"], site["tx"], site["ty"]) for site in center_needed],
+                         [("pokered:CELADON_CITY", 35, 32), ("pokered:CELADON_GYM", 5, 7)])
+        chosen = north._cut_site_for_walk(center_needed, "pokered:CELADON_POKECENTER", None)
+        self.assertEqual((chosen["zone_id"], chosen["tx"], chosen["ty"]),
+                         ("pokered:CELADON_GYM", 2, 4))
+        self.assertFalse(any(north._site_is_open(site) for site in north._east_sites()
+                             if site["zone_id"] == "pokered:CELADON_GYM"
+                             or (site["tx"], site["ty"]) == (35, 32)))
         tunnel = models["pokered:ROCK_TUNNEL_B1F"]
         warps = {event["source_index"]: (event["x"], event["y"]) for event in tunnel.events["warps"]}
         north = driver("pokered:ROCK_TUNNEL_B1F", warps[1])
@@ -3726,6 +3744,8 @@ class BrockSegmentTests(unittest.TestCase):
         outside._ensure_celadon = lambda: None
         outside.defeated = lambda trainer: False
         outside.prepare_lead = lambda: False
+        outside._healing = False
+        outside.party = lambda: [{"pp": {"iceBeam": 10}, "maxPP": {"iceBeam": 10}}]
         walked = []
         outside._clear_path = lambda name: walked.append(name)
         outside.fight = lambda trainer: (_ for _ in ()).throw(AssertionError("battle started"))
@@ -3743,6 +3763,22 @@ class BrockSegmentTests(unittest.TestCase):
         hurt._clear_path = lambda name: returned.append(name)
         with self.assertRaises(SegmentYield):
             hurt._phase_erika()
+        self.assertEqual(returned, [])
+        short = CeruleanJourney.__new__(CeruleanJourney)
+        short.config = {"segment": "brock"}
+        short.state = {"zone_id": "pokered:CELADON_GYM"}
+        short._ensure_celadon = lambda: None
+        short.defeated = lambda trainer: False
+        short.prepare_lead = lambda: False
+        short._healing = False
+        short.party = lambda: [{"pp": {"iceBeam": 7}, "maxPP": {"iceBeam": 10}}]
+        healed = []
+        short.heal_here = lambda name: healed.append(name)
+        short._clear_path = lambda name: returned.append(name)
+        short.fight = lambda trainer: (_ for _ in ()).throw(AssertionError("battle started"))
+        with self.assertRaises(SegmentYield):
+            short._phase_erika()
+        self.assertEqual(healed, ["CeladonPokecenter"])
         self.assertEqual(returned, [])
 
     def test_beaten_anne_rival_leaves_the_captain_door(self):

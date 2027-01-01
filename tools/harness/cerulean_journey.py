@@ -138,8 +138,9 @@ EAST_CORRIDOR = frozenset({
     "pokered:CELADON_MART_2F", "pokered:CELADON_MART_3F", "pokered:CELADON_MART_4F",
     "pokered:CELADON_MART_5F", "pokered:CELADON_MART_ROOF",
 })
-# Cut targets in walk order. A later tree is cut only once every earlier
-# needed tree is already open. Field cells are unpadded; padding is added to x.
+# Cut targets in walk order. Field cells are unpadded; padding is added to x.
+# A trainer who is still standing can close the shortest gap. The walk cuts
+# the tree it can step through, which may be a later tree on this map.
 EAST_CUT_ORDER = (
     ("pokered:CERULEAN_CITY", 19, 28),
     ("pokered:ROUTE_9", 5, 8),
@@ -3551,13 +3552,62 @@ class CeruleanJourney(BrockJourney):
             self._write_site(site, "after")
         return snapshot
 
+    def _cut_site_for_walk(self, needed, target_id, goal):
+        """The closed tree this walk can step through.
+
+        The sight-free route names the shortest cut. From the north side of
+        the gym that cut is the south tree, and the Cooltrainer's sight closes
+        it. The left tree is the exit the blocked walk can take. A tree on a
+        later map waits until this room can be left.
+        """
+        here = self.state.get("zone_id") if isinstance(getattr(self, "state", None), dict) else None
+        if self.config.get("segment") == "brock" and here:
+            if getattr(self, "_route_blocks", None) is None and getattr(self, "source_trainers", None):
+                self._block_trainers()
+            local = [site for site in self._east_sites()
+                     if site["zone_id"] == here and not self._site_is_open(site)]
+            later = [site for site in needed if site.get("zone_id") != here]
+            for site in local:
+                if self._walk_uses_site(site, later, target_id, goal):
+                    return site
+        on_map = [site for site in needed if site.get("zone_id") == here]
+        return on_map[0] if on_map else needed[0]
+
+    def _walk_uses_site(self, site, later, target_id, goal):
+        """True when opening this tree puts it on the sight-blocked route.
+
+        Later maps' trees are opened too, so a gym exit can see the Center
+        behind the city tree. The snapshot puts every opened tile back.
+        """
+        opened = [site] + [item for item in later if item.get("zone_id") != site["zone_id"]]
+        snapshot = self._collision_snapshot(opened)
+        for item in opened:
+            self._write_site(item, "after")
+        try:
+            try:
+                self.route_portal(target_id, goal)
+            except ProtocolError as error:
+                if self._path_error(error):
+                    return False
+                raise
+            itinerary = self._route_itinerary or []
+            if not itinerary or self.state.get("zone_id") != site["zone_id"]:
+                return False
+            point = itinerary[0][0]
+            model = self.models[site["zone_id"]]
+            route = model.path(self.position(), {point}, self.occupied(), {point})
+            cells = {step.destination for step in route}
+            return any((cell["x"], cell["y"]) in cells for cell in site["cells"])
+        finally:
+            self._restore_snapshot(snapshot)
+
     def _open_east_tree_toward(self, target_id, goal=None):
         if getattr(self, "_cutting_tree", False) or not getattr(self, "_celadon_ready", False):
             return
         needed = self._east_needed_sites(target_id, goal)
         if not needed:
             return
-        self._cut_east_site(needed[0])
+        self._cut_east_site(self._cut_site_for_walk(needed, target_id, goal))
         # Continue reloads this tile too. Step through before the slice save.
         if self.config.get("segment") == "brock":
             self._step_beyond_cut(needed[0]["target"])
@@ -4189,6 +4239,16 @@ class CeruleanJourney(BrockJourney):
         # returning to the gym first cuts the tree the other way.
         if self.config.get("segment") == "brock" and self.prepare_lead():
             raise SegmentYield()
+        # Ice Beam spent on the gym trainers is still short at full HP.
+        # Leaving for the Center cuts a tree. The next slice has to finish
+        # that visit before it walks back in and cuts the tree the other way.
+        if self.config.get("segment") == "brock" and self._lead_pp_short():
+            self._healing = True
+            try:
+                self.heal_here("CeladonPokecenter")
+            finally:
+                self._healing = False
+            raise SegmentYield()
         if self.state.get("zone_id") != self.zone("CeladonGym"):
             self._clear_path("CeladonGym")
             if self.config.get("segment") == "brock":
@@ -4623,6 +4683,17 @@ class CeruleanJourney(BrockJourney):
             if self.flag(FOSSILS[offer["choice"]][2]):
                 return offer
         return first_fossil_text()
+
+    def _lead_pp_short(self):
+        """True when the front mon is missing move PP. HP can already be full."""
+        if self.config.get("segment") != "brock" or getattr(self, "_healing", False):
+            return False
+        party = self.party()
+        if not party:
+            return False
+        mon = party[0]
+        pp, maximum = mon.get("pp"), mon.get("maxPP")
+        return isinstance(pp, dict) and isinstance(maximum, dict) and pp != maximum
 
     def prepare_lead(self):
         """Bring the lead to 70% before a planned fight or a new floor.
