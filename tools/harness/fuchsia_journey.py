@@ -55,6 +55,18 @@ KOGA_LEG = (
     "FuchsiaCity", "FuchsiaPokecenter", "FuchsiaGym",
     "Route15", "Route15Gate1F", "Route15Gate2F",
 )
+# Source hides the actor when the flag is true. A beaten trainer otherwise
+# keeps the tile he stood on, which seals the poster, the tower, and Route 12.
+DEPARTED_ACTORS = (
+    ("pokered:GAME_CORNER:objects:11", "ROCKET_HIDEOUT_SCENE_V1_GUARD_LEFT"),
+    ("pokered:POKEMON_TOWER_2F:objects:1", "POKEMON_TOWER_RIVAL_V1_LEFT"),
+    ("pokered:POKEMON_TOWER_7F:objects:1", "POKEMON_TOWER_ROCKET_V1_LEFT_1"),
+    ("pokered:POKEMON_TOWER_7F:objects:2", "POKEMON_TOWER_ROCKET_V1_LEFT_2"),
+    ("pokered:POKEMON_TOWER_7F:objects:3", "POKEMON_TOWER_ROCKET_V1_LEFT_3"),
+    ("pokered:POKEMON_TOWER_7F:objects:4", "EVENT_RESCUED_MR_FUJI"),
+    ("pokered:ROUTE_12:objects:1", "EVENT_BEAT_ROUTE12_SNORLAX"),
+    ("pokered:ROUTE_16:objects:7", "EVENT_BEAT_ROUTE16_SNORLAX"),
+)
 
 
 def _sid(constant, index):
@@ -1274,7 +1286,7 @@ def _project_hideout_lift(self, model, event):
         return None
     try:
         scenes = _cj().StagedSource(evidence).read("data/rocketHideoutStory/scenes.json")["scenes"]
-    except (ProtocolError, KeyError, TypeError):
+    except (ProtocolError, KeyError, TypeError, OSError):
         return None
     for floor in scenes.get("elevator") or ():
         if model.name != floor.get("map_id"):
@@ -1287,6 +1299,32 @@ def _project_hideout_lift(self, model, event):
                 raise ProtocolError("hideout elevator model is missing")
             return cabin.name, (index + 1 + cabin.padding, 1)
     return None
+
+
+def _quest_set(self, name):
+    try:
+        return self.flag(name) is True
+    except ProtocolError:
+        return False
+
+
+def _drop_departed_tiles(self):
+    """Open tiles the source has already hidden. Standing trainers stay solid."""
+    blocks = getattr(self, "_route_blocks", None)
+    if not isinstance(blocks, dict):
+        return
+    models = getattr(self, "models", None) or {}
+    for object_id, flag in DEPARTED_ACTORS:
+        if not _quest_set(self, flag):
+            continue
+        zone = object_id.rsplit(":", 2)[0]
+        tiles = blocks.get(zone)
+        model = models.get(zone)
+        if not tiles or model is None:
+            continue
+        event = next((item for item in model.events.get("objects", []) if item.get("id") == object_id), None)
+        if event is not None:
+            tiles.discard((event["x"], event["y"]))
 
 
 def install(cls):
@@ -1310,3 +1348,18 @@ def install(cls):
     )
     for name in names:
         setattr(cls, name, globals()[name])
+    # Planning and the walk both rebuild route blocks. Drop hidden tiles after
+    # each rebuild so a departed Rocket does not seal the cell he left.
+    block = cls._block_trainers
+    reach = cls._reach_cost
+
+    def _block_trainers(self, spare=None):
+        block(self, spare)
+        _drop_departed_tiles(self)
+
+    def _reach_cost(self, target_id, goal=None):
+        _drop_departed_tiles(self)
+        return reach(self, target_id, goal)
+
+    cls._block_trainers = _block_trainers
+    cls._reach_cost = _reach_cost
