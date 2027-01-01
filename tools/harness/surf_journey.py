@@ -2,6 +2,7 @@
 
 Coordinates come from the map JSON and sourceMaps.connection. A path onto
 Cinnabar is not invented when the west sea does not touch the east sea.
+While that search finds no path, the late route uses Route 21 instead.
 """
 from collections import deque
 
@@ -172,7 +173,14 @@ def plan_surf():
     }
 
 
-def plan_cinnabar():
+_ROUTE20_REPORT = None
+
+
+def route20_split_report():
+    """Cached search. Split means no walk or surf reaches Cinnabar land."""
+    global _ROUTE20_REPORT
+    if _ROUTE20_REPORT is not None:
+        return _ROUTE20_REPORT
     names = ["FuchsiaCity", "Route19", "Route20", "CinnabarIsland"]
     maps, tilesets, pairs, blocked = _load(names)
     starts = _fuchsia_starts(maps, blocked)
@@ -184,7 +192,12 @@ def plan_cinnabar():
                 goals.add(("CinnabarIsland", x, y))
     found, prev = _shortest(maps, blocked, tilesets, pairs, starts, goals, set(names))
     if found is not None:
-        return {"phase": "route20-cinnabar", "steps": _unwind(prev, found), "exit": found}
+        _ROUTE20_REPORT = {
+            "split": False,
+            "plan": {"phase": "route20-cinnabar", "steps": _unwind(prev, found), "exit": found},
+            "message": None,
+        }
+        return _ROUTE20_REPORT
     route = maps["Route20"]
     surf_cells = []
     for y in range(route.height):
@@ -257,7 +270,7 @@ def plan_cinnabar():
         if project_connection(route, x, y, "right", maps["Route19"]) is None:
             continue
         route19_edge.add(len(component_of((x, y))))
-    raise ProtocolError(
+    message = (
         "Route 20 has no walk or surf path onto Cinnabar Island. "
         "Source/data/zCoast/Route20.json west connection is implemented by "
         + CONNECTION_LINE + " (target CINNABAR_ISLAND, adjustment 0). "
@@ -268,6 +281,29 @@ def plan_cinnabar():
         + ". Legal Cinnabar land arrivals sit on a west-edge component of size "
         + str(west_sizes) + ". Pokered map maps/Route20.blk is the coast this phase will not invent."
     )
+    _ROUTE20_REPORT = {"split": True, "plan": None, "message": message}
+    return _ROUTE20_REPORT
+
+
+def route20_west_is_split():
+    return bool(route20_split_report()["split"])
+
+
+def select_cinnabar_phase(split):
+    if split:
+        return "route21-cinnabar"
+    return "route20-cinnabar"
+
+
+def selected_cinnabar_name():
+    return select_cinnabar_phase(route20_west_is_split())
+
+
+def plan_cinnabar():
+    report = route20_split_report()
+    if report["split"]:
+        raise ProtocolError(report["message"])
+    return report["plan"]
 
 
 def _commands(plan, user):

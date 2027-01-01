@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1923,
+    "pure-host": 1928,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1086,6 +1086,11 @@
     "tools.tests.test_late_sea_journey.RegistryTests.test_install_accepts_a_late_segment_and_restores": "pure-host",
     "tools.tests.test_late_sea_journey.RegistryTests.test_late_phases_resume_after_the_published_route": "pure-host",
     "tools.tests.test_late_sea_journey.RegistryTests.test_pokered_names_the_same_events": "pure-host",
+    "tools.tests.test_late_sea_journey.Route21PlanTests.test_both_paths_walk_land_and_surf_water_onto_legal_cinnabar": "pure-host",
+    "tools.tests.test_late_sea_journey.Route21PlanTests.test_fly_uses_the_authored_pallet_cell_and_route1_is_the_fallback": "pure-host",
+    "tools.tests.test_late_sea_journey.Route21PlanTests.test_missing_surf_badge_or_map_fails_before_the_exit": "pure-host",
+    "tools.tests.test_late_sea_journey.Route21PlanTests.test_pokered_route21_connections_match_the_source_adjustment": "pure-host",
+    "tools.tests.test_late_sea_journey.Route21PlanTests.test_selection_follows_the_route20_search_and_resume_order": "pure-host",
     "tools.tests.test_late_sea_journey.SeafoamPlanTests.test_boulder_sequence_stops_both_current_pairs": "pure-host",
     "tools.tests.test_late_sea_journey.SeafoamPlanTests.test_legs_stay_on_open_ground_and_cross_b4": "pure-host",
     "tools.tests.test_late_sea_journey.SeafoamPlanTests.test_script_uses_the_strength_user": "pure-host",

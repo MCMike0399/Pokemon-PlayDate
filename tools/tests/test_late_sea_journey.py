@@ -9,13 +9,17 @@ import unittest
 
 from tools.harness.brock_journey import PHASE_NAMES
 from tools.harness.late_sea import (
-    DIRS, LATE_PHASES, ProtocolError, block_cells, coast_tables, gaps, install,
-    land_surface, late_handoff, load_index, load_map, phase_entry, phase_exit,
-    require_field_move, solve_holes, story_victory, surf_surface, water_rules,
+    DIRS, REGISTERED_PHASES, ProtocolError, active_late_phases, block_cells, coast_tables,
+    gaps, install, land_surface, late_handoff, load_index, load_json, load_map, phase_entry,
+    phase_exit, require_field_move, solve_holes, story_victory, surf_surface, water_rules,
     _holes_for,
 )
+from tools.harness.route21_journey import ROUTE21_PHASE, plan_route21
 from tools.harness.seafoam_journey import SEAFOAM_PHASE, plan_seafoam
-from tools.harness.surf_journey import CINNABAR_PHASE, SURF_PHASE, plan_cinnabar, plan_surf
+from tools.harness.surf_journey import (
+    CINNABAR_PHASE, SURF_PHASE, plan_cinnabar, plan_surf, route20_split_report,
+    route20_west_is_split, select_cinnabar_phase, selected_cinnabar_name,
+)
 from tools.harness.victory_road_journey import VICTORY_PHASE, plan_victory
 
 CARDINAL = {"up": "north", "down": "south", "left": "west", "right": "east"}
@@ -30,6 +34,18 @@ def _party():
 
 def _badges():
     return {"BADGE_SOUL": True, "BADGE_RAINBOW": True}
+
+
+def _fly_party():
+    party = _party()
+    party.append({"species": "pidgeot", "moves": ["fly"]})
+    return party
+
+
+def _fly_badges():
+    flags = _badges()
+    flags["BADGE_THUNDER"] = True
+    return flags
 
 
 class SurfPlanTests(unittest.TestCase):
@@ -90,6 +106,192 @@ class SurfPlanTests(unittest.TestCase):
         self.assertEqual(field[0]["party_index"], 2)
         start = next(step for step in produced["plan"]["steps"] if step["kind"] == "surf-start")
         self.assertEqual(field[0]["direction"], start["direction"])
+
+
+class Route21PlanTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.plan = plan_route21()
+        cls.index = load_index()
+        cls.maps = {
+            name: load_map(name, cls.index)
+            for name in ("PalletTown", "Route1", "Route21", "CinnabarIsland")
+        }
+        cls.tilesets, _pairs = water_rules()
+
+    def test_both_paths_walk_land_and_surf_water_onto_legal_cinnabar(self):
+        sea = self.plan["sea"]
+        self.assertTrue(sea["shared"])
+        self.assertEqual(sea["pallet_surf_sizes"], [16])
+        self.assertEqual(sea["route21_surf_sizes"], [16, 25, 1394])
+        self.assertEqual(sea["cinnabar_surf_sizes"], [103])
+        self.assertEqual(sea["entered_sizes"], [1394])
+        self.assertEqual(sea["landing_sizes"], [1394])
+        self.assertGreaterEqual(len(sea["landings"]), 1)
+        for _route_x, cell in sea["landings"]:
+            x, y = cell
+            terrain = self.maps["CinnabarIsland"].terrain(x, y)
+            self.assertTrue(land_surface(terrain))
+            self.assertEqual(self.maps["CinnabarIsland"].collision[y][x], 0)
+        for chosen in (self.plan["from_fly"], self.plan["from_checkpoint"]):
+            self._assert_walkable(chosen)
+        fly = self.plan["from_fly"]
+        self.assertEqual(fly["exit"]["map"], "CinnabarIsland")
+        self.assertEqual(fly["exit"]["mode"], "walking")
+        self.assertEqual(self.plan["from_checkpoint"]["exit"], fly["exit"])
+
+    def test_fly_uses_the_authored_pallet_cell_and_route1_is_the_fallback(self):
+        authored = next(
+            entry for entry in load_json("Source/data/fieldTravel.json")["fly"]
+            if entry["name"] == "PalletTown"
+        )
+        self.assertEqual(self.plan["fly"]["id"], authored["id"])
+        self.assertEqual(self.plan["fly"]["id"], "pokered:PALLET_TOWN")
+        self.assertEqual((self.plan["fly"]["x"], self.plan["fly"]["y"]), (authored["x"], authored["y"]))
+        arrival = self.plan["from_fly"]["entry"]
+        self.assertEqual((arrival["map"], arrival["x"], arrival["y"], arrival["mode"]), (
+            "PalletTown", authored["x"], authored["y"], "walking",
+        ))
+        flown = ROUTE21_PHASE.script(_fly_party(), _fly_badges())
+        self.assertEqual(flown["approach"], "fly")
+        self.assertEqual(flown["flyer"]["species"], "pidgeot")
+        self.assertEqual(flown["commands"][0]["move"], "fly")
+        self.assertEqual(flown["commands"][0]["destination"], authored["id"])
+        self.assertEqual(flown["user"]["species"], "lapras")
+        walked = ROUTE21_PHASE.script(_party(), _badges())
+        self.assertIsNone(walked["flyer"])
+        self.assertEqual(walked["approach"], "route1")
+        self.assertEqual(walked["chosen"]["entry"]["map"], "Route1")
+        self.assertFalse(any(
+            isinstance(command, dict) and command.get("move") == "fly" for command in walked["commands"]
+        ))
+        start = walked["chosen"]["entry"]
+        route = self.maps["Route1"]
+        pallet = self.maps["PalletTown"]
+        self.assertEqual(start["y"], route.height - 1)
+        header = next(item for item in route.connections if item["direction"] == "south")
+        self.assertEqual(header["target_header"], "PalletTown")
+        tx = start["x"] - route.padding + header["entry_lateral_adjustment_cells"] + pallet.padding
+        self.assertTrue(land_surface(pallet.terrain(tx, 0)))
+        self.assertEqual(pallet.collision[0][tx], 0)
+        crossed = next(
+            step for step in walked["chosen"]["steps"]
+            if step["from_map"] == "Route1" and step["map"] == "PalletTown"
+        )
+        self.assertEqual(crossed["y"], 0)
+        self.assertEqual(self.plan["checkpoint"]["map"], "Route1")
+        self.assertIn("Route 1 south edge", self.plan["checkpoint"]["reason"])
+
+    def test_selection_follows_the_route20_search_and_resume_order(self):
+        report = route20_split_report()
+        self.assertIsNone(report["plan"])
+        self.assertTrue(report["split"])
+        self.assertEqual(route20_west_is_split(), report["plan"] is None)
+        self.assertEqual(select_cinnabar_phase(False), "route20-cinnabar")
+        self.assertEqual(select_cinnabar_phase(True), "route21-cinnabar")
+        expected = select_cinnabar_phase(report["split"])
+        self.assertEqual(selected_cinnabar_name(), expected)
+        self.assertEqual(active_late_phases(), (
+            "surf-route19", "seafoam-strength", expected, "victory-road",
+        ))
+        self.assertEqual(expected, "route21-cinnabar")
+        self.assertEqual(
+            late_handoff({"segment": "seafoam-strength", "segment_complete": True}),
+            "route21-cinnabar",
+        )
+        self.assertEqual(
+            late_handoff({"segment": "route21-cinnabar", "segment_complete": False}),
+            "route21-cinnabar",
+        )
+        self.assertEqual(
+            late_handoff({"segment": "route21-cinnabar", "segment_complete": True}),
+            "victory-road",
+        )
+        self.assertEqual(phase_entry("route21-cinnabar"), "route21-cinnabar-entry")
+        self.assertEqual(phase_exit("route21-cinnabar"), "route21-cinnabar-exit")
+
+    def test_missing_surf_badge_or_map_fails_before_the_exit(self):
+        with self.assertRaises(ProtocolError) as missing_badge:
+            ROUTE21_PHASE.script(_party(), {})
+        self.assertIn("soul", str(missing_badge.exception))
+        self.assertIn("Source/domain/fieldTravel.lua:6", str(missing_badge.exception))
+        with self.assertRaises(ProtocolError) as missing_move:
+            ROUTE21_PHASE.script([{"species": "pidgey", "moves": ["gust"]}], {"BADGE_SOUL": True})
+        self.assertIn("hm03", str(missing_move.exception))
+        journey = _FakeJourney({})
+        with self.assertRaises(ProtocolError):
+            ROUTE21_PHASE.play(journey)
+        self.assertEqual(journey.points, ["route21-cinnabar-entry"])
+        for name in ("PalletTown", "Route21", "CinnabarIsland", "Route1"):
+            self.assertIn(name, self.index)
+        with self.assertRaises(ProtocolError) as absent:
+            load_map("Route21Missing")
+        self.assertIn("Source/data/sourceMaps.json", str(absent.exception))
+        self.assertIn("Route21Missing", str(absent.exception))
+
+    def test_pokered_route21_connections_match_the_source_adjustment(self):
+        root = Path(os.environ["POKERED_REFERENCE_DIR"])
+        blk = root / "maps" / "Route21.blk"
+        self.assertEqual(blk.stat().st_size, 10 * 45)
+        header = (root / "data" / "maps" / "headers" / "Route21.asm").read_text()
+        self.assertIn("connection north, PalletTown, PALLET_TOWN, 0", header)
+        self.assertIn("connection south, CinnabarIsland, CINNABAR_ISLAND, 0", header)
+        route = self.maps["Route21"]
+        north = next(item for item in route.connections if item["direction"] == "north")
+        south = next(item for item in route.connections if item["direction"] == "south")
+        self.assertEqual(north["target_header"], "PalletTown")
+        self.assertEqual(south["target_header"], "CinnabarIsland")
+        self.assertEqual(north["entry_lateral_adjustment_cells"], 0)
+        self.assertEqual(south["entry_lateral_adjustment_cells"], 0)
+
+    def _assert_walkable(self, chosen):
+        entry = chosen["entry"]
+        cursor = (entry["map"], entry["x"], entry["y"], entry["mode"])
+        self.assertEqual(cursor[3], "walking")
+        self.assertTrue(land_surface(self.maps[cursor[0]].terrain(cursor[1], cursor[2])))
+        self.assertEqual(self.maps[cursor[0]].collision[cursor[2]][cursor[1]], 0)
+        saw_surf = False
+        for step in chosen["steps"]:
+            origin = self.maps[cursor[0]]
+            if step["map"] != cursor[0]:
+                header = next(
+                    item for item in origin.connections if item["direction"] == CARDINAL[step["direction"]]
+                )
+                other = self.maps[header["target_header"]]
+                self.assertEqual(other.name, step["map"])
+                adjustment = header["entry_lateral_adjustment_cells"]
+                if step["direction"] in ("up", "down"):
+                    tx = cursor[1] - origin.padding + adjustment + other.padding
+                    ty = other.height - 1 if step["direction"] == "up" else 0
+                else:
+                    tx = other.width - other.padding - 1 if step["direction"] == "left" else other.padding
+                    ty = cursor[2] + adjustment
+                self.assertEqual((step["x"], step["y"]), (tx, ty))
+            else:
+                dx, dy = DIRS[step["direction"]]
+                self.assertEqual((step["x"], step["y"]), (cursor[1] + dx, cursor[2] + dy))
+            terrain = self.maps[step["map"]].terrain(step["x"], step["y"])
+            if step["mode"] == "surfing":
+                saw_surf = True
+                self.assertTrue(surf_surface(terrain, self.maps[step["map"]].tileset, self.tilesets))
+            else:
+                self.assertTrue(land_surface(terrain))
+                self.assertEqual(self.maps[step["map"]].collision[step["y"]][step["x"]], 0)
+            self.assertNotIn(
+                (step["x"], step["y"]),
+                {(obj["x"], obj["y"]) for obj in self.maps[step["map"]].objects},
+            )
+            cursor = (step["map"], step["x"], step["y"], step["mode"])
+        self.assertTrue(saw_surf)
+        self.assertEqual(cursor[0], "CinnabarIsland")
+        self.assertEqual(cursor[3], "walking")
+        self.assertEqual(
+            (chosen["exit"]["map"], chosen["exit"]["x"], chosen["exit"]["y"], chosen["exit"]["mode"]),
+            cursor,
+        )
+        landing = chosen["steps"][-1]
+        self.assertEqual(landing["map"], "CinnabarIsland")
+        self.assertEqual(landing["from_map"], "Route21")
 
 
 class SeafoamPlanTests(unittest.TestCase):
@@ -280,21 +482,25 @@ class RegistryTests(unittest.TestCase):
     def test_late_phases_resume_after_the_published_route(self):
         self.assertEqual(PHASE_NAMES[-1], "erika")
         self.assertNotIn("surf-route19", PHASE_NAMES)
-        self.assertEqual(
-            LATE_PHASES,
-            ("surf-route19", "seafoam-strength", "route20-cinnabar", "victory-road"),
-        )
-        prior = {"segment": PHASE_NAMES[-1], "segment_complete": True}
-        self.assertEqual(late_handoff(prior), LATE_PHASES[0])
-        self.assertIsNone(late_handoff({"segment": PHASE_NAMES[-1], "segment_complete": False}))
-        cursor = LATE_PHASES[0]
-        for name in LATE_PHASES:
-            self.assertEqual(late_handoff({"segment": name, "segment_complete": False}), name)
+        report = route20_split_report()
+        phases = active_late_phases()
+        self.assertEqual(phases[2], select_cinnabar_phase(report["split"]))
+        self.assertEqual(selected_cinnabar_name(), phases[2])
+        self.assertEqual(select_cinnabar_phase(False), "route20-cinnabar")
+        self.assertIn("route20-cinnabar", REGISTERED_PHASES)
+        self.assertIn("route21-cinnabar", REGISTERED_PHASES)
+        for name in REGISTERED_PHASES:
             self.assertEqual(phase_entry(name), name + "-entry")
             self.assertEqual(phase_exit(name), name + "-exit")
+        prior = {"segment": PHASE_NAMES[-1], "segment_complete": True}
+        self.assertEqual(late_handoff(prior), phases[0])
+        self.assertIsNone(late_handoff({"segment": PHASE_NAMES[-1], "segment_complete": False}))
+        cursor = phases[0]
+        for name in phases:
+            self.assertEqual(late_handoff({"segment": name, "segment_complete": False}), name)
             nxt = late_handoff({"segment": name, "segment_complete": True})
-            if name != LATE_PHASES[-1]:
-                self.assertEqual(nxt, LATE_PHASES[LATE_PHASES.index(name) + 1])
+            if name != phases[-1]:
+                self.assertEqual(nxt, phases[phases.index(name) + 1])
             else:
                 self.assertEqual(nxt, "complete")
             cursor = name
@@ -321,6 +527,7 @@ class RegistryTests(unittest.TestCase):
             install()
             install()
             self.assertIn("victory-road", restarting._brock_phase_names())
+            self.assertIn(selected_cinnabar_name(), restarting._brock_phase_names())
             self.assertTrue(restarting.packet_keys_ok(packet))
             self.assertEqual(PHASE_NAMES[-1], "erika")
             self.assertNotIn("seafoam-strength", PHASE_NAMES)
@@ -352,14 +559,17 @@ def require_error(party, flags, move):
 
 
 class _FakeJourney:
-    def __init__(self):
+    def __init__(self, flags=None):
         self.points = []
         self.summary = {}
+        self._flags = flags
 
     def checkpoint(self, label):
         self.points.append(label)
 
     def flag(self, name):
+        if self._flags is not None:
+            return bool(self._flags.get(name))
         return name in _badges()
 
     def party(self):
