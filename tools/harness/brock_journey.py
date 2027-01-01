@@ -29,10 +29,24 @@ FIXED_DAMAGE={'dragonRage':40,'sonicBoom':20}
 # A fresh battle grew about 1 GB a minute. Yield before six minutes of play
 # so the menu save and shutdown fit inside eight minutes of simulator uptime.
 # After the first segment measures a rate, later slices use that rate so they
-# end at or below 70% of the headroom recorded at launch, and never past 20 minutes.
+# end at or below 70% of the headroom recorded at launch, and never past 30 minutes.
+# Route 24 resumes a1575d21 and 64741a82 also cap a slice at six fights or at
+# 60% of the headroom measured at admission, whichever comes first. The save
+# opens only while that room still holds the dialog.
 SLICE_SECONDS=360
 BATTLE_HOLD=300
-MAX_SEGMENT_SECONDS=20 * 60
+MAX_SEGMENT_SECONDS=30 * 60
+SEGMENT_FIGHT_CAP=6
+SEGMENT_ROOM_NUMERATOR=60
+SEGMENT_ROOM_DENOMINATOR=100
+# Container bytes at the first wild intro. a1575d21 preparation-1-intro was
+# 2195802030 (2094.1 MiB). 64741a82 was 2161442291 (2061.3 MiB).
+FIRST_INTRO_BYTES=2195802030
+# Largest later intro-to-intro step. a1575d21 fight 8 grew 421980537 (402.4 MiB).
+# 64741a82 fight 8 grew 413390602 (394.2 MiB).
+FIGHT_STEP_BYTES=421980537
+# a1575d21 caught-fight intro 4924180004 through brock-save-dialog 6039797760.
+CATCH_SAVE_BYTES=1115617756
 # Bubble 2HKOs Brock's Onix from level 15, before Bide can release. Levels 13
 # and 14 leave Onix alive for that release. Wartortle at 16 is not required.
 TRAINING_LEVEL=15
@@ -44,17 +58,30 @@ PRIZE_TEXT='RED got ¥175\nfor winning!'
 # so the forest approach only enters and menu-saves. Each trainer is its own
 # later slice. 'forest' remains a legacy receipt name for that approach.
 FOREST_BY_PHASE={'forest-'+trainer.rsplit(':',1)[1]: trainer for trainer in FOREST}
+# Route 3 objects 2..9, the Pewter-side Center, Mt Moon, Route 4, a Cerulean
+# heal, then the Mart. The rival, Nugget Bridge, and the Route 24 Rocket come
+# before the Bellsprout. The grind floors at level 23, the Center recomputes
+# the 90% table, then the gym trainers, then Misty. Each one menu-saves except
+# Misty, who saves once the Cascade Badge is in the menu.
+ROUTE3_PHASES=tuple('route3-%d'%index for index in range(2,10))
+CERULEAN_PHASES=ROUTE3_PHASES+(
+    'pewter-side-center','moon-rocket','moon-fossil','route4','cerulean-heal',
+    'cerulean-mart','nugget-bridge','catch-bellsprout','bellsprout-grind',
+    'cerulean-center','gym-trainers','misty',
+)
 PHASE_NAMES=(
     'parcel-received','parcel-delivered','parcel-ready','viridian-houses','route2-capture',
     'forest-approach',*FOREST_BY_PHASE,
     'prepared','pewter-houses','gym-jr','brock',
+    *CERULEAN_PHASES,
 )
 # When one of these phases returns, menu-save before the next phase. The clock
 # yield still splits a long phase such as the level grind. A fight is never in the
-# same slice as level-8 preparation.
+# same slice as level-8 preparation. Brock's own save is the menu save before Route 3.
 SLICE_ENDS=frozenset({
     'route2-capture','forest-approach',*FOREST_BY_PHASE,
-    'prepared','pewter-houses','gym-jr',
+    'prepared','pewter-houses','gym-jr','brock',
+    *(name for name in CERULEAN_PHASES if name!='misty'),
 })
 LEGACY_SEGMENTS={'forest':'forest-approach'}
 WITNESS_NAMES=('capture','preparation_switch','forest_potion')
@@ -82,9 +109,9 @@ def growth_reaches_headroom(baseline, current, headroom):
 
 
 def segment_limit_seconds(headroom_bytes, bytes_per_minute):
-    """Play time that stays within 70% of launch headroom, at most 20 minutes.
+    """Play time that stays within 70% of launch headroom, at most 30 minutes.
 
-    A measured rate of zero has no growth to budget, so the cap is 20 minutes.
+    A measured rate of zero has no growth to budget, so the cap is 30 minutes.
     The live 70% check still ends a slice that starts growing later.
     """
     if segment_growth_budget(headroom_bytes) is None:
@@ -97,6 +124,52 @@ def segment_limit_seconds(headroom_bytes, bytes_per_minute):
     if seconds < 1:
         seconds = 1
     return min(MAX_SEGMENT_SECONDS, seconds)
+
+
+def segment_room_bytes(headroom_bytes):
+    """Bytes of container size that spend 60% of the headroom at admission."""
+    if type(headroom_bytes) is not int or isinstance(headroom_bytes, bool) or headroom_bytes <= 0:
+        return None
+    return (headroom_bytes * SEGMENT_ROOM_NUMERATOR) // SEGMENT_ROOM_DENOMINATOR
+
+
+def segment_fight_cost(fights, first_intro=FIRST_INTRO_BYTES, step=FIGHT_STEP_BYTES, catch_save=CATCH_SAVE_BYTES):
+    """Container bytes after this many fights, including the catch save dialog.
+
+    The first intro is the measured container size. Each later fight adds the
+    largest measured intro step. The last fight adds the caught fight's
+    intro-to-dialog growth so the menu save is not opened on a full slice.
+    """
+    if type(fights) is not int or isinstance(fights, bool) or fights < 1:
+        return None
+    if type(first_intro) is not int or isinstance(first_intro, bool) or first_intro < 0:
+        return None
+    if type(step) is not int or isinstance(step, bool) or step < 0:
+        return None
+    if type(catch_save) is not int or isinstance(catch_save, bool) or catch_save < 0:
+        return None
+    return first_intro + (fights - 1) * step + catch_save
+
+
+def segment_fight_limit(headroom_bytes, cap=SEGMENT_FIGHT_CAP):
+    """Fights that finish inside the room. Six, or fewer when 60% is smaller.
+
+    None headroom means the admission figure is not on this process, so only
+    the six-fight cap applies. A bad headroom is None. Zero means one fight
+    and its save dialog do not fit.
+    """
+    if headroom_bytes is None:
+        return cap
+    room = segment_room_bytes(headroom_bytes)
+    if room is None or type(cap) is not int or isinstance(cap, bool) or cap < 1:
+        return None
+    limit = 0
+    for count in range(1, cap + 1):
+        cost = segment_fight_cost(count)
+        if cost is None or cost > room:
+            break
+        limit = count
+    return limit
 
 
 def should_yield(age, battle=False, limit=None):
@@ -135,31 +208,54 @@ def brock_resume_scenario(count=MAX_PROCESS_GROUPS):
     return {'processes': groups}
 
 
-def continuation_parent(prior, identity):
-    """Earlier session id when the same game continues under a new session.
+def _continuation_game_matches(prior, identity, receipt_path):
+    """True when this process is the same shipped game as the receipt.
 
-    The game is the Source hash. HEAD is lineage only. A compiled-pdx hash
-    or an SDK version is compared when both sides carry it. The same session
-    keeps the parent already stored on the receipt.
+    A legacy receipt stores the full fingerprint, and that stamp has to equal
+    the build id. A receipt with dev_sha256 stores the shipped triple instead.
+    The dev hash is lineage and is not compared. HEAD is lineage only.
     """
-    from tools.harness.restarting import source_hash_of
-    if (not isinstance(prior, dict) or not isinstance(identity, dict)
-            or prior.get('schema') != 1 or prior.get('kind') != 'brock-saved'):
-        raise ProtocolError('missing or wrong-build Brock continuation receipt')
+    from tools.harness.restarting import current_shipped_game, saved_shipped_game, source_hash_of
     prior_source = source_hash_of(prior.get('build_id'))
     recorded = prior.get('source_sha256')
-    if recorded is not None and recorded != prior_source:
-        raise ProtocolError('missing or wrong-build Brock continuation receipt')
+    legacy = 'dev_sha256' not in prior
     ident_source = identity.get('source_sha256') or source_hash_of(identity.get('build_id'))
     claimed = source_hash_of(identity.get('build_id'))
     if identity.get('source_sha256') and claimed and identity.get('source_sha256') != claimed:
-        raise ProtocolError('missing or wrong-build Brock continuation receipt')
+        return False
+    exact = True
+    if legacy and recorded is not None and recorded != prior_source:
+        exact = False
     if not prior_source or prior_source != ident_source:
-        raise ProtocolError('missing or wrong-build Brock continuation receipt')
+        exact = False
     for key in ('pdx_sha256', 'sdk_version'):
         left, right = prior.get(key), identity.get(key)
         if left and right and left != right:
-            raise ProtocolError('missing or wrong-build Brock continuation receipt')
+            exact = False
+    path = receipt_path or prior.get('_receipt_path')
+    if exact and identity.get('shipped_game') is None:
+        return True
+    saved = saved_shipped_game(prior, path)
+    current = identity.get('shipped_game')
+    if current is None and identity.get('bundle'):
+        current = current_shipped_game(identity)
+    if exact:
+        return bool(saved and current and saved == current) if identity.get('shipped_game') is not None else True
+    return bool(saved and current and saved == current)
+
+
+def continuation_parent(prior, identity, receipt_path=None):
+    """Earlier session id when the same game continues under a new session.
+
+    The game is the shipped Source, the shipped pdx, and the SDK. A legacy
+    receipt still stores the full fingerprint. HEAD and Source/dev are lineage
+    only. The same session keeps the parent already stored on the receipt.
+    """
+    if (not isinstance(prior, dict) or not isinstance(identity, dict)
+            or prior.get('schema') != 1 or prior.get('kind') != 'brock-saved'):
+        raise ProtocolError('missing or wrong-build Brock continuation receipt')
+    if not _continuation_game_matches(prior, identity, receipt_path):
+        raise ProtocolError('missing or wrong-build Brock continuation receipt')
     session = prior.get('session_id')
     if not isinstance(session, str) or not session:
         raise ProtocolError('missing or wrong-build Brock continuation receipt')
@@ -239,6 +335,31 @@ class NaturalBlackout(ProtocolError):
 
 
 
+def _reciprocal_grass(model,point,other,direction):
+    if not model.inside(other) or not model.grass[other[1]][other[0]]:
+        return False
+    back = {'up': 'down', 'down': 'up', 'left': 'right', 'right': 'left'}[direction]
+    forward = model.terrain_step(point, direction)
+    reverse = model.terrain_step(other, back)
+    return bool(forward and reverse and forward.destination == other and reverse.destination == point
+                and forward.kind != 'ledge' and reverse.kind != 'ledge')
+
+
+def reciprocal_grass(model):
+    """Grass cells that have a passable grass neighbor in the opposite direction."""
+    cells = set()
+    for y in range(model.height):
+        for x in range(model.width):
+            point = (x, y)
+            if not model.grass[y][x] or model.collision[y][x]:
+                continue
+            for direction, (dx, dy) in DIRECTIONS.items():
+                if _reciprocal_grass(model, point, (x + dx, y + dy), direction):
+                    cells.add(point)
+                    break
+    return cells
+
+
 def training_lane(model,origin,occupied):
     candidates=[]
     for y in range(model.height):
@@ -247,9 +368,7 @@ def training_lane(model,origin,occupied):
             if not model.grass[y][x]or model.collision[y][x]or point in occupied:continue
             for direction,(dx,dy)in DIRECTIONS.items():
                 other=(x+dx,y+dy)
-                if not model.inside(other)or not model.grass[other[1]][other[0]]or other in occupied:continue
-                forward=model.terrain_step(point,direction);back=model.terrain_step(other,{'up':'down','down':'up','left':'right','right':'left'}[direction])
-                if not forward or not back or forward.destination!=other or back.destination!=point or forward.kind=='ledge'or back.kind=='ledge':continue
+                if not _reciprocal_grass(model,point,other,direction) or other in occupied:continue
                 try:route=model.path(origin,{point},occupied)
                 except ProtocolError:continue
                 candidates.append((len(route),point,other))
@@ -290,6 +409,16 @@ def move_score(move,level=None):
     attack=finite(move.get('attack'),'attack',minimum=0.001);defense=finite(move.get('defense'),'defense',minimum=0.001)
     base=power*attack/defense if level is None else ((2*finite(level,'level',minimum=1)/5+2)*power*attack/defense/50+2)
     return base*effectiveness*stab*(1 if move.get('accuracy')==0 else accuracy/100)
+
+
+def battle_medicine_choice(journey, player, inventory, battle):
+    """Default battle medicine. Cerulean replaces this for the Brock segment."""
+    if getattr(journey, "_suppress_medicine", False):
+        return None
+    choice = getattr(journey, "battle_medicine_choice", None)
+    if choice is not None and choice is not battle_medicine_choice:
+        return choice(player, inventory, battle)
+    return choose_battle_medicine(player, inventory)
 
 
 def choose_battle_medicine(mon, inventory):
@@ -450,33 +579,113 @@ def project_slice_edge(models, zone_id, point, direction, model=None):
     return target_id, arrival
 
 
-def route_blocks(models, trainers, defeated):
+def trainer_sight_cells(model, trainer):
+    """Padded cells this trainer watches, stopping at the first solid tile.
+
+    Export coordinates are unpadded. The tile he stands on is not included.
+    """
+    x = trainer.get('x')
+    y = trainer.get('y')
+    if type(x) is not int or isinstance(x, bool) or type(y) is not int or isinstance(y, bool):
+        return []
+    tile = (x + getattr(model, 'padding', 0), y)
+    span = trainer.get('sight_range_cells') or 0
+    delta = _FACING_DELTA.get(trainer.get('facing_source'))
+    if type(span) is not int or isinstance(span, bool) or span <= 0 or delta is None:
+        return []
+    cells = []
+    for distance in range(1, span + 1):
+        cell = (tile[0] + delta[0] * distance, tile[1] + delta[1] * distance)
+        if not model.inside(cell) or model.collision[cell[1]][cell[0]]:
+            break
+        cells.append(cell)
+    return cells
+
+
+def route_blocks(models, trainers, defeated, gone=()):
     """Object tiles, plus sight of trainers that are still active.
 
     A defeated trainer keeps the tile he stands on and loses his sight line,
-    so a beaten forest Bug Catcher does not start another battle.
+    so a beaten forest Bug Catcher does not start another battle. gone names
+    object ids already picked up; those tiles are floor. A trainer who is
+    still standing keeps his tile even when that id is also listed.
     """
     defeated = set(defeated or ())
-    blocked = {zone: {(event['x'], event['y']) for event in model.events.get('objects', [])} for zone, model in models.items()}
+    gone = {item for item in (gone or ()) if isinstance(item, str)}
+    blocked = {}
+    for zone, model in models.items():
+        tiles = set()
+        for event in model.events.get('objects', []):
+            if event.get('id') in gone:
+                continue
+            tiles.add((event['x'], event['y']))
+        blocked[zone] = tiles
     for trainer in trainers or ():
         model = models.get(trainer.get('map_id'))
         if model is None:
             continue
-        tile = (trainer['x'] + getattr(model, 'padding', 0), trainer['y'])
+        # The starter-specific rival row names a map and has no standing tile.
+        x = trainer.get('x')
+        y = trainer.get('y')
+        if type(x) is not int or isinstance(x, bool) or type(y) is not int or isinstance(y, bool):
+            continue
+        tile = (x + getattr(model, 'padding', 0), y)
         if model.inside(tile):
             blocked[model.name].add(tile)
         if trainer.get('id') in defeated or trainer.get('talk_only'):
             continue
-        span = trainer.get('sight_range_cells') or 0
-        delta = _FACING_DELTA.get(trainer.get('facing_source'))
-        if type(span) is not int or isinstance(span, bool) or span <= 0 or delta is None:
-            continue
-        for distance in range(1, span + 1):
-            cell = (tile[0] + delta[0] * distance, tile[1] + delta[1] * distance)
-            if not model.inside(cell) or model.collision[cell[1]][cell[0]]:
-                break
+        for cell in trainer_sight_cells(model, trainer):
             blocked[model.name].add(cell)
     return blocked
+
+
+def plan_required_fights(model, origin, goals, trainers, defeated=()):
+    """Sight trainers who cover the only way from origin to goals, nearest first.
+
+    A path that avoids every undefeated sight line is no fights. Otherwise the
+    closest trainer who can be reached by opening only his own sight is next.
+    A longer southern tile loses to a shorter path. Equal paths take the
+    southern tile first, so Nugget Bridge is walked up from Cerulean.
+    """
+    origin = tuple(origin)
+    goals = {tuple(cell) for cell in goals}
+    defeated = set(defeated or ())
+    roster = []
+    for trainer in trainers or ():
+        if not isinstance(trainer, dict) or not isinstance(trainer.get('id'), str):
+            continue
+        if trainer.get('map_id') not in (None, model.name):
+            continue
+        roster.append(trainer)
+    fought = []
+    for _ in range(len(roster) + 1):
+        done = defeated | {trainer['id'] for trainer in fought}
+        blocks = route_blocks({model.name: model}, roster, done).get(model.name, set())
+        try:
+            model.path(origin, goals, blocks)
+            return [trainer['id'] for trainer in fought]
+        except ProtocolError as error:
+            if not str(error).startswith('no source-valid'):
+                raise
+        best = None
+        for trainer in roster:
+            if trainer['id'] in done or trainer.get('talk_only'):
+                continue
+            sight = trainer_sight_cells(model, trainer)
+            if not sight:
+                continue
+            open_blocks = route_blocks({model.name: model}, roster, done | {trainer['id']}).get(model.name, set())
+            try:
+                route = model.path(origin, set(sight), open_blocks)
+            except ProtocolError:
+                continue
+            rank = (len(route), -int(trainer.get('y') or 0), int(trainer.get('x') or 0), trainer['id'])
+            if best is None or rank < best[0]:
+                best = (rank, trainer)
+        if best is None:
+            raise ProtocolError('no trainer opens a path to the required goal')
+        fought.append(best[1])
+    raise ProtocolError('required-fight plan did not reach the goal')
 
 
 def _portal_costs(model, origin, tiles, occupied):
@@ -879,7 +1088,9 @@ class BrockJourney(ParcelJourney):
                         reserve=next((i for i,mon in enumerate(self.party(),1)if i!=active and mon['hp']>0),None)
                         if reserve and self.battle_switch(reserve,options,'coverage'):continue
                     if self.battle_preparation_action(battle,options):continue
-                    medicine=choose_battle_medicine(battle['player'],self.inventory())
+                    # Misty is a damage race. A potion here would be the stall
+                    # the plan does not use. Other fights ask the journey policy.
+                    medicine=battle_medicine_choice(self, battle['player'], self.inventory(), battle)
                     if medicine:
                         self.battle_medicine(medicine,options)
                         continue
@@ -892,6 +1103,10 @@ class BrockJourney(ParcelJourney):
                         continue
                     self.select('battle.menu.selected',fight[0]);self.send('press a')
                 else:
+                    # Text-dismiss confirmed FIGHT. Cancel back to BAG or RUN.
+                    if self._capture_back_to_menu(battle):
+                        self.send('press b')
+                        continue
                     legal=sequence(lookup(self.state,'battle.legal_moves'),'battle.legal_moves')
                     if any('effective_accuracy'not in move and not move.get('ohko')for move in legal):raise ProtocolError('actual effective_accuracy diagnostic required')
                     if self.training_mode=='capture'and self.capture_pending:
@@ -919,14 +1134,14 @@ class BrockJourney(ParcelJourney):
             else:raise ProtocolError('unknown battle phase: '+str(phase))
         else:raise ProtocolError('battle exceeded1200 observed semantic inputs')
         if terminal is None:
-            if self.capture_escape and lookup(self.state,'last_battle_outcome.kind')=='run':
-                self.summary['battles'].append({'name':name,'trainer':trainer,'trainer_id':trainer_id,'money_before':before_money,
-                    'terminal':{'kind':'run','evidence':'actual RUN input returned from battle'},'outcome':lookup(self.state,'last_battle_outcome'),'choices':choices})
-                return False,False
-            raise ProtocolError('battle exited without observed terminal phase')
+            accepted=self._accept_battle_run(name, trainer, trainer_id, before_money, choices)
+            if accepted is None:
+                raise ProtocolError('battle exited without observed terminal phase')
+            return accepted
         outcome=lookup(self.state,'last_battle_outcome')
         if not isinstance(outcome,dict)or outcome.get('kind')!=terminal['kind']:raise ProtocolError('missing matching terminal outcome diagnostic')
         self.summary['battles'].append({'name':name,'trainer':trainer,'trainer_id':trainer_id,'money_before':before_money,'terminal':terminal,'outcome':outcome,'choices':choices})
+        self._note_segment_fight(outcome, trainer)
         if trainer and outcome.get('won'):
             if type(outcome.get('payout'))is not int or expected_payout is None or outcome['payout']!=expected_payout:raise ProtocolError('trainer payout differs from actual pinned source trainer')
             if self.inventory()['money']-before_money!=outcome.get('money_delta'):raise ProtocolError('trainer money delta diagnostic mismatch')
@@ -1263,16 +1478,50 @@ class BrockJourney(ParcelJourney):
         self.summary['party_changes'].append({'kind':'battle-switch','reason':reason,'from':before['species'],'to':self.party()[index-1]['species'],'party':self.party()})
         return True
 
+    def _capture_ball_due(self, battle):
+        """True when a wild capture should throw instead of swinging.
+
+        The score is the same chip heuristic as the move pick. It changes only
+        the input. Half HP, or a weakest hit that already covers the target,
+        is the throw. A healthy target still takes the weak move.
+        """
+        if battle.get('trainerName') is not None or self.training_mode != 'capture' or not self.capture_pending:
+            return False
+        enemy = battle.get('enemy') or {}
+        hp, maximum = enemy.get('hp'), enemy.get('maxHP')
+        if type(hp) is not int or type(maximum) is not int or maximum < 1:
+            return False
+        damaging = [move_score(move, battle['player']['level']) for move in sequence(battle.get('legal_moves', []), 'capture legal moves') if move_score(move, battle['player']['level']) > 0]
+        risky = bool(damaging) and min(damaging) >= hp
+        return hp * 2 <= maximum or risky
+
+    def _capture_back_to_menu(self, battle):
+        """Leave move select when the ball, a potion, or a flee is the real choice.
+
+        Between-turn text keeps the command menu closed. The A that dismisses
+        it also confirms the default FIGHT cursor, so the main menu is never
+        observed and a weakened Bellsprout is Bubbled to a KO.
+        """
+        if not battle.get('inMoveSelect'):
+            return False
+        if battle.get('trainerName') is not None or self.training_mode != 'capture' or not self.capture_pending:
+            return False
+        if battle_medicine_choice(self, battle['player'], self.inventory(), battle):
+            return True
+        if self.quantity('pokeBall') <= 0:
+            return True
+        return self._capture_ball_due(battle)
+
     def battle_preparation_action(self,battle,options):
         if battle.get('trainerName')is None and self.training_mode=='capture'and self.capture_pending:
-            if choose_battle_medicine(battle['player'],self.inventory()):return False
+            # A suppressed stretch is a damage race or a ball throw. A potion
+            # here would be the stall the Misty plan does not use.
+            if battle_medicine_choice(self, battle['player'], self.inventory(), battle):return False
             if self.quantity('pokeBall')<=0:
                 self.flee();self.capture_escape=True;return True
-            damaging=[move_score(move,battle['player']['level'])for move in sequence(battle.get('legal_moves',[]),'capture legal moves')if move_score(move,battle['player']['level'])>0]
             # Avoid deliberately knocking out a fragile target; this risk heuristic
             # changes only the real input choice, never the capture result.
-            risky=bool(damaging)and min(damaging)>=battle['enemy']['hp']
-            if battle['enemy']['hp']*2<=battle['enemy']['maxHP']or risky:
+            if self._capture_ball_due(battle):
                 if len(self.summary['captures'])>=self.config.get('max_capture_attempts',24):raise ProtocolError('real capture attempt bound exhausted')
                 before=self.quantity('pokeBall');count=len(self.party())
                 positions=[i for i,value in enumerate(options,1)if value=='BAG'or isinstance(value,dict)and value.get('action')=='bag']
@@ -1525,11 +1774,66 @@ class BrockJourney(ParcelJourney):
             return True
         return should_yield(time.monotonic() - self._slice_started, battle=battle, limit=self._segment_limit())
 
+    def _accept_battle_run(self, name, trainer, trainer_id, before_money, choices):
+        """Our RUN, or a battle the enemy ended once the root is the overworld.
+
+        capture_escape keeps the old record on any root. A wild Teleport,
+        Whirlwind, Roar, or flee is a run with no win and no blackout.
+        """
+        outcome = lookup(self.state, 'last_battle_outcome')
+        if not isinstance(outcome, dict) or outcome.get('kind') != 'run':
+            return None
+        if self.capture_escape:
+            terminal = {'kind': 'run', 'evidence': 'actual RUN input returned from battle'}
+        elif self.state.get('root') == 'overworld' and not outcome.get('won') and not outcome.get('blackout'):
+            terminal = {'kind': 'run', 'evidence': 'enemy left'}
+            species = lookup(self.state, 'field_encounter.species')
+            if isinstance(species, str) and species:
+                terminal['species'] = species
+        else:
+            return None
+        self.summary['battles'].append({
+            'name': name, 'trainer': trainer, 'trainer_id': trainer_id, 'money_before': before_money,
+            'terminal': terminal, 'outcome': outcome, 'choices': choices})
+        self._note_segment_fight(outcome, trainer)
+        return False, False
+
+    def _note_segment_fight(self, outcome, trainer):
+        """Count one finished fight. A catch, a trainer win, or a full cap saves next.
+
+        A blackout is not a save and does not count. The menu opens on the
+        overworld, before another fight and before the save dialog.
+        """
+        if self.config.get('segment') != 'brock':
+            return
+        if isinstance(outcome, dict) and outcome.get('blackout'):
+            return
+        self._segment_fights = getattr(self, '_segment_fights', 0) + 1
+        kind = outcome.get('kind') if isinstance(outcome, dict) else None
+        won = isinstance(outcome, dict) and bool(outcome.get('won'))
+        limit = segment_fight_limit(self.config.get('segment_headroom'))
+        if kind == 'caught' or (trainer and won) or (type(limit) is int and self._segment_fights >= limit):
+            self._segment_yield_pending = True
+
+    def _segment_save_due(self):
+        if self.config.get('segment') != 'brock' or getattr(self, '_slice_started', None) is None:
+            return False
+        if self.state.get('root') != 'overworld':
+            return False
+        limit = segment_fight_limit(self.config.get('segment_headroom'))
+        if limit == 0:
+            raise ProtocolError('segment headroom cannot hold one fight and its menu save')
+        if getattr(self, '_segment_yield_pending', False):
+            return True
+        return type(limit) is int and getattr(self, '_segment_fights', 0) >= limit
+
     def segment_gate(self, battle=False):
         if self.config.get('segment') != 'brock' or getattr(self, '_slice_started', None) is None:
             return
         if self.state.get('root') != 'overworld':
             return
+        if self._segment_save_due():
+            raise SegmentYield()
         if self._slice_due(battle=battle):
             raise SegmentYield()
 
@@ -1543,12 +1847,13 @@ class BrockJourney(ParcelJourney):
         return {'capture': capture, 'preparation_switch': switch, 'forest_potion': potion}
 
     def _resume_index(self, prior):
-        if prior.get('segment_complete') is True:
-            return len(PHASE_NAMES)
         name = LEGACY_SEGMENTS.get(prior.get('segment'), prior.get('segment'))
         if name not in PHASE_NAMES:
             raise ProtocolError('Brock segment receipt has no resume phase')
-        return PHASE_NAMES.index(name)
+        index = PHASE_NAMES.index(name)
+        if prior.get('segment_complete') is True:
+            return index + 1
+        return index
 
     def _require_menu_save_field(self):
         if self.state.get('root') != 'overworld' or self.state.get('overworld') != 'explore':
@@ -1591,6 +1896,11 @@ class BrockJourney(ParcelJourney):
 
     def segment_run(self, new_game, booted=False):
         self._slice_started = time.monotonic()
+        self._segment_fights = 0
+        self._segment_yield_pending = False
+        limit = segment_fight_limit(self.config.get('segment_headroom'))
+        if type(limit) is int:
+            self.summary['segment_fight_limit'] = limit
         self._prior_witnesses = getattr(self, '_prior_witnesses', {}) or {}
         if new_game:
             self.dependencies()
@@ -1611,7 +1921,7 @@ class BrockJourney(ParcelJourney):
             index = getattr(self, '_resume_at', None)
             if type(index) is not int:
                 raise ProtocolError('Brock segment resume index missing')
-        resume = PHASE_NAMES[index] if index < len(PHASE_NAMES) else 'brock'
+        resume = PHASE_NAMES[index] if index < len(PHASE_NAMES) else PHASE_NAMES[-1]
         complete = index >= len(PHASE_NAMES)
         try:
             while index < len(PHASE_NAMES):
@@ -1622,14 +1932,14 @@ class BrockJourney(ParcelJourney):
                 index += 1
                 if resume == 'brock':
                     self._accept_witnesses()
+                if index >= len(PHASE_NAMES):
                     complete = True
-                    resume = 'brock'
                     break
-                if resume in SLICE_ENDS or (index < len(PHASE_NAMES) and self._slice_due()):
-                    resume = PHASE_NAMES[index] if index < len(PHASE_NAMES) else 'brock'
+                if resume in SLICE_ENDS or self._slice_due():
+                    resume = PHASE_NAMES[index]
                     complete = False
                     break
-                resume = PHASE_NAMES[index] if index < len(PHASE_NAMES) else 'brock'
+                resume = PHASE_NAMES[index]
         except SegmentYield:
             complete = False
             resume = getattr(self, '_phase', resume)
@@ -1974,8 +2284,11 @@ class BrockJourney(ParcelJourney):
         self.save();self.write_receipt();self.summary.update(acceptance='Brock path completed and saved; restart acceptance pending',natural=True,forbidden_shortcuts=False)
 
     def save(self, label=None):
-        self.send('press b')
-        self.await_value('root', 'pause', frames=8)
+        # Pause is the release of a short B press, and only from an idle gesture.
+        # B on the same frame A releases is interact, so the menu never opens.
+        # Settle with both buttons up, tap B, then leave the release frame time to land.
+        self.send('wait 8', 'press b', 'wait 2')
+        self.await_value('root', 'pause', frames=12)
         self.require(root='pause', **{'pause.phase': 'menu'})
         self.pause_option('SAVE');self.send('press a');self.require(**{'pause.phase':'save'})
         self.pause_option('YES');self.send('press a');self.require(root='dialog',**{'pause.lastSave.ok':True})
@@ -2010,27 +2323,46 @@ class BrockJourney(ParcelJourney):
             packet['segment'] = getattr(self, '_stored_segment', self.summary.get('segment'))
             packet['segment_complete'] = bool(getattr(self, '_stored_complete', self.summary.get('route_complete')))
             packet['witnesses'] = self._merged_witnesses()
-        from tools.harness.restarting import lineage_head_of, pdx_digest, source_hash_of
+        from tools.harness.restarting import (
+            dev_source_digest, lineage_head_of, pdx_digest, shipped_source_digest, source_hash_of,
+        )
         head = lineage_head_of(identity.get('build_id'))
-        source = source_hash_of(identity.get('build_id'))
         if head:
             packet['lineage_head'] = head
-        if source:
-            packet['source_sha256'] = source
         evidence = self.build_evidence
         build_path = evidence / 'build.json'
+        meta = None
         if build_path.is_file() and not build_path.is_symlink():
             try:
                 meta = json.loads(build_path.read_text())
             except (OSError, UnicodeError, ValueError):
                 meta = None
-            sdk = meta.get('sdk_version') if isinstance(meta, dict) else None
+        if isinstance(meta, dict):
+            sdk = meta.get('sdk_version')
             if isinstance(sdk, str) and sdk and not any(char.isspace() for char in sdk) and len(sdk) <= 32:
                 packet['sdk_version'] = sdk
+            staged = evidence / 'Source'
+            project = meta.get('project')
+            try:
+                if staged.is_dir() and not staged.is_symlink():
+                    packet['source_sha256'] = shipped_source_digest(staged, meta.get('original_pdxinfo'))
+                elif isinstance(project, str) and (Path(project) / 'Source').is_dir():
+                    packet['source_sha256'] = shipped_source_digest(Path(project) / 'Source')
+            except ProtocolError:
+                pass
+            dev_root = Path(project) / 'Source' if isinstance(project, str) else None
+            if dev_root is not None and dev_root.is_dir() and not dev_root.is_symlink():
+                dev_hash = dev_source_digest(dev_root)
+                if dev_hash:
+                    packet['dev_sha256'] = dev_hash
+        if 'source_sha256' not in packet:
+            source = source_hash_of(identity.get('build_id'))
+            if source:
+                packet['source_sha256'] = source
         bundle = evidence / 'Harness.pdx'
         if bundle.is_dir() and not bundle.is_symlink():
             try:
-                packet['pdx_sha256'] = pdx_digest(bundle)
+                packet['pdx_sha256'] = pdx_digest(bundle, shipped=True)
             except ProtocolError:
                 pass
         path=self.evidence/'journey-receipt.json';atomic_json(path,packet)
@@ -2041,28 +2373,51 @@ class BrockJourney(ParcelJourney):
         # snapshot. Copyright and the black bars ignore A for 244 frames.
         # A skips the star, and the next A ends the fight. The menu then
         # ignores input for its own short delay.
+        # A long save decode plays that movie during boot. The same two
+        # presses then open the menu and accept CONTINUE, so the title is
+        # already on the continue-info page.
         self.send('wait 260', 'press a', 'wait 30', 'press a')
+        if lookup(self.state, 'title.phase') == 'continue-info':
+            return
         self.await_value('title.phase', 'menu', frames=900)
         self.send('wait 30')
 
     def confirm_saved_continue(self):
-        options=sequence(lookup(self.state,'title.menu.options'),'title.menu.options')
-        if options.count('CONTINUE')!=1:raise ProtocolError('title must expose exactly one real CONTINUE')
-        self.select('title.selected',options.index('CONTINUE')+1)
-        self.capture_presentation('brock-title-continue-selected','title')
-        self.send('press a')
-        self.await_value('title.phase', 'continue-info', frames=90)
+        if lookup(self.state, 'title.phase') != 'continue-info':
+            options=sequence(lookup(self.state,'title.menu.options'),'title.menu.options')
+            if options.count('CONTINUE')!=1:raise ProtocolError('title must expose exactly one real CONTINUE')
+            self.select('title.selected',options.index('CONTINUE')+1)
+            self.capture_presentation('brock-title-continue-selected','title')
+            self.send('press a')
+            self.await_value('title.phase', 'continue-info', frames=90)
         # CONTINUE_DELAY is 30 frames. The info page ignores A until then.
         self.send('wait 45', 'press a')
         self.await_value('root', 'overworld', frames=900)
 
     def continue_saved(self,prior):
-        self._parent_session_id = continuation_parent(prior, self.client.identity)
+        from tools.harness.restarting import current_shipped_game
+        identity = dict(self.client.identity)
+        evidence = self.build_evidence
+        build_path = evidence / 'build.json'
+        if build_path.is_file() and not build_path.is_symlink():
+            try:
+                meta = json.loads(build_path.read_text())
+            except (OSError, UnicodeError, ValueError):
+                meta = None
+            if isinstance(meta, dict):
+                meta = dict(meta)
+                meta['bundle'] = str(evidence / 'Harness.pdx')
+                shipped = current_shipped_game(meta)
+                if shipped:
+                    identity['shipped_game'] = shipped
+        path = prior.get('_receipt_path') if isinstance(prior, dict) else None
+        self._parent_session_id = continuation_parent(prior, identity, path)
         self.starter=prior['state'].get('starter')
         if self.starter not in FAMILIES:raise ProtocolError('saved starter identity missing')
         self.dependencies()
         self.present_title_menu()
-        self.require(root='title',**{'title.phase':'menu'})
+        if lookup(self.state, 'title.phase') != 'continue-info':
+            self.require(root='title',**{'title.phase':'menu'})
         self.confirm_saved_continue()
         actual=self.receipt_state()
         if actual!=prior['state']:
@@ -2071,9 +2426,9 @@ class BrockJourney(ParcelJourney):
             self._prior_witnesses = prior.get('witnesses') or {}
             self._resume_at = self._resume_index(prior)
             if self._resume_at >= len(PHASE_NAMES):
-                self._stored_segment = 'brock'
+                self._stored_segment = PHASE_NAMES[-1]
                 self._stored_complete = True
-                self.summary.update(route_complete=True, segment='brock', acceptance='Brock saved state continued across actual owned process restart')
+                self.summary.update(route_complete=True, segment=PHASE_NAMES[-1], acceptance='Brock saved state continued across actual owned process restart')
                 self.write_receipt()
                 return
             self.segment_run(new_game=False, booted=True)

@@ -530,6 +530,10 @@ def run(client, scenario, evidence_dir, build_evidence=None, prior_receipt=None,
         from tools.harness.field_rope_journey import run as run_rope
         return run_rope(client, scenario, evidence_dir, build_evidence=build_evidence, capture_dir=capture_dir)
     if config.get("name") in {"brock-natural", "brock-continue", "brock-source-supplementary"}:
+        if config.get("name") == "brock-continue" and config.get("segment") == "brock":
+            from tools.harness.cerulean_journey import cerulean_resume, run_segment
+            if cerulean_resume(prior_receipt):
+                return run_segment(client, scenario, evidence_dir, build_evidence, prior_receipt, capture_dir)
         from tools.harness.brock_journey import run as run_brock
         return run_brock(client, scenario, evidence_dir, build_evidence, prior_receipt, capture_dir)
     if config.get("name") in {"parcel-natural", "parcel-full-bag-supplementary", "parcel-visibility-checkpoint-supplementary"}:
