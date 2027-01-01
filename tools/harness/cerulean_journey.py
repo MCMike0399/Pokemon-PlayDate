@@ -3564,14 +3564,34 @@ class CeruleanJourney(BrockJourney):
         if self.config.get("segment") == "brock" and here:
             if getattr(self, "_route_blocks", None) is None and getattr(self, "source_trainers", None):
                 self._block_trainers()
+            later = [site for site in needed if site.get("zone_id") != here]
+            # Opening every tree makes a shorter path step on one. The left
+            # corridor is already past the gym trees, so that cut is optional
+            # and its far side is another trainer's sight.
+            if later and self._opens_route(later, target_id, goal):
+                return later[0]
             local = [site for site in self._east_sites()
                      if site["zone_id"] == here and not self._site_is_open(site)]
-            later = [site for site in needed if site.get("zone_id") != here]
             for site in local:
                 if self._walk_uses_site(site, later, target_id, goal):
                     return site
         on_map = [site for site in needed if site.get("zone_id") == here]
         return on_map[0] if on_map else needed[0]
+
+    def _opens_route(self, sites, target_id, goal):
+        snapshot = self._collision_snapshot(sites)
+        for site in sites:
+            self._write_site(site, "after")
+        try:
+            try:
+                self.route_portal(target_id, goal)
+            except ProtocolError as error:
+                if self._path_error(error):
+                    return False
+                raise
+            return True
+        finally:
+            self._restore_snapshot(snapshot)
 
     def _walk_uses_site(self, site, later, target_id, goal):
         """True when opening this tree puts it on the sight-blocked route.

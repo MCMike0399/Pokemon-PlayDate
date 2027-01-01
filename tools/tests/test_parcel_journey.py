@@ -3486,6 +3486,18 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertFalse(any(north._site_is_open(site) for site in north._east_sites()
                              if site["zone_id"] == "pokered:CELADON_GYM"
                              or (site["tx"], site["ty"]) == (35, 32)))
+        # One step west of that tree, the door is already open. The south
+        # tree is only on the all-open shortcut, and its far tile is sight.
+        past = driver("pokered:CELADON_GYM", (2, 4))
+        past.source_trainers = gym_rows
+        past.state["npcs"] = door.state["npcs"]
+        past.state["session"]["flags"]["trainers"] = dict(
+            north.state["session"]["flags"]["trainers"])
+        past._block_trainers()
+        past_needed = past._east_needed_sites("pokered:CELADON_POKECENTER")
+        past_cut = past._cut_site_for_walk(past_needed, "pokered:CELADON_POKECENTER", None)
+        self.assertEqual((past_cut["zone_id"], past_cut["tx"], past_cut["ty"]),
+                         ("pokered:CELADON_CITY", 35, 32))
         tunnel = models["pokered:ROCK_TUNNEL_B1F"]
         warps = {event["source_index"]: (event["x"], event["y"]) for event in tunnel.events["warps"]}
         north = driver("pokered:ROCK_TUNNEL_B1F", warps[1])
