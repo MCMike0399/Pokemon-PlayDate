@@ -3356,7 +3356,6 @@ class BrockSegmentTests(unittest.TestCase):
     def test_east_road_skips_saffron_and_cuts_the_gym_tree(self):
         import json
         from pathlib import Path
-        from tools.harness.brock_journey import SegmentYield
         from tools.harness.cerulean_journey import (
             CELADON_SIDE, EAST_CORRIDOR, CeruleanJourney, east_trainer_row, east_zone_overlap,
             nearest_center_name,
@@ -3498,8 +3497,7 @@ class BrockSegmentTests(unittest.TestCase):
         opener._east_needed_sites = lambda *args: [site]
         cut = []
         opener._cut_east_site = lambda chosen: cut.append(chosen)
-        with self.assertRaises(SegmentYield):
-            opener._open_east_tree_toward("pokered:CELADON_GYM")
+        opener._open_east_tree_toward("pokered:CELADON_GYM")
         self.assertEqual(cut, [site])
 
     def test_erika_phase_saves_at_the_door_before_the_battle(self):

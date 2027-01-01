@@ -2885,10 +2885,8 @@ class CeruleanJourney(BrockJourney):
             return
         if self._vermilion_tree_gap(target_id, goal):
             self._cut_vermilion_tree()
-            # The gym door and the Route 9 tree are separate slices.
-            if (self.config.get("segment") == "brock" and getattr(self, "_celadon_ready", False)
-                    and self._east_needed_sites(target_id, goal)):
-                raise SegmentYield()
+            # Continue reloads the source map bed, so a save in this alcove
+            # puts the tree back and the next slice cuts it again. Walk through.
 
     def _cut_user(self):
         party = self.party()
@@ -3335,8 +3333,7 @@ class CeruleanJourney(BrockJourney):
         if not needed:
             return
         self._cut_east_site(needed[0])
-        if self.config.get("segment") == "brock":
-            raise SegmentYield()
+        # Same as the Vermilion tree: saving beside the open tile reloads it.
 
     def _cut_east_site(self, site):
         """Cut one authored tree and keep the slice on that map."""
