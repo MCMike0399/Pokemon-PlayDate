@@ -1292,14 +1292,14 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertEqual(PHASE_NAMES[route + 1], 'forest-approach')
         self.assertEqual(LEGACY_SEGMENTS['forest'], 'forest-approach')
         self.assertNotIn('forest', PHASE_NAMES)
-        for name in ('route2-capture', 'forest-approach', 'forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr', 'brock', 'route3-2', 'misty', 'surge', 'erika'):
-            if name == 'erika':
+        for name in ('route2-capture', 'forest-approach', 'forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr', 'brock', 'route3-2', 'misty', 'surge', 'erika', 'koga'):
+            if name == 'koga':
                 self.assertNotIn(name, SLICE_ENDS)
             else:
                 self.assertIn(name, SLICE_ENDS)
         self.assertNotIn('parcel-received', SLICE_ENDS)
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('brock') + 1], 'route3-2')
-        self.assertEqual(PHASE_NAMES[-1], 'erika')
+        self.assertEqual(PHASE_NAMES[-1], 'koga')
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('misty') + 1], 'bill')
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('surge') + 1], 'route9')
         base = {'schema': 1, 'kind': 'brock-saved', 'build_id': 'b', 'session_id': 's', 'state': {'zone_id': 'x'}}
@@ -1320,7 +1320,7 @@ class BrockSegmentTests(unittest.TestCase):
             self.assertEqual(journey._resume_index({'segment': 'route3-2', 'segment_complete': False}), PHASE_NAMES.index('route3-2'))
             self.assertEqual(journey._resume_index({'segment': 'misty', 'segment_complete': True}), PHASE_NAMES.index('bill'))
             self.assertEqual(journey._resume_index({'segment': 'surge', 'segment_complete': True}), PHASE_NAMES.index('route9'))
-            self.assertEqual(journey._resume_index({'segment': 'erika', 'segment_complete': True}), len(PHASE_NAMES))
+            self.assertEqual(journey._resume_index({'segment': 'erika', 'segment_complete': True}), PHASE_NAMES.index('game-corner'))
             ran = []
             saved = {}
             journey._resume_at = 0
@@ -2444,14 +2444,18 @@ class BrockSegmentTests(unittest.TestCase):
             'vermilion-center', 'vermilion-mart', 'ss-anne', 'teach-cut', 'surge-prep', 'surge',
             'route9', 'rock-tunnel', 'lavender', 'celadon-road', 'celadon-center',
             'celadon-mart', 'erika-prep', 'erika',
+            'game-corner', 'hideout-key', 'hideout-giovanni', 'hideout-exit',
+            'tower-rival', 'tower-ghost', 'tower-flute',
+            'snorlax', 'fuchsia-road', 'safari', 'strength', 'koga-prep', 'koga',
         )
         indexes = [PHASE_NAMES.index(name) for name in order]
         self.assertEqual(indexes, sorted(indexes))
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('brock') + 1], 'route3-2')
-        self.assertEqual(PHASE_NAMES[-1], 'erika')
+        self.assertEqual(PHASE_NAMES[-1], 'koga')
         self.assertIn('misty', SLICE_ENDS)
         self.assertIn('surge', SLICE_ENDS)
-        self.assertNotIn('erika', SLICE_ENDS)
+        self.assertIn('erika', SLICE_ENDS)
+        self.assertNotIn('koga', SLICE_ENDS)
         self.assertNotIn('nugget-rival', PHASE_NAMES)
         for name in order[:-1]:
             self.assertIn(name, SLICE_ENDS)
@@ -2461,6 +2465,8 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertTrue(packet_keys_ok({**base, 'segment': 'surge-prep', 'segment_complete': False}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'route9', 'segment_complete': False}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'erika', 'segment_complete': True}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'game-corner', 'segment_complete': False}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'koga', 'segment_complete': True}))
         self.assertFalse(packet_keys_ok({**base, 'segment': 'nugget-rival'}))
 
     def _badge_party(self):

@@ -120,6 +120,24 @@ CELADON_SIDE = {
     "pokered:CELADON_CHIEF_HOUSE", "pokered:GAME_CORNER", "pokered:GAME_CORNER_PRIZE_ROOM",
     "pokered:CELADON_HOTEL",
 }
+# Hideout floors heal at Celadon. Game Corner stays on CELADON_SIDE.
+HIDEOUT_SIDE = {
+    "pokered:ROCKET_HIDEOUT_B1F", "pokered:ROCKET_HIDEOUT_B2F",
+    "pokered:ROCKET_HIDEOUT_B3F", "pokered:ROCKET_HIDEOUT_B4F",
+    "pokered:ROCKET_HIDEOUT_ELEVATOR",
+}
+# The eastern road still uses Lavender. Fuchsia city is the next side.
+ROAD_SIDE = {
+    "pokered:ROUTE_12", "pokered:ROUTE_12_GATE_1F", "pokered:ROUTE_12_GATE_2F",
+    "pokered:ROUTE_13", "pokered:ROUTE_14", "pokered:ROUTE_15",
+    "pokered:ROUTE_15_GATE_1F", "pokered:ROUTE_15_GATE_2F",
+}
+FUCHSIA_SIDE = {
+    "pokered:FUCHSIA_CITY", "pokered:FUCHSIA_POKECENTER", "pokered:FUCHSIA_MART",
+    "pokered:FUCHSIA_GYM", "pokered:WARDENS_HOUSE", "pokered:FUCHSIA_GOOD_ROD_HOUSE",
+    "pokered:SAFARI_ZONE_GATE", "pokered:SAFARI_ZONE_CENTER", "pokered:SAFARI_ZONE_EAST",
+    "pokered:SAFARI_ZONE_NORTH", "pokered:SAFARI_ZONE_WEST", "pokered:SAFARI_ZONE_SECRET_HOUSE",
+}
 # The east walk. SS Anne, Diglett's Cave, Route 11, and the Saffron gates are
 # closer than Rock Tunnel, so a full Kanto search fills the 2048-node budget
 # and spends the slice clock before the first step. The mart elevator and the
@@ -169,6 +187,17 @@ EAST_TRAINER_MAPS = frozenset({
     "pokered:ROCK_TUNNEL_B1F", "pokered:ROUTE_8", "pokered:ROUTE_7",
     "pokered:LAVENDER_TOWN", "pokered:CELADON_CITY", "pokered:CELADON_GYM",
 })
+# Hideout, the tower, the eastern road, and Koga. The tower rival is not a
+# content-cache row; the story package builds that team from the starter.
+FUCHSIA_TRAINER_MAPS = frozenset({
+    "pokered:GAME_CORNER",
+    "pokered:ROCKET_HIDEOUT_B1F", "pokered:ROCKET_HIDEOUT_B2F",
+    "pokered:ROCKET_HIDEOUT_B3F", "pokered:ROCKET_HIDEOUT_B4F",
+    "pokered:POKEMON_TOWER_3F", "pokered:POKEMON_TOWER_4F", "pokered:POKEMON_TOWER_5F",
+    "pokered:POKEMON_TOWER_6F", "pokered:POKEMON_TOWER_7F",
+    "pokered:ROUTE_12", "pokered:ROUTE_13", "pokered:ROUTE_14", "pokered:ROUTE_15",
+    "pokered:FUCHSIA_GYM",
+})
 GUARD_DRINK_FLAG = "pokered:wStatusFlags1:BIT_GAVE_SAFFRON_GUARDS_DRINK"
 GUARD_DRINKS = ("freshWater", "sodaPop", "lemonade")
 DARK_TUNNELS = ("pokered:ROCK_TUNNEL_1F", "pokered:ROCK_TUNNEL_B1F")
@@ -182,6 +211,9 @@ REPEL_STOCK = 5
 ANNE_RIVAL = sid("SS_ANNE_2F", 2)
 SURGE = sid("VERMILION_GYM", 1)
 ERIKA = sid("CELADON_GYM", 1)
+KOGA = sid("FUCHSIA_GYM", 1)
+TOWER_RIVAL = sid("POKEMON_TOWER_2F", 1)
+GIOVANNI = sid("ROCKET_HIDEOUT_B4F", 1)
 # B1F Jr. Trainer with Oddish and Bulbasaur. Her sight is the only way through.
 GRASS_WALL = sid("ROCK_TUNNEL_B1F", 6)
 CAPTAIN = sid("SS_ANNE_CAPTAINS_ROOM", 1)
@@ -430,6 +462,9 @@ SPECIES_TYPES = {
     "bulbasaur": ("grass", "poison"), "ivysaur": ("grass", "poison"),
     "exeggcute": ("grass", "psychic"),
     "spearow": ("normal", "flying"), "fearow": ("normal", "flying"),
+    "koffing": ("poison",), "weezing": ("poison",), "muk": ("poison",), "arbok": ("poison",),
+    "sandslash": ("ground",),
+    "kadabra": ("psychic",), "drowzee": ("psychic",), "hypno": ("psychic",),
 }
 SPECIES_FAMILY = {
     "bellsprout": ("bellsprout", "weepinbell", "victreebel"),
@@ -468,6 +503,8 @@ GYM_MOVES = {
     "bite": {"type": "dark", "category": "physical", "power": 60, "accuracy": 100, "pp": 25},
     "waterGun": {"type": "water", "category": "special", "power": 40, "accuracy": 100, "pp": 25},
     "bubble": {"type": "water", "category": "special", "power": 20, "accuracy": 100, "pp": 30},
+    "surf": {"type": "water", "category": "special", "power": 95, "accuracy": 100, "pp": 15},
+    "strength": {"type": "normal", "category": "physical", "power": 80, "accuracy": 100, "pp": 15},
     "bubbleBeam": {"type": "water", "category": "special", "power": 65, "accuracy": 100, "pp": 20},
     "vineWhip": {"type": "grass", "category": "physical", "power": 35, "accuracy": 100, "pp": 15},
     "wrap": {"type": "normal", "category": "physical", "power": 15, "accuracy": 90, "pp": 20},
@@ -505,6 +542,23 @@ GYM_MOVES = {
     "furyAttack": {"type": "normal", "category": "physical", "power": 15, "accuracy": 85, "pp": 20},
     "hypnosis": {"type": "psychic", "category": "status", "power": 0, "accuracy": 60, "pp": 20},
     "reflect": {"type": "psychic", "category": "status", "power": 0, "accuracy": 0, "pp": 20},
+    "pound": {"type": "normal", "category": "physical", "power": 40, "accuracy": 100, "pp": 35},
+    "disable": {"type": "normal", "category": "status", "power": 0, "accuracy": 100, "pp": 20},
+    "headbutt": {"type": "normal", "category": "physical", "power": 70, "accuracy": 100, "pp": 15},
+    "poisonSting": {"type": "poison", "category": "physical", "power": 15, "accuracy": 100, "pp": 35},
+    "psybeam": {"type": "psychic", "category": "special", "power": 65, "accuracy": 100, "pp": 20},
+    "confusion": {"type": "psychic", "category": "special", "power": 50, "accuracy": 100, "pp": 25},
+    "psychic": {"type": "psychic", "category": "special", "power": 90, "accuracy": 100, "pp": 10},
+    "teleport": {"type": "psychic", "category": "status", "power": 0, "accuracy": 0, "pp": 20},
+    "recover": {"type": "normal", "category": "status", "power": 0, "accuracy": 0, "pp": 10},
+    "minimize": {"type": "normal", "category": "status", "power": 0, "accuracy": 0, "pp": 20},
+    "smokescreen": {"type": "normal", "category": "status", "power": 0, "accuracy": 100, "pp": 20},
+    "smog": {"type": "poison", "category": "special", "power": 20, "accuracy": 70, "pp": 20},
+    "sludge": {"type": "poison", "category": "special", "power": 65, "accuracy": 100, "pp": 20},
+    "poisonGas": {"type": "poison", "category": "status", "power": 0, "accuracy": 80, "pp": 40},
+    "selfDestruct": {"type": "normal", "category": "physical", "power": 200, "accuracy": 100, "pp": 5},
+    "toxic": {"type": "poison", "category": "status", "power": 0, "accuracy": 90, "pp": 10},
+    "glare": {"type": "normal", "category": "status", "power": 0, "accuracy": 90, "pp": 30},
 }
 # Pokered learnsets, not the B2W2 strings. writeThird puts Thunderbolt in
 # Raichu's third slot (lone skip 2, party index 3). Voltorb learns Selfdestruct
@@ -573,6 +627,60 @@ ERIKA_TRAINERS = (
         {"species": "vileplume", "level": 29, "moves": ("petalDance", "poisonPowder", "megaDrain", "sleepPowder")},
     )},
 )
+# Fuchsia overlay. Set only while party_koga_plan runs, then cleared.
+KOGA_BASES = {
+    "koffing": {"hp": 40, "atk": 65, "def": 95, "spa": 60, "spd": 45, "spe": 35},
+    "weezing": {"hp": 65, "atk": 90, "def": 120, "spa": 85, "spd": 70, "spe": 60},
+    "muk": {"hp": 105, "atk": 105, "def": 75, "spa": 65, "spd": 100, "spe": 50},
+    "arbok": {"hp": 60, "atk": 85, "def": 69, "spa": 65, "spd": 79, "spe": 80},
+    "sandslash": {"hp": 75, "atk": 100, "def": 110, "spa": 45, "spd": 55, "spe": 65},
+    "kadabra": {"hp": 40, "atk": 35, "def": 30, "spa": 120, "spd": 70, "spe": 105},
+    "drowzee": {"hp": 60, "atk": 48, "def": 45, "spa": 43, "spd": 90, "spe": 42},
+    "hypno": {"hp": 85, "atk": 73, "def": 70, "spa": 73, "spd": 115, "spe": 67},
+}
+# Pokered learnsets. Koga is layers 1 and 3. writeThird puts Toxic in Weezing's
+# third slot (gym leader 5, lone skip 3, party index 4). Jugglers and Tamers
+# are layer 1. Selfdestruct is scored as a repeatable 200-power hit.
+KOGA_TRAINERS = (
+    {"name": "juggler", "layers": (1,), "foes": (
+        {"species": "hypno", "level": 38, "moves": ("confusion", "headbutt", "poisonGas", "psychic")},
+    )},
+    {"name": "juggler-2", "layers": (1,), "foes": (
+        {"species": "drowzee", "level": 31, "moves": ("disable", "confusion", "headbutt", "poisonGas")},
+        {"species": "drowzee", "level": 31, "moves": ("disable", "confusion", "headbutt", "poisonGas")},
+        {"species": "kadabra", "level": 31, "moves": ("confusion", "disable", "psybeam", "recover")},
+        {"species": "drowzee", "level": 31, "moves": ("disable", "confusion", "headbutt", "poisonGas")},
+    )},
+    {"name": "juggler-3", "layers": (1,), "foes": (
+        {"species": "drowzee", "level": 34, "moves": ("confusion", "headbutt", "poisonGas", "psychic")},
+        {"species": "kadabra", "level": 34, "moves": ("confusion", "disable", "psybeam", "recover")},
+    )},
+    {"name": "tamer", "layers": (1,), "foes": (
+        {"species": "sandslash", "level": 34, "moves": ("scratch", "sandAttack", "slash", "poisonSting")},
+        {"species": "arbok", "level": 34, "moves": ("leer", "poisonSting", "bite", "glare")},
+    )},
+    {"name": "tamer-2", "layers": (1,), "foes": (
+        {"species": "arbok", "level": 33, "moves": ("leer", "poisonSting", "bite", "glare")},
+        {"species": "sandslash", "level": 33, "moves": ("scratch", "sandAttack", "slash", "poisonSting")},
+        {"species": "arbok", "level": 33, "moves": ("leer", "poisonSting", "bite", "glare")},
+    )},
+    {"name": "juggler-4", "layers": (1,), "foes": (
+        {"species": "drowzee", "level": 34, "moves": ("confusion", "headbutt", "poisonGas", "psychic")},
+        {"species": "hypno", "level": 34, "moves": ("disable", "confusion", "headbutt", "poisonGas")},
+    )},
+    {"name": "koga", "layers": (1, 3), "foes": (
+        {"species": "koffing", "level": 37, "moves": ("tackle", "smog", "sludge", "smokescreen")},
+        {"species": "muk", "level": 39, "moves": ("disable", "poisonGas", "minimize", "sludge")},
+        {"species": "koffing", "level": 37, "moves": ("tackle", "smog", "sludge", "smokescreen")},
+        {"species": "weezing", "level": 43, "moves": ("smog", "sludge", "toxic", "selfDestruct")},
+    )},
+)
+KOGA_NOTES = {
+    "potions": False,
+    "accuracy": "a move under accuracy 100 is scored as a hit",
+    "selfdestruct": "scored as a repeatable 200-power hit",
+}
+_BASE_OVERLAY = {}
 HM_SLOTS = ("cut", "fly", "surf", "strength", "flash")
 SQUIRTLE_LINE = ("squirtle", "wartortle", "blastoise")
 
@@ -622,8 +730,8 @@ def type_matchup(move_type, defend_types):
 
 
 def _species_bases(species):
-    bases = (SPECIES_BASES.get(species) or GYM_BASES.get(species) or SURGE_BASES.get(species)
-             or ERIKA_BASES.get(species))
+    bases = (_BASE_OVERLAY.get(species) or SPECIES_BASES.get(species) or GYM_BASES.get(species)
+             or SURGE_BASES.get(species) or ERIKA_BASES.get(species))
     if bases is None:
         raise ProtocolError("gym table has no bases for " + str(species))
     return bases
@@ -1099,6 +1207,66 @@ def party_erika_plan(party):
     return plan
 
 
+def _first_koga_level(mon):
+    """Smallest level at or above the current one that clears Koga's gym."""
+    start = mon["level"]
+    for level in range(start, 41):
+        line = _line_at(mon, level, trainers=KOGA_TRAINERS, assume_hit=True)
+        if line["ready"]:
+            return line
+    return None
+
+
+def party_koga_plan(party):
+    """90% table for this party against Koga and every Fuchsia gym trainer.
+
+    The live call is after Surf and Strength are taught. Current moves only.
+    No Potion stalling and no crits. A speed tie lets the foe move first.
+    Moves under accuracy 100 are scored as hits. Selfdestruct is one 200-power
+    hit with no faint rule. Every party line is scored, including Spearow.
+    """
+    if not isinstance(party, list) or not party:
+        raise ProtocolError("koga plan requires the party")
+    previous = dict(_BASE_OVERLAY)
+    _BASE_OVERLAY.clear()
+    _BASE_OVERLAY.update(KOGA_BASES)
+    try:
+        lines = []
+        for index, mon in enumerate(party, 1):
+            line = _line_at(mon, mon["level"], trainers=KOGA_TRAINERS, assume_hit=True)
+            line["party_index"] = index
+            lines.append(line)
+        ready = [line for line in lines if line["ready"]]
+        if ready:
+            chosen = max(ready, key=lambda line: (line["minimum_rate"], -line["party_index"]))
+            return {
+                "ready": True, "lead": chosen["species"], "level": chosen["level"],
+                "minimum_rate": chosen["minimum_rate"], "lines": lines,
+                "battles": chosen["battles"], **KOGA_NOTES,
+            }
+        best = None
+        for index, mon in enumerate(party, 1):
+            found = _first_koga_level(mon)
+            if found is None or found["level"] <= mon["level"]:
+                continue
+            gap = found["level"] - mon["level"]
+            rank = (gap, found["level"], index)
+            if best is None or rank < best[0]:
+                best = (rank, mon["species"], found["level"], found["minimum_rate"], found["battles"])
+        if best is None:
+            raise ProtocolError(
+                "no party line through level 40 wins 90% of Koga's gym without a Potion")
+        _, species, level, rate, battles = best
+        return {
+            "ready": False, "lead": species, "level": level, "minimum_rate": rate,
+            "grind_species": species, "grind_level": level, "lines": lines,
+            "battles": battles, **KOGA_NOTES,
+        }
+    finally:
+        _BASE_OVERLAY.clear()
+        _BASE_OVERLAY.update(previous)
+
+
 # Measured 76ad733e process 0003 snapshots, not neutral trainer IVs.
 # Oddish def 32 / Bulbasaur def 33. A neutral Bulbasaur would be easier.
 TUNNEL_GRASS_FOES = (
@@ -1244,6 +1412,22 @@ def celadon_mart_stock(text):
     stock = re.findall(r'"(\w+)"', listed.group(1))
     if not stock or any(item not in prices or prices[item] <= 0 for item in stock):
         raise ProtocolError("Celadon 2F clerk price is missing")
+    return stock, {item: prices[item] for item in stock}
+
+
+def mart_clerk_stock(text, key):
+    """One clerk list and its prices from items.lua. The table uses bracket keys."""
+    if not isinstance(text, str) or not isinstance(key, str) or key not in text:
+        raise ProtocolError("mart stock is missing from items.lua: " + str(key))
+    prices = {}
+    for name, price in re.findall(r'\n\s+(\w+) = \{[^}]*\["price"\] = (\d+)', text):
+        prices[name] = int(price)
+    listed = re.search(re.escape(key) + r" = \{([^}]+)\}", text)
+    if listed is None:
+        raise ProtocolError("mart clerk stock is missing from items.lua: " + key)
+    stock = re.findall(r'"(\w+)"', listed.group(1))
+    if not stock or any(item not in prices or prices[item] <= 0 for item in stock):
+        raise ProtocolError("mart clerk price is missing: " + key)
     return stock, {item: prices[item] for item in stock}
 
 
@@ -1700,12 +1884,19 @@ def nearest_center_name(zone_id):
         return "LavenderPokecenter"
     if zone_id in CELADON_SIDE:
         return "CeladonPokecenter"
+    if zone_id in HIDEOUT_SIDE:
+        return "CeladonPokecenter"
+    if zone_id in ROAD_SIDE:
+        return "LavenderPokecenter"
+    if zone_id in FUCHSIA_SIDE:
+        return "FuchsiaPokecenter"
     raise ProtocolError("no Pokémon Center on this side of the route: " + str(zone_id))
 
 
 def east_zone_overlap():
     """Map ids claimed by two Centers. Empty when the east roads are disjoint."""
-    sides = (MOON_SIDE, CERULEAN_SIDE, VERMILION_SIDE, ROCK_TUNNEL_SIDE, LAVENDER_SIDE, CELADON_SIDE)
+    sides = (MOON_SIDE, CERULEAN_SIDE, VERMILION_SIDE, ROCK_TUNNEL_SIDE, LAVENDER_SIDE,
+             CELADON_SIDE, HIDEOUT_SIDE, ROAD_SIDE, FUCHSIA_SIDE)
     overlap = set()
     for index, left in enumerate(sides):
         for right in sides[index + 1:]:
@@ -2006,6 +2197,19 @@ class CeruleanJourney(BrockJourney):
             "celadon-mart": self._phase_celadon_mart,
             "erika-prep": self._phase_erika_prep,
             "erika": self._phase_erika,
+            "game-corner": self._phase_game_corner,
+            "hideout-key": self._phase_hideout_key,
+            "hideout-giovanni": self._phase_hideout_giovanni,
+            "hideout-exit": self._phase_hideout_exit,
+            "tower-rival": self._phase_tower_rival,
+            "tower-ghost": self._phase_tower_ghost,
+            "tower-flute": self._phase_tower_flute,
+            "snorlax": self._phase_snorlax,
+            "fuchsia-road": self._phase_fuchsia_road,
+            "safari": self._phase_safari,
+            "strength": self._phase_strength,
+            "koga-prep": self._phase_koga_prep,
+            "koga": self._phase_koga,
         }.get(name)
         if method is None:
             raise ProtocolError("unknown Brock segment phase: " + str(name))
@@ -2566,6 +2770,11 @@ class CeruleanJourney(BrockJourney):
         is left alone.
         """
         if not getattr(self, "_celadon_ready", False):
+            return None
+        # Koga's table can name Diglett or Spearow. That lead stays in front.
+        # A planned water lead still moves the Squirtle line up.
+        planned = getattr(self, "_planned_lead", None)
+        if planned and planned not in SQUIRTLE_LINE:
             return None
         party = self.party()
         if not party or party[0].get("species") in SQUIRTLE_LINE:
@@ -4331,6 +4540,34 @@ class CeruleanJourney(BrockJourney):
     def advance_event(self, stop_phase=None):
         # Called by the small root Brock drain hook. Everything else stays with
         # the reviewed bounded battle/dialog/learning/evolution implementation.
+        # Safari, the elevator, and field travel answer before the story-choice
+        # return. A Fly destination menu is not on this route.
+        self._note_safari_battle()
+        root = self.state.get("root")
+        if root == "safariPassage":
+            return self._advance_safari_passage()
+        if root == "safariBattle":
+            return self._advance_safari_battle()
+        if root == "fieldTravel":
+            return self._advance_field_travel()
+        if root == "event" and lookup(self.state, "event.menu.active") is True:
+            phase = lookup(self.state, "event.phase")
+            options = sequence(lookup(self.state, "event.menu.options"), "event menu options")
+            if phase in {"hideout-floor", "silph-floor"}:
+                choice = getattr(self, "floor_choice", None)
+                if choice is None or options.count(choice) != 1:
+                    raise ProtocolError("unplanned actual elevator menu: " + str(options))
+                self.select("event.menu.selected", options.index(choice) + 1)
+                self.send("press a")
+                return True
+            event_id = lookup(self.state, "event.id")
+            choice = getattr(self, "event_choices", {}).get(event_id)
+            if choice is not None:
+                if options.count(choice) != 1:
+                    raise ProtocolError("source service menu differs: " + str(event_id) + ": " + str(options))
+                self.select("event.menu.selected", options.index(choice) + 1)
+                self.send("press a")
+                return True
         # The roof machine is celadon-menu, not the YES/NO story choice.
         if self.state.get("root") == "event" and lookup(self.state, "event.phase") == "celadon-menu":
             options = sequence(lookup(self.state, "event.menu.options"), "Celadon menu options")
@@ -4367,6 +4604,9 @@ class CeruleanJourney(BrockJourney):
         return self.project_warp(self.model(), event)
 
     def project_warp(self, model, event):
+        landing = self._project_hideout_lift(model, event)
+        if landing is not None:
+            return landing
         if event.get("id") in getattr(model, "descriptor", {}).get("non_triggering_warps", {}):
             raise ProtocolError("non-triggering source declaration is not a transition")
         if not hasattr(model, "descriptor"):
@@ -4422,9 +4662,17 @@ class CeruleanJourney(BrockJourney):
         start = (self.state["zone_id"], self.position())
         self._route_itinerary = None
         self._route_goal_origin = None
-        # Only the east road answers an east goal. Other rooms stay unexpanded.
-        corridor = (getattr(self, "_celadon_ready", False) and target_id in EAST_CORRIDOR
-                    and start[0] in EAST_CORRIDOR)
+        # A leg that names both ends searches only that leg. Unioning it with
+        # the east road blows the 2048-node cap. An empty extra keeps today's
+        # east-road search. A start outside the leg falls through to that road.
+        extra = getattr(self, "_corridor_extra", None) or set()
+        if extra and start[0] in extra and target_id in extra:
+            bounded = extra
+        elif (getattr(self, "_celadon_ready", False) and target_id in EAST_CORRIDOR
+              and start[0] in EAST_CORRIDOR):
+            bounded = EAST_CORRIDOR
+        else:
+            bounded = None
         queue, best, serial = [(0, 0, start, [])], {start: 0}, 0
         while queue and len(best) <= 2048:
             cost, _, node, itinerary = heapq.heappop(queue)
@@ -4466,13 +4714,13 @@ class CeruleanJourney(BrockJourney):
                     pass
             for point, kind, detail in self.portals(model):
                 try:
-                    if corridor:
+                    if bounded is not None:
                         if kind == "warp":
                             destination = self.project_warp(model, detail)
                         else:
                             destination = detail[1]
                         if (not isinstance(destination, tuple) or len(destination) != 2
-                                or destination[0] not in EAST_CORRIDOR):
+                                or destination[0] not in bounded):
                             continue
                         path = model.path(origin, {point}, occupied, {point})
                     else:
@@ -4573,6 +4821,15 @@ class CeruleanJourney(BrockJourney):
             self.summary["source_receipts"].append(copy.deepcopy(outcome))
 
     def flee(self):
+        # The Scope ghost and the Route 12 Snorlax are scripted wilds. Ordinary
+        # wilds still run. Brock's battle records the win; this class's battle
+        # requires a trainer receipt.
+        expected = getattr(self, "scripted_wild", None)
+        enemy = lookup(self.state, "battle.enemy")
+        if (expected and isinstance(enemy, dict)
+                and enemy.get("species") == expected.get("species")
+                and enemy.get("level") == expected.get("level")):
+            return BrockJourney.battle(self, "source-" + expected["species"], expected="win")
         if self.stage != "cerulean":
             return super().flee()
         before_money = self.inventory()["money"]
@@ -4778,12 +5035,14 @@ class CeruleanJourney(BrockJourney):
             return preferred
         if getattr(self, "_route_blocks", None) is None and getattr(self, "source_trainers", None):
             self._block_trainers()
-        names = (preferred,) + tuple(
-            name for name in (
-                "VermilionPokecenter", "CeruleanPokecenter", "MtMoonPokecenter",
-                "RockTunnelPokecenter", "LavenderPokecenter", "CeladonPokecenter",
-            )
-            if name != preferred)
+        # A set leg names one Center. Falling through to Vermilion searches
+        # maps the leg deliberately left out.
+        extra = getattr(self, "_corridor_extra", None) or set()
+        fallback = () if extra else (
+            "VermilionPokecenter", "CeruleanPokecenter", "MtMoonPokecenter",
+            "RockTunnelPokecenter", "LavenderPokecenter", "CeladonPokecenter",
+        )
+        names = (preferred,) + tuple(name for name in fallback if name != preferred)
         failure = None
         for name in names:
             zone = self.zone(name)
@@ -5203,3 +5462,7 @@ def run(client, scenario, evidence, build_evidence=None, prior_receipt=None, cap
     journey.summary.update(ok=True, journey_outcome="complete", last_snapshot=journey.state)
     atomic_json(Path(evidence) / "journey-summary.json", journey.summary)
     return journey.summary
+
+
+from tools.harness.fuchsia_journey import install as _install_fuchsia
+_install_fuchsia(CeruleanJourney)
