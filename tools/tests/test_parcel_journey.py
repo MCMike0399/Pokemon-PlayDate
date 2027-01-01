@@ -3725,12 +3725,25 @@ class BrockSegmentTests(unittest.TestCase):
         outside.zone = lambda name: "pokered:CELADON_GYM" if name == "CeladonGym" else "pokered:CELADON_CITY"
         outside._ensure_celadon = lambda: None
         outside.defeated = lambda trainer: False
+        outside.prepare_lead = lambda: False
         walked = []
         outside._clear_path = lambda name: walked.append(name)
         outside.fight = lambda trainer: (_ for _ in ()).throw(AssertionError("battle started"))
         with self.assertRaises(SegmentYield):
             outside._phase_erika()
         self.assertEqual(walked, ["CeladonGym"])
+        hurt = CeruleanJourney.__new__(CeruleanJourney)
+        hurt.config = {"segment": "brock"}
+        hurt.state = {"zone_id": "pokered:CELADON_CITY"}
+        hurt.zone = outside.zone
+        hurt._ensure_celadon = lambda: None
+        hurt.defeated = lambda trainer: False
+        hurt.prepare_lead = lambda: True
+        returned = []
+        hurt._clear_path = lambda name: returned.append(name)
+        with self.assertRaises(SegmentYield):
+            hurt._phase_erika()
+        self.assertEqual(returned, [])
 
     def test_beaten_anne_rival_leaves_the_captain_door(self):
         import tempfile

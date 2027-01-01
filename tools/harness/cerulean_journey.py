@@ -4184,6 +4184,11 @@ class CeruleanJourney(BrockJourney):
             self._require_rainbow_badge()
             self.checkpoint("celadon-erika-badge-tm21")
             return
+        # A gym fight that leaves the lead under 70% walks out to the Center.
+        # The city tree reseals on that save. The next slice is outside, and
+        # returning to the gym first cuts the tree the other way.
+        if self.config.get("segment") == "brock" and self.prepare_lead():
+            raise SegmentYield()
         if self.state.get("zone_id") != self.zone("CeladonGym"):
             self._clear_path("CeladonGym")
             if self.config.get("segment") == "brock":
