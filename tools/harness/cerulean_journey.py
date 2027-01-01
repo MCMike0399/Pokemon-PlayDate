@@ -1624,6 +1624,12 @@ class CeruleanJourney(BrockJourney):
                   if isinstance(row, dict) and isinstance(row.get("id"), str)]
         defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
         fought = []
+        # The Vermilion tree is collision, not a trainer. Planning may cross
+        # it; the walk seals it again and Cut opens the real tile.
+        tree_model, tree_cell = None, None
+        if self._vermilion_tree_gap(target_id, goal):
+            tree_model, tree_cell = self._vermilion_tree_cell()
+            tree_model.collision[tree_cell[1]][tree_cell[0]] = 0
         try:
             # One sight-free route names the maps that can block it. Searching
             # every Kanto trainer spends the slice clock before the first Rocket.
@@ -1662,6 +1668,8 @@ class CeruleanJourney(BrockJourney):
                 fought.append(best[1])
             raise ProtocolError("required-fight plan did not reach the goal")
         finally:
+            if tree_model is not None:
+                tree_model.collision[tree_cell[1]][tree_cell[0]] = 1
             self._block_trainers()
 
     def _reach_cost(self, target_id, goal=None):
@@ -2330,8 +2338,130 @@ class CeruleanJourney(BrockJourney):
             species=species,
             grass_maps=("DiglettsCave", "Route11") if cave else None)
 
-    def _apply_vermilion_world(self):
-        value = self.observe("vermilion-world")
+    def _vermilion_cut_ready(self):
+        sites = (getattr(self, "vermilion", None) or {}).get("cut_sites")
+        return self.config.get("segment") == "brock" and isinstance(sites, list) and bool(sites)
+
+    def _vermilion_tree_cell(self):
+        """Padded city cell the authored Vermilion Cut target stands on."""
+        site = self.vermilion["cut_sites"][0]
+        target = site["targets"][0]
+        model = self.models[self.zone("VermilionCity")]
+        return model, (target["x"] + model.padding, target["y"])
+
+    def _seal_vermilion_tree(self):
+        """Put the authored tree back. Leaving the city reloads that solid tile."""
+        model, cell = self._vermilion_tree_cell()
+        model.collision[cell[1]][cell[0]] = 1
+
+    def _sync_vermilion_tree(self):
+        if self.state.get("zone_id") == self.zone("VermilionCity"):
+            return
+        if getattr(self, "_vermilion_tree_open", False):
+            self._seal_vermilion_tree()
+            self._vermilion_tree_open = False
+
+    def _sight_free_reaches(self, target_id, goal=None):
+        roster = [row for row in self.source_trainers.values()
+                  if isinstance(row, dict) and isinstance(row.get("id"), str)]
+        saved = getattr(self, "_route_blocks", None)
+        try:
+            self._route_blocks = route_blocks(
+                self.models, roster, {row["id"] for row in roster}, self._floor_objects())
+            return self._reach_cost(target_id, goal) is not None
+        finally:
+            self._route_blocks = saved
+
+    def _vermilion_tree_gap(self, target_id, goal=None):
+        """True when only the Vermilion Cut tree stands between here and target.
+
+        A city reload restores the source tree, so an open host cell from an
+        earlier visit is sealed again once we have left Vermilion City.
+        """
+        if not self._vermilion_cut_ready():
+            return False
+        self._sync_vermilion_tree()
+        if getattr(self, "_vermilion_tree_open", False):
+            return False
+        self._seal_vermilion_tree()
+        if self._sight_free_reaches(target_id, goal):
+            return False
+        model, cell = self._vermilion_tree_cell()
+        model.collision[cell[1]][cell[0]] = 0
+        try:
+            return self._sight_free_reaches(target_id, goal)
+        finally:
+            model.collision[cell[1]][cell[0]] = 1
+
+    def _open_vermilion_tree_toward(self, target_id, goal=None):
+        if getattr(self, "_cutting_tree", False):
+            return
+        if self._vermilion_tree_gap(target_id, goal):
+            self._cut_vermilion_tree()
+
+    def _cut_user(self):
+        party = self.party()
+        index = next((i for i, mon in enumerate(party, 1)
+                      if mon.get("species") == "bellsprout" and "cut" in (mon.get("moves") or [])), None)
+        if index is None:
+            index = next((i for i, mon in enumerate(party, 1)
+                          if "cut" in (mon.get("moves") or [])), None)
+        if index is None:
+            raise ProtocolError("Vermilion tree blocks the path and no owned mon knows Cut")
+        return index
+
+    def _field_cut_vermilion(self):
+        """Cut the authored Vermilion tree, then trust the live collision grid."""
+        index = self._cut_user()
+        self.travel(self.zone("VermilionCity"))
+        _model, cell = self._vermilion_tree_cell()
+        self.navigate(set(self.model().approaches(cell)))
+        direction = next((name for name, (dx, dy) in DIRECTIONS.items()
+                          if (self.position()[0] + dx, self.position()[1] + dy) == cell), None)
+        if direction is None:
+            raise ProtocolError("no actual adjacent tree pose")
+        self.face(direction)
+        self.send("press b")
+        self.pause_option("POKEMON")
+        self.send("press a")
+        self.require(root="party")
+        self.select("party_ui.selected", index)
+        self.send("press a")
+        options = sequence(lookup(self.state, "party_ui.menu.options"), "actual field actions")
+        if options.count("CUT") != 1:
+            raise ProtocolError("actual party field menu lacks CUT")
+        self.select("party_ui.menu.selected", options.index("CUT") + 1)
+        self.send("press a")
+        self.require(root="fieldMove", **{"field_move.phase": "confirm"})
+        self.select("field_move.menu.selected", 2)
+        self.send("press a")
+        self.require(**{"field_move.phase": "announce"})
+        count = getattr(self, "_vermilion_cuts", 0) + 1
+        self._vermilion_cuts = count
+        self.checkpoint("vermilion-field-cut-announce-" + str(count))
+        self.send("press a", "record vermilion-cut-effect-" + str(count) + " 12")
+        self.require(root="overworld", **{"field_move.lastResult.ok": True})
+        observed = self.observe("vermilion-world")
+        site = self.vermilion["cut_sites"][0]
+        padding = self.model().padding
+        cut_cells = [{"x": row["x"] + padding, "y": row["y"], "key": row["after"]} for row in site["cells"]]
+        by_position = {(row["x"], row["y"]): row["key"] for row in observed.get("cells") or []}
+        if any(by_position.get((row["x"], row["y"])) != row["key"] for row in cut_cells):
+            raise ProtocolError("actual Cut source block differs from declared replacement")
+        self._apply_vermilion_world(observed)
+        self.checkpoint("vermilion-field-cut-tree-" + str(count))
+
+    def _cut_vermilion_tree(self):
+        self._cutting_tree = True
+        try:
+            self._field_cut_vermilion()
+            self._vermilion_tree_open = True
+        finally:
+            self._cutting_tree = False
+
+    def _apply_vermilion_world(self, value=None):
+        if value is None:
+            value = self.observe("vermilion-world")
         if value.get("zone_id") != self.state.get("zone_id"):
             raise ProtocolError("world observation belongs to another map")
         model = self.model()
@@ -2590,6 +2720,7 @@ class CeruleanJourney(BrockJourney):
             goal = {goal}
         if self.config.get("segment") == "brock" and getattr(self, "_route_blocks", None) is None:
             self._block_trainers()
+        self._open_vermilion_tree_toward(target_id, goal)
         for _ in range(self.config.get("max_transitions", 64)):
             try:
                 engaged = getattr(self, "_engaging", None)

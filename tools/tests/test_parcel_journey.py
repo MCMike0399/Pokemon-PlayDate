@@ -3091,6 +3091,50 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertNotIn((5, 5), lane)
         self.assertNotIn((37, 31), lane)
 
+    def test_diglett_cave_reaches_the_gym_through_the_cut_tree(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from tools.harness.brock_journey import ProtocolError
+        from tools.harness.cerulean_journey import CeruleanJourney
+        repo = Path(__file__).resolve().parents[2]
+        models, manifest, compact = self._kanto_models()
+        vermilion = json.loads((repo / "Source/dev/vermilionJourney.json").read_text())
+        journey = CeruleanJourney.for_segment(
+            None, tempfile.mkdtemp(), {"name": "brock-continue", "segment": "brock"})
+        journey.models = models
+        journey.map_manifest = manifest
+        journey.doors = compact["door_tiles"]
+        journey.source_trainers = {}
+        journey.vermilion = vermilion
+        journey.state = {
+            "zone_id": "pokered:DIGLETTS_CAVE",
+            "player": {"x": 36, "y": 31, "facing": "down"},
+            "npcs": [],
+            "session": {"flags": {"trainers": {}, "quest": {}}},
+        }
+        city, cell = journey._vermilion_tree_cell()
+        self.assertEqual(cell, (15, 18))
+        self.assertEqual(city.collision[cell[1]][cell[0]], 1)
+        with self.assertRaisesRegex(ProtocolError, "no bounded staged source route"):
+            journey.route_portal("pokered:VERMILION_GYM")
+        center = journey.route_portal("pokered:VERMILION_POKECENTER")
+        self.assertEqual(center[0], (37, 31))
+        self.assertIn("pokered:DIGLETTS_CAVE_ROUTE_11", journey._route_zones)
+        self.assertNotIn("pokered:DIGLETTS_CAVE_ROUTE_2", journey._route_zones)
+        self.assertTrue(journey._vermilion_tree_gap("pokered:VERMILION_GYM"))
+        self.assertFalse(journey._vermilion_tree_gap("pokered:VERMILION_POKECENTER"))
+        self.assertEqual(city.collision[cell[1]][cell[0]], 1)
+        self.assertEqual(journey._required_fights("pokered:VERMILION_GYM"), [])
+        self.assertEqual(city.collision[cell[1]][cell[0]], 1)
+        city.collision[cell[1]][cell[0]] = 0
+        portal = journey.route_portal("pokered:VERMILION_GYM")
+        self.assertEqual(portal[0], (37, 31))
+        self.assertEqual(portal[3][0], "pokered:DIGLETTS_CAVE_ROUTE_11")
+        self.assertIn("pokered:VERMILION_GYM", journey._route_zones)
+        self.assertNotIn("pokered:DIGLETTS_CAVE_ROUTE_2", journey._route_zones)
+        self.assertNotIn("pokered:ROUTE_2", journey._route_zones)
+
     def test_beaten_anne_rival_leaves_the_captain_door(self):
         import tempfile
         from tools.harness.brock_journey import ProtocolError
