@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1897,
+    "pure-host": 1899,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1298,6 +1298,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_packages_record_keeps_untalked_pewter_on_event_art": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_pewter_center_saves_after_the_heal_and_before_the_houses": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_planned_yield_waits_for_simulator_shutdown_before_sigkill": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_poisoned_lead_uses_the_antidote_before_the_fight": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_preparation_and_each_trainer_save_in_separate_slices": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_rate_drops_a_collapsed_teardown_sample_and_never_publishes_zero": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_ready_wartortle_skips_the_grind": "pure-host",
@@ -1305,6 +1306,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_route24_entrances_have_no_grass_lane_outside_sight": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_route24_from_cerulean_plans_the_bridge_then_reaches_grass": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_route2_south_plans_through_the_forest_gates_to_pewter": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_route6_pidgey_spends_water_gun_when_tackle_cannot_finish": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_route_blocks_skip_rival_rows_without_a_tile": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_same_build_continue_accepts_a_new_session_and_refuses_a_different_build": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_segment_fight_cap_stops_at_six_or_sixty_percent": "pure-host",

@@ -2720,15 +2720,25 @@ class CeruleanJourney(BrockJourney):
         if type(active) is not int or not 1 <= active <= len(party):
             active = 1
         mon = party[active - 1]
+        # A Potion does not cure poison. The bag antidote does, which is the
+        # same field cure the early route already uses. Status that remains
+        # walks to the Center even when HP is already at 70%.
+        if mon.get("status") in {"poison", "badPoison"} and self.quantity("antidote") > 0:
+            self.medicine("antidote")
+            mon = self.party()[active - 1]
         choice = field_heal_choice(mon["hp"], mon["maxHP"], self.quantity("potion"))
-        if choice is None:
-            return False
-        if choice[0] == "potion":
+        if choice is not None and choice[0] == "potion":
             for _ in range(choice[1]):
                 self.medicine("potion")
             mon = self.party()[active - 1]
             if not lead_ready(mon["hp"], mon["maxHP"]):
                 raise ProtocolError("field potion left the lead under 70%")
+            if mon.get("status") in (None, "none") or mon.get("hp", 0) <= 0:
+                return False
+            choice = ("center",)
+        elif choice is None and mon.get("status") not in (None, "none") and mon.get("hp", 0) > 0:
+            choice = ("center",)
+        if choice is None:
             return False
         self._healing = True
         try:

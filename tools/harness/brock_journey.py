@@ -448,7 +448,7 @@ def choose_battle_medicine(mon, inventory):
     return None
 
 
-def choose_move(moves,level=None):
+def choose_move(moves,level=None,enemy_hp=None):
     moves=sequence(moves,'battle.legal_moves');indices=set();ranked=[]
     for move in moves:
         if not isinstance(move,dict)or type(move.get('index'))is not int:raise ProtocolError('actual legal move descriptor required')
@@ -458,12 +458,15 @@ def choose_move(moves,level=None):
     best=max(ranked,key=lambda x:x[:2])
     if best[0]<=0:return None
     # A ghost is immune to Normal. Keep the last Fire PP for that, and spend
-    # Slash or Strength on anything those moves can still hit.
+    # Slash or Strength on anything those moves can still hit. Spend the
+    # reserve when only it can finish the Pokemon that is out: Tackle that
+    # leaves a Pidgey standing costs another poison tick.
     if best[2].get('pp',99)<=8:
         abundant=[row for row in ranked if row[0]>0 and row[2].get('pp',0)>=10 and row[2]['index']!=best[2]['index']]
         if abundant:
             alt=max(abundant,key=lambda row:row[:2])
-            if alt[0]*2>=best[0]:return alt[2]
+            finishing=type(enemy_hp) is int and enemy_hp>0 and best[0]>=enemy_hp>alt[0]
+            if not finishing and alt[0]*2>=best[0]:return alt[2]
     return best[2]
 
 
@@ -1116,7 +1119,7 @@ class BrockJourney(ParcelJourney):
                     if self.training_mode=='capture'and self.capture_pending:
                         damaging=[move for move in legal if move_score(move,battle['player']['level'])>0]
                         selected=min(damaging,key=lambda move:(move_score(move,battle['player']['level']),move['index']))if damaging else None
-                    else:selected=choose_move(legal,battle['player']['level'])
+                    else:selected=choose_move(legal,battle['player']['level'],(battle.get('enemy') or {}).get('hp'))
                     if selected is None and not legal:
                         # No PP left. Cancel the move list; FIGHT uses Struggle.
                         self._force_struggle=True

@@ -2848,6 +2848,64 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertIsNone(battle_potion_for_knockout(player, bag, {"attackerSide": "player", "lastDamage": 40}))
         self.assertIsNone(battle_potion_for_knockout(player, {"quantities": {"potion": 0}}, enemy))
 
+    def test_route6_pidgey_spends_water_gun_when_tackle_cannot_finish(self):
+        """The live Wartortle at the Route 6 save. Water Gun has 8 PP, so the
+        reserve used to spend Tackle. Tackle leaves a 41 HP Pidgey standing.
+        """
+        from tools.harness.brock_journey import choose_move
+        moves = [
+            {"key": "tackle", "index": 1, "pp": 21, "power": 50, "category": "physical",
+             "effectiveness": 1, "stab": 1, "attack": 46, "defense": 18, "accuracy": 100,
+             "effective_accuracy": 100, "effective_power": 50},
+            {"key": "bite", "index": 2, "pp": 7, "power": 60, "category": "physical",
+             "effectiveness": 1, "stab": 1, "attack": 46, "defense": 18, "accuracy": 100,
+             "effective_accuracy": 100, "effective_power": 60},
+            {"key": "bubble", "index": 3, "pp": 28, "power": 20, "category": "special",
+             "effectiveness": 1, "stab": 1.5, "attack": 46, "defense": 18, "accuracy": 100,
+             "effective_accuracy": 100, "effective_power": 20},
+            {"key": "waterGun", "index": 4, "pp": 8, "power": 40, "category": "special",
+             "effectiveness": 1, "stab": 1.5, "attack": 46, "defense": 18, "accuracy": 100,
+             "effective_accuracy": 100, "effective_power": 40},
+        ]
+        self.assertEqual(choose_move(moves, 28, 41)["key"], "waterGun")
+        # Both can finish the wounded Pidgey, so Water Gun stays in reserve.
+        self.assertEqual(choose_move(moves, 28, 11)["key"], "tackle")
+        # No enemy HP keeps the old reserve. A ghost still sees Normal score 0.
+        self.assertEqual(choose_move(moves, 28)["key"], "tackle")
+
+    def test_poisoned_lead_uses_the_antidote_before_the_fight(self):
+        import tempfile
+        from tools.harness.cerulean_journey import CeruleanJourney
+        driver = CeruleanJourney.for_segment(
+            None, tempfile.mkdtemp(), {"name": "brock-continue", "segment": "brock"})
+        party = [{"hp": 32, "maxHP": 80, "species": "wartortle", "status": "poison"}]
+        bag = {"antidote": 1, "potion": 6}
+        driver.state = {"zone_id": "pokered:ROUTE_6", "session": {"party": {"active": 1}}}
+        driver.party = lambda: party
+        driver.quantity = lambda item: bag.get(item, 0)
+        used = []
+
+        def medicine(item):
+            used.append(item)
+            bag[item] -= 1
+            if item == "antidote":
+                party[0]["status"] = "none"
+            elif item == "potion":
+                party[0]["hp"] = min(party[0]["maxHP"], party[0]["hp"] + 20)
+
+        driver.medicine = medicine
+        driver.heal_here = lambda name: used.append("center")
+        self.assertFalse(driver.prepare_lead())
+        self.assertEqual(used, ["antidote", "potion", "potion"])
+        self.assertEqual(party[0]["hp"], 72)
+        self.assertEqual(party[0]["status"], "none")
+        # No antidote, and HP is already at 70%. Poison still walks to Vermilion.
+        party[0] = {"hp": 72, "maxHP": 80, "species": "wartortle", "status": "poison"}
+        bag["antidote"] = 0
+        used.clear()
+        self.assertTrue(driver.prepare_lead())
+        self.assertEqual(used, ["center"])
+
     def test_wounded_mt_moon_lead_detours_to_the_center(self):
         import tempfile
         from tools.harness.cerulean_journey import (
