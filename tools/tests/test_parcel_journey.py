@@ -3502,6 +3502,27 @@ class BrockSegmentTests(unittest.TestCase):
         with self.assertRaises(SegmentYield):
             opener._open_east_tree_toward("pokered:CELADON_GYM")
         self.assertEqual(cut, [site])
+        lead = CeruleanJourney.__new__(CeruleanJourney)
+        lead._celadon_ready = True
+        roster = [
+            {"species": "diglett", "hp": 37},
+            {"species": "wartortle", "hp": 85},
+        ]
+        lead.party = lambda: roster
+        swapped = []
+        lead._lead_species = lambda species: swapped.append(species)
+        lead._lead_past_surge()
+        self.assertEqual(swapped, ["wartortle"])
+        roster[:] = [{"species": "wartortle", "hp": 85}]
+        lead._lead_past_surge()
+        self.assertEqual(swapped, ["wartortle"])
+        lead._celadon_ready = False
+        roster[:] = [
+            {"species": "diglett", "hp": 37},
+            {"species": "wartortle", "hp": 85},
+        ]
+        lead._lead_past_surge()
+        self.assertEqual(swapped, ["wartortle"])
 
     def test_erika_phase_saves_at_the_door_before_the_battle(self):
         from tools.harness.brock_journey import SegmentYield

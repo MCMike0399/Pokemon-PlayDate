@@ -2374,6 +2374,24 @@ class CeruleanJourney(BrockJourney):
             self.field_swap(matches[0], 1)
         return self.party()[0]
 
+    def _lead_past_surge(self):
+        """Surge left Diglett in front. Water clears the east grass trainers.
+
+        A four-mon grass fight on Diglett held the slice open until the memory
+        cap. Wartortle stays in front once he is there, so Erika's own lead
+        is left alone.
+        """
+        if not getattr(self, "_celadon_ready", False):
+            return None
+        party = self.party()
+        if not party or party[0].get("species") in SQUIRTLE_LINE:
+            return None
+        match = next((mon for mon in party
+                      if mon.get("species") in SQUIRTLE_LINE and mon.get("hp", 0) > 0), None)
+        if match is None:
+            return None
+        return self._lead_species(match["species"])
+
     def _phase_bellsprout_grind(self):
         # A line that already clears Jr, the swimmer, and Misty does not grind.
         plan = self._party_plan()
@@ -4198,6 +4216,8 @@ class CeruleanJourney(BrockJourney):
             goals = set(model.approaches((event["x"], event["y"])))
         # Heal before the sight walk is marked, so the Center path is an
         # ordinary route and does not stop on this trainer's door.
+        if engaging:
+            self._lead_past_surge()
         if engaging and self.prepare_lead():
             raise SegmentYield()
         if engaging:
