@@ -1,8 +1,9 @@
 """Surf from Pallet Town down Route 21 onto Cinnabar.
 
-Used while Route 20's west sea is a separate component from the Route 19 sea.
-Fly to the authored Pallet arrival when the party has Fly and the Thunder Badge.
-Otherwise the walk starts on Route 1's south edge, the outdoor connection into Pallet.
+This is the alternative when Seafoam was skipped or already finished. The
+default after the boulder puzzle is the Route 20 west door. Fly to the authored
+Pallet arrival when the party has Fly and the Thunder Badge. Otherwise the walk
+starts on Route 1's south edge, the outdoor connection into Pallet.
 """
 from tools.harness.late_sea import (
     CONNECTION_LINE, DIRS, ProtocolError, land_surface, load_json, phase_entry, phase_exit,
@@ -61,9 +62,10 @@ def _component_of(comps, cell):
 
 def route21_sea():
     """Component sizes for Pallet water, Route 21, and the Cinnabar landing edge."""
-    maps, tilesets, _pairs, blocked = _load(["PalletTown", "Route21", "CinnabarIsland"])
+    maps, tilesets, _pairs, _blocked = _load(["PalletTown", "Route21", "CinnabarIsland"])
     pallet, route, cin = maps["PalletTown"], maps["Route21"], maps["CinnabarIsland"]
-    comps = {name: _components(maps[name], tilesets, blocked[name]) for name in maps}
+    # Count every surf tile. A swimmer stands on the sea; the walk still goes around them.
+    comps = {name: _components(maps[name], tilesets, set()) for name in maps}
     entered = []
     for x in range(pallet.width):
         y = pallet.height - 1

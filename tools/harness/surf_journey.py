@@ -1,15 +1,17 @@
-"""Surf from Fuchsia to the Route 20 Seafoam door, and the missing Cinnabar link.
+"""Surf from Fuchsia to Seafoam, then west through the cave to Cinnabar.
 
-Coordinates come from the map JSON and sourceMaps.connection. A path onto
-Cinnabar is not invented when the west sea does not touch the east sea.
-While that search finds no path, the late route uses Route 21 instead.
+Blocks $18 and $19 seal Route 20's east sea from the west sea, in this Source
+and in pokered. The crossing is the Seafoam cave. After the boulder puzzle,
+the west 1F door opens onto the sea that sourceMaps.connection sends to
+Cinnabar. Route 21 is the alternative when that cave was skipped or already
+finished, not a replacement for a broken coast.
 """
 from collections import deque
 
 from tools.harness.late_sea import (
-    CONNECTION_LINE, DIRS, ProtocolError, connection_target, land_surface, load_index,
-    load_map, pair_blocked, phase_entry, phase_exit, project_connection, require_field_move,
-    surf_surface, water_rules, drive,
+    COAST_LINE, CONNECTION_LINE, DIRS, ProtocolError, coast_tables, connection_target,
+    land_surface, load_index, load_map, pair_blocked, phase_entry, phase_exit,
+    project_connection, require_field_move, surf_surface, warp_arrival, water_rules, drive,
 )
 
 
@@ -173,41 +175,31 @@ def plan_surf():
     }
 
 
-_ROUTE20_REPORT = None
+def select_cinnabar_phase(seafoam="crossing"):
+    """Route 20 after the cave. Route 21 only when Seafoam was skipped or already done."""
+    if seafoam == "crossing":
+        return "route20-cinnabar"
+    if seafoam in ("skipped", "done"):
+        return "route21-cinnabar"
+    raise ProtocolError(
+        "Seafoam choice for the Cinnabar route is crossing, skipped, or done (" + str(seafoam) + ")"
+    )
 
 
-def route20_split_report():
-    """Cached search. Split means no walk or surf reaches Cinnabar land."""
-    global _ROUTE20_REPORT
-    if _ROUTE20_REPORT is not None:
-        return _ROUTE20_REPORT
-    names = ["FuchsiaCity", "Route19", "Route20", "CinnabarIsland"]
-    maps, tilesets, pairs, blocked = _load(names)
-    starts = _fuchsia_starts(maps, blocked)
-    cin = maps["CinnabarIsland"]
-    goals = set()
-    for x in range(cin.width):
-        for y in range(cin.height):
-            if land_surface(cin.terrain(x, y)):
-                goals.add(("CinnabarIsland", x, y))
-    found, prev = _shortest(maps, blocked, tilesets, pairs, starts, goals, set(names))
-    if found is not None:
-        _ROUTE20_REPORT = {
-            "split": False,
-            "plan": {"phase": "route20-cinnabar", "steps": _unwind(prev, found), "exit": found},
-            "message": None,
-        }
-        return _ROUTE20_REPORT
-    route = maps["Route20"]
-    surf_cells = []
-    for y in range(route.height):
-        for x in range(route.width):
-            if (x, y) in blocked["Route20"]:
+def selected_cinnabar_name():
+    return select_cinnabar_phase("crossing")
+
+
+def _surf_components(data, tilesets, occupied):
+    cells = []
+    for y in range(data.height):
+        for x in range(data.width):
+            if (x, y) in occupied:
                 continue
-            if surf_surface(route.terrain(x, y), route.tileset, tilesets):
-                surf_cells.append((x, y))
-    components = []
-    remaining = set(surf_cells)
+            if surf_surface(data.terrain(x, y), data.tileset, tilesets):
+                cells.append((x, y))
+    remaining = set(cells)
+    comps = []
     while remaining:
         start = min(remaining)
         queue = [start]
@@ -221,89 +213,183 @@ def route20_split_report():
                     remaining.remove(nxt)
                     comp.add(nxt)
                     queue.append(nxt)
-        components.append(comp)
+        comps.append(comp)
+    return comps
 
-    def component_of(cell):
-        for comp in components:
-            if cell in comp:
-                return comp
-        return set()
 
-    island = {
-        (warp["x"], warp["y"])
-        for warp in route.warps
-        if (warp.get("destination") or {}).get("map") == "SEAFOAM_ISLANDS_1F"
-    }
-    land = set()
-    queue = list(island)
+def _land_pocket(data, seed):
+    pocket = set()
+    queue = [seed]
     while queue:
         cell = queue.pop()
-        if cell in land:
+        if cell in pocket:
             continue
         x, y = cell
-        if not (0 <= x < route.width and 0 <= y < route.height) or not land_surface(route.terrain(x, y)):
+        if not (0 <= x < data.width and 0 <= y < data.height):
             continue
-        land.add(cell)
+        if not land_surface(data.terrain(x, y)):
+            continue
+        pocket.add(cell)
         for dx, dy in DIRS.values():
             queue.append((x + dx, y + dy))
-    legal = []
+    return pocket
+
+
+def _west_sea(route, cin, tilesets, occupied):
+    """The surf component that contains every legal x=0 step onto Cinnabar."""
+    components = _surf_components(route, tilesets, occupied)
+    west = None
     for y in range(route.height):
-        if not surf_surface(route.terrain(0, y), route.tileset, tilesets):
+        if (0, y) in occupied or not surf_surface(route.terrain(0, y), route.tileset, tilesets):
             continue
         projected = project_connection(route, 0, y, "left", cin)
         if projected is None or not land_surface(cin.terrain(*projected)):
             continue
-        legal.append((y, projected, len(component_of((0, y)))))
-    touching = set()
-    for x, y in land:
-        for dx, dy in DIRS.values():
-            nxt = (x + dx, y + dy)
-            if any(nxt in comp for comp in components):
-                touching.add(nxt)
-    east_size = len(component_of(next(iter(touching)))) if touching else 0
-    west_sizes = sorted({size for _y, _cell, size in legal})
-    route19_edge = set()
-    for y in range(route.height):
-        x = route.width - 1
-        if not surf_surface(route.terrain(x, y), route.tileset, tilesets):
+        if cin.collision[projected[1]][projected[0]] != 0:
             continue
-        if project_connection(route, x, y, "right", maps["Route19"]) is None:
+        comp = next(item for item in components if (0, y) in item)
+        if west is not None and west is not comp:
+            raise ProtocolError(
+                "Route 20's Cinnabar edge sits on more than one surf component ("
+                + CONNECTION_LINE + ")"
+            )
+        west = comp
+    if west is None:
+        raise ProtocolError(
+            "Route 20 has no surf cell on x=0 that sourceMaps.connection lands on Cinnabar ("
+            + CONNECTION_LINE + ", Source/data/zCoast/Route20.json)"
+        )
+    return west
+
+
+def _west_door(route, west):
+    doors = []
+    for index, warp in enumerate(route.warps, 1):
+        dest = warp.get("destination") or {}
+        if dest.get("map") != "SEAFOAM_ISLANDS_1F":
             continue
-        route19_edge.add(len(component_of((x, y))))
-    message = (
-        "Route 20 has no walk or surf path onto Cinnabar Island. "
-        "Source/data/zCoast/Route20.json west connection is implemented by "
-        + CONNECTION_LINE + " (target CINNABAR_ISLAND, adjustment 0). "
-        "Surf components: " + str(sorted(len(comp) for comp in components)) + ". "
-        "The Seafoam island land has " + str(len(land)) + " cells including doors "
-        + str(sorted(island & land)) + " and touches a surf component of " + str(east_size)
-        + " cells. Route 19 enters surf components of size " + str(sorted(route19_edge))
-        + ". Legal Cinnabar land arrivals sit on a west-edge component of size "
-        + str(west_sizes) + ". Pokered map maps/Route20.blk is the coast this phase will not invent."
-    )
-    _ROUTE20_REPORT = {"split": True, "plan": None, "message": message}
-    return _ROUTE20_REPORT
+        pocket = _land_pocket(route, (warp["x"], warp["y"]))
+        touches = False
+        for x, y in pocket:
+            for dx, dy in DIRS.values():
+                if (x + dx, y + dy) in west:
+                    touches = True
+        if touches:
+            doors.append((index, warp, pocket))
+    if len(doors) != 1:
+        raise ProtocolError(
+            "Route 20 has " + str(len(doors)) + " Seafoam doors on the west sea ("
+            + CONNECTION_LINE + ", Source/data/zCoast/Route20.json)"
+        )
+    return doors[0]
 
 
-def route20_west_is_split():
-    return bool(route20_split_report()["split"])
+def _cave_presses(leg):
+    commands = []
+    for item in leg:
+        if item["kind"] != "walk":
+            continue
+        for step in item["steps"]:
+            commands.append("press " + step["direction"])
+            commands.append("wait 4")
+    return commands
 
 
-def select_cinnabar_phase(split):
-    if split:
-        return "route21-cinnabar"
-    return "route20-cinnabar"
+_CINNABAR_PLAN = None
 
 
-def selected_cinnabar_name():
-    return select_cinnabar_phase(route20_west_is_split())
+def _plan_cinnabar():
+    """Leave the solved cave by the west door, then surf to Cinnabar land."""
+    from tools.harness.seafoam_journey import FLOORS, _leg, plan_seafoam
+    foam = plan_seafoam()
+    last = foam["visits"][-1]
+    origin = (last["map"], last["end"][0], last["end"][1])
+    index = load_index()
+    floors = {name: load_map(name, index) for name in FLOORS}
+    names = ["Route20", "CinnabarIsland"]
+    maps, tilesets, pairs, blocked = _load(names)
+    route, cin = maps["Route20"], maps["CinnabarIsland"]
+    west = _west_sea(route, cin, tilesets, blocked["Route20"])
+    door_index, door, pocket = _west_door(route, west)
+    exits = []
+    for warp in floors["SeafoamIslands1F"].warps:
+        dest = warp.get("destination") or {}
+        if dest.get("kind") != "last_outdoor_map" or dest.get("warp_index") != door_index:
+            continue
+        goal = ("SeafoamIslands1F", warp["x"], warp["y"])
+        leg = _leg(floors, coast_tables(), foam["flags"], {}, origin, goal)
+        exits.append({
+            "x": warp["x"], "y": warp["y"], "warp": warp["id"], "length": len(leg), "leg": leg,
+        })
+    if not exits:
+        raise ProtocolError(
+            "Seafoam 1F has no last_outdoor_map warp back to " + door["id"]
+            + " (" + COAST_LINE + ")"
+        )
+    chosen = min(exits, key=lambda item: (item["length"], item["x"], item["y"]))
+    for item in exits:
+        item["chosen"] = item is chosen
+    arrival = warp_arrival(route, door)
+    if (arrival[0], arrival[1]) not in pocket:
+        raise ProtocolError(
+            "Route 20 west door arrival is off its land pocket (" + CONNECTION_LINE + ")"
+        )
+    goals = set()
+    for y in range(cin.height):
+        for x in range(cin.width):
+            if (x, y) in blocked["CinnabarIsland"] or cin.collision[y][x] != 0:
+                continue
+            if land_surface(cin.terrain(x, y)):
+                goals.add(("CinnabarIsland", x, y))
+    start = ("Route20", arrival[0], arrival[1], "walking")
+    found, prev = _shortest(maps, blocked, tilesets, pairs, [start], goals, set(names))
+    if found is None:
+        raise ProtocolError(
+            "the Seafoam west door does not reach Cinnabar land on its surf component of "
+            + str(len(west)) + " cells (" + door["id"] + ", " + CONNECTION_LINE + ")"
+        )
+    steps = _unwind(prev, found)
+    for step in steps:
+        if step["mode"] == "surfing" and (step["map"] != "Route20" or (step["x"], step["y"]) not in west):
+            raise ProtocolError(
+                "the west surf leaves the Seafoam door's component (" + CONNECTION_LINE + ")"
+            )
+    published = []
+    for item in exits:
+        published.append({
+            "x": item["x"], "y": item["y"], "warp": item["warp"],
+            "length": item["length"], "chosen": item["chosen"],
+        })
+    return {
+        "phase": "route20-cinnabar",
+        "seafoam_end": {"map": origin[0], "x": origin[1], "y": origin[2]},
+        "west_door": {
+            "id": door["id"],
+            "index": door_index,
+            "x": door["x"],
+            "y": door["y"],
+            "component_size": len(west),
+        },
+        "indoor_exit": {
+            "map": "SeafoamIslands1F",
+            "x": chosen["x"],
+            "y": chosen["y"],
+            "warp": chosen["warp"],
+        },
+        "exits": published,
+        "cave": chosen["leg"],
+        "cave_commands": _cave_presses(chosen["leg"]),
+        "entry": {"map": "Route20", "x": arrival[0], "y": arrival[1], "mode": "walking"},
+        "exit": {"map": found[0], "x": found[1], "y": found[2], "mode": found[3]},
+        "steps": steps,
+    }
 
 
 def plan_cinnabar():
-    report = route20_split_report()
-    if report["split"]:
-        raise ProtocolError(report["message"])
-    return report["plan"]
+    global _CINNABAR_PLAN
+    if _CINNABAR_PLAN is None:
+        _CINNABAR_PLAN = _plan_cinnabar()
+    return _CINNABAR_PLAN
 
 
 def _commands(plan, user):
@@ -354,13 +440,18 @@ class _CinnabarPhase:
     def script(self, party, flags):
         user = require_field_move(party, flags, "surf")
         plan = self.plan()
-        return {"plan": plan, "commands": _commands(plan, user), "user": user}
+        commands = list(plan["cave_commands"])
+        commands.extend(_commands(plan, user))
+        return {"plan": plan, "commands": commands, "user": user}
 
     def play(self, journey):
         journey.checkpoint(phase_entry(self.name))
         flags = {"BADGE_SOUL": journey.flag("BADGE_SOUL"), "BADGE_RAINBOW": journey.flag("BADGE_RAINBOW")}
         produced = self.script(journey.party(), flags)
         drive(journey, produced["commands"])
+        journey.summary.setdefault("late_sea", []).append({
+            "phase": self.name, "user": produced["user"], "exit": produced["plan"]["exit"],
+        })
         journey.checkpoint(phase_exit(self.name))
 
 

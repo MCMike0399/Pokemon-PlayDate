@@ -60,10 +60,21 @@ def phase_exit(name):
     return name + EXIT_SUFFIX
 
 
-def active_late_phases():
-    """Order after Erika. Route 21 replaces Route 20 while that west sea is split."""
-    from tools.harness.surf_journey import selected_cinnabar_name
-    return ("surf-route19", "seafoam-strength", selected_cinnabar_name(), "victory-road")
+def active_late_phases(seafoam="crossing"):
+    """Order after Erika.
+
+    Route 20 is the cave crossing onto the Cinnabar sea. Route 21 is the
+    alternative when Seafoam was skipped or already finished.
+    """
+    from tools.harness.surf_journey import select_cinnabar_phase
+    return ("surf-route19", "seafoam-strength", select_cinnabar_phase(seafoam), "victory-road")
+
+
+def _phases_for_segment(name):
+    """A stored Route 21 receipt resumes on the alternative order."""
+    if name == "route21-cinnabar":
+        return active_late_phases("skipped")
+    return active_late_phases()
 
 
 def _require_phase(name):
@@ -620,7 +631,7 @@ def late_handoff(prior):
     from tools.harness.brock_journey import LEGACY_SEGMENTS, PHASE_NAMES
     name = LEGACY_SEGMENTS.get(prior.get("segment"), prior.get("segment"))
     complete = prior.get("segment_complete") is True
-    phases = active_late_phases()
+    phases = _phases_for_segment(name)
     if name in phases:
         index = phases.index(name)
         if not complete:
@@ -647,7 +658,7 @@ def install():
     original_continue = BrockJourney.continue_saved
 
     def names():
-        return set(original_names()).union(active_late_phases())
+        return set(original_names()).union(active_late_phases()).union(active_late_phases("skipped"))
 
     def continue_saved(self, prior):
         if self.config.get("segment") != "brock":
@@ -799,21 +810,8 @@ def drive(journey, commands):
 
 
 def gaps():
-    """Source differences the phases do not paper over. fails_phase is the cinnabar route only."""
+    """Source differences the phases do not paper over. fails_phase stops that phase."""
     return [
-        {
-            "id": "route20-west-sea",
-            "fails_phase": True,
-            "phase": "route20-cinnabar",
-            "source": "Source/data/zCoast/Route20.json",
-            "also": CONNECTION_LINE,
-            "pokered": "maps/Route20.blk and scripts/Route20.asm",
-            "impact": (
-                "The west-sea surf component, including the x=0 edge that sourceMaps.connection "
-                "sends to Cinnabar, does not touch the east sea reached from Route 19 or the island "
-                "land that holds the Seafoam doors. Route 20 to Cinnabar has no walk or surf path."
-            ),
-        },
         {
             "id": "victory-road-2f-boulder-toggle",
             "fails_phase": False,
