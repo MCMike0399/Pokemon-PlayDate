@@ -3603,6 +3603,10 @@ class CeruleanJourney(BrockJourney):
     def _phase_rock_tunnel(self):
         self._ensure_celadon()
         self._note_flash()
+        # Route 9 saves on arrival, before the nurse. The next slice is this
+        # phase, still inside the Center, with the party that walked here.
+        if self.state.get("zone_id") == self.zone("RockTunnelPokecenter"):
+            self.heal_here("RockTunnelPokecenter")
         if self._past_tunnel():
             self.heal_here("LavenderPokecenter")
             return
@@ -4015,7 +4019,10 @@ class CeruleanJourney(BrockJourney):
                 occupied = self.occupied() if node == start else set()
             if zone == target_id:
                 try:
-                    extra = len(model.path(origin, goal, occupied)) if goal is not None else 0
+                    # The walker keeps every other warp as a wall. A tunnel
+                    # door is the goal, so that one tile has to be enterable.
+                    allow = set(goal) & model.warps if goal is not None else ()
+                    extra = len(model.path(origin, goal, occupied, allow)) if goal is not None else 0
                     self._route_steps = cost + extra
                     self._route_itinerary = list(itinerary)
                     self._route_goal_origin = origin

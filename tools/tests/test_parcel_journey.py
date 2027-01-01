@@ -3445,6 +3445,12 @@ class BrockSegmentTests(unittest.TestCase):
         south_exit = next(event for event in route10.events["warps"] if event["source_index"] == 3)
         south_road = driver("pokered:ROUTE_10", (south_exit["x"], south_exit["y"]))
         self.assertTrue(south_road._on_route10_south())
+        center_model = models["pokered:ROCK_TUNNEL_POKECENTER"]
+        center_door = next(event for event in center_model.events["warps"] if event["source_index"] == 1)
+        tunnel_door = next(event for event in route10.events["warps"] if event["source_index"] == 2)
+        at_center = driver("pokered:ROCK_TUNNEL_POKECENTER", (center_door["x"], center_door["y"]))
+        at_center.route_portal("pokered:ROUTE_10", {(tunnel_door["x"], tunnel_door["y"])})
+        self.assertIn("pokered:ROUTE_10", at_center._route_zones)
         gym_door = driver("pokered:VERMILION_GYM", (5, 1))
         gym_door.vermilion = json.loads((repo / "Source/dev/vermilionJourney.json").read_text())
         self.assertTrue(gym_door._vermilion_tree_gap("pokered:ROCK_TUNNEL_POKECENTER"))
