@@ -137,6 +137,7 @@ def _phase_hideout_exit(self):
         raise ProtocolError("Hideout exit requires earned Scope and confirmed Giovanni/guard victories")
     if self._zone_in(CELADON_LEG):
         self.heal_here("CeladonPokecenter")
+        self._store_unused()
         return
     b4 = self.zone("RocketHideoutB4F")
     cabin = self.zone("RocketHideoutElevator")
@@ -153,6 +154,7 @@ def _phase_hideout_exit(self):
         self._fixed_warp(2, (22, 2))
         self.require(zone_id=self.zone("GameCorner"), **{"player.x": 17, "player.y": 5})
     self.heal_here("CeladonPokecenter")
+    self._store_unused()
 
 
 def _phase_tower_rival(self):
@@ -1000,12 +1002,77 @@ def _background(self, stable):
     self.drain()
 
 
+# Singles the route does not teach or evolve. Ice Beam and Dig are already known.
+_EXPENDABLE = ("tm34", "tm11", "tm28", "tm24", "tm13", "tm21", "moonStone")
+# Stored after the Hideout, once Silph Scope is in the bag. Medicines, Cut, and the Scope stay.
+_STORABLE = ("pokeBall", "greatBall", "tm34", "tm11", "tm28", "tm24", "tm13", "tm21",
+             "moonStone", "nugget", "ssTicket", "domeFossil", "liftKey")
+
+
+def _ensure_bag_room(self, needed):
+    """The bag holds 20. A new key item needs a free slot before the talk."""
+    while 20 - len(self.inventory()["slots"]) < needed:
+        item = next((key for key in _EXPENDABLE if self.quantity(key) == 1), None)
+        if item is None:
+            raise ProtocolError("no unused single can be tossed for a required item")
+        self.toss_single(item)
+        self.summary.setdefault("tossed", []).append(item)
+
+
+def _store_unused(self):
+    """Deposit unused stacks at the Center PC. The Scope stays in the bag."""
+    if len(self.inventory()["slots"]) <= 12:
+        return
+    self._source_waypoint(13, 4)
+    self.face("up")
+    self.send("wait 1", "press a", "wait 2")
+    self.require(root="pc", **{"pc.phase": "top"})
+    self.select("pc.menu.selected", 2)
+    self.send("press a")
+    self.require(root="itemPC", **{"item_pc.phase": "menu"})
+    self.select("item_pc.menu.selected", 2)
+    self.send("press a")
+    self.require(**{"item_pc.phase": "list", "item_pc.operation": "deposit"})
+    while len(self.inventory()["slots"]) > 12:
+        before = self.inventory()
+        item = next((key for key in _STORABLE if self.quantity(key) > 0), None)
+        if item is None:
+            break
+        slots = before["slots"]
+        index = next(i for i, slot in enumerate(slots, 1) if slot["id"] == item)
+        quantity = slots[index - 1]["quantity"]
+        stored = self.state["session"]["item_storage"]["slots"]
+        totals = {slot["id"]: sum(row["quantity"] for row in stored if row["id"] == slot["id"]) for slot in stored}
+        self.select("item_pc.selected", index)
+        self.send("press a")
+        if lookup(self.state, "item_pc.phase") == "quantity":
+            for _ in range(quantity - 1):
+                self.send("press up")
+            self.send("press a")
+        self.require(**{"item_pc.phase": "message", "item_pc.result.ok": True})
+        after = self.inventory()
+        actual = self.state["session"]["item_storage"]["slots"]
+        actual_totals = {slot["id"]: sum(row["quantity"] for row in actual if row["id"] == slot["id"])
+                         for slot in actual}
+        totals[item] = totals.get(item, 0) + quantity
+        if (after["slots"] != slots[:index - 1] + slots[index:]
+                or after["money"] != before["money"] or actual_totals != totals):
+            raise ProtocolError("item PC deposit did not conserve the exact earned stack")
+        self.summary.setdefault("item_deposits", []).append({"item": item, "quantity": quantity})
+        self.send("press a")
+        self.require(**{"item_pc.phase": "list"})
+    self.send("press b", "press b", "press b")
+    self.require(root="overworld")
+
+
 def _pickup(self, stable, item, flag=None):
     completed = flag or "PICKUP:" + stable
     if self.flag(completed):
         if flag and self.quantity(item) < 1:
             raise ProtocolError("completed earned reward is absent: " + item)
         return
+    if self.quantity(item) < 1:
+        self._ensure_bag_room(1)
     before = self.quantity(item)
     self._visit_event(stable)
     if self.quantity(item) != before + 1 or (flag and not self.flag(flag)):
@@ -1380,7 +1447,7 @@ def install(cls):
         "_inside_safari", "_safari_admit", "_safari_rank", "_safari_leg_done", "_at_safari_start",
         "_safari_legs", "_remember_script", "_fixed_hideout", "_fixed_leg", "_fixed_warp", "_play_direction",
         "_source_waypoint", "_ensure_owner_map", "_owner_mapping", "_require_event",
-        "_visit_event", "_background", "_pickup", "_event_offer", "_use_item",
+        "_visit_event", "_background", "_ensure_bag_room", "_store_unused", "_pickup", "_event_offer", "_use_item",
         "_teach_machine", "_move_index", "_use_field", "_push_boulder", "_pond_surf",
         "_koga_goals", "_require_soul_badge", "_note_safari_battle", "_safari_observation",
         "_advance_safari_passage", "_advance_safari_battle", "_advance_field_travel",
