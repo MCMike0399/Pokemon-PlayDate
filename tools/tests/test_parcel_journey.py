@@ -3075,6 +3075,22 @@ class BrockSegmentTests(unittest.TestCase):
             models[entry["id"]] = model
         return models, manifest, compact
 
+    def test_diglett_cave_floor_is_the_encounter_lane(self):
+        from tools.harness.brock_journey import ProtocolError, training_lane
+        from tools.harness.cerulean_journey import indoor_encounter_map, indoor_floor_lane
+        models, _manifest, _compact = self._kanto_models()
+        cave = models["pokered:DIGLETTS_CAVE"]
+        route = models["pokered:ROUTE_11"]
+        self.assertTrue(indoor_encounter_map(cave))
+        self.assertFalse(indoor_encounter_map(route))
+        with self.assertRaisesRegex(ProtocolError, "no reachable reciprocal source grass lane"):
+            training_lane(cave, (37, 31), set())
+        lane = indoor_floor_lane(cave, (37, 31), set())
+        self.assertTrue(lane[0] not in cave.warps and lane[1] not in cave.warps)
+        self.assertGreater(min(lane[0][0], lane[1][0]), 20)
+        self.assertNotIn((5, 5), lane)
+        self.assertNotIn((37, 31), lane)
+
     def test_beaten_anne_rival_leaves_the_captain_door(self):
         import tempfile
         from tools.harness.brock_journey import ProtocolError

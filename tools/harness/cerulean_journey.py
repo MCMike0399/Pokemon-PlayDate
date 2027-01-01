@@ -1237,6 +1237,64 @@ def connection_projection(models, model, point, direction):
     return target.name, dest
 
 
+def indoor_encounter_map(model):
+    """True when pokered rolls land encounters on this floor without a grass tile.
+
+    Indoor maps from FIRST_INDOOR_MAP onward, except FOREST, encounter on
+    passable land. Diglett's Cave is that floor. A Center shares the map id
+    range and has no grass table, so a zero rate stays out.
+    """
+    data = getattr(model, "source_data", None) or {}
+    map_id = data.get("source_map_id")
+    tileset = data.get("tileset") if isinstance(data.get("tileset"), dict) else {}
+    constant = tileset.get("constant")
+    rate = ((data.get("encounters") or {}).get("grass") or {}).get("rate_byte")
+    if type(map_id) is not int or isinstance(map_id, bool) or not 0x25 <= map_id <= 255:
+        return False
+    if not isinstance(constant, str) or constant == "FOREST":
+        return False
+    if type(rate) is not int or isinstance(rate, bool) or rate <= 0:
+        return False
+    return not any(cell for row in model.grass for cell in row)
+
+
+def indoor_floor_lane(model, origin, occupied):
+    """Nearest reciprocal passable pair that is not a warp.
+
+    The Route 2 door is a warp on the far side of Diglett's Cave. Leaving it
+    out of the lane keeps the walk on the Route 11 entrance.
+    """
+    occupied = set(occupied or ())
+    warps = set(getattr(model, "warps", ()) or ())
+    back = {"up": "down", "down": "up", "left": "right", "right": "left"}
+    candidates = []
+    for y in range(model.height):
+        for x in range(model.width):
+            point = (x, y)
+            if model.collision[y][x] or point in occupied or point in warps:
+                continue
+            for direction, (dx, dy) in DIRECTIONS.items():
+                other = (x + dx, y + dy)
+                if (not model.inside(other) or model.collision[other[1]][other[0]]
+                        or other in occupied or other in warps):
+                    continue
+                forward = model.terrain_step(point, direction)
+                reverse = model.terrain_step(other, back[direction])
+                if not (forward and reverse and forward.destination == other and reverse.destination == point
+                        and forward.kind != "ledge" and reverse.kind != "ledge"):
+                    continue
+                try:
+                    route = model.path(origin, {point}, occupied)
+                except ProtocolError:
+                    break
+                candidates.append((len(route), point, other))
+                break
+    if not candidates:
+        raise ProtocolError("no reachable reciprocal source floor lane")
+    _, first, second = min(candidates)
+    return first, second
+
+
 class CeruleanJourney(BrockJourney):
     def __init__(self, client, evidence, config, build_evidence=None, capture_dir=None):
         validate_config(config)
@@ -1663,6 +1721,14 @@ class CeruleanJourney(BrockJourney):
             except ProtocolError as error:
                 if str(error) != "no reachable reciprocal source grass lane":
                     raise
+                # The cave floor is not tall grass. Encounters still roll there,
+                # and Route 11's grass is a different table.
+                if indoor_encounter_map(self.model()):
+                    try:
+                        return indoor_floor_lane(self.model(), self.position(), self.occupied())
+                    except ProtocolError as floor_error:
+                        if str(floor_error) != "no reachable reciprocal source floor lane":
+                            raise
         if names == GRASS_MAPS:
             raise ProtocolError("no grass lane outside trainer sight on Route 24 or 25")
         raise ProtocolError("no grass lane outside trainer sight on " + ", ".join(names))

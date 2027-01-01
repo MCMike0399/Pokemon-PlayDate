@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1900,
+    "pure-host": 1901,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1279,6 +1279,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_continue_accepts_the_info_page_when_the_intro_already_finished": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_continue_waits_out_the_intro_movie_before_loading_the_save": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_cross_map_plan_keeps_only_the_route_maps": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_diglett_cave_floor_is_the_encounter_lane": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_durable_hashes_keep_the_save_and_ignore_handshake_checksums": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_easing_camera_matches_the_rounded_draw_offset": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_enemy_flee_counts_toward_the_cap_and_does_not_save_early": "pure-host",
