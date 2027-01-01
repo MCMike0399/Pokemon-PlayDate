@@ -3600,6 +3600,35 @@ class CeruleanJourney(BrockJourney):
             return
         self._clear_path("RockTunnelPokecenter")
 
+    def _rest_tunnel_lead(self):
+        """Rest a hurt lead before the next tunnel trainer.
+
+        A Potion reaches 70%, and a grass party still faints him. The bench
+        battle then grows until the slice cap. The Center is behind this
+        floor, so the healed party is a new slice.
+        """
+        if self.config.get("segment") != "brock" or getattr(self, "_healing", False):
+            return
+        active = lookup(self.state, "session.party.active")
+        party = self.party()
+        if type(active) is not int or not 1 <= active <= len(party):
+            active = 1
+        mon = party[active - 1]
+        if mon.get("hp") == mon.get("maxHP") and mon.get("status") in (None, "none"):
+            return
+        try:
+            name = self._reachable_center_name()
+        except ProtocolError as error:
+            if not str(error).startswith("no bounded staged source route"):
+                raise
+            return
+        self._healing = True
+        try:
+            self.heal_here(name)
+        finally:
+            self._healing = False
+        raise SegmentYield()
+
     def _phase_rock_tunnel(self):
         self._ensure_celadon()
         self._note_flash()
@@ -3611,11 +3640,13 @@ class CeruleanJourney(BrockJourney):
             self.heal_here("LavenderPokecenter")
             return
         if self.state.get("zone_id") not in set(DARK_TUNNELS):
+            self._rest_tunnel_lead()
             self._walk_to_warp("Route10", 2, "RockTunnel1F")
             self._note_flash()
             if self.config.get("segment") == "brock":
                 raise SegmentYield()
         while not self._past_tunnel():
+            self._rest_tunnel_lead()
             self._tunnel_ladder()
         self.heal_here("LavenderPokecenter")
 

@@ -3543,6 +3543,20 @@ class BrockSegmentTests(unittest.TestCase):
         blocked.quantity = lambda _item: 0
         blocked.state = {"session": {"party": {"active": 1}}}
         self.assertFalse(blocked.prepare_lead())
+        rested = CeruleanJourney.__new__(CeruleanJourney)
+        rested.config = {"segment": "brock"}
+        rested._healing = False
+        rested.state = {"session": {"party": {"active": 1}}}
+        rested.party = lambda: [{"species": "wartortle", "hp": 51, "maxHP": 87, "status": "none"}]
+        rested._reachable_center_name = lambda: "RockTunnelPokecenter"
+        healed = []
+        rested.heal_here = lambda name: healed.append(name)
+        with self.assertRaises(SegmentYield):
+            rested._rest_tunnel_lead()
+        self.assertEqual(healed, ["RockTunnelPokecenter"])
+        rested.party = lambda: [{"species": "wartortle", "hp": 87, "maxHP": 87, "status": "none"}]
+        rested._rest_tunnel_lead()
+        self.assertEqual(healed, ["RockTunnelPokecenter"])
 
     def test_erika_phase_saves_at_the_door_before_the_battle(self):
         from tools.harness.brock_journey import SegmentYield
