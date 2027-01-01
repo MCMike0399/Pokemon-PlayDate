@@ -2880,13 +2880,33 @@ class CeruleanJourney(BrockJourney):
         finally:
             model.collision[cell[1]][cell[0]] = 1
 
+    def _step_beyond_cut(self, cell):
+        """Stand past an open Cut tile. A reloaded tree then stays behind the save."""
+        cell = tuple(cell)
+        approach = self.position()
+        if approach != cell:
+            self.navigate({cell})
+        dx, dy = cell[0] - approach[0], cell[1] - approach[1]
+        if dx == 0 and dy == 0:
+            return
+        beyond = (cell[0] + dx, cell[1] + dy)
+        model = self.model()
+        if (model.inside(beyond) and not model.collision[beyond[1]][beyond[0]]
+                and beyond not in model.warps):
+            self.navigate({beyond})
+
     def _open_vermilion_tree_toward(self, target_id, goal=None):
         if getattr(self, "_cutting_tree", False):
             return
         if self._vermilion_tree_gap(target_id, goal):
             self._cut_vermilion_tree()
-            # Continue reloads the source map bed, so a save in this alcove
-            # puts the tree back and the next slice cuts it again. Walk through.
+            # Continue reloads the source map bed. Save on the far side of the
+            # tile, or the next slice is stuck cutting the same tree.
+            if (self.config.get("segment") == "brock" and getattr(self, "_celadon_ready", False)
+                    and self._east_needed_sites(target_id, goal)):
+                _model, cell = self._vermilion_tree_cell()
+                self._step_beyond_cut(cell)
+                raise SegmentYield()
 
     def _cut_user(self):
         party = self.party()
@@ -3333,7 +3353,10 @@ class CeruleanJourney(BrockJourney):
         if not needed:
             return
         self._cut_east_site(needed[0])
-        # Same as the Vermilion tree: saving beside the open tile reloads it.
+        # Continue reloads this tile too. Step through before the slice save.
+        if self.config.get("segment") == "brock":
+            self._step_beyond_cut(needed[0]["target"])
+            raise SegmentYield()
 
     def _cut_east_site(self, site):
         """Cut one authored tree and keep the slice on that map."""
