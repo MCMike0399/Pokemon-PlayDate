@@ -179,9 +179,15 @@ def _phase_tower_ghost(self):
     if self.flag("EVENT_BEAT_GHOST_MAROWAK"):
         return
     self._ensure_tower_floor(6)
-    # The Rare Candy is the only live route to the ghost.
-    self._pickup(_sid("POKEMON_TOWER_6F", 4), "rareCandy")
+    # Two Channelers watch the only walk from the stair to the Rare Candy.
+    candy = _sid("POKEMON_TOWER_6F", 4)
+    if self.quantity("rareCandy") < 1 and not self.flag("PICKUP:" + candy):
+        event = next(item for item in self.model().events["objects"] if item.get("id") == candy)
+        self._fight_blocking(self.model().approaches((event["x"], event["y"])))
+    self._pickup(candy, "rareCandy")
     ghost = self._tower_scenes()["ghost"]
+    pad = self.model().padding
+    self._fight_blocking({(10 + pad, 15)})
     self.scripted_wild = {"species": ghost["species"], "level": ghost["level"]}
     try:
         self._source_waypoint(10, 15)
@@ -407,6 +413,12 @@ def _yield_fight(self, trainer_id):
         return
     self.fight(trainer_id)
     raise SegmentYield()
+
+
+def _fight_blocking(self, goals):
+    """A trainer whose sight covers the only walk is a planned fight."""
+    for trainer in self._required_fights(self.state.get("zone_id"), set(goals)):
+        self._yield_fight(trainer)
 
 
 def _heal_if_hurt(self, name):
@@ -1438,7 +1450,7 @@ def install(cls):
         "_phase_game_corner", "_phase_hideout_key", "_phase_hideout_giovanni", "_phase_hideout_exit",
         "_phase_tower_rival", "_phase_tower_ghost", "_phase_tower_flute", "_phase_snorlax",
         "_phase_fuchsia_road", "_phase_safari", "_phase_strength", "_phase_koga_prep", "_phase_koga",
-        "_ensure_fuchsia", "_set_leg", "_zone_in", "_yield_fight", "_heal_if_hurt",
+        "_ensure_fuchsia", "_set_leg", "_zone_in", "_yield_fight", "_fight_blocking", "_heal_if_hurt",
         "_stock_antidotes", "_stock_lavender", "_inject_mart", "_enter_hideout",
         "_reach_b4f_stairs", "_warp_cells", "_cells_reachable", "_b4f_reaches",
         "_reach_elevator", "_ride_hideout_floor", "_exit_hideout_lift",
