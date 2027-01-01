@@ -3607,10 +3607,13 @@ class CeruleanJourney(BrockJourney):
         needed = self._east_needed_sites(target_id, goal)
         if not needed:
             return
-        self._cut_east_site(self._cut_site_for_walk(needed, target_id, goal))
-        # Continue reloads this tile too. Step through before the slice save.
+        site = self._cut_site_for_walk(needed, target_id, goal)
+        self._cut_east_site(site)
+        # Continue reloads this tile too. Step through the tree just cut.
+        # The sight-free list still names the city tree first, and that cell
+        # is not on this map.
         if self.config.get("segment") == "brock":
-            self._step_beyond_cut(needed[0]["target"])
+            self._step_beyond_cut(site["target"])
             raise SegmentYield()
 
     def _cut_east_site(self, site):

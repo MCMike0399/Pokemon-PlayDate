@@ -3585,6 +3585,24 @@ class BrockSegmentTests(unittest.TestCase):
         with self.assertRaises(SegmentYield):
             opener._open_east_tree_toward("pokered:CELADON_GYM")
         self.assertEqual(cut, [site])
+        # The walk can cut a later tree. The step has to use that tree, not
+        # the earlier city cell, which is outside the gym.
+        picked = {"zone_id": "pokered:CELADON_GYM", "target": (3, 4)}
+        other = {"zone_id": "pokered:CELADON_CITY", "target": (36, 32)}
+        walker = CeruleanJourney.__new__(CeruleanJourney)
+        walker.config = {"segment": "brock"}
+        walker._celadon_ready = True
+        walker._cutting_tree = False
+        walker._east_needed_sites = lambda *args: [other, picked]
+        walker._cut_site_for_walk = lambda needed, target, goal: picked
+        chosen = []
+        stepped = []
+        walker._cut_east_site = lambda item: chosen.append(item)
+        walker._step_beyond_cut = lambda cell: stepped.append(cell)
+        with self.assertRaises(SegmentYield):
+            walker._open_east_tree_toward("pokered:CELADON_POKECENTER")
+        self.assertEqual(chosen, [picked])
+        self.assertEqual(stepped, [(3, 4)])
         lead = CeruleanJourney.__new__(CeruleanJourney)
         lead._celadon_ready = True
         roster = [
