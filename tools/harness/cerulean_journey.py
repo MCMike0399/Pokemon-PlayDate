@@ -3665,6 +3665,25 @@ class CeruleanJourney(BrockJourney):
             found.append(event.get("source_index"))
         return found
 
+    def _tunnel_1f_blocked(self):
+        """Trainers who cover the ladder in this 1F room.
+
+        The goal cell is a warp. Allowing that cell keeps the plan in the room.
+        A search that may leave the floor walks back down the stairs instead.
+        """
+        ladders = {(self._warp_event("RockTunnel1F", index)["x"],
+                    self._warp_event("RockTunnel1F", index)["y"]) for index in (5, 7, 3)}
+        model = self.models[self.zone("RockTunnel1F")]
+        trainers = [row for row in self.source_trainers.values() if row.get("map_id") == model.name]
+        defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
+        try:
+            return plan_required_fights(
+                model, self.position(), ladders, trainers, defeated, self._floor_objects(), ladders)
+        except ProtocolError as error:
+            if str(error).startswith("no trainer opens a path"):
+                return []
+            raise
+
     def _tunnel_1f_choice(self, indexes=None):
         """The ladder in this 1F room. North goes down, the middle goes down, south leaves."""
         if indexes is None:
@@ -3740,9 +3759,10 @@ class CeruleanJourney(BrockJourney):
         if zone == self.zone("RockTunnel1F"):
             choice = self._tunnel_1f_choice()
             if choice is None:
-                ladders = {(self._warp_event("RockTunnel1F", index)["x"],
-                            self._warp_event("RockTunnel1F", index)["y"]) for index in (5, 7, 3)}
-                pending = self._required_fights(zone, ladders)
+                # The south stairs are a warp tile. A world search steps back
+                # down the arrival ladder and reports no fight. The trainers
+                # in this room are the ones who cover the forward ladder.
+                pending = self._tunnel_1f_blocked()
                 if not pending:
                     raise ProtocolError("Rock Tunnel 1F room has no ladder")
                 self.fight(pending[0])

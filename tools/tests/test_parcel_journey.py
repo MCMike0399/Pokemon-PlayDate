@@ -3441,6 +3441,27 @@ class BrockSegmentTests(unittest.TestCase):
         for index, choice in ((1, 5), (5, 5), (6, 7), (7, 7), (3, 3), (8, 3)):
             stood = driver("pokered:ROCK_TUNNEL_1F", floor_warps[index])
             self.assertEqual(stood._tunnel_1f_choice(), choice)
+        tunnel_cache = repo / "Source/data/contentCache"
+        tunnel_roster = {}
+        for index in range(1, 8):
+            package = tunnel_cache / ("package-%d-trainers-trainers.json" % index)
+            if not package.is_file():
+                continue
+            for trainer_id, digest in json.loads(package.read_text())["records"].items():
+                if not trainer_id.startswith("pokered:ROCK_TUNNEL_1F:"):
+                    continue
+                raw = (tunnel_cache / "chunks-v2" / digest[:2] / (digest + ".json")).read_bytes()
+                tunnel_roster[trainer_id] = east_trainer_row(trainer_id, digest, raw, digest)
+        blocked = driver("pokered:ROCK_TUNNEL_1F", floor_warps[8])
+        blocked.source_trainers = tunnel_roster
+        blocked.state["session"]["flags"]["trainers"]["pokered:ROCK_TUNNEL_1F:objects:4"] = True
+        blocked._block_trainers()
+        self.assertIsNone(blocked._tunnel_1f_choice())
+        self.assertEqual(blocked._tunnel_1f_blocked()[:3], [
+            "pokered:ROCK_TUNNEL_1F:objects:5",
+            "pokered:ROCK_TUNNEL_1F:objects:7",
+            "pokered:ROCK_TUNNEL_1F:objects:6",
+        ])
         route10 = models["pokered:ROUTE_10"]
         south_exit = next(event for event in route10.events["warps"] if event["source_index"] == 3)
         south_road = driver("pokered:ROUTE_10", (south_exit["x"], south_exit["y"]))
