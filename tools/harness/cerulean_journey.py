@@ -39,6 +39,12 @@ FOSSILS = {
     "dome": (sid("MT_MOON_B2F", 6), "domeFossil", "EVENT_GOT_DOME_FOSSIL"),
     "helix": (sid("MT_MOON_B2F", 7), "helixFossil", "EVENT_GOT_HELIX_FOSSIL"),
 }
+# CeruleanStory.actorMetadata. Bill's ticket shows the east cop and hides the
+# doorstep cop. Until then that cop is the only walk onto the south door.
+CERULEAN_GUARD_VISIBILITY = (
+    ("pokered:CERULEAN_CITY:objects:6", "EVENT_GOT_SS_TICKET", True),
+    ("pokered:CERULEAN_CITY:objects:11", "EVENT_GOT_SS_TICKET", False),
+)
 REQUIRED_MAPS = {"Route3", "Route4", "MtMoon1F", "MtMoonB1F", "MtMoonB2F",
                  "MtMoonPokecenter", "CeruleanCity", "CeruleanGym", "CeruleanMart",
                  "CeruleanPokecenter", "BikeShop", "CeruleanTrashedHouse",
@@ -1500,13 +1506,34 @@ class CeruleanJourney(BrockJourney):
                 gone.add(object_id)
         return gone
 
+    def _hidden_actors(self):
+        """Source actors whose visibility is false for the current quest flags.
+
+        A missing flag is not true, matching appearsIf. The doorstep cop stands
+        on the south door until the ticket, then the east cop takes that watch.
+        """
+        if self.config.get("segment") != "brock":
+            return set()
+        flags = lookup(self.state, "session.flags.quest")
+        if not isinstance(flags, dict):
+            flags = {}
+        hidden = set()
+        for object_id, flag_name, equals in CERULEAN_GUARD_VISIBILITY:
+            if (flags.get(flag_name) is True) != equals:
+                hidden.add(object_id)
+        return hidden
+
+    def _floor_objects(self):
+        """Collected items and actors the source is not currently showing."""
+        return self._taken_objects() | self._hidden_actors()
+
     def _block_trainers(self, spare=None):
         """Block undefeated sight. spare keeps that trainer's own sight open."""
         defeated = {trainer_id for trainer_id in self.source_trainers if self.defeated(trainer_id)}
         if spare:
             defeated.add(spare)
         self._route_blocks = route_blocks(
-            self.models, self.source_trainers.values(), defeated, self._taken_objects())
+            self.models, self.source_trainers.values(), defeated, self._floor_objects())
 
     def _floor_reaches(self, model, goal, trainers, defeated):
         """True when this room reaches the goal once every sight line is open.
@@ -1518,7 +1545,7 @@ class CeruleanJourney(BrockJourney):
         for trainer in trainers:
             if isinstance(trainer, dict) and isinstance(trainer.get("id"), str):
                 opened.add(trainer["id"])
-        blocks = route_blocks({model.name: model}, trainers, opened, self._taken_objects()).get(model.name, set())
+        blocks = route_blocks({model.name: model}, trainers, opened, self._floor_objects()).get(model.name, set())
         try:
             model.path(self.position(), set(goal), blocks)
         except ProtocolError as error:
@@ -1545,14 +1572,14 @@ class CeruleanJourney(BrockJourney):
             # Blocks still include every other sight line, so the walk does not.
             sight_free = {row["id"] for row in roster}
             self._route_zones = None
-            self._route_blocks = route_blocks(self.models, roster, sight_free, self._taken_objects())
+            self._route_blocks = route_blocks(self.models, roster, sight_free, self._floor_objects())
             if self._reach_cost(target_id, goal) is None:
                 raise ProtocolError("no trainer opens a path to the required goal")
             zones = self._route_zones or {self.state.get("zone_id"), target_id}
             trainers = route_sight_trainers(roster, zones)
             for _ in range(len(trainers) + 1):
                 done = defeated | set(fought)
-                self._route_blocks = route_blocks(self.models, roster, done, self._taken_objects())
+                self._route_blocks = route_blocks(self.models, roster, done, self._floor_objects())
                 if self._reach_cost(target_id, goal) is not None:
                     return fought
                 best = None
@@ -1565,7 +1592,7 @@ class CeruleanJourney(BrockJourney):
                     sight = trainer_sight_cells(model, trainer)
                     if not sight:
                         continue
-                    self._route_blocks = route_blocks(self.models, roster, done | {trainer["id"]}, self._taken_objects())
+                    self._route_blocks = route_blocks(self.models, roster, done | {trainer["id"]}, self._floor_objects())
                     cost = self._reach_cost(model.name, set(sight))
                     if cost is None:
                         continue
@@ -1967,8 +1994,9 @@ class CeruleanJourney(BrockJourney):
     def _exit_trashed_house_north(self):
         """The Rocket's tiles are fenced off the main street. The house joins them.
 
-        The south door is on the street from the north gate. The north door
-        opens beside the trigger. A direct city path does not exist.
+        The ticket hides the doorstep cop, so the south door is on the street
+        from the north gate. The north door opens beside the trigger. A direct
+        city path does not exist.
         """
         house = self.zone("CeruleanTrashedHouse")
         city = self.zone("CeruleanCity")

@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1896,
+    "pure-host": 1897,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1315,6 +1315,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_slice_stop_wakes_the_blocked_step_with_the_same_interruption": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_talked_to_trainer_keeps_the_facing_toward_the_player": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_text_confirmed_fight_backs_out_before_a_low_hp_ball": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_ticket_hides_the_doorstep_guard_and_opens_the_house": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_untalked_route3_youngster_uses_the_content_owner_shade": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_vermilion_mart_buys_repels": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_wounded_mt_moon_lead_detours_to_the_center": "pure-host",

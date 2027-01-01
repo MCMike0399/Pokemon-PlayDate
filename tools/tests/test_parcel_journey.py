@@ -2639,6 +2639,69 @@ class BrockSegmentTests(unittest.TestCase):
             ('travel', 'pokered:CERULEAN_TRASHED_HOUSE'),
         ])
 
+    def test_ticket_hides_the_doorstep_guard_and_opens_the_house(self):
+        import tempfile
+        from tools.harness.cerulean_journey import CeruleanJourney
+        repo = Path(__file__).resolve().parents[2]
+        models, manifest, compact = self._kanto_models()
+        keep = {
+            'pokered:ROUTE_25', 'pokered:ROUTE_24',
+            'pokered:CERULEAN_CITY', 'pokered:CERULEAN_TRASHED_HOUSE',
+        }
+        models = {zone: model for zone, model in models.items() if zone in keep}
+        export = json.loads((repo / 'Source/dev/ceruleanJourney.json').read_text())
+        city = models['pokered:CERULEAN_CITY']
+        house = models['pokered:CERULEAN_TRASHED_HOUSE']
+        doorstep = (27, 12)
+        east_cop = (28, 12)
+        defeated = {
+            trainer_id: True
+            for trainer_id, row in export['trainers'].items()
+            if row.get('map_id') in {'pokered:ROUTE_24', 'pokered:ROUTE_25'}
+        }
+
+        def driver(ticket):
+            journey = CeruleanJourney.for_segment(
+                None, tempfile.mkdtemp(), {'name': 'brock-continue', 'segment': 'brock'})
+            journey.models = models
+            journey.map_manifest = manifest
+            journey.doors = compact['door_tiles']
+            journey.source_trainers = export['trainers']
+            journey.state = {
+                'zone_id': 'pokered:ROUTE_25',
+                'player': {'x': 45, 'y': 4, 'facing': 'down'},
+                'npcs': [],
+                'session': {'flags': {
+                    'trainers': dict(defeated),
+                    'quest': {'EVENT_GOT_SS_TICKET': True} if ticket else {},
+                }},
+            }
+            journey._block_trainers()
+            return journey
+
+        closed = driver(False)
+        self.assertIn(doorstep, closed._route_blocks[city.name])
+        self.assertNotIn(east_cop, closed._route_blocks[city.name])
+        with self.assertRaisesRegex(ProtocolError, 'no bounded staged source route'):
+            closed.route_portal(house.name)
+
+        opened = driver(True)
+        self.assertNotIn(doorstep, opened._route_blocks[city.name])
+        self.assertIn(east_cop, opened._route_blocks[city.name])
+        self.assertIn((30, 8), opened._route_blocks[city.name])
+        self.assertIsNotNone(opened.route_portal(house.name))
+        door = next(event for event in city.events['warps'] if event['id'].endswith(':warps:1'))
+        city.path((20, 0), {(door['x'], door['y'])}, opened._route_blocks[city.name], {(door['x'], door['y'])})
+        landed = opened.project_warp(city, door)
+        self.assertEqual(landed[0], house.name)
+        north = next(event for event in house.events['warps'] if event['id'].endswith(':warps:3'))
+        house.path(
+            landed[1], {(north['x'], north['y'])},
+            opened._route_blocks[house.name], {(north['x'], north['y'])})
+        yard = opened.project_warp(house, north)
+        self.assertEqual(yard, (city.name, (27, 9)))
+        city.path((27, 9), {(30, 7), (30, 9)}, opened._route_blocks[city.name])
+
     def _source_model(self, name):
         from tools.harness.brock_journey import SourceGeometry
         repo = Path(__file__).resolve().parents[2]
