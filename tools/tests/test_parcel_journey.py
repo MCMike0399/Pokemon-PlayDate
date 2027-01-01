@@ -1106,6 +1106,7 @@ class BrockSegmentTests(unittest.TestCase):
             "(protected greyhair/legacy-omitted) in pokered:CERULEAN_CITY:objects:1"
         )
         empty = "Brock world capture lacks visible source actors"
+        nobody = "no actual source poses qualified in first-world PNG"
         messages = []
 
         def parent(self, label, kind):
@@ -1127,12 +1128,17 @@ class BrockSegmentTests(unittest.TestCase):
                 proof = journey.capture_presentation("brock-game-saved", "world")
                 messages.append(empty)
                 quiet = journey.capture_presentation("brock-game-saved-empty", "world")
+                messages.append(nobody)
+                bare = journey.capture_presentation("brock-game-saved-nobody", "world")
             self.assertEqual(proof["kind"], "world-basic")
             self.assertEqual(proof["pose_unqualified"], message)
             self.assertEqual(quiet["kind"], "world-basic")
             self.assertEqual(quiet["world_proof"], empty)
             self.assertNotIn("pose_unqualified", quiet)
-            self.assertEqual(journey.summary["presentation_evidence"], [proof, quiet])
+            self.assertEqual(bare["kind"], "world-basic")
+            self.assertEqual(bare["world_proof"], nobody)
+            self.assertNotIn("pose_unqualified", bare)
+            self.assertEqual(journey.summary["presentation_evidence"], [proof, quiet, bare])
 
             def mismatch(self, label, kind):
                 raise ProtocolError("first-world PNG source pose mismatch: blue")
