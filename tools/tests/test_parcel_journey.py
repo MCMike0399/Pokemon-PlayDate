@@ -3436,6 +3436,38 @@ class BrockSegmentTests(unittest.TestCase):
                          [("pokered:CELADON_CITY", 35, 32)])
         self.assertFalse(gym._site_is_open(tree))
         self.assertEqual(city.collision[tree["target"][1]][tree["target"][0]], 1)
+        # Each gym tree reaches Erika, so a one-at-a-time close reports that
+        # none is required. The door save then has no path. The open route
+        # steps on the south tree only.
+        door = driver("pokered:CELADON_GYM", (5, 17))
+        gym_cache = repo / "Source/data/contentCache"
+        gym_rows = {}
+        for index in range(1, 8):
+            package = gym_cache / ("package-%d-trainers-trainers.json" % index)
+            if not package.is_file():
+                continue
+            for trainer_id, digest in json.loads(package.read_text())["records"].items():
+                if not trainer_id.startswith("pokered:CELADON_GYM:"):
+                    continue
+                raw = (gym_cache / "chunks-v2" / digest[:2] / (digest + ".json")).read_bytes()
+                gym_rows[trainer_id] = east_trainer_row(trainer_id, digest, raw, digest)
+        door.source_trainers = gym_rows
+        door.state["npcs"] = [
+            {"x": event["x"], "y": event["y"]}
+            for event in models["pokered:CELADON_GYM"].events["objects"]
+        ]
+        goals = door._erika_goals()
+        self.assertEqual([(site["zone_id"], site["tx"], site["ty"])
+                          for site in door._east_needed_sites("pokered:CELADON_GYM", goals)],
+                         [("pokered:CELADON_GYM", 5, 7)])
+        self.assertEqual(door._required_fights("pokered:CELADON_GYM", goals), [
+            "pokered:CELADON_GYM:objects:2",
+            "pokered:CELADON_GYM:objects:3",
+            "pokered:CELADON_GYM:objects:5",
+            "pokered:CELADON_GYM:objects:8",
+        ])
+        self.assertFalse(any(door._site_is_open(site) for site in door._east_sites()
+                             if site["zone_id"] == "pokered:CELADON_GYM"))
         tunnel = models["pokered:ROCK_TUNNEL_B1F"]
         warps = {event["source_index"]: (event["x"], event["y"]) for event in tunnel.events["warps"]}
         north = driver("pokered:ROCK_TUNNEL_B1F", warps[1])

@@ -3466,51 +3466,57 @@ class CeruleanJourney(BrockJourney):
             if self._site_is_open(site):
                 opened[self._site_key(site)] = site
 
-    def _site_blocks_found_route(self, site, itinerary, target_id, goal, goal_origin):
-        """True when this closed site cuts a leg of the route just found.
+    def _found_route_cells(self, itinerary, target_id, goal, goal_origin):
+        """Cells the open-tree route enters, keyed by map.
 
-        One map crossing is enough. A second full-map search for each tree
-        spends the slice clock before the first step.
+        Closing one tree and searching again accepts a longer cut. The gym's
+        three trees each reach Erika, so that search reports that none of them
+        is required and the door stays shut. The route just found names the cut.
         """
-        zone = site["zone_id"]
-        model = self.models[zone]
         roster = [row for row in self.source_trainers.values()
                   if isinstance(row, dict) and isinstance(row.get("id"), str)]
         blocks = route_blocks(
             self.models, roster, {row["id"] for row in roster}, self._floor_objects())
         start = self.state.get("zone_id")
+        npc_cells = set()
+        for npc in self.state.get("npcs") or ():
+            x, y = npc.get("x"), npc.get("y")
+            if type(x) is int and type(y) is int and not isinstance(x, bool) and not isinstance(y, bool):
+                npc_cells.add((x, y))
+        brock = self.config.get("segment") == "brock"
         current_zone, current_cell = start, self.position()
         legs = []
         for point, _kind, _detail, destination in itinerary:
-            if current_zone == zone:
-                legs.append((current_cell, {point}, {point}))
+            legs.append((current_zone, current_cell, {point}, {point}))
             if not (isinstance(destination, tuple) and len(destination) == 2
                     and isinstance(destination[0], str)):
                 break
             current_zone, current_cell = destination
-        if goal is not None and zone == target_id and goal_origin is not None:
+        if goal is not None and goal_origin is not None and current_zone == target_id:
             goals = goal if isinstance(goal, set) else {goal}
-            legs.append((goal_origin, goals, set()))
-        if not legs:
-            return False
-        brock = self.config.get("segment") == "brock"
-        for origin, goals, allow in legs:
+            legs.append((current_zone, goal_origin, goals, set()))
+        entered = {}
+        for zone, origin, goals, allow in legs:
+            model = self.models.get(zone)
+            if model is None:
+                raise ProtocolError("route leg map is not loaded: " + str(zone))
             if brock and zone == start:
-                occupied = self.occupied()
+                occupied = set(npc_cells) | set(blocks.get(zone, ()))
             elif brock:
                 occupied = set(blocks.get(zone, ()))
             else:
-                occupied = self.occupied() if zone == start else set()
+                occupied = set(npc_cells) if zone == start else set()
             try:
-                model.path(origin, goals, occupied, allow)
+                route = model.path(origin, goals, occupied, allow)
             except ProtocolError as error:
                 if self._path_error(error):
-                    return True
+                    continue
                 raise
-        return False
+            entered.setdefault(zone, set()).update(step.destination for step in route)
+        return entered
 
     def _east_needed_sites(self, target_id, goal=None):
-        """Trees that still block this path, earliest first. None when trees are not the gap."""
+        """Trees the open route steps on, earliest first. None when trees are not the gap."""
         if not getattr(self, "_celadon_ready", False):
             return []
         self._sync_east_trees()
@@ -3524,16 +3530,14 @@ class CeruleanJourney(BrockJourney):
                 self._write_site(site, "after")
             if not self._sight_free_reaches(target_id, goal):
                 return []
-            itinerary = list(self._route_itinerary or [])
-            origin = self._route_goal_origin
+            entered = self._found_route_cells(
+                list(self._route_itinerary or []), target_id, goal, self._route_goal_origin)
             needed = []
             for site in sites:
-                self._write_site(site, "source")
-                try:
-                    if self._site_blocks_found_route(site, itinerary, target_id, goal, origin):
-                        needed.append(site)
-                finally:
-                    self._write_site(site, "after")
+                cells = entered.get(site["zone_id"], ())
+                if any(cell["source"] != cell["after"] and (cell["x"], cell["y"]) in cells
+                       for cell in site["cells"]):
+                    needed.append(site)
             return needed
         finally:
             self._restore_snapshot(snapshot)
