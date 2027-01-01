@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Journey trace rows stay on the 30-frame sample while a later read stays fresh.
+"""Journey-profile trace rows.
 
 A burst of one-frame press and wait commands must not write a full trace
-snapshot on every completion. An await, an assert, or a snapshot request on
-the next frame still has to observe the tile that press just reached.
+snapshot on every completion. A periodic row keeps the reader field set and
+is written on a 60-frame sample. An await, an assert, a snapshot, a state
+read, a shot, or an observe still returns the full graph, and so does the
+request's final snapshot.
 """
 
 from tools.tests import _env as host_env
@@ -280,6 +282,7 @@ function Autopilot.step(cmd, game)
         cmd.left = cmd.left - 1
         return cmd.left <= 0
     end
+    if name == "state" or name == "gamestate" or name == "pokemon" then return true end
     return false
 end
 
@@ -294,8 +297,10 @@ currentZone = { stableID = "pokered:VIRIDIAN_FOREST" }
 local sub = { getCurrent = function() return "explore" end, on = function() end }
 local overworld = { sub = sub, on = function() end }
 local battleState = { battle = nil, on = function() end }
+local trainer = { id = "forest-trainer" }
 local machine = {
     on = function() end,
+    depth = function() return 1 end,
     getCurrent = function() return "overworld" end,
     get = function(_, name)
         if name == "overworld" then return overworld end
@@ -308,6 +313,15 @@ local game = {
     player = {
         gridX = 18, gridY = 37, facing = "down", isMoving = false, pendingEdgeDoor = nil,
     },
+    npcManager = {
+        npcs = { trainer },
+        motion = {
+            actor = function(_, who)
+                if who ~= trainer then return nil end
+                return { phase = "ready", x = 4, y = 5, facing = "down" }
+            end,
+        },
+    },
 }
 
 dofile("Source/dev/harness.lua")
@@ -319,6 +333,61 @@ local function fullTraceCount()
         if type(snapshot) == "table" and snapshot.full == true then count = count + 1 end
     end
     return count
+end
+
+local function sortedKeys(value)
+    if type(value) ~= "table" then return "" end
+    local names = {}
+    for key in pairs(value) do names[#names + 1] = tostring(key) end
+    table.sort(names)
+    return table.concat(names, ",")
+end
+
+local slimSnapshotKeys = "performance,player,root,world_motion,zone_id"
+
+local function checkSlim(event, expectedX, label)
+    check(type(event) == "table", label .. " missing trace row")
+    if type(event) ~= "table" then return end
+    check(sortedKeys(event) == "active_id,build_id,command,input,protocol,session_id,snapshot,tick,time_ms,transitions",
+        label .. " envelope " .. sortedKeys(event))
+    check(type(event.tick) == "number" and type(event.time_ms) == "number", label .. " tick or time")
+    check(sortedKeys(event.input) == "held,pressed,released", label .. " input " .. sortedKeys(event.input))
+    check(type(event.transitions) == "table", label .. " transitions")
+    local snap = event.snapshot
+    check(type(snap) == "table", label .. " snapshot")
+    if type(snap) ~= "table" then return end
+    check(sortedKeys(snap) == slimSnapshotKeys, label .. " snapshot keys " .. sortedKeys(snap))
+    check(snap.full ~= true and snap.session == nil and snap.npcs == nil and snap.party == nil,
+        label .. " periodic row carried a diagnostics field")
+    check(snap.root == "overworld", label .. " root")
+    check(snap.zone_id == "pokered:VIRIDIAN_FOREST", label .. " zone_id")
+    local player = snap.player
+    check(sortedKeys(player) == "settled,x,y", label .. " player keys " .. sortedKeys(player))
+    check(type(player) == "table" and player.x == expectedX and player.y == 37 and player.settled == true,
+        label .. " player x " .. tostring(type(player) == "table" and player.x))
+    local perf = snap.performance
+    check(sortedKeys(perf) == "heap_kib" and type(perf) == "table" and type(perf.heap_kib) == "number",
+        label .. " heap")
+    local motion = snap.world_motion
+    check(sortedKeys(motion) == "live,paused", label .. " motion keys " .. sortedKeys(motion))
+    check(type(motion) == "table" and motion.paused == false, label .. " paused")
+    local live = type(motion) == "table" and motion.live or nil
+    check(sortedKeys(live) == "actors", label .. " live keys")
+    local actor = type(live) == "table" and type(live.actors) == "table" and live.actors[1] or nil
+    check(type(actor) == "table" and sortedKeys(actor) == "phase" and actor.phase == "ready",
+        label .. " phase " .. sortedKeys(actor))
+end
+
+local function checkFull(result, label, expectedX)
+    check(result ~= nil and result.status == "ok", label .. " " .. tostring(result and result.error))
+    local snap = result and result.snapshot
+    check(type(snap) == "table" and snap.full == true, label .. " was not a full snapshot")
+    if type(snap) ~= "table" then return end
+    check(sortedKeys(snap) ~= slimSnapshotKeys, label .. " used the periodic key set")
+    check(snap.player and snap.player.x == expectedX, label .. " x")
+    check(snap.session and snap.session.mark == expectedX, label .. " session")
+    check(snap.session and snap.session.checkpoint and snap.session.checkpoint.map == "forest",
+        label .. " save")
 end
 
 local function runRequest(id, commands, frames)
@@ -366,6 +435,43 @@ check(burstTrace <= allowed,
     "quick press/wait completions wrote " .. burstTrace .. " full trace snapshots in "
     .. burstFrames .. " frames; the 30-frame sample allows " .. allowed)
 
+local expectedTicks = { 1, 60, 120, 180 }
+local expectedX = { 17, 18, 18, 18 }
+check(#traceEvents == #expectedTicks, "periodic rows " .. tostring(#traceEvents))
+for index, want in ipairs(expectedTicks) do
+    local event = traceEvents[index]
+    check(event and event.tick == want, "periodic tick " .. tostring(event and event.tick) .. " wanted " .. want)
+    checkSlim(event, expectedX[index], "tick " .. tostring(want))
+end
+if burstResult and type(burstResult.snapshot) == "table" then
+    check(burstResult.snapshot.full == true, "request-final snapshot was not the full graph")
+    check(sortedKeys(burstResult.snapshot) ~= slimSnapshotKeys, "request-final used the periodic key set")
+    check(burstResult.snapshot.session and burstResult.snapshot.session.checkpoint
+        and burstResult.snapshot.session.checkpoint.map == "forest", "request-final lost its save fields")
+    local sameFrame = traceEvents[#traceEvents]
+    check(sameFrame and sameFrame.tick == 180 and sameFrame.snapshot and sameFrame.snapshot.full ~= true,
+        "the periodic row on the final frame shared the full graph")
+end
+if burstResult and type(burstResult.results) == "table" and type(burstResult.results[1]) == "table" then
+    local early = burstResult.results[1].snapshot
+    check(type(early) == "table" and early.full ~= true and early.zone == "kanto_viridian_forest",
+        "an intermediate press lost its settled zone")
+    check(sortedKeys(early) ~= slimSnapshotKeys, "an intermediate press used the periodic key set")
+end
+local wire = storage["trace.jsonl"]
+if type(wire) == "string" then
+    local line = wire:match("^[^\n]+")
+    local decoded = line and decode(line) or nil
+    local snap = type(decoded) == "table" and decoded.snapshot or nil
+    check(sortedKeys(snap) == slimSnapshotKeys, "encoded periodic row keys " .. sortedKeys(snap))
+    local player = type(snap) == "table" and snap.player or nil
+    check(type(player) == "table" and player.x == 17, "encoded player.x")
+    local motion = type(snap) == "table" and snap.world_motion or nil
+    local actors = type(motion) == "table" and type(motion.live) == "table" and motion.live.actors or nil
+    local actor = type(actors) == "table" and actors[1] or nil
+    check(type(actor) == "table" and actor.phase == "ready", "encoded actor phase")
+end
+
 local awaitX = game.player.gridX + 1
 local awaited = runRequest("cadence-await", {
     "press right",
@@ -400,10 +506,27 @@ if state and type(state.snapshot) == "table" then
         "state request saw x " .. tostring(state.snapshot.player and state.snapshot.player.x) .. " wanted " .. stateX)
 end
 
+local readX = game.player.gridX
+local stateRead = runRequest("cadence-state-op", { { op = "state" } }, 1)
+checkFull(stateRead, "state", readX)
+local shotRead = runRequest("cadence-shot", { { op = "shot", args = { "pose" } } }, 1)
+checkFull(shotRead, "shot", readX)
+local observeRead = runRequest("cadence-observe", { { op = "observe", args = { "owners" } } }, 1)
+checkFull(observeRead, "observe", readX)
+local gameState = runRequest("cadence-gamestate", { { op = "gamestate" } }, 1)
+checkFull(gameState, "gamestate", readX)
+local pokemonRead = runRequest("cadence-pokemon", { { op = "pokemon" } }, 1)
+checkFull(pokemonRead, "pokemon", readX)
+if awaited and type(awaited.results) == "table" and type(awaited.results[1]) == "table" then
+    check(awaited.results[1].snapshot and awaited.results[1].snapshot.full == true,
+        "a read request's earlier command lost the full graph")
+end
+
 local laterTrace = fullTraceCount() - burstTrace
 check(laterTrace == 0, "await/assert/state frames wrote " .. laterTrace .. " extra trace snapshots")
 
 print("fullTrace=" .. burstTrace .. " allowed=" .. allowed .. " frames=" .. burstFrames)
+print("SLIM_KEYS=" .. slimSnapshotKeys)
 print("awaitX=" .. tostring(awaited and awaited.snapshot and awaited.snapshot.player and awaited.snapshot.player.x))
 print("assertX=" .. tostring(asserted and asserted.snapshot and asserted.snapshot.player and asserted.snapshot.player.x))
 print("stateX=" .. tostring(state and state.snapshot and state.snapshot.player and state.snapshot.player.x))
@@ -412,23 +535,33 @@ if #failures > 0 then
     os.exit(1)
 end
 print("CADENCE_OK")
+print("SLIM_OK")
 """
 
 
 class HarnessCadenceTests(unittest.TestCase):
-    def test_quick_press_waits_trace_once_per_30_frames_and_the_next_read_is_fresh(self):
+    @classmethod
+    def setUpClass(cls):
         PROBE_PATH.parent.mkdir(parents=True, exist_ok=True)
         PROBE_PATH.write_text(PROBE)
-        completed = subprocess.run(
+        cls.completed = subprocess.run(
             [host_env.lua_binary(), str(PROBE_PATH)],
             cwd=ROOT,
             capture_output=True,
             text=True,
             check=False,
         )
-        detail = completed.stdout + completed.stderr
-        self.assertEqual(completed.returncode, 0, detail)
-        self.assertIn("CADENCE_OK", completed.stdout)
+
+    def test_quick_press_waits_trace_once_per_30_frames_and_the_next_read_is_fresh(self):
+        detail = self.completed.stdout + self.completed.stderr
+        self.assertEqual(self.completed.returncode, 0, detail)
+        self.assertIn("CADENCE_OK", self.completed.stdout)
+
+    def test_periodic_trace_rows_keep_the_slim_key_set_and_reads_stay_full(self):
+        detail = self.completed.stdout + self.completed.stderr
+        self.assertEqual(self.completed.returncode, 0, detail)
+        self.assertIn("SLIM_OK", self.completed.stdout)
+        self.assertIn("SLIM_KEYS=performance,player,root,world_motion,zone_id", self.completed.stdout)
 
 
 if __name__ == "__main__":
