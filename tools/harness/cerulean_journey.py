@@ -1964,11 +1964,26 @@ class CeruleanJourney(BrockJourney):
         if not self.flag("EVENT_LEFT_BILLS_HOUSE_AFTER_HELPING"):
             raise ProtocolError("Bill house departure hook missing")
 
+    def _exit_trashed_house_north(self):
+        """The Rocket's tiles are fenced off the main street. The house joins them.
+
+        The south door is on the street from the north gate. The north door
+        opens beside the trigger. A direct city path does not exist.
+        """
+        house = self.zone("CeruleanTrashedHouse")
+        city = self.zone("CeruleanCity")
+        if self.state.get("zone_id") == city and self.position() in {(27, 9), (30, 7), (30, 9)}:
+            return
+        if self.state.get("zone_id") != house:
+            self.travel(house)
+        self.warp(city, event_id=house + ":warps:3")
+
     def _phase_burgled_rocket(self):
         # The Rocket starts on the city tiles beside the burgled house. The
         # house visit is the next slice, after the win has menu-saved.
         self._ensure_vermilion()
         if not self.defeated(THIEF):
+            self._exit_trashed_house_north()
             self.fight(THIEF)
         if (not self.defeated(THIEF) or self.quantity("tm28") != 1
                 or not self.flag("EVENT_BEAT_CERULEAN_ROCKET_THIEF")

@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1894,
+    "pure-host": 1896,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1270,6 +1270,8 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_blackout_restarts_from_the_last_menu_save_and_does_not_save": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_blue_pose_policy_does_not_stop_the_cerulean_save": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_brock_segment_continue_uses_the_brock_receipt": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_burgled_rocket_is_reached_through_the_house": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_burgled_rocket_leaves_by_the_north_door_before_the_fight": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_cerulean_phases_buy_catch_and_grind_before_misty": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_checkpoint_records_null_memory_when_no_simulator_sample_exists": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_collected_dome_fossil_opens_the_b2f_exit": "pure-host",

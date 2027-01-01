@@ -2589,6 +2589,56 @@ class BrockSegmentTests(unittest.TestCase):
             ('checkpoint', 'cerulean-bill-restored'),
         ])
 
+    def test_burgled_rocket_is_reached_through_the_house(self):
+        city = self._source_model('CeruleanCity')
+        house = self._source_model('CeruleanTrashedHouse')
+        with self.assertRaisesRegex(ProtocolError, 'no source-valid Brock path'):
+            city.path((20, 0), {(30, 7), (30, 9)}, set())
+        self.assertTrue(city.path((20, 0), {(27, 11)}, set(), {(27, 11)}))
+        self.assertTrue(city.path((27, 9), {(30, 7), (30, 9)}, set()))
+        self.assertTrue(house.path((4, 7), {(5, 0)}, set(), {(4, 7), (5, 7), (5, 0)}))
+
+    def test_burgled_rocket_leaves_by_the_north_door_before_the_fight(self):
+        from tools.harness.cerulean_journey import CeruleanJourney, THIEF
+        journey = CeruleanJourney.__new__(CeruleanJourney)
+        journey._ensure_vermilion = lambda: None
+        journey._segment_save_due = lambda: False
+        beaten = {'thief': False}
+        journey.defeated = lambda trainer_id: beaten['thief']
+        journey.zone = lambda name: {
+            'CeruleanTrashedHouse': 'pokered:CERULEAN_TRASHED_HOUSE',
+            'CeruleanCity': 'pokered:CERULEAN_CITY',
+        }[name]
+        journey.state = {'zone_id': 'pokered:ROUTE_25'}
+        journey.position = lambda: (45, 4)
+        journey.quantity = lambda item: 1 if beaten['thief'] and item == 'tm28' else 0
+        journey.flag = lambda name: beaten['thief'] and name in {
+            'EVENT_BEAT_CERULEAN_ROCKET_THIEF', 'TOGGLE_CERULEAN_ROCKET'}
+        calls = []
+
+        def travel(zone):
+            calls.append(('travel', zone))
+            journey.state = {'zone_id': zone}
+
+        def warp(zone, event_id=None):
+            calls.append(('warp', zone, event_id))
+            journey.state = {'zone_id': zone}
+
+        def fight(trainer_id):
+            calls.append(('fight', trainer_id))
+            beaten['thief'] = True
+
+        journey.travel = travel
+        journey.warp = warp
+        journey.fight = fight
+        journey._phase_burgled_rocket()
+        self.assertEqual(calls, [
+            ('travel', 'pokered:CERULEAN_TRASHED_HOUSE'),
+            ('warp', 'pokered:CERULEAN_CITY', 'pokered:CERULEAN_TRASHED_HOUSE:warps:3'),
+            ('fight', THIEF),
+            ('travel', 'pokered:CERULEAN_TRASHED_HOUSE'),
+        ])
+
     def _source_model(self, name):
         from tools.harness.brock_journey import SourceGeometry
         repo = Path(__file__).resolve().parents[2]
