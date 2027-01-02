@@ -286,6 +286,17 @@ def _phase_safari(self):
 def _phase_strength(self):
     self._ensure_fuchsia()
     self._set_leg(STRENGTH_LEG)
+    candy = "PICKUP:" + _sid("WARDENS_HOUSE", 2)
+
+    def knows(move):
+        return any(mon.get("species") == "blastoise" and move in (mon.get("moves") or [])
+                   for mon in self.party())
+
+    # Field Surf is refused until the Soul Badge. Save the machines once.
+    pending = (
+        self.quantity("hm04") < 1 or not self.flag("EVENT_GOT_HM04") or self.quantity("goldTeeth") != 0
+        or not knows("strength") or not knows("surf") or not self.flag(candy)
+    )
     if self.quantity("hm04") < 1:
         self._event_offer(_sid("WARDENS_HOUSE", 1))
     if not self.flag("EVENT_GOT_HM04") or self.quantity("hm04") < 1 or self.quantity("goldTeeth") != 0:
@@ -294,7 +305,11 @@ def _phase_strength(self):
     self._teach_machine("hm04", "strength", "blastoise", "skullBash")
     self._push_boulder()
     self._teach_machine("hm03", "surf", "blastoise", "waterGun")
-    self._pond_surf()
+    if self.flag("BADGE_SOUL"):
+        self._pond_surf()
+        return
+    if pending:
+        raise SegmentYield()
 
 
 def _phase_koga_prep(self):
@@ -325,14 +340,22 @@ def _phase_koga_prep(self):
         species=species, grass_maps=("Route15",))
 
 
+def _seal_soul_badge(self):
+    """The pond is legal only after Koga. Surf without the badge stays in the party."""
+    self._require_soul_badge()
+    self._set_leg(STRENGTH_LEG)
+    self._pond_surf()
+    self._set_leg(KOGA_LEG[:3])
+    self.heal_here("FuchsiaPokecenter")
+    self.checkpoint("fuchsia-koga-badge-tm06")
+
+
 def _phase_koga(self):
     self._ensure_fuchsia()
     self._set_leg(KOGA_LEG[:3])
     cerulean = _cj()
     if self.defeated(cerulean.KOGA):
-        self._require_soul_badge()
-        self.heal_here("FuchsiaPokecenter")
-        self.checkpoint("fuchsia-koga-badge-tm06")
+        self._seal_soul_badge()
         return
     if self.prepare_lead():
         raise SegmentYield()
@@ -366,10 +389,8 @@ def _phase_koga(self):
                 if self._path_error(error):
                     raise ProtocolError("no path to Koga outside the other gym trainers' sight") from error
                 raise
-        self._require_soul_badge()
         self.repeat_trainer(cerulean.KOGA)
-        self.heal_here("FuchsiaPokecenter")
-        self.checkpoint("fuchsia-koga-badge-tm06")
+        self._seal_soul_badge()
     finally:
         self._suppress_medicine = False
         self._wild_only = False
@@ -1455,7 +1476,8 @@ def install(cls):
     names = (
         "_phase_game_corner", "_phase_hideout_key", "_phase_hideout_giovanni", "_phase_hideout_exit",
         "_phase_tower_rival", "_phase_tower_ghost", "_phase_tower_flute", "_phase_snorlax",
-        "_phase_fuchsia_road", "_phase_safari", "_phase_strength", "_phase_koga_prep", "_phase_koga",
+        "_phase_fuchsia_road", "_phase_safari", "_phase_strength", "_phase_koga_prep",
+        "_seal_soul_badge", "_phase_koga",
         "_ensure_fuchsia", "_set_leg", "_zone_in", "_yield_fight", "_fight_blocking", "_heal_if_hurt",
         "_stock_antidotes", "_stock_lavender", "_inject_mart", "_enter_hideout",
         "_reach_b4f_stairs", "_warp_cells", "_cells_reachable", "_b4f_reaches",
