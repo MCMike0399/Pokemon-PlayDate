@@ -799,6 +799,9 @@ def _safari_legs(self):
         if self._slice_due() and self._at_safari_start(label):
             raise SegmentYield()
         self._fixed_leg("safari-fixed-routes.json", label)
+        # One zone of Safari battles is a slice. The next Continue is the
+        # following leg, which _safari_leg_done already treats as finished.
+        raise SegmentYield()
 
 
 def _route_json(filename, label):
