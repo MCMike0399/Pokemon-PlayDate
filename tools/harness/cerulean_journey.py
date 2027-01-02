@@ -4995,12 +4995,31 @@ class CeruleanJourney(BrockJourney):
 
     def step(self, step):
         intended = getattr(self, "_engaging", None)
+        zone, origin = self.state["zone_id"], self.position()
         try:
             super().step(step)
         except ProtocolError as error:
             # A story trigger can walk the player off the tile that started it.
-            if not intended or not str(error).startswith("source-valid") or not self.defeated(intended):
-                raise
+            if intended and str(error).startswith("source-valid") and self.defeated(intended):
+                return
+            # A wandering NPC can enter the cell during the step. Wait and replan.
+            block = lookup(self.state, "player.lastTraversalBlock")
+            if (getattr(step, "kind", None) == "walk"
+                    and str(error).startswith("source-valid walk failed:")
+                    and self.state.get("zone_id") == zone and self.position() == origin
+                    and block == {"kind": "npc", "id": "occupied-next-cell"}):
+                key = (zone, origin, step.destination)
+                previous, count = getattr(self, "npc_step_retry", (None, 0))
+                count = count + 1 if previous == key else 1
+                self.npc_step_retry = (key, count)
+                if count <= 24:
+                    self.summary.setdefault("npc_step_waits", []).append({
+                        "zone": zone, "origin": origin, "target": step.destination, "retry": count,
+                    })
+                    self.send("wait 8")
+                    return
+            raise
+        self.npc_step_retry = (None, 0)
 
     def navigate(self, goals, transition=None):
         intended = getattr(self, "_engaging", None)
