@@ -5203,3 +5203,10 @@ def run(client, scenario, evidence, build_evidence=None, prior_receipt=None, cap
     journey.summary.update(ok=True, journey_outcome="complete", last_snapshot=journey.state)
     atomic_json(Path(evidence) / "journey-summary.json", journey.summary)
     return journey.summary
+
+
+# m2-journey-silph-cinnabar
+from tools.harness import cinnabar_journey, silph_journey
+
+silph_journey.install(CeruleanJourney)
+cinnabar_journey.install(CeruleanJourney)
