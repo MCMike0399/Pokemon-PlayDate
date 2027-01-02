@@ -1482,5 +1482,17 @@ def install(cls):
         _drop_departed_tiles(self)
         return reach(self, target_id, goal)
 
+    # The fight plan builds its own blocks from floor objects. A departed
+    # Snorlax is not a sight trainer, so the drop above never reaches that plan.
+    hidden = cls._hidden_actors
+
+    def _hidden_actors(self):
+        gone = set(hidden(self))
+        for object_id, flag in DEPARTED_ACTORS:
+            if _quest_set(self, flag):
+                gone.add(object_id)
+        return gone
+
     cls._block_trainers = _block_trainers
     cls._reach_cost = _reach_cost
+    cls._hidden_actors = _hidden_actors
