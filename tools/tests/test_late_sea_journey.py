@@ -666,7 +666,7 @@ class FailureTests(unittest.TestCase):
 
 class RegistryTests(unittest.TestCase):
     def test_late_phases_resume_after_the_published_route(self):
-        self.assertEqual(PHASE_NAMES[-1], "erika")
+        self.assertEqual(PHASE_NAMES[-1], "koga")
         self.assertNotIn("surf-route19", PHASE_NAMES)
         phases = active_late_phases()
         self.assertEqual(phases[2], "route20-cinnabar")
@@ -719,7 +719,7 @@ class RegistryTests(unittest.TestCase):
             self.assertTrue(restarting.packet_keys_ok(packet))
             route21_packet = dict(packet, segment="route21-cinnabar")
             self.assertTrue(restarting.packet_keys_ok(route21_packet))
-            self.assertEqual(PHASE_NAMES[-1], "erika")
+            self.assertEqual(PHASE_NAMES[-1], "koga")
             self.assertNotIn("seafoam-strength", PHASE_NAMES)
         finally:
             restarting._brock_phase_names = original_names
