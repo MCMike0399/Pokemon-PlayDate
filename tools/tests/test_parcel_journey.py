@@ -1096,6 +1096,92 @@ class BrockSegmentTests(unittest.TestCase):
             [('root', 'overworld')],
         )
 
+    def test_continue_presses_a_again_when_save_inspect_lands_on_the_title(self):
+        from tools.harness.brock_journey import BrockJourney
+
+        class Client:
+            def __init__(self):
+                self.commands = []
+
+            def send(self, commands, timeout=60, max_frames=1800):
+                self.commands.extend(commands)
+
+                def awaited(path, value):
+                    return any(isinstance(item, dict) and item.get('op') == 'await'
+                               and item.get('path') == path and item.get('equals') == value
+                               for item in self.commands)
+
+                presses = sum(item == 'press a' for item in self.commands)
+                phase, root = 'title', 'title'
+                if awaited('root', 'overworld'):
+                    phase, root = 'closed', 'overworld'
+                elif awaited('title.phase', 'continue-info'):
+                    phase = 'continue-info'
+                elif presses >= 3 and awaited('title.phase', 'menu'):
+                    phase = 'menu'
+                return {'snapshot': {
+                    'root': root,
+                    'title': {
+                        'phase': phase,
+                        'selected': 1,
+                        'menu': {'options': ['CONTINUE', 'NEW GAME', 'OPTION'], 'active': phase == 'menu'},
+                    },
+                }}
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            client = Client()
+            journey = BrockJourney(client, directory, {'name': 'brock-continue', 'segment': 'brock'})
+            journey.present_title_menu()
+            self.assertEqual(journey.state['title']['phase'], 'menu')
+            journey.capture_presentation = lambda label, kind: None
+            journey.confirm_saved_continue()
+            self.assertEqual(journey.state['root'], 'overworld')
+        self.assertEqual(client.commands[:5], [
+            'wait 260', 'press a', 'wait 30', 'press a', 'press a',
+        ])
+        strings = [item for item in client.commands if isinstance(item, str)]
+        self.assertEqual(strings, [
+            'wait 260', 'press a', 'wait 30', 'press a', 'press a', 'wait 30',
+            'press a', 'wait 45', 'press a',
+        ])
+        awaited = [item for item in client.commands if isinstance(item, dict)]
+        self.assertEqual(
+            [(item['path'], item['equals']) for item in awaited],
+            [('title.phase', 'menu'), ('title.phase', 'continue-info'), ('root', 'overworld')],
+        )
+        menu_at = next(index for index, item in enumerate(client.commands)
+                       if isinstance(item, dict) and item.get('equals') == 'menu')
+        self.assertEqual(sum(item == 'press a' for item in client.commands[:menu_at]), 3)
+
+        class Preparing(Client):
+            def send(self, commands, timeout=60, max_frames=1800):
+                self.commands.extend(commands)
+
+                def awaited(path, value):
+                    return any(isinstance(item, dict) and item.get('op') == 'await'
+                               and item.get('path') == path and item.get('equals') == value
+                               for item in self.commands)
+
+                phase = 'preparing' if not awaited('title.phase', 'title') else 'title'
+                if awaited('title.phase', 'menu') and sum(item == 'press a' for item in self.commands) >= 3:
+                    phase = 'menu'
+                return {'snapshot': {
+                    'root': 'title',
+                    'title': {'phase': phase, 'selected': 1, 'menu': {'options': ['CONTINUE'], 'active': phase == 'menu'}},
+                }}
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            preparing = Preparing()
+            journey = BrockJourney(preparing, directory, {'name': 'brock-continue', 'segment': 'brock'})
+            journey.present_title_menu()
+            self.assertEqual(journey.state['title']['phase'], 'menu')
+        title_at = next(index for index, item in enumerate(preparing.commands)
+                        if isinstance(item, dict) and item.get('equals') == 'title')
+        menu_at = next(index for index, item in enumerate(preparing.commands)
+                       if isinstance(item, dict) and item.get('equals') == 'menu')
+        self.assertLess(title_at, menu_at)
+        self.assertEqual(preparing.commands[title_at + 1], 'press a')
+
     def test_blue_pose_policy_does_not_stop_the_cerulean_save(self):
         from unittest.mock import patch
         from tools.harness.brock_journey import BrockJourney
@@ -1292,14 +1378,14 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertEqual(PHASE_NAMES[route + 1], 'forest-approach')
         self.assertEqual(LEGACY_SEGMENTS['forest'], 'forest-approach')
         self.assertNotIn('forest', PHASE_NAMES)
-        for name in ('route2-capture', 'forest-approach', 'forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr', 'brock', 'route3-2', 'misty', 'surge', 'erika'):
-            if name == 'erika':
+        for name in ('route2-capture', 'forest-approach', 'forest-2', 'forest-3', 'forest-4', 'prepared', 'pewter-houses', 'gym-jr', 'brock', 'route3-2', 'misty', 'surge', 'erika', 'koga'):
+            if name == 'koga':
                 self.assertNotIn(name, SLICE_ENDS)
             else:
                 self.assertIn(name, SLICE_ENDS)
         self.assertNotIn('parcel-received', SLICE_ENDS)
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('brock') + 1], 'route3-2')
-        self.assertEqual(PHASE_NAMES[-1], 'erika')
+        self.assertEqual(PHASE_NAMES[-1], 'koga')
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('misty') + 1], 'bill')
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('surge') + 1], 'route9')
         base = {'schema': 1, 'kind': 'brock-saved', 'build_id': 'b', 'session_id': 's', 'state': {'zone_id': 'x'}}
@@ -1320,7 +1406,7 @@ class BrockSegmentTests(unittest.TestCase):
             self.assertEqual(journey._resume_index({'segment': 'route3-2', 'segment_complete': False}), PHASE_NAMES.index('route3-2'))
             self.assertEqual(journey._resume_index({'segment': 'misty', 'segment_complete': True}), PHASE_NAMES.index('bill'))
             self.assertEqual(journey._resume_index({'segment': 'surge', 'segment_complete': True}), PHASE_NAMES.index('route9'))
-            self.assertEqual(journey._resume_index({'segment': 'erika', 'segment_complete': True}), len(PHASE_NAMES))
+            self.assertEqual(journey._resume_index({'segment': 'erika', 'segment_complete': True}), PHASE_NAMES.index('game-corner'))
             ran = []
             saved = {}
             journey._resume_at = 0
@@ -2444,14 +2530,18 @@ class BrockSegmentTests(unittest.TestCase):
             'vermilion-center', 'vermilion-mart', 'ss-anne', 'teach-cut', 'surge-prep', 'surge',
             'route9', 'rock-tunnel', 'lavender', 'celadon-road', 'celadon-center',
             'celadon-mart', 'erika-prep', 'erika',
+            'game-corner', 'hideout-key', 'hideout-giovanni', 'hideout-exit',
+            'tower-rival', 'tower-ghost', 'tower-flute',
+            'snorlax', 'fuchsia-road', 'safari', 'strength', 'koga-prep', 'koga',
         )
         indexes = [PHASE_NAMES.index(name) for name in order]
         self.assertEqual(indexes, sorted(indexes))
         self.assertEqual(PHASE_NAMES[PHASE_NAMES.index('brock') + 1], 'route3-2')
-        self.assertEqual(PHASE_NAMES[-1], 'erika')
+        self.assertEqual(PHASE_NAMES[-1], 'koga')
         self.assertIn('misty', SLICE_ENDS)
         self.assertIn('surge', SLICE_ENDS)
-        self.assertNotIn('erika', SLICE_ENDS)
+        self.assertIn('erika', SLICE_ENDS)
+        self.assertNotIn('koga', SLICE_ENDS)
         self.assertNotIn('nugget-rival', PHASE_NAMES)
         for name in order[:-1]:
             self.assertIn(name, SLICE_ENDS)
@@ -2461,6 +2551,8 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertTrue(packet_keys_ok({**base, 'segment': 'surge-prep', 'segment_complete': False}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'route9', 'segment_complete': False}))
         self.assertTrue(packet_keys_ok({**base, 'segment': 'erika', 'segment_complete': True}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'game-corner', 'segment_complete': False}))
+        self.assertTrue(packet_keys_ok({**base, 'segment': 'koga', 'segment_complete': True}))
         self.assertFalse(packet_keys_ok({**base, 'segment': 'nugget-rival'}))
 
     def _badge_party(self):
@@ -2866,6 +2958,290 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertIsNone(battle_potion_for_knockout({"hp": 21, "maxHP": 59}, bag, enemy))
         self.assertIsNone(battle_potion_for_knockout(player, bag, {"attackerSide": "player", "lastDamage": 40}))
         self.assertIsNone(battle_potion_for_knockout(player, {"quantities": {"potion": 0}}, enemy))
+
+    def test_koga_level_cap_includes_a_level_42_lead(self):
+        from tools.harness import cerulean_journey as cerulean
+        from tools.harness.protocol import ProtocolError
+        self.assertEqual(cerulean.koga_level_cap(42), 50)
+        self.assertEqual(cerulean.koga_level_cap(45), 53)
+        self.assertEqual(cerulean.koga_level_cap(10), 50)
+        player = {"hp": 20, "maxHP": 59, "status": "poison"}
+        both = {"quantities": {"potion": 1, "superPotion": 1, "fullHeal": 1, "antidote": 1}}
+        knockout = {"attackerSide": "enemy", "lastDamage": 20}
+        self.assertEqual(cerulean.battle_potion_for_knockout(player, both, knockout), "superPotion")
+        self.assertEqual(
+            cerulean.battle_potion_for_knockout(
+                {"hp": 40, "maxHP": 59, "status": "badPoison"}, both, knockout),
+            "fullHeal")
+        self.assertEqual(
+            cerulean.battle_potion_for_knockout(
+                {"hp": 20, "maxHP": 59, "status": "poison"},
+                {"quantities": {"antidote": 2, "potion": 1}},
+                {"attackerSide": "enemy", "lastDamage": 8}),
+            "antidote")
+        seen = []
+        mon = {"species": "blastoise", "level": 42}
+
+        def at_fifty(member, level, battles=None, trainers=None, assume_hit=False, stock=None):
+            seen.append(level)
+            ready = level >= 50
+            return {
+                "species": member["species"], "level": level, "minimum_rate": 1.0 if ready else 0.0,
+                "ready": ready, "battles": [],
+            }
+
+        original = cerulean._line_at
+        cerulean._line_at = at_fifty
+        try:
+            found = cerulean._first_koga_level(mon)
+            self.assertEqual(seen[0], 42)
+            self.assertEqual(seen[-1], 50)
+            self.assertNotIn(41, seen)
+            self.assertEqual(found["level"], 50)
+            seen.clear()
+
+            def already(member, level, battles=None, trainers=None, assume_hit=False, stock=None):
+                seen.append(level)
+                return {
+                    "species": member["species"], "level": level, "minimum_rate": 1.0,
+                    "ready": True, "battles": [],
+                }
+
+            cerulean._line_at = already
+            found = cerulean._first_koga_level(mon)
+            self.assertEqual(found["level"], 42)
+            self.assertEqual(seen, [42])
+
+            def never(member, level, battles=None, trainers=None, assume_hit=False, stock=None):
+                return {
+                    "species": member["species"], "level": level, "minimum_rate": 0.0,
+                    "ready": False, "battles": [],
+                }
+
+            cerulean._line_at = never
+            cerulean._KOGA_PLAN_CACHE.clear()
+            with self.assertRaises(ProtocolError) as caught:
+                cerulean.party_koga_plan([dict(mon)])
+            self.assertNotIn("40", str(caught.exception))
+            self.assertNotIn("without a Potion", str(caught.exception))
+        finally:
+            cerulean._line_at = original
+            cerulean._KOGA_PLAN_CACHE.clear()
+
+    def test_koga_mart_purchase_is_one_batch_that_closes_the_list(self):
+        from tools.harness import fuchsia_journey as fuchsia
+        from tools.harness.journeys import lookup
+        from tools.harness.protocol import ProtocolError
+        stock = ["ultraBall", "greatBall", "superPotion", "revive", "fullHeal", "superRepel"]
+        commands = fuchsia.koga_mart_purchase_commands(stock.index("superPotion"), 6)
+        self.assertEqual(commands[:3], ["press down", "press down", "press a"])
+        self.assertEqual(commands.count("press up"), 5)
+        self.assertEqual(commands[-2:], ["press b", "press b"])
+        self.assertGreater(len(commands), 1)
+        self.assertEqual(
+            fuchsia.koga_mart_purchase_commands(0, 1),
+            ["press a", "press a", "press a", "press a", "press b", "press b"])
+        with self.assertRaises(ProtocolError):
+            fuchsia.koga_mart_purchase_commands(-1, 1)
+
+        sent = []
+
+        class Buyer:
+            def __init__(self):
+                self.export = {"shops": {"clerk": {"stock": list(stock), "prices": {"superPotion": 700}}}}
+                self.state = {"root": "overworld"}
+                self.have = 4
+                self.money = 10000
+
+            def require_shop_stock(self, clerk, item):
+                return None
+
+            def inventory(self):
+                return {"money": self.money}
+
+            def quantity(self, item):
+                return self.have if item == "superPotion" else 0
+
+            def interact(self, source_id=None):
+                self.state = {"root": "shop", "shop": {"phase": "mode", "menu": {"selected": 1}}}
+
+            def select(self, path, index, bound=24):
+                return None
+
+            def require(self, **values):
+                for path, expected in values.items():
+                    actual = lookup(self.state, path)
+                    if actual != expected:
+                        raise ProtocolError(f"journey expected {path}={expected!r}, got {actual!r}")
+
+            def send(self, *commands):
+                sent.append(commands)
+                if commands == ("press a",):
+                    self.state = {"root": "shop", "shop": {"phase": "browse", "item": "ultraBall"}}
+                else:
+                    self.have = 10
+                    self.money = 5800
+                    self.state = {"root": "overworld", "overworld": "explore", "player": {"settled": True}}
+
+            def drain(self):
+                self.drained = True
+
+        buyer = Buyer()
+        self.assertEqual(fuchsia._buy_koga_reserved(buyer, "clerk", "superPotion", 10, 2000), 6)
+        self.assertEqual(sent[0], ("press a",))
+        self.assertEqual(sent[1], tuple(commands))
+        self.assertEqual(len(sent), 2)
+        self.assertTrue(buyer.drained)
+
+    def test_route15_grass_is_east_of_the_gate(self):
+        """The west road stops at the gatehouse. Grass starts on the far side."""
+        from tools.harness.brock_journey import SourceGeometry, trainer_sight_cells, training_lane
+        root = Path(__file__).resolve().parents[2]
+
+        def load_model(relative, pad):
+            data = json.loads((root / "Source" / relative).read_text())
+            width, height = data["dimensions"]["cells"]
+            runtime = max(13, width)
+            collision = [[1] * runtime for _ in range(height)]
+            grass = [[False] * runtime for _ in range(height)]
+            feet = [[None] * runtime for _ in range(height)]
+            for y in range(height):
+                for x in range(width):
+                    terrain = data["grids"][data["tile_ids"][y][x] - 1]["terrain"]
+                    collision[y][x + pad] = data["collision"][y][x]
+                    grass[y][x + pad] = terrain["grass"]
+                    feet[y][x + pad] = terrain["foot_tile"]
+            events = {kind: [dict(event, x=event["x"] + pad) for event in rows]
+                      for kind, rows in data["events"].items()}
+            model = SourceGeometry(
+                data["id"], collision, grass, feet,
+                data["directional_rules"]["ledges"],
+                data["directional_rules"]["forbidden_tile_pairs"], events)
+            model.padding = pad
+            model.signs = {point for point in model.signs if model.collision[point[1]][point[0]]}
+            return model
+
+        route = load_model("data/midgameSouth/Route15.json", 0)
+        gate = load_model("data/midgameSouth/Route15Gate1F.json", 2)
+        records = {}
+        cache = root / "Source/data/contentCache"
+        for path in cache.glob("package-*-trainers-trainers.json"):
+            records.update(json.loads(path.read_text())["records"])
+        sight = set()
+        for trainer_id, digest in records.items():
+            if not str(trainer_id).startswith("pokered:ROUTE_15:objects:"):
+                continue
+            chunk = json.loads((cache / "chunks-v2" / digest[:2] / (digest + ".json")).read_text())
+            sight.update(trainer_sight_cells(route, chunk))
+        objects = {(event["x"], event["y"]) for event in route.events["objects"]}
+        occupied = objects | sight
+        west = next(event for event in route.events["warps"] if event["source_index"] == 2)
+        east = next(event for event in route.events["warps"] if event["source_index"] == 4)
+        self.assertEqual((west["x"], west["y"]), (7, 9))
+        self.assertEqual((east["x"], east["y"]), (14, 9))
+        with self.assertRaisesRegex(ProtocolError, "no reachable reciprocal source grass lane"):
+            training_lane(route, (0, 9), occupied)
+        lane = training_lane(route, (14, 9), occupied)
+        self.assertEqual(lane, ((18, 9), (18, 8)))
+        self.assertTrue(all(route.grass[y][x] and (x, y) not in sight and (x, y) not in objects for x, y in lane))
+        door = next(event for event in gate.events["warps"] if event["source_index"] == 2)
+        exit_door = next(event for event in gate.events["warps"] if event["source_index"] == 4)
+        crossed = gate.path((door["x"], door["y"]), {(exit_door["x"], exit_door["y"])}, set(), {(exit_door["x"], exit_door["y"])})
+        self.assertGreater(len(crossed), 0)
+        self.assertNotIn((6, 1), [step.destination for step in crossed])
+
+    def test_route15_grind_crosses_the_gate_when_the_west_road_has_no_lane(self):
+        from tools.harness import cerulean_journey as cerulean
+        from tools.harness.cerulean_journey import CeruleanJourney
+        from tools.harness import fuchsia_journey as fuchsia
+
+        class Walker:
+            def __init__(self, x):
+                self.state = {"zone_id": "pokered:ROUTE_15", "player": {"x": x, "y": 9}}
+                self.warps = []
+
+            def zone(self, name):
+                return {"Route15": "pokered:ROUTE_15", "Route15Gate1F": "pokered:ROUTE_15_GATE_1F"}[name]
+
+            def position(self):
+                return self.state["player"]["x"], self.state["player"]["y"]
+
+            def occupied(self):
+                return set()
+
+            def model(self):
+                return type("Model", (), {})()
+
+            def _block_trainers(self):
+                return None
+
+            def warp(self, target_id, event_id=None):
+                self.warps.append((target_id, event_id))
+                if target_id.endswith("GATE_1F"):
+                    self.state["zone_id"] = target_id
+                    self.state["player"] = {"x": 2, "y": 5}
+                else:
+                    self.state["zone_id"] = "pokered:ROUTE_15"
+                    self.state["player"] = {"x": 14, "y": 9}
+
+        Walker._enter_route15_east = fuchsia._enter_route15_east
+        original = cerulean.training_lane
+
+        def west_closed(model, origin, occupied):
+            if origin[0] <= 10:
+                raise ProtocolError("no reachable reciprocal source grass lane")
+            return ((18, 9), (18, 8))
+
+        cerulean.training_lane = west_closed
+        try:
+            walker = Walker(0)
+            self.assertEqual(CeruleanJourney._reach_grass(walker, ("Route15",)), ((18, 9), (18, 8)))
+            self.assertEqual(walker.warps, [
+                ("pokered:ROUTE_15_GATE_1F", "pokered:ROUTE_15:warps:2"),
+                ("pokered:ROUTE_15", "pokered:ROUTE_15_GATE_1F:warps:4"),
+            ])
+            east = Walker(14)
+            self.assertIsNone(fuchsia._enter_route15_east(east))
+            self.assertEqual(east.warps, [])
+            parked = Walker(14)
+
+            def nowhere(model, origin, occupied):
+                raise ProtocolError("no reachable reciprocal source grass lane")
+
+            cerulean.training_lane = nowhere
+            with self.assertRaisesRegex(ProtocolError, "no grass lane outside trainer sight on Route15"):
+                CeruleanJourney._reach_grass(parked, ("Route15",))
+            self.assertEqual(parked.warps, [])
+        finally:
+            cerulean.training_lane = original
+
+    def test_soul_badge_seal_heals_through_the_good_rod_house(self):
+        from tools.harness import fuchsia_journey as fuchsia
+
+        legs = []
+
+        class Walker:
+            def _require_soul_badge(self):
+                return None
+
+            def _set_leg(self, names):
+                legs.append(tuple(names))
+
+            def _pond_surf(self):
+                self.pond_leg = legs[-1]
+
+            def heal_here(self, name):
+                self.heal = (name, legs[-1])
+
+            def checkpoint(self, label):
+                self.label = label
+
+        walker = Walker()
+        fuchsia._seal_soul_badge(walker)
+        self.assertIn("FuchsiaGoodRodHouse", walker.pond_leg)
+        self.assertEqual(walker.heal, ("FuchsiaPokecenter", fuchsia.STRENGTH_LEG))
+        self.assertEqual(legs[-1], fuchsia.KOGA_LEG[:3])
+        self.assertEqual(walker.label, "fuchsia-koga-badge-tm06")
 
     def test_route6_pidgey_spends_water_gun_when_tackle_cannot_finish(self):
         """The live Wartortle at the Route 6 save. Water Gun has 8 PP, so the
