@@ -3215,6 +3215,34 @@ class BrockSegmentTests(unittest.TestCase):
         finally:
             cerulean.training_lane = original
 
+    def test_soul_badge_seal_heals_through_the_good_rod_house(self):
+        from tools.harness import fuchsia_journey as fuchsia
+
+        legs = []
+
+        class Walker:
+            def _require_soul_badge(self):
+                return None
+
+            def _set_leg(self, names):
+                legs.append(tuple(names))
+
+            def _pond_surf(self):
+                self.pond_leg = legs[-1]
+
+            def heal_here(self, name):
+                self.heal = (name, legs[-1])
+
+            def checkpoint(self, label):
+                self.label = label
+
+        walker = Walker()
+        fuchsia._seal_soul_badge(walker)
+        self.assertIn("FuchsiaGoodRodHouse", walker.pond_leg)
+        self.assertEqual(walker.heal, ("FuchsiaPokecenter", fuchsia.STRENGTH_LEG))
+        self.assertEqual(legs[-1], fuchsia.KOGA_LEG[:3])
+        self.assertEqual(walker.label, "fuchsia-koga-badge-tm06")
+
     def test_route6_pidgey_spends_water_gun_when_tackle_cannot_finish(self):
         """The live Wartortle at the Route 6 save. Water Gun has 8 PP, so the
         reserve used to spend Tackle. Tackle leaves a 41 HP Pidgey standing.

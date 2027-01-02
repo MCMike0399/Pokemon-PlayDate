@@ -462,12 +462,16 @@ def _phase_koga_prep(self):
 
 
 def _seal_soul_badge(self):
-    """The pond is legal only after Koga. Surf without the badge stays in the party."""
+    """The pond is legal only after Koga. Surf without the badge stays in the party.
+
+    The shore leaves through the Good Rod House. The gym leg omits that door,
+    so the Center heal stays on the strength leg that still names the house.
+    """
     self._require_soul_badge()
     self._set_leg(STRENGTH_LEG)
     self._pond_surf()
-    self._set_leg(KOGA_LEG[:3])
     self.heal_here("FuchsiaPokecenter")
+    self._set_leg(KOGA_LEG[:3])
     self.checkpoint("fuchsia-koga-badge-tm06")
 
 
