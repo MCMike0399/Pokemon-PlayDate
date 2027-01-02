@@ -13,17 +13,18 @@ from pathlib import Path
 
 from tools.harness.protocol import ProtocolError
 
-LATE_PHASES = (
+REGISTERED_PHASES = (
     "surf-route19",
     "seafoam-strength",
     "route20-cinnabar",
+    "route21-cinnabar",
     "victory-road",
 )
 ENTRY_SUFFIX = "-entry"
 EXIT_SUFFIX = "-exit"
 DIRS = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
-BADGES = {"surf": "soul", "strength": "rainbow"}
-MACHINES = {"surf": "hm03", "strength": "hm04"}
+BADGES = {"surf": "soul", "strength": "rainbow", "fly": "thunder"}
+MACHINES = {"surf": "hm03", "strength": "hm04", "fly": "hm02"}
 FIELD_BADGE_LINE = "Source/domain/fieldTravel.lua:6"
 SURF_SURFACE_LINE = "Source/domain/fieldTravel.lua:123"
 CONNECTION_LINE = "Source/world/sourceMaps.lua:1089"
@@ -59,8 +60,25 @@ def phase_exit(name):
     return name + EXIT_SUFFIX
 
 
+def active_late_phases(seafoam="crossing"):
+    """Order after Erika.
+
+    Route 20 is the cave crossing onto the Cinnabar sea. Route 21 is the
+    alternative when Seafoam was skipped or already finished.
+    """
+    from tools.harness.surf_journey import select_cinnabar_phase
+    return ("surf-route19", "seafoam-strength", select_cinnabar_phase(seafoam), "victory-road")
+
+
+def _phases_for_segment(name):
+    """A stored Route 21 receipt resumes on the alternative order."""
+    if name == "route21-cinnabar":
+        return active_late_phases("skipped")
+    return active_late_phases()
+
+
 def _require_phase(name):
-    if name not in LATE_PHASES:
+    if name not in REGISTERED_PHASES:
         raise ProtocolError("late sea phase is not registered: " + str(name))
 
 
@@ -218,7 +236,7 @@ def warp_arrival(data, warp):
 def require_field_move(party, flags, move):
     """The party member who knows the move, or a named error. Badges match fieldTravel.lua."""
     if move not in BADGES:
-        raise ProtocolError("field move is not surf or strength: " + str(move))
+        raise ProtocolError("field move is not surf, strength, or fly: " + str(move))
     badge = BADGES[move]
     flag = "BADGE_" + badge.upper()
     if not flags.get(flag):
@@ -613,15 +631,16 @@ def late_handoff(prior):
     from tools.harness.brock_journey import LEGACY_SEGMENTS, PHASE_NAMES
     name = LEGACY_SEGMENTS.get(prior.get("segment"), prior.get("segment"))
     complete = prior.get("segment_complete") is True
-    if name in LATE_PHASES:
-        index = LATE_PHASES.index(name)
+    phases = _phases_for_segment(name)
+    if name in phases:
+        index = phases.index(name)
         if not complete:
             return name
-        if index + 1 < len(LATE_PHASES):
-            return LATE_PHASES[index + 1]
+        if index + 1 < len(phases):
+            return phases[index + 1]
         return "complete"
     if name == PHASE_NAMES[-1] and complete:
-        return LATE_PHASES[0]
+        return phases[0]
     return None
 
 
@@ -639,7 +658,7 @@ def install():
     original_continue = BrockJourney.continue_saved
 
     def names():
-        return set(original_names()).union(LATE_PHASES)
+        return set(original_names()).union(active_late_phases()).union(active_late_phases("skipped"))
 
     def continue_saved(self, prior):
         if self.config.get("segment") != "brock":
@@ -655,10 +674,11 @@ def install():
             boot["segment_complete"] = True
         original_continue(self, boot)
         if handoff == "complete":
-            self._stored_segment = LATE_PHASES[-1]
+            last = active_late_phases()[-1]
+            self._stored_segment = last
             self._stored_complete = True
             self.summary.update(
-                route_complete=True, segment=LATE_PHASES[-1], segment_complete=True,
+                route_complete=True, segment=last, segment_complete=True,
                 acceptance="late sea route finished at the Indigo Plateau lobby",
             )
             self.write_receipt()
@@ -673,12 +693,13 @@ def install():
 def _run_late(journey, name):
     phase = phase_object(name)
     phase.play(journey)
-    finished = name == LATE_PHASES[-1]
+    finished = name == active_late_phases()[-1]
     journey._finish_slice(name, finished)
 
 
 def phase_object(name):
     _require_phase(name)
+    from tools.harness.route21_journey import ROUTE21_PHASE
     from tools.harness.seafoam_journey import SEAFOAM_PHASE
     from tools.harness.surf_journey import CINNABAR_PHASE, SURF_PHASE
     from tools.harness.victory_road_journey import VICTORY_PHASE
@@ -686,11 +707,59 @@ def phase_object(name):
         "surf-route19": SURF_PHASE,
         "seafoam-strength": SEAFOAM_PHASE,
         "route20-cinnabar": CINNABAR_PHASE,
+        "route21-cinnabar": ROUTE21_PHASE,
         "victory-road": VICTORY_PHASE,
     }[name]
 
 
-def use_field(journey, index, move, direction=None):
+def _advance_field_travel(journey, move, destination=None):
+    """Brock drain does not own the fieldTravel root. Finish Surf or Fly here."""
+    for _ in range(40):
+        if journey.state.get("root") != "fieldTravel":
+            return
+        observed = journey.observe("midgame-state")
+        runtime = observed.get("fieldRuntime") or {}
+        if runtime.get("installed") is not True:
+            raise ProtocolError("field travel controller is not integrated: " + move)
+        phase = runtime.get("phase")
+        if phase == "destination":
+            if not destination:
+                raise ProtocolError("Fly destination is missing (Source/data/fieldTravel.json)")
+            visited = (observed.get("fieldTravel") or {}).get("visited") or []
+            if destination not in visited:
+                raise ProtocolError(
+                    "Fly destination was never visited: " + destination
+                    + " (Source/domain/fieldTravel.lua:95)"
+                )
+            picked = False
+            for _step in range(12):
+                if runtime.get("selected") == destination:
+                    journey.send("press a")
+                    picked = True
+                    break
+                journey.send("press down")
+                runtime = journey.observe("midgame-state").get("fieldRuntime") or {}
+            if not picked:
+                raise ProtocolError("visited Fly destination missing from actual picker: " + destination)
+        elif phase == "confirm":
+            menu = (observed.get("fieldUI") or {}).get("menu") or {}
+            if menu.get("options") != ["NO", "YES"]:
+                raise ProtocolError("actual field travel confirmation differs")
+            if menu.get("selected") != 2:
+                journey.send("press down")
+            journey.send("press a")
+        elif phase == "announce":
+            journey.send("press a")
+        elif phase in {"moving", "push", "fade"}:
+            journey.send("wait 3")
+        elif phase == "result":
+            raise ProtocolError("actual field travel failed: " + str(runtime.get("last")))
+        else:
+            raise ProtocolError("unavailable field travel phase: " + str(phase))
+    raise ProtocolError("field travel did not return to the overworld: " + move)
+
+
+def use_field(journey, index, move, direction=None, destination=None):
     """Party menu field action. A direction faces first; Surf then steps onto water."""
     from tools.harness.journeys import lookup
     from tools.harness.parcel_journey import sequence
@@ -712,6 +781,7 @@ def use_field(journey, index, move, direction=None):
     journey.select("party_ui.menu.selected", options.index(move.upper()) + 1)
     journey.send("press a")
     journey.require(root="fieldTravel")
+    _advance_field_travel(journey, move, destination)
     journey.drain()
     result = journey.observe("midgame-state").get("fieldRuntime", {}).get("last")
     if not isinstance(result, dict) or result.get("key") != move or result.get("kind") != "complete":
@@ -728,7 +798,10 @@ def drive(journey, commands):
             raise ProtocolError("unknown late-sea command")
         op = command.get("op")
         if op == "field":
-            use_field(journey, command["party_index"], command["move"], command.get("direction"))
+            use_field(
+                journey, command["party_index"], command["move"],
+                command.get("direction"), command.get("destination"),
+            )
         elif op == "push":
             journey.face(command["direction"])
             journey.send("press " + command["direction"], "wait 8")
@@ -737,21 +810,8 @@ def drive(journey, commands):
 
 
 def gaps():
-    """Source differences the phases do not paper over. fails_phase is the cinnabar route only."""
+    """Source differences the phases do not paper over. fails_phase stops that phase."""
     return [
-        {
-            "id": "route20-west-sea",
-            "fails_phase": True,
-            "phase": "route20-cinnabar",
-            "source": "Source/data/zCoast/Route20.json",
-            "also": CONNECTION_LINE,
-            "pokered": "maps/Route20.blk and scripts/Route20.asm",
-            "impact": (
-                "The west-sea surf component, including the x=0 edge that sourceMaps.connection "
-                "sends to Cinnabar, does not touch the east sea reached from Route 19 or the island "
-                "land that holds the Seafoam doors. Route 20 to Cinnabar has no walk or surf path."
-            ),
-        },
         {
             "id": "victory-road-2f-boulder-toggle",
             "fails_phase": False,
