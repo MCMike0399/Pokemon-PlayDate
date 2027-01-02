@@ -2873,6 +2873,75 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertIsNone(battle_potion_for_knockout(player, bag, {"attackerSide": "player", "lastDamage": 40}))
         self.assertIsNone(battle_potion_for_knockout(player, {"quantities": {"potion": 0}}, enemy))
 
+    def test_koga_level_cap_includes_a_level_42_lead(self):
+        from tools.harness import cerulean_journey as cerulean
+        from tools.harness.protocol import ProtocolError
+        self.assertEqual(cerulean.koga_level_cap(42), 50)
+        self.assertEqual(cerulean.koga_level_cap(45), 53)
+        self.assertEqual(cerulean.koga_level_cap(10), 50)
+        player = {"hp": 20, "maxHP": 59, "status": "poison"}
+        both = {"quantities": {"potion": 1, "superPotion": 1, "fullHeal": 1, "antidote": 1}}
+        knockout = {"attackerSide": "enemy", "lastDamage": 20}
+        self.assertEqual(cerulean.battle_potion_for_knockout(player, both, knockout), "superPotion")
+        self.assertEqual(
+            cerulean.battle_potion_for_knockout(
+                {"hp": 40, "maxHP": 59, "status": "badPoison"}, both, knockout),
+            "fullHeal")
+        self.assertEqual(
+            cerulean.battle_potion_for_knockout(
+                {"hp": 20, "maxHP": 59, "status": "poison"},
+                {"quantities": {"antidote": 2, "potion": 1}},
+                {"attackerSide": "enemy", "lastDamage": 8}),
+            "antidote")
+        seen = []
+        mon = {"species": "blastoise", "level": 42}
+
+        def at_fifty(member, level, battles=None, trainers=None, assume_hit=False, stock=None):
+            seen.append(level)
+            ready = level >= 50
+            return {
+                "species": member["species"], "level": level, "minimum_rate": 1.0 if ready else 0.0,
+                "ready": ready, "battles": [],
+            }
+
+        original = cerulean._line_at
+        cerulean._line_at = at_fifty
+        try:
+            found = cerulean._first_koga_level(mon)
+            self.assertEqual(seen[0], 42)
+            self.assertEqual(seen[-1], 50)
+            self.assertNotIn(41, seen)
+            self.assertEqual(found["level"], 50)
+            seen.clear()
+
+            def already(member, level, battles=None, trainers=None, assume_hit=False, stock=None):
+                seen.append(level)
+                return {
+                    "species": member["species"], "level": level, "minimum_rate": 1.0,
+                    "ready": True, "battles": [],
+                }
+
+            cerulean._line_at = already
+            found = cerulean._first_koga_level(mon)
+            self.assertEqual(found["level"], 42)
+            self.assertEqual(seen, [42])
+
+            def never(member, level, battles=None, trainers=None, assume_hit=False, stock=None):
+                return {
+                    "species": member["species"], "level": level, "minimum_rate": 0.0,
+                    "ready": False, "battles": [],
+                }
+
+            cerulean._line_at = never
+            cerulean._KOGA_PLAN_CACHE.clear()
+            with self.assertRaises(ProtocolError) as caught:
+                cerulean.party_koga_plan([dict(mon)])
+            self.assertNotIn("40", str(caught.exception))
+            self.assertNotIn("without a Potion", str(caught.exception))
+        finally:
+            cerulean._line_at = original
+            cerulean._KOGA_PLAN_CACHE.clear()
+
     def test_route6_pidgey_spends_water_gun_when_tackle_cannot_finish(self):
         """The live Wartortle at the Route 6 save. Water Gun has 8 PP, so the
         reserve used to spend Tackle. Tackle leaves a 41 HP Pidgey standing.

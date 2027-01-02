@@ -55,6 +55,14 @@ KOGA_LEG = (
     "FuchsiaCity", "FuchsiaPokecenter", "FuchsiaGym",
     "Route15", "Route15Gate1F", "Route15Gate2F",
 )
+KOGA_SHOP_LEG = (
+    "FuchsiaCity", "FuchsiaPokecenter", "FuchsiaMart", "WardensHouse",
+)
+KOGA_MART = (
+    ("superPotion", 10),
+    ("fullHeal", 5),
+    ("superRepel", 5),
+)
 # Source hides the actor when the flag is true. A beaten trainer otherwise
 # keeps the tile he stood on, which seals the poster, the tower, and Route 12.
 DEPARTED_ACTORS = (
@@ -312,11 +320,50 @@ def _phase_strength(self):
         raise SegmentYield()
 
 
+def _koga_stock(self):
+    return {
+        "superPotion": self.quantity("superPotion"),
+        "potion": self.quantity("potion"),
+        "fullHeal": self.quantity("fullHeal"),
+        "antidote": self.quantity("antidote"),
+    }
+
+
+def _stock_koga(self):
+    """Fuchsia mart: about 10 Super Potions, 5 Full Heals, and Super Repels.
+
+    The mart does not sell a plain Repel or an Antidote. The bag already
+    holds both. A purchase menu-saves at the Center before the gym table.
+    """
+    if all(self.quantity(item) >= target for item, target in KOGA_MART):
+        return
+    self._set_leg(KOGA_SHOP_LEG)
+    clerk = self._inject_mart("FuchsiaMart", "fuchsiaMartClerkText")
+    self.travel(self.zone("FuchsiaMart"))
+    bought = 0
+    for item, target in KOGA_MART:
+        bought += self._buy_reserved(clerk, item, target, WALLET_RESERVE)
+    self.travel(self.zone("FuchsiaPokecenter"))
+    if bought:
+        raise SegmentYield()
+
+
+def _lead_full(self):
+    """True when the lead has full HP, no status, and full PP."""
+    mon = self.party()[0]
+    return (
+        mon["hp"] == mon["maxHP"]
+        and mon.get("status") in (None, "none")
+        and mon.get("pp") == mon.get("maxPP")
+    )
+
+
 def _phase_koga_prep(self):
     self._ensure_fuchsia()
+    self._stock_koga()
     self._set_leg(KOGA_LEG)
     cerulean = _cj()
-    plan = cerulean.party_koga_plan(self.party())
+    plan = cerulean.party_koga_plan(self.party(), self._koga_stock())
     self.summary["koga_plan"] = plan
     self._planned_lead = plan["lead"]
     if plan["ready"]:
@@ -330,7 +377,7 @@ def _phase_koga_prep(self):
         lead = self.party()[0]
         if lead.get("species") not in family:
             raise ProtocolError("grind lead left the front of the party")
-        current = cerulean.party_koga_plan(self.party())
+        current = cerulean.party_koga_plan(self.party(), self._koga_stock())
         self.summary["koga_plan"] = current
         self._planned_lead = current["lead"]
         return current["ready"]
@@ -357,28 +404,29 @@ def _phase_koga(self):
     if self.defeated(cerulean.KOGA):
         self._seal_soul_badge()
         return
-    if self.prepare_lead():
-        raise SegmentYield()
+    self._stock_koga()
+    self._set_leg(KOGA_LEG[:3])
     pending = self._required_fights(self.zone("FuchsiaGym"), self._koga_goals())
     if pending:
+        if not self._lead_full():
+            self.heal_here("FuchsiaPokecenter")
+            raise SegmentYield()
         self._yield_fight(pending[0])
-    plan = cerulean.party_koga_plan(self.party())
+    plan = cerulean.party_koga_plan(self.party(), self._koga_stock())
     self.summary["koga_plan"] = plan
     self._planned_lead = plan["lead"]
     if not plan["ready"]:
         raise ProtocolError("Koga requires the 90% party line from the center save")
     self._lead_species(plan["lead"])
-    mon = self.party()[0]
-    if mon["hp"] != mon["maxHP"] or mon.get("status") not in (None, "none") or mon.get("pp") != mon.get("maxPP"):
+    if not self._lead_full():
         self.heal_here("FuchsiaPokecenter")
-        plan = cerulean.party_koga_plan(self.party())
+        plan = cerulean.party_koga_plan(self.party(), self._koga_stock())
         self.summary["koga_plan"] = plan
         self._planned_lead = plan["lead"]
         if not plan["ready"]:
             raise ProtocolError("Koga requires the 90% party line from the center save")
         self._lead_species(plan["lead"])
         raise SegmentYield()
-    self._suppress_medicine = True
     self._wild_only = True
     self._allowed_trainer = cerulean.KOGA
     try:
@@ -392,7 +440,6 @@ def _phase_koga(self):
         self.repeat_trainer(cerulean.KOGA)
         self._seal_soul_badge()
     finally:
-        self._suppress_medicine = False
         self._wild_only = False
         self._allowed_trainer = None
 
@@ -1477,7 +1524,7 @@ def install(cls):
         "_phase_game_corner", "_phase_hideout_key", "_phase_hideout_giovanni", "_phase_hideout_exit",
         "_phase_tower_rival", "_phase_tower_ghost", "_phase_tower_flute", "_phase_snorlax",
         "_phase_fuchsia_road", "_phase_safari", "_phase_strength", "_phase_koga_prep",
-        "_seal_soul_badge", "_phase_koga",
+        "_seal_soul_badge", "_phase_koga", "_koga_stock", "_stock_koga", "_lead_full",
         "_ensure_fuchsia", "_set_leg", "_zone_in", "_yield_fight", "_fight_blocking", "_heal_if_hurt",
         "_stock_antidotes", "_stock_lavender", "_inject_mart", "_enter_hideout",
         "_reach_b4f_stairs", "_warp_cells", "_cells_reachable", "_b4f_reaches",

@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1909,
+    "pure-host": 1910,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1295,6 +1295,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_identity_problems_names_the_saved_fields": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_identity_stripped_pdx_ignores_stamps_and_an_old_receipt_follows_it": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_interruptions_are_not_passes_or_game_failures": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_koga_level_cap_includes_a_level_42_lead": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_lab_witness_accepts_the_won_lab_and_rejects_each_miss": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_lead_needs_seventy_percent_before_a_fight_or_a_floor": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_loaded_pewter_house_opens_its_overlay_door_and_the_museum_stays_shut": "pure-host",

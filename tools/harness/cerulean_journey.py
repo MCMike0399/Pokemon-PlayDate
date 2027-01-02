@@ -64,6 +64,7 @@ LEAD_READY_PERCENT = 70
 # In battle a Potion is for a lead under 35% that the next enemy hit could KO.
 BATTLE_POTION_PERCENT = 35
 POTION_HEAL = 20
+SUPER_POTION_HEAL = 50
 POTION_STOCK = 3
 # Source text order in text/MtMoonB2F.asm. The earlier prompt is the one we take.
 FOSSIL_TEXT = (
@@ -340,6 +341,64 @@ def _win_fraction(player_hp, player_spe, player_hits, foes, pp=VINE_WHIP_PP):
 
     first = 0 if player_spe > foes[0]["spe"] else 1
     return prob(0, foes[0]["hp"], player_hp, first, 0)
+
+
+def _hit_could_ko(my_hp, hits):
+    """True when any roll, or a critical hit of that roll, drops the lead."""
+    for damage, _count in hits:
+        if damage >= my_hp or damage * 2 >= my_hp:
+            return True
+    return False
+
+
+def _koga_win_fraction(player_hp, player_spe, player_hits, foes, pp, stock):
+    """Roll race plus one Super Potion or Potion under the 35% KO rule.
+
+    The item replaces the attack, spends no PP, and the foe still moves.
+    Full Heal and Antidote are live cures. This rate does not invent a
+    Sludge poison proc the source move table does not carry.
+    """
+    supers = int(stock.get("superPotion", 0) or 0)
+    potions = int(stock.get("potion", 0) or 0)
+
+    @lru_cache(maxsize=None)
+    def prob(index, foe_hp, my_hp, turn, swings, supers_left, potions_left):
+        if my_hp <= 0 or swings >= pp:
+            return 0.0
+        if index >= len(foes):
+            return 1.0
+        if turn == 0:
+            if (not lead_ready(my_hp, player_hp, BATTLE_POTION_PERCENT)
+                    and _hit_could_ko(my_hp, foes[index]["hits"])
+                    and (supers_left > 0 or potions_left > 0)):
+                if supers_left > 0:
+                    healed = min(player_hp, my_hp + SUPER_POTION_HEAL)
+                    return prob(index, foe_hp, healed, 1, swings, supers_left - 1, potions_left)
+                healed = min(player_hp, my_hp + POTION_HEAL)
+                return prob(index, foe_hp, healed, 1, swings, supers_left, potions_left - 1)
+            total = 0.0
+            for damage, count in player_hits[index]:
+                left = foe_hp - damage
+                if left <= 0:
+                    if index + 1 >= len(foes):
+                        total += count
+                    else:
+                        nxt = 0 if player_spe > foes[index + 1]["spe"] else 1
+                        total += count * prob(
+                            index + 1, foes[index + 1]["hp"], my_hp, nxt, swings + 1,
+                            supers_left, potions_left)
+                else:
+                    total += count * prob(index, left, my_hp, 1, swings + 1, supers_left, potions_left)
+            return total / 16
+        total = 0.0
+        for damage, count in foes[index]["hits"]:
+            left = my_hp - damage
+            if left > 0:
+                total += count * prob(index, foe_hp, left, 0, swings, supers_left, potions_left)
+        return total / 16
+
+    first = 0 if player_spe > foes[0]["spe"] else 1
+    return prob(0, foes[0]["hp"], player_hp, first, 0, supers, potions)
 
 
 def _projected_species(species, level):
@@ -640,7 +699,8 @@ KOGA_BASES = {
 }
 # Pokered learnsets. Koga is layers 1 and 3. writeThird puts Toxic in Weezing's
 # third slot (gym leader 5, lone skip 3, party index 4). Jugglers and Tamers
-# are layer 1. Selfdestruct is scored as a repeatable 200-power hit.
+# are layer 1. Selfdestruct is scored as a repeatable 200-power hit. Misty
+# stays on the no-potion fraction. Only this gym may spend the KO potion.
 KOGA_TRAINERS = (
     {"name": "juggler", "layers": (1,), "foes": (
         {"species": "hypno", "level": 38, "moves": ("confusion", "headbutt", "poisonGas", "psychic")},
@@ -675,11 +735,17 @@ KOGA_TRAINERS = (
         {"species": "weezing", "level": 43, "moves": ("smog", "sludge", "toxic", "selfDestruct")},
     )},
 )
+KOGA_ITEM_STOCK = {"superPotion": 10, "potion": 0, "fullHeal": 5, "antidote": 10}
 KOGA_NOTES = {
-    "potions": False,
+    "potions": True,
+    "healing": "super potion or potion under 35% when the next hit could KO; full heal or antidote on poison or toxic",
+    "centers": "full HP and PP before each gym trainer",
+    "level_cap": "max(current level + 8, 50)",
     "accuracy": "a move under accuracy 100 is scored as a hit",
     "selfdestruct": "scored as a repeatable 200-power hit",
+    "status_proc": "no sludge poison proc in the source move table; the rate uses the chosen damaging move",
 }
+_KOGA_PLAN_CACHE = {}
 _BASE_OVERLAY = {}
 HM_SLOTS = ("cut", "fly", "surf", "strength", "flash")
 SQUIRTLE_LINE = ("squirtle", "wartortle", "blastoise")
@@ -855,19 +921,21 @@ def _member_build(mon):
     return ivs, evs, nature, moves
 
 
-def _trainer_outcome(mon, level, trainer, assume_hit=False):
-    """One full-HP trainer. Foes carry no HP between trainers. No potions.
+def _trainer_outcome(mon, level, trainer, assume_hit=False, stock=None):
+    """One full-HP trainer. Foes carry no HP between trainers.
 
-    assume_hit is the Erika path only. A move under accuracy 100 is scored as
-    a hit across the full 85–100 roll. Surge and Misty still require accuracy
-    100 and reject the table otherwise.
+    assume_hit scores a move under accuracy 100 as a hit across the 85–100
+    roll. Surge and Misty still require accuracy 100. stock is the Koga bag.
+    A trainer already at 90% without an item keeps that rate, so the bag is
+    not spent. A shorter race may spend a Super Potion or a Potion under the
+    35% KO rule. Source moves are recorded only on that Koga path.
     """
     ivs, evs, nature, moves = _member_build(mon)
     projected = _battle_species(mon["species"], level)
     ours = calc_stats(_species_bases(projected), level, ivs, evs, nature)
     our_types = SPECIES_TYPES[projected]
-    rates = {}
     shown = None
+    packed = []
     for foe_nature in MISTY_NATURES:
         player_hits = []
         foes = []
@@ -904,21 +972,40 @@ def _trainer_outcome(mon, level, trainer, assume_hit=False):
                     row["player_accuracy"] = pinfo["accuracy"]
                     row["foe_accuracy"] = finfo["accuracy"]
                     row["assumes_hit"] = True
+                if stock is not None:
+                    row["moves"] = list(foe["moves"])
                 rows.append(row)
-        rates[NATURE_NAMES[foe_nature]] = _win_fraction(
-            ours["maxHP"], ours["spe"], player_hits, foes, min(pps))
+        packed.append((ours["maxHP"], ours["spe"], tuple(player_hits), tuple(foes), min(pps)))
         if foe_nature == 0:
             shown = rows
-    return {
+    bare = [
+        _win_fraction(hp, spe, hits, foes, pp)
+        for hp, spe, hits, foes, pp in packed
+    ]
+    use_items = stock is not None and min(bare) < 0.9
+    rates = {}
+    for index, foe_nature in enumerate(MISTY_NATURES):
+        hp, spe, hits, foes, pp = packed[index]
+        if use_items:
+            rates[NATURE_NAMES[foe_nature]] = _koga_win_fraction(hp, spe, hits, foes, pp, stock)
+        else:
+            rates[NATURE_NAMES[foe_nature]] = bare[index]
+    result = {
         "name": trainer["name"], "minimum_rate": min(rates.values()),
         "rates": rates, "foes": shown,
     }
+    if use_items:
+        result["items"] = True
+    return result
 
 
-def _line_at(mon, level, battles=None, trainers=None, assume_hit=False):
+def _line_at(mon, level, battles=None, trainers=None, assume_hit=False, stock=None):
     if battles is None:
         roster = GYM_TRAINERS if trainers is None else trainers
-        battles = [_trainer_outcome(mon, level, trainer, assume_hit=assume_hit) for trainer in roster]
+        battles = [
+            _trainer_outcome(mon, level, trainer, assume_hit=assume_hit, stock=stock)
+            for trainer in roster
+        ]
     minimum = min(battle["minimum_rate"] for battle in battles)
     return {
         "species": mon["species"],
@@ -1207,61 +1294,109 @@ def party_erika_plan(party):
     return plan
 
 
-def _first_koga_level(mon):
+def koga_level_cap(level):
+    """Highest level this Koga search may grind. A level-42 lead searches to 50."""
+    if type(level) is not int or level < 1:
+        raise ProtocolError("koga level cap requires a party level")
+    return max(level + 8, 50)
+
+
+def _first_koga_level(mon, stock=None, ceiling=None):
     """Smallest level at or above the current one that clears Koga's gym."""
     start = mon["level"]
-    for level in range(start, 41):
-        line = _line_at(mon, level, trainers=KOGA_TRAINERS, assume_hit=True)
+    if type(start) is not int:
+        raise ProtocolError("koga plan member is missing a level")
+    if stock is None:
+        stock = KOGA_ITEM_STOCK
+    cap = koga_level_cap(start)
+    if ceiling is not None:
+        cap = min(cap, ceiling)
+    for level in range(start, cap + 1):
+        line = _line_at(mon, level, trainers=KOGA_TRAINERS, assume_hit=True, stock=stock)
         if line["ready"]:
             return line
     return None
 
 
-def party_koga_plan(party):
+def _koga_plan_signature(party, stock):
+    return (
+        tuple(
+            (mon.get("species"), mon.get("level"), tuple(mon.get("moves") or ()), mon.get("nature_id"))
+            for mon in party
+        ),
+        tuple(sorted((key, int(stock.get(key, 0) or 0)) for key in ("superPotion", "potion"))),
+    )
+
+
+def party_koga_plan(party, stock=None):
     """90% table for this party against Koga and every Fuchsia gym trainer.
 
+    Each battle starts from the full HP and PP a Fuchsia Center visit leaves.
     The live call is after Surf and Strength are taught. Current moves only.
-    No Potion stalling and no crits. A speed tie lets the foe move first.
-    Moves under accuracy 100 are scored as hits. Selfdestruct is one 200-power
-    hit with no faint rule. Every party line is scored, including Spearow.
+    A Super Potion or Potion is legal under 35% when the next hit could KO.
+    No crits in the damage roll. A speed tie lets the foe move first. Moves
+    under accuracy 100 are scored as hits. Selfdestruct is one 200-power hit
+    with no faint rule. The search cap is max(current level + 8, 50). Every
+    party line is scored, including Spearow.
     """
     if not isinstance(party, list) or not party:
         raise ProtocolError("koga plan requires the party")
+    if stock is None:
+        stock = KOGA_ITEM_STOCK
+    signature = _koga_plan_signature(party, stock)
+    cached = _KOGA_PLAN_CACHE.get(signature)
+    if cached is not None:
+        return cached
     previous = dict(_BASE_OVERLAY)
     _BASE_OVERLAY.clear()
     _BASE_OVERLAY.update(KOGA_BASES)
     try:
         lines = []
         for index, mon in enumerate(party, 1):
-            line = _line_at(mon, mon["level"], trainers=KOGA_TRAINERS, assume_hit=True)
+            line = _line_at(mon, mon["level"], trainers=KOGA_TRAINERS, assume_hit=True, stock=stock)
             line["party_index"] = index
             lines.append(line)
         ready = [line for line in lines if line["ready"]]
         if ready:
             chosen = max(ready, key=lambda line: (line["minimum_rate"], -line["party_index"]))
-            return {
+            plan = {
                 "ready": True, "lead": chosen["species"], "level": chosen["level"],
                 "minimum_rate": chosen["minimum_rate"], "lines": lines,
                 "battles": chosen["battles"], **KOGA_NOTES,
             }
+            _KOGA_PLAN_CACHE[signature] = plan
+            return plan
         best = None
-        for index, mon in enumerate(party, 1):
-            found = _first_koga_level(mon)
+        order = sorted(
+            range(len(party)),
+            key=lambda index: (0 if party[index].get("species") in SQUIRTLE_LINE else 1, index))
+        for index in order:
+            mon = party[index]
+            ceiling = None
+            if best is not None:
+                if type(mon.get("level")) is not int:
+                    continue
+                ceiling = mon["level"] + best[0][0]
+                if ceiling < mon["level"]:
+                    continue
+            found = _first_koga_level(mon, stock, ceiling)
             if found is None or found["level"] <= mon["level"]:
                 continue
             gap = found["level"] - mon["level"]
-            rank = (gap, found["level"], index)
+            rank = (gap, found["level"], index + 1)
             if best is None or rank < best[0]:
                 best = (rank, mon["species"], found["level"], found["minimum_rate"], found["battles"])
         if best is None:
             raise ProtocolError(
-                "no party line through level 40 wins 90% of Koga's gym without a Potion")
+                "no party line within its level cap wins 90% of Koga's gym")
         _, species, level, rate, battles = best
-        return {
+        plan = {
             "ready": False, "lead": species, "level": level, "minimum_rate": rate,
             "grind_species": species, "grind_level": level, "lines": lines,
             "battles": battles, **KOGA_NOTES,
         }
+        _KOGA_PLAN_CACHE[signature] = plan
+        return plan
     finally:
         _BASE_OVERLAY.clear()
         _BASE_OVERLAY.update(previous)
@@ -1839,10 +1974,12 @@ def field_heal_choice(hp, maximum, potions):
 
 
 def battle_potion_for_knockout(player, inventory, battle):
-    """Potion only under 35% when the observed enemy hit could knock the lead out.
+    """Super Potion or Potion under 35% when the observed enemy hit could KO.
 
     `lastDamage` counts only while the enemy is the attacker. A critical hit
-    of that same move is twice the observed damage. Misty does not call this.
+    of that same move is twice the observed damage. Poison or Toxic then takes
+    a Full Heal, or an Antidote when no Full Heal is held. The KO heal wins
+    when both apply. Misty does not call this.
     """
     if not isinstance(player, dict) or not isinstance(battle, dict):
         return None
@@ -1850,18 +1987,24 @@ def battle_potion_for_knockout(player, inventory, battle):
     maximum = player.get("maxHP")
     if type(hp) is not int or type(maximum) is not int or maximum < 1 or hp <= 0:
         return None
-    if lead_ready(hp, maximum, BATTLE_POTION_PERCENT):
-        return None
     quantities = inventory.get("quantities") if isinstance(inventory, dict) else None
-    if not isinstance(quantities, dict) or quantities.get("potion", 0) <= 0:
+    if not isinstance(quantities, dict):
         return None
-    if battle.get("attackerSide") != "enemy":
-        return None
-    damage = battle.get("lastDamage")
-    if type(damage) is not int or damage <= 0:
-        return None
-    if damage >= hp or damage * 2 >= hp:
-        return "potion"
+    threatened = False
+    if not lead_ready(hp, maximum, BATTLE_POTION_PERCENT) and battle.get("attackerSide") == "enemy":
+        damage = battle.get("lastDamage")
+        if type(damage) is int and damage > 0 and (damage >= hp or damage * 2 >= hp):
+            threatened = True
+    if threatened:
+        if quantities.get("superPotion", 0) > 0:
+            return "superPotion"
+        if quantities.get("potion", 0) > 0:
+            return "potion"
+    if player.get("status") in {"poison", "badPoison"}:
+        if quantities.get("fullHeal", 0) > 0:
+            return "fullHeal"
+        if quantities.get("antidote", 0) > 0:
+            return "antidote"
     return None
 
 
