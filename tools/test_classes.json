@@ -7,7 +7,7 @@
     "device"
   ],
   "counts": {
-    "pure-host": 1913,
+    "pure-host": 1914,
     "sdk-compile": 12,
     "simulator": 17,
     "device": 0
@@ -1278,6 +1278,7 @@
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_checkpoint_records_null_memory_when_no_simulator_sample_exists": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_collected_dome_fossil_opens_the_b2f_exit": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_continue_accepts_the_info_page_when_the_intro_already_finished": "pure-host",
+    "tools.tests.test_parcel_journey.BrockSegmentTests.test_continue_presses_a_again_when_save_inspect_lands_on_the_title": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_continue_waits_out_the_intro_movie_before_loading_the_save": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_cross_map_plan_keeps_only_the_route_maps": "pure-host",
     "tools.tests.test_parcel_journey.BrockSegmentTests.test_diglett_cave_floor_is_the_encounter_lane": "pure-host",

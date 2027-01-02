@@ -2397,9 +2397,17 @@ class BrockJourney(ParcelJourney):
         # A long save decode plays that movie during boot. The same two
         # presses then open the menu and accept CONTINUE, so the title is
         # already on the continue-info page.
+        # Save inspect ignores A. When that inspect outlasts the second
+        # press, refresh leaves the screen on the title until another A
+        # opens the menu.
         self.send('wait 260', 'press a', 'wait 30', 'press a')
-        if lookup(self.state, 'title.phase') == 'continue-info':
+        phase = lookup(self.state, 'title.phase')
+        if phase == 'continue-info':
             return
+        if phase in ('title', 'preparing'):
+            if phase != 'title':
+                self.await_value('title.phase', 'title', frames=900)
+            self.send('press a')
         self.await_value('title.phase', 'menu', frames=900)
         self.send('wait 30')
 

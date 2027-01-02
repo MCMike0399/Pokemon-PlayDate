@@ -1096,6 +1096,92 @@ class BrockSegmentTests(unittest.TestCase):
             [('root', 'overworld')],
         )
 
+    def test_continue_presses_a_again_when_save_inspect_lands_on_the_title(self):
+        from tools.harness.brock_journey import BrockJourney
+
+        class Client:
+            def __init__(self):
+                self.commands = []
+
+            def send(self, commands, timeout=60, max_frames=1800):
+                self.commands.extend(commands)
+
+                def awaited(path, value):
+                    return any(isinstance(item, dict) and item.get('op') == 'await'
+                               and item.get('path') == path and item.get('equals') == value
+                               for item in self.commands)
+
+                presses = sum(item == 'press a' for item in self.commands)
+                phase, root = 'title', 'title'
+                if awaited('root', 'overworld'):
+                    phase, root = 'closed', 'overworld'
+                elif awaited('title.phase', 'continue-info'):
+                    phase = 'continue-info'
+                elif presses >= 3 and awaited('title.phase', 'menu'):
+                    phase = 'menu'
+                return {'snapshot': {
+                    'root': root,
+                    'title': {
+                        'phase': phase,
+                        'selected': 1,
+                        'menu': {'options': ['CONTINUE', 'NEW GAME', 'OPTION'], 'active': phase == 'menu'},
+                    },
+                }}
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            client = Client()
+            journey = BrockJourney(client, directory, {'name': 'brock-continue', 'segment': 'brock'})
+            journey.present_title_menu()
+            self.assertEqual(journey.state['title']['phase'], 'menu')
+            journey.capture_presentation = lambda label, kind: None
+            journey.confirm_saved_continue()
+            self.assertEqual(journey.state['root'], 'overworld')
+        self.assertEqual(client.commands[:5], [
+            'wait 260', 'press a', 'wait 30', 'press a', 'press a',
+        ])
+        strings = [item for item in client.commands if isinstance(item, str)]
+        self.assertEqual(strings, [
+            'wait 260', 'press a', 'wait 30', 'press a', 'press a', 'wait 30',
+            'press a', 'wait 45', 'press a',
+        ])
+        awaited = [item for item in client.commands if isinstance(item, dict)]
+        self.assertEqual(
+            [(item['path'], item['equals']) for item in awaited],
+            [('title.phase', 'menu'), ('title.phase', 'continue-info'), ('root', 'overworld')],
+        )
+        menu_at = next(index for index, item in enumerate(client.commands)
+                       if isinstance(item, dict) and item.get('equals') == 'menu')
+        self.assertEqual(sum(item == 'press a' for item in client.commands[:menu_at]), 3)
+
+        class Preparing(Client):
+            def send(self, commands, timeout=60, max_frames=1800):
+                self.commands.extend(commands)
+
+                def awaited(path, value):
+                    return any(isinstance(item, dict) and item.get('op') == 'await'
+                               and item.get('path') == path and item.get('equals') == value
+                               for item in self.commands)
+
+                phase = 'preparing' if not awaited('title.phase', 'title') else 'title'
+                if awaited('title.phase', 'menu') and sum(item == 'press a' for item in self.commands) >= 3:
+                    phase = 'menu'
+                return {'snapshot': {
+                    'root': 'title',
+                    'title': {'phase': phase, 'selected': 1, 'menu': {'options': ['CONTINUE'], 'active': phase == 'menu'}},
+                }}
+
+        with tempfile.TemporaryDirectory(dir='/var/tmp') as directory:
+            preparing = Preparing()
+            journey = BrockJourney(preparing, directory, {'name': 'brock-continue', 'segment': 'brock'})
+            journey.present_title_menu()
+            self.assertEqual(journey.state['title']['phase'], 'menu')
+        title_at = next(index for index, item in enumerate(preparing.commands)
+                        if isinstance(item, dict) and item.get('equals') == 'title')
+        menu_at = next(index for index, item in enumerate(preparing.commands)
+                       if isinstance(item, dict) and item.get('equals') == 'menu')
+        self.assertLess(title_at, menu_at)
+        self.assertEqual(preparing.commands[title_at + 1], 'press a')
+
     def test_blue_pose_policy_does_not_stop_the_cerulean_save(self):
         from unittest.mock import patch
         from tools.harness.brock_journey import BrockJourney
