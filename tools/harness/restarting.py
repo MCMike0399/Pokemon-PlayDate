@@ -2004,6 +2004,9 @@ def install_resume_saves(scenario, metadata, data, output):
 
 def run(args, scenario, metadata, output, data, owner, runner):
     """Run approved groups under the caller's uninterrupted global/private locks."""
+    # M2-SURF-STRENGTH
+    from tools.harness.late_sea import install as _install_late_sea
+    _install_late_sea()
     processes = []
     process = client = evidence = guard = None
     sequence = trace_start = 0
