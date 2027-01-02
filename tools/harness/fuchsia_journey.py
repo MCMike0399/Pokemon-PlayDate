@@ -290,7 +290,8 @@ def _phase_strength(self):
         self._event_offer(_sid("WARDENS_HOUSE", 1))
     if not self.flag("EVENT_GOT_HM04") or self.quantity("hm04") < 1 or self.quantity("goldTeeth") != 0:
         raise ProtocolError("actual Gold Teeth/Strength transaction unavailable/incomplete")
-    self._teach_machine("hm04", "strength", "blastoise", "bubble")
+    # Level 42 Skull Bash took Bubble's slot. Surf still replaces Water Gun.
+    self._teach_machine("hm04", "strength", "blastoise", "skullBash")
     self._push_boulder()
     self._teach_machine("hm03", "surf", "blastoise", "waterGun")
     self._pond_surf()
