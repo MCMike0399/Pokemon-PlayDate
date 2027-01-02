@@ -2942,6 +2942,71 @@ class BrockSegmentTests(unittest.TestCase):
             cerulean._line_at = original
             cerulean._KOGA_PLAN_CACHE.clear()
 
+    def test_koga_mart_purchase_is_one_batch_that_closes_the_list(self):
+        from tools.harness import fuchsia_journey as fuchsia
+        from tools.harness.journeys import lookup
+        from tools.harness.protocol import ProtocolError
+        stock = ["ultraBall", "greatBall", "superPotion", "revive", "fullHeal", "superRepel"]
+        commands = fuchsia.koga_mart_purchase_commands(stock.index("superPotion"), 6)
+        self.assertEqual(commands[:3], ["press down", "press down", "press a"])
+        self.assertEqual(commands.count("press up"), 5)
+        self.assertEqual(commands[-2:], ["press b", "press b"])
+        self.assertGreater(len(commands), 1)
+        self.assertEqual(
+            fuchsia.koga_mart_purchase_commands(0, 1),
+            ["press a", "press a", "press a", "press a", "press b", "press b"])
+        with self.assertRaises(ProtocolError):
+            fuchsia.koga_mart_purchase_commands(-1, 1)
+
+        sent = []
+
+        class Buyer:
+            def __init__(self):
+                self.export = {"shops": {"clerk": {"stock": list(stock), "prices": {"superPotion": 700}}}}
+                self.state = {"root": "overworld"}
+                self.have = 4
+                self.money = 10000
+
+            def require_shop_stock(self, clerk, item):
+                return None
+
+            def inventory(self):
+                return {"money": self.money}
+
+            def quantity(self, item):
+                return self.have if item == "superPotion" else 0
+
+            def interact(self, source_id=None):
+                self.state = {"root": "shop", "shop": {"phase": "mode", "menu": {"selected": 1}}}
+
+            def select(self, path, index, bound=24):
+                return None
+
+            def require(self, **values):
+                for path, expected in values.items():
+                    actual = lookup(self.state, path)
+                    if actual != expected:
+                        raise ProtocolError(f"journey expected {path}={expected!r}, got {actual!r}")
+
+            def send(self, *commands):
+                sent.append(commands)
+                if commands == ("press a",):
+                    self.state = {"root": "shop", "shop": {"phase": "browse", "item": "ultraBall"}}
+                else:
+                    self.have = 10
+                    self.money = 5800
+                    self.state = {"root": "overworld", "overworld": "explore", "player": {"settled": True}}
+
+            def drain(self):
+                self.drained = True
+
+        buyer = Buyer()
+        self.assertEqual(fuchsia._buy_koga_reserved(buyer, "clerk", "superPotion", 10, 2000), 6)
+        self.assertEqual(sent[0], ("press a",))
+        self.assertEqual(sent[1], tuple(commands))
+        self.assertEqual(len(sent), 2)
+        self.assertTrue(buyer.drained)
+
     def test_route6_pidgey_spends_water_gun_when_tackle_cannot_finish(self):
         """The live Wartortle at the Route 6 save. Water Gun has 8 PP, so the
         reserve used to spend Tackle. Tackle leaves a 41 HP Pidgey standing.

@@ -320,6 +320,22 @@ def _phase_strength(self):
         raise SegmentYield()
 
 
+def koga_mart_purchase_commands(index, count):
+    """Presses that buy `count` of the row `index` downs from the cursor.
+
+    The caller sends the list as one command. A lone press while the mart
+    list is open takes a full party snapshot, and that malloc sits until the
+    host times out. The last press closes the shop first.
+    """
+    if type(index) is not int or index < 0 or type(count) is not int or count < 1:
+        raise ProtocolError("fuchsia mart purchase needs a stock row and a count")
+    commands = ["press down"] * index
+    commands.append("press a")
+    commands.extend(["press up"] * (count - 1))
+    commands.extend(["press a", "press a", "press a", "press b", "press b"])
+    return commands
+
+
 def _koga_stock(self):
     return {
         "superPotion": self.quantity("superPotion"),
@@ -342,10 +358,53 @@ def _stock_koga(self):
     self.travel(self.zone("FuchsiaMart"))
     bought = 0
     for item, target in KOGA_MART:
-        bought += self._buy_reserved(clerk, item, target, WALLET_RESERVE)
+        bought += self._buy_koga_reserved(clerk, item, target, WALLET_RESERVE)
     self.travel(self.zone("FuchsiaPokecenter"))
     if bought:
         raise SegmentYield()
+
+
+def _buy_koga_item(self, clerk, item, count, unit_price):
+    """Buy from the open Fuchsia list without a second full snapshot."""
+    self.require_shop_stock(clerk, item)
+    stock = list(self.export["shops"][clerk]["stock"])
+    if item not in stock:
+        raise ProtocolError("required item absent from actual source stock")
+    before = self.inventory()["money"]
+    quantity = self.quantity(item)
+    if before < unit_price * count:
+        raise ProtocolError("observed money cannot fund requested source shop recovery")
+    if self.state.get("root") != "shop":
+        self.interact(source_id=clerk)
+    self.require(root="shop", **{"shop.phase": "mode"})
+    self.select("shop.menu.selected", 1)
+    # This is the one full snapshot of the open list. It names the cursor.
+    self.send("press a")
+    self.require(**{"shop.phase": "browse"})
+    current = lookup(self.state, "shop.item")
+    if current != stock[0]:
+        raise ProtocolError("fuchsia mart cursor is not the source first item: " + str(current))
+    commands = koga_mart_purchase_commands(stock.index(item), count)
+    self.send(*commands)
+    self.drain()
+    if self.state.get("root") != "overworld":
+        raise ProtocolError("fuchsia mart purchase did not return to the shop floor")
+    if self.quantity(item) != quantity + count or self.inventory()["money"] != before - unit_price * count:
+        raise ProtocolError("shop purchase not reflected atomically")
+
+
+def _buy_koga_reserved(self, clerk, item, target, reserve):
+    self.require_shop_stock(clerk, item)
+    price = self.export["shops"][clerk]["prices"][item]
+    have = self.quantity(item)
+    if have >= target:
+        return 0
+    room = max(0, self.inventory()["money"] - reserve) // price
+    count = min(target - have, room)
+    if count <= 0:
+        return 0
+    _buy_koga_item(self, clerk, item, count, price)
+    return count
 
 
 def _lead_full(self):
@@ -1525,6 +1584,7 @@ def install(cls):
         "_phase_tower_rival", "_phase_tower_ghost", "_phase_tower_flute", "_phase_snorlax",
         "_phase_fuchsia_road", "_phase_safari", "_phase_strength", "_phase_koga_prep",
         "_seal_soul_badge", "_phase_koga", "_koga_stock", "_stock_koga", "_lead_full",
+        "_buy_koga_item", "_buy_koga_reserved",
         "_ensure_fuchsia", "_set_leg", "_zone_in", "_yield_fight", "_fight_blocking", "_heal_if_hurt",
         "_stock_antidotes", "_stock_lavender", "_inject_mart", "_enter_hideout",
         "_reach_b4f_stairs", "_warp_cells", "_cells_reachable", "_b4f_reaches",
