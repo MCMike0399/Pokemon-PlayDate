@@ -417,6 +417,21 @@ def _lead_full(self):
     )
 
 
+def _enter_route15_east(self):
+    """The west road ends at the gate. The grass is on the far side.
+
+    warps:2 is the west door. Gate warps:4 comes back out on the east door.
+    Neither step is a trainer.
+    """
+    route = self.zone("Route15")
+    if self.state.get("zone_id") != route:
+        raise ProtocolError("Route 15 grass is past the gate")
+    if self.position()[0] > 10:
+        return
+    self.warp(self.zone("Route15Gate1F"), event_id=route + ":warps:2")
+    self.warp(route, event_id=self.zone("Route15Gate1F") + ":warps:4")
+
+
 def _phase_koga_prep(self):
     self._ensure_fuchsia()
     self._stock_koga()
@@ -1584,7 +1599,7 @@ def install(cls):
         "_phase_tower_rival", "_phase_tower_ghost", "_phase_tower_flute", "_phase_snorlax",
         "_phase_fuchsia_road", "_phase_safari", "_phase_strength", "_phase_koga_prep",
         "_seal_soul_badge", "_phase_koga", "_koga_stock", "_stock_koga", "_lead_full",
-        "_buy_koga_item", "_buy_koga_reserved",
+        "_enter_route15_east", "_buy_koga_item", "_buy_koga_reserved",
         "_ensure_fuchsia", "_set_leg", "_zone_in", "_yield_fight", "_fight_blocking", "_heal_if_hurt",
         "_stock_antidotes", "_stock_lavender", "_inject_mart", "_enter_hideout",
         "_reach_b4f_stairs", "_warp_cells", "_cells_reachable", "_b4f_reaches",
@@ -1629,3 +1644,19 @@ def install(cls):
     cls._block_trainers = _block_trainers
     cls._reach_cost = _reach_cost
     cls._hidden_actors = _hidden_actors
+    # A missing lane on the west road is the gatehouse, not a trainer fight.
+    reach_grass = cls._reach_grass
+
+    def _reach_grass(self, names=None):
+        try:
+            return reach_grass(self, names)
+        except ProtocolError as error:
+            if (names != ("Route15",)
+                    or not str(error).startswith("no grass lane outside trainer sight on Route15")
+                    or self.state.get("zone_id") != self.zone("Route15")
+                    or self.position()[0] > 10):
+                raise
+            self._enter_route15_east()
+            return reach_grass(self, names)
+
+    cls._reach_grass = _reach_grass

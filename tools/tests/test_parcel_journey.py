@@ -3007,6 +3007,128 @@ class BrockSegmentTests(unittest.TestCase):
         self.assertEqual(len(sent), 2)
         self.assertTrue(buyer.drained)
 
+    def test_route15_grass_is_east_of_the_gate(self):
+        """The west road stops at the gatehouse. Grass starts on the far side."""
+        from tools.harness.brock_journey import SourceGeometry, trainer_sight_cells, training_lane
+        root = Path(__file__).resolve().parents[2]
+
+        def load_model(relative, pad):
+            data = json.loads((root / "Source" / relative).read_text())
+            width, height = data["dimensions"]["cells"]
+            runtime = max(13, width)
+            collision = [[1] * runtime for _ in range(height)]
+            grass = [[False] * runtime for _ in range(height)]
+            feet = [[None] * runtime for _ in range(height)]
+            for y in range(height):
+                for x in range(width):
+                    terrain = data["grids"][data["tile_ids"][y][x] - 1]["terrain"]
+                    collision[y][x + pad] = data["collision"][y][x]
+                    grass[y][x + pad] = terrain["grass"]
+                    feet[y][x + pad] = terrain["foot_tile"]
+            events = {kind: [dict(event, x=event["x"] + pad) for event in rows]
+                      for kind, rows in data["events"].items()}
+            model = SourceGeometry(
+                data["id"], collision, grass, feet,
+                data["directional_rules"]["ledges"],
+                data["directional_rules"]["forbidden_tile_pairs"], events)
+            model.padding = pad
+            model.signs = {point for point in model.signs if model.collision[point[1]][point[0]]}
+            return model
+
+        route = load_model("data/midgameSouth/Route15.json", 0)
+        gate = load_model("data/midgameSouth/Route15Gate1F.json", 2)
+        records = {}
+        cache = root / "Source/data/contentCache"
+        for path in cache.glob("package-*-trainers-trainers.json"):
+            records.update(json.loads(path.read_text())["records"])
+        sight = set()
+        for trainer_id, digest in records.items():
+            if not str(trainer_id).startswith("pokered:ROUTE_15:objects:"):
+                continue
+            chunk = json.loads((cache / "chunks-v2" / digest[:2] / (digest + ".json")).read_text())
+            sight.update(trainer_sight_cells(route, chunk))
+        objects = {(event["x"], event["y"]) for event in route.events["objects"]}
+        occupied = objects | sight
+        west = next(event for event in route.events["warps"] if event["source_index"] == 2)
+        east = next(event for event in route.events["warps"] if event["source_index"] == 4)
+        self.assertEqual((west["x"], west["y"]), (7, 9))
+        self.assertEqual((east["x"], east["y"]), (14, 9))
+        with self.assertRaisesRegex(ProtocolError, "no reachable reciprocal source grass lane"):
+            training_lane(route, (0, 9), occupied)
+        lane = training_lane(route, (14, 9), occupied)
+        self.assertEqual(lane, ((18, 9), (18, 8)))
+        self.assertTrue(all(route.grass[y][x] and (x, y) not in sight and (x, y) not in objects for x, y in lane))
+        door = next(event for event in gate.events["warps"] if event["source_index"] == 2)
+        exit_door = next(event for event in gate.events["warps"] if event["source_index"] == 4)
+        crossed = gate.path((door["x"], door["y"]), {(exit_door["x"], exit_door["y"])}, set(), {(exit_door["x"], exit_door["y"])})
+        self.assertGreater(len(crossed), 0)
+        self.assertNotIn((6, 1), [step.destination for step in crossed])
+
+    def test_route15_grind_crosses_the_gate_when_the_west_road_has_no_lane(self):
+        from tools.harness import cerulean_journey as cerulean
+        from tools.harness.cerulean_journey import CeruleanJourney
+        from tools.harness import fuchsia_journey as fuchsia
+
+        class Walker:
+            def __init__(self, x):
+                self.state = {"zone_id": "pokered:ROUTE_15", "player": {"x": x, "y": 9}}
+                self.warps = []
+
+            def zone(self, name):
+                return {"Route15": "pokered:ROUTE_15", "Route15Gate1F": "pokered:ROUTE_15_GATE_1F"}[name]
+
+            def position(self):
+                return self.state["player"]["x"], self.state["player"]["y"]
+
+            def occupied(self):
+                return set()
+
+            def model(self):
+                return type("Model", (), {})()
+
+            def _block_trainers(self):
+                return None
+
+            def warp(self, target_id, event_id=None):
+                self.warps.append((target_id, event_id))
+                if target_id.endswith("GATE_1F"):
+                    self.state["zone_id"] = target_id
+                    self.state["player"] = {"x": 2, "y": 5}
+                else:
+                    self.state["zone_id"] = "pokered:ROUTE_15"
+                    self.state["player"] = {"x": 14, "y": 9}
+
+        Walker._enter_route15_east = fuchsia._enter_route15_east
+        original = cerulean.training_lane
+
+        def west_closed(model, origin, occupied):
+            if origin[0] <= 10:
+                raise ProtocolError("no reachable reciprocal source grass lane")
+            return ((18, 9), (18, 8))
+
+        cerulean.training_lane = west_closed
+        try:
+            walker = Walker(0)
+            self.assertEqual(CeruleanJourney._reach_grass(walker, ("Route15",)), ((18, 9), (18, 8)))
+            self.assertEqual(walker.warps, [
+                ("pokered:ROUTE_15_GATE_1F", "pokered:ROUTE_15:warps:2"),
+                ("pokered:ROUTE_15", "pokered:ROUTE_15_GATE_1F:warps:4"),
+            ])
+            east = Walker(14)
+            self.assertIsNone(fuchsia._enter_route15_east(east))
+            self.assertEqual(east.warps, [])
+            parked = Walker(14)
+
+            def nowhere(model, origin, occupied):
+                raise ProtocolError("no reachable reciprocal source grass lane")
+
+            cerulean.training_lane = nowhere
+            with self.assertRaisesRegex(ProtocolError, "no grass lane outside trainer sight on Route15"):
+                CeruleanJourney._reach_grass(parked, ("Route15",))
+            self.assertEqual(parked.warps, [])
+        finally:
+            cerulean.training_lane = original
+
     def test_route6_pidgey_spends_water_gun_when_tackle_cannot_finish(self):
         """The live Wartortle at the Route 6 save. Water Gun has 8 PP, so the
         reserve used to spend Tackle. Tackle leaves a 41 HP Pidgey standing.
